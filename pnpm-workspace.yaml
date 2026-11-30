@@ -34,16 +34,16 @@ overrides:
   'lexical>typescript': '-'
   '@lexical/*>typescript': '-'
   # Keep Better Auth server, client, and plugins on the same security release.
-  better-auth: 1.7.27
-  '@better-auth/api-key': 1.7.27
-  '@better-auth/core': 1.7.27
-  '@better-auth/expo': 1.7.27
-  '@better-auth/passkey': 1.7.27
+  better-auth: 1.7.29
+  '@better-auth/api-key': 1.7.29
+  '@better-auth/core': 1.7.29
+  '@better-auth/expo': 1.7.29
+  '@better-auth/passkey': 1.7.29
   kysely: 0.29.9
   pino: ./external/pino
   'tsdown@0.22.8>rolldown-plugin-dts': 0.27.14
   semver: 7.8.6
-  undici: ^8.13.1
+  undici: ^8.14.0
   whatwg-url: 17.1.2
   zod: 4.6.7
   'lodash-es@<4.18.0': 4.18.1
@@ -52,10 +52,10 @@ overrides:
   'tmp@<0.2.6': 0.2.7
   'uuid@<11.1.1': 11.1.1
   jose: 6.2.18
-  lucide-react: 1.77.0
+  lucide-react: 1.84.0
   '@codemirror/state': 6.7.6
-  '@codemirror/view': 6.43.15
-  '@codemirror/commands': 6.11.1
+  '@codemirror/view': 6.44.2
+  '@codemirror/commands': 6.11.2
   '@codemirror/language': 6.13.1
   # Keep the Markdown code plugin and editor on one Shiki runtime.
   shiki: ^4.6.0
@@ -87,7 +87,7 @@ overrides:
   '@lexical/utils': 0.53.0
   '@lexical/yjs': 0.53.0
   '@esbuild-kit/core-utils>esbuild': 0.25.12
-  '@cloudflare/workers-types': 5.20261121.1
+  '@cloudflare/workers-types': 5.20261129.1
   '@fastify/static': 10.1.12
   'brace-expansion@<1.1.16': 1.1.22
   'brace-expansion@>=2.0.0 <2.1.2': 2.1.8
@@ -103,7 +103,7 @@ overrides:
   'js-yaml@>=5.0.0 <5.3.0': 5.4.3
   'postcss@<8.5.18': 8.5.33
   'protobufjs@>=7.5.0 <7.6.5': 7.6.6
-  sharp: 0.35.5
+  sharp: 0.35.6
   'tar@<=7.5.17': 7.5.23
 publicHoistPattern:
   - '*fastify*'

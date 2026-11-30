@@ -60,35 +60,35 @@
     "typecheck": "tsrs -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@haklex/rich-litexml": "0.67.3",
-    "loro-crdt": "^1.18.0"
+    "@haklex/rich-litexml": "0.67.5",
+    "loro-crdt": "^1.19.1"
   },
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
-    "@effect/platform-node": "4.1.5",
-    "@effect/vitest": "4.1.5",
-    "@haklex/rich-collab-loro": "0.67.3",
-    "@haklex/rich-headless": "0.67.3",
+    "@effect/platform-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
+    "@haklex/rich-collab-loro": "0.67.5",
+    "@haklex/rich-headless": "0.67.5",
     "@lexical/headless": "^0.53.0",
     "@mx-space/api-client": "workspace:*",
     "@mx-space/editor": "workspace:*",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/semver": "7.8.0",
     "@types/ws": "8.18.2",
-    "better-auth": "^1.7.27",
-    "effect": "4.1.5",
+    "better-auth": "^1.7.29",
+    "effect": "4.1.7",
     "fast-xml-parser": "5.12.1",
     "get-east-asian-width": "^1.7.0",
     "lexical": "^0.53.0",
     "minisearch": "^7.2.0",
     "open": "^11.0.4",
-    "redis": "6.3.1",
+    "redis": "6.4.0",
     "ryugi-detect-agent": "^0.1.0",
     "semver": "7.8.6",
     "tsdown": "0.23.7",
-    "tsrs": "7.1.0-beta.tsrs5",
+    "tsrs": "7.1.0-beta.tsrs6",
     "tsx": "^4.23.15",
     "vitest": "5.1.1",
-    "ws": "8.23.0"
+    "ws": "8.23.1"
   }
 }

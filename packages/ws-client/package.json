@@ -47,11 +47,11 @@
     "typecheck": "tsrs -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/ws": "8.18.2",
     "tsdown": "0.23.7",
-    "tsrs": "7.1.0-beta.tsrs5",
+    "tsrs": "7.1.0-beta.tsrs6",
     "vitest": "5.1.1",
-    "ws": "8.23.0"
+    "ws": "8.23.1"
   }
 }
