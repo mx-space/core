@@ -1,12 +1,14 @@
 ## TL;DR
 
-Admin editor now wraps text at the same width as the published Yohaku article, so drafts look like the live page.
+This maintenance release refreshes core runtime, authentication, AI, and editor dependencies, including a safer default for Monaco’s Markdown previews.
 
 ## Changes
 
-- The admin writing surface for posts, pages and notes now matches Yohaku's rendered body width (871 / 847 / 750 px), so line breaks while writing match the published article ([fffa51a](https://github.com/mx-space/core/commit/fffa51acf9e5ebe9c5297d27a09d0a898f6e92a2))
-- Updated `@tanstack/react-query` to v5.108.4 in the admin dashboard ([#2952](https://github.com/mx-space/core/pull/2952))
+- Update the server runtime to NestJS 12.6.3 and authentication packages to Better Auth 1.7.29. ([2d4f5ee](https://github.com/mx-space/core/commit/2d4f5eedeb1f56ef274b6fc106299bc73a038255))
+- Align the rich editor packages on Haklex 0.67.5 and Loro 1.19.1, and refresh the bundled admin to 8.4.80. ([2d4f5ee](https://github.com/mx-space/core/commit/2d4f5eedeb1f56ef274b6fc106299bc73a038255))
+- Update the AI runtime packages to Pi 1.7.0. ([2d4f5ee](https://github.com/mx-space/core/commit/2d4f5eedeb1f56ef274b6fc106299bc73a038255))
+- Upgrade Monaco to 0.58.0: remote images in Markdown tooltips and completion details are now disabled by default. ([2d4f5ee](https://github.com/mx-space/core/commit/2d4f5eedeb1f56ef274b6fc106299bc73a038255))
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.2.5...v18.2.6
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.2.6...v18.2.7

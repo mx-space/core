@@ -1,3 +1,5 @@
+## [18.2.7](https://github.com/mx-space/core/compare/v18.2.6...v18.2.7) (2026-11-30)
+
 ## [18.2.6](https://github.com/mx-space/core/compare/v18.2.5...v18.2.6) (2026-11-26)
 
 ### Bug Fixes
