@@ -63,7 +63,7 @@ describe('CompanionDeviceGuard', () => {
 
     await expect(guard.canActivate(createContext(request))).resolves.toBe(true)
     expect(request).not.toHaveProperty('token')
-    expect(request.raw).not.toHaveProperty('token')
+    expect(request).not.toHaveProperty('token')
     expect(request).toHaveProperty('companionDevice', {
       deviceId: credential.deviceId,
       ownerId: 'owner-1',

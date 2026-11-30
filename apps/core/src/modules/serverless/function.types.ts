@@ -1,6 +1,6 @@
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 
-export interface FunctionContextRequest extends FastifyRequest {}
+export interface FunctionContextRequest extends NodeRequest {}
 
 export interface FunctionContextResponse {
   throws: (code: number, message: any) => void

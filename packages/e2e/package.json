@@ -13,6 +13,7 @@
     "@mx-space/db-schema": "workspace:*"
   },
   "devDependencies": {
+    "@nestjs/platform-node": "12.6.3",
     "@nestjs/testing": "12.6.3",
     "@swc/core": "1.16.22",
     "@testcontainers/postgresql": "^12.2.2",

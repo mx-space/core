@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { AuthService } from '~/modules/auth/auth.service'
 import type { SessionUser } from '~/modules/auth/auth.types'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 import { getNestExecutionContextRequest } from '~/transformers/get-req.transformer'
 
 @Injectable()
@@ -14,7 +14,7 @@ export class AuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = this.getRequest(context)
 
-    const session = await this.authService.getSessionUser(request.raw)
+    const session = await this.authService.getSessionUser(request)
 
     if (session?.user?.role === 'owner') {
       this.attachUserAndToken(
@@ -51,13 +51,11 @@ export class AuthGuard implements CanActivate {
   }
 
   attachUserAndToken(
-    request: FastifyBizRequest,
+    request: HttpBizRequest,
     user: SessionUser,
     token: string,
   ) {
     request.user = user
     request.token = token
-
-    Object.assign(request.raw, { user, token })
   }
 }

@@ -87,7 +87,7 @@ export class DebugController {
         { req, res: createMockedContextResponse(res), hasAdminAccess: true },
       )
 
-    if (!res.sent) {
+    if (!res.headersSent) {
       return res.send(result)
     }
   }

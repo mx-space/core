@@ -1,13 +1,10 @@
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
 import { generateKeyPairSync } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import FastifyMultipart from '@fastify/multipart'
-import {
-  FastifyAdapter,
-  type NestFastifyApplication,
-} from '@nestjs/platform-fastify'
+import { type NestNodeApplication } from '@nestjs/platform-node'
 import { Test } from '@nestjs/testing'
 import JSZip from 'jszip'
 
@@ -247,8 +244,7 @@ it.each(['/init/restore', '/backups/rollback'])(
   'restores encrypted multipart uploads and legacy ZIPs through %s',
   async (url) => {
     const backup = await service.backup()
-    const adapter = new FastifyAdapter()
-    adapter.register(FastifyMultipart)
+    const adapter = createHttpAdapter()
     const moduleRef = await Test.createTestingModule({
       controllers: [InitController, BackupController],
       providers: [
@@ -262,10 +258,10 @@ it.each(['/init/restore', '/backups/rollback'])(
       .overrideGuard(AuthGuard)
       .useValue({ canActivate: () => true })
       .compile()
-    const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter)
+    const app = moduleRef.createNestApplication<NestNodeApplication>(adapter)
     app.useGlobalFilters(new AppExceptionFilter())
     await app.init()
-    await adapter.getInstance().ready()
+
     const upload = (
       archive: Buffer,
       key?: string,

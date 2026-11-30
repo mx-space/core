@@ -82,8 +82,8 @@ describe('AuthGuard', () => {
 
       await guard.canActivate(context)
 
-      expect(request.raw.user).toEqual(ownerUser)
-      expect(request.raw.token).toBe('tok')
+      expect(request.user).toEqual(ownerUser)
+      expect(request.token).toBe('tok')
     })
 
     it('should use empty string when session token is absent', async () => {
@@ -219,8 +219,8 @@ describe('AuthGuard', () => {
       expect(result).toBe(true)
       expect(request.user).toEqual(ownerUser)
       expect(request.token).toBe(apiKey)
-      expect(request.raw.user).toEqual(ownerUser)
-      expect(request.raw.token).toBe(apiKey)
+      expect(request.user).toEqual(ownerUser)
+      expect(request.token).toBe(apiKey)
     })
 
     it('should handle deprecated Bearer token', async () => {

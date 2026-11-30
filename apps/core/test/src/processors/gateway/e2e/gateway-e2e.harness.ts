@@ -1,3 +1,4 @@
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
 import { randomUUID } from 'node:crypto'
 import type { AddressInfo } from 'node:net'
 
@@ -10,10 +11,7 @@ import {
 import type { Provider } from '@nestjs/common'
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter'
-import {
-  FastifyAdapter,
-  type NestFastifyApplication,
-} from '@nestjs/platform-fastify'
+import { type NestNodeApplication } from '@nestjs/platform-node'
 import { Test, type TestingModule } from '@nestjs/testing'
 import IORedis, { type Redis } from 'ioredis'
 import { expect, type Mock, vi } from 'vitest'
@@ -77,7 +75,7 @@ function createAuthServiceStub(): AuthServiceStub {
 }
 
 export interface GatewayTestApp {
-  app: NestFastifyApplication
+  app: NestNodeApplication
   moduleRef: TestingModule
   redisClient: Redis
   authService: AuthServiceStub
@@ -126,9 +124,8 @@ export async function createGatewayApp(
     .useValue(authService)
     .compile()
 
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(
-    new FastifyAdapter({ logger: false }),
-  )
+  const app =
+    moduleRef.createNestApplication<NestNodeApplication>(createHttpAdapter())
   app.useWebSocketAdapter(createWsAdapter(app))
   await app.listen(0, '127.0.0.1')
 

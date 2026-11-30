@@ -1,6 +1,6 @@
 import { Get, HttpCode, Param, Post, Query, Res } from '@nestjs/common'
 import { ModuleRef } from '@nestjs/core'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
@@ -31,7 +31,7 @@ export class HelperController {
   async builderById(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Query('redirect') redirect: boolean,
-    @Res() res: FastifyReply,
+    @Res() res: NodeResponse,
   ) {
     const doc = await this.databaseService.findGlobalById(params.id)
     if (!doc || doc.type === CollectionRefTypes.Recently) {

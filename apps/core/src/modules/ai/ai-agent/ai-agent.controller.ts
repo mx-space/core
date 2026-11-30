@@ -13,7 +13,7 @@ import {
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
 import { BypassCaseTransform } from '~/common/decorators/bypass-case-transform.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { type EntityIdDto, EntityIdSchema } from '~/shared/dto/id.dto'
 
 import {
@@ -27,7 +27,7 @@ import {
 import { AiAgentConversationService } from './ai-agent-conversation.service'
 
 // Review batches embed base/preview document snapshots, so a long session on a
-// large post passes Fastify's 1 MB default.
+// large post passes the ordinary 1 MiB limit.
 const REVIEW_STATE_PAYLOAD_BYTES = 32 * 1024 * 1024
 
 @ApiController('ai/agent')
@@ -63,7 +63,7 @@ export class AiAgentController {
 
   @Put('/conversations/:id/review-state')
   @Auth()
-  @WithFastifyRouteOptions({ bodyLimit: REVIEW_STATE_PAYLOAD_BYTES })
+  @WithHttpRouteOptions({ bodyLimit: REVIEW_STATE_PAYLOAD_BYTES })
   saveReviewState(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Body({ schema: SaveReviewStateSchema }) body: SaveReviewStateDto,

@@ -331,7 +331,13 @@ export class ServerlessService implements OnModuleInit, OnModuleDestroy {
           ([, v]) => typeof v !== 'function',
         ),
       ),
-      params: context.req.params,
+      // Preserve the sandbox's public string-valued wildcard contract.
+      params: Object.fromEntries(
+        Object.entries(context.req.params || {}).map(([key, value]) => [
+          key === 'path' ? '*' : key,
+          Array.isArray(value) ? value.join('/') : value,
+        ]),
+      ),
       method: context.req.method,
       url: context.req.url,
       ip: context.req.ip,

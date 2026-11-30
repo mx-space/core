@@ -16,7 +16,7 @@ import {
   Res,
 } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 import { lookup } from 'mime-types'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
@@ -237,7 +237,7 @@ export class FileController {
     return files.sort((a, b) => b.created - a.created)
   }
 
-  @Get('/:type/*')
+  @Get('/:type/*path')
   @Throttle({
     default: {
       limit: 60,
@@ -247,12 +247,12 @@ export class FileController {
   @HTTPDecorators.RawResponse
   async get(
     @Param('type') routeType: string,
-    @Req() req: FastifyRequest,
-    @Res() reply: FastifyReply,
+    @Req() req: NodeRequest,
+    @Res() reply: NodeResponse,
   ) {
-    const wildcardName = decodeURIComponent(
-      (req.params as Record<string, string>)['*'],
-    )
+    const wildcardName = Array.isArray(req.params.path)
+      ? req.params.path.join('/')
+      : req.params.path
     const params = FileQuerySchema.parse({
       type: routeType,
       name: wildcardName,
@@ -265,8 +265,8 @@ export class FileController {
       const stream = await this.service.getFileStream(type, name)
       if (mimetype) {
         reply.type(mimetype)
-        reply.header('cache-control', 'public, max-age=31536000')
-        reply.header(
+        reply.set('cache-control', 'public, max-age=31536000')
+        reply.set(
           'expires',
           new Date(Date.now() + 31536000 * 1000).toUTCString(),
         )
@@ -282,7 +282,7 @@ export class FileController {
   @Auth()
   async upload(
     @Query({ schema: FileUploadSchema }) query: FileUploadDto,
-    @Req() req: FastifyRequest,
+    @Req() req: NodeRequest,
   ) {
     const { type = 'file' } = query
     const raw = query.raw === 'true'
@@ -350,7 +350,7 @@ export class FileController {
   }
 
   private async uploadVideo(
-    req: FastifyRequest,
+    req: NodeRequest,
     uploadConfig: IConfig['fileUploadOptions'],
     s3Config: IConfig['imageStorageOptions'] | null,
     raw: boolean,

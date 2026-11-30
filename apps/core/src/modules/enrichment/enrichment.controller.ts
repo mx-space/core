@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
@@ -77,7 +77,7 @@ export class EnrichmentController {
         lang,
       )
       if (stale) {
-        res.header('X-Enrichment-Stale', 'true')
+        res.set('X-Enrichment-Stale', 'true')
       }
       this.bumpCaptureAccess(result)
       return result as EnrichmentResult
@@ -123,16 +123,18 @@ export class EnrichmentController {
     }
   }
 
-  @Get(':provider/*')
+  @Get(':provider/*path')
   @Throttle(PUBLIC_RESOLVE_THROTTLE)
   @UseGuards(EnrichmentOriginGuard)
   async getOne(
     @Param('provider') provider: string,
-    @Req() req: FastifyRequest,
+    @Req() req: NodeRequest,
     @Lang() lang: string | undefined,
     @Res({ passthrough: true }) res: any,
   ): Promise<EnrichmentResult | undefined> {
-    const id = decodeURIComponent((req.params as Record<string, string>)['*'])
+    const id = Array.isArray(req.params.path)
+      ? req.params.path.join('/')
+      : req.params.path
     try {
       const result = await this.enrichmentService.getOne(provider, id, lang)
       this.bumpCaptureAccess(result)
@@ -168,27 +170,31 @@ export class EnrichmentController {
     )
   }
 
-  @Post('admin/refresh/:provider/*')
+  @Post('admin/refresh/:provider/*path')
   @Auth()
   @HttpCode(200)
   refresh(
     @Param('provider') provider: string,
-    @Req() req: FastifyRequest,
+    @Req() req: NodeRequest,
     @Query('lang') lang?: string,
   ): Promise<EnrichmentResult> {
-    const id = decodeURIComponent((req.params as Record<string, string>)['*'])
+    const id = Array.isArray(req.params.path)
+      ? req.params.path.join('/')
+      : req.params.path
     return this.enrichmentService.refresh(provider, id, lang, { force: true })
   }
 
-  @Delete('admin/cache/:provider/*')
+  @Delete('admin/cache/:provider/*path')
   @Auth()
   @HttpCode(204)
   async invalidate(
     @Param('provider') provider: string,
-    @Req() req: FastifyRequest,
+    @Req() req: NodeRequest,
     @Query('lang') lang?: string,
   ): Promise<void> {
-    const id = decodeURIComponent((req.params as Record<string, string>)['*'])
+    const id = Array.isArray(req.params.path)
+      ? req.params.path.join('/')
+      : req.params.path
     await this.enrichmentService.invalidate(provider, id, lang)
   }
 

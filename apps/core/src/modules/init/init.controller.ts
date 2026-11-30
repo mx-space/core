@@ -1,3 +1,4 @@
+import type { BufferedUpload } from '~/types/upload'
 import {
   Body,
   Get,
@@ -9,7 +10,6 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common'
-import type { UploadedMultipartFile } from '@nestjs/platform-fastify'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
@@ -81,7 +81,7 @@ export class InitController {
   @HttpCode(200)
   @UseInterceptors(BackupUploadInterceptor)
   async uploadAndRestore(
-    @UploadedFile(requiredFilePipe) data: UploadedMultipartFile,
+    @UploadedFile(requiredFilePipe) data: BufferedUpload,
     @Body('decryptionKey') decryptionKey?: string,
   ) {
     await this.assertNotInitialized()

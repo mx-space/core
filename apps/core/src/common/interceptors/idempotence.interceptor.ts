@@ -10,7 +10,7 @@ import {
   SetMetadata,
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 import { catchError, tap } from 'rxjs'
 
 import {
@@ -32,7 +32,7 @@ export type IdempotenceOption = {
   /**
    * Custom handler invoked when a duplicate request is detected.
    */
-  handler?: (req: FastifyRequest) => any
+  handler?: (req: NodeRequest) => any
 
   /**
    * How long (in seconds) the idempotence record is retained.
@@ -44,7 +44,7 @@ export type IdempotenceOption = {
    * How to derive the idempotence key from the request when no key
    * is provided in the header.
    */
-  generateKey?: (req: FastifyRequest) => string
+  generateKey?: (req: NodeRequest) => string
 
   /**
    * Only honor the header key; do not auto-generate one.
@@ -67,9 +67,9 @@ export class IdempotenceInterceptor implements NestInterceptor {
       return next.handle()
     }
 
-    const request = context.switchToHttp().getRequest<FastifyRequest>()
+    const request = context.switchToHttp().getRequest<NodeRequest>()
 
-    if (request.method.toUpperCase() === 'GET') {
+    if ((request.method || '').toUpperCase() === 'GET') {
       return next.handle()
     }
 
@@ -146,7 +146,7 @@ export class IdempotenceInterceptor implements NestInterceptor {
     )
   }
 
-  private generateKey(req: FastifyRequest) {
+  private generateKey(req: NodeRequest) {
     const { body, params, query = {}, headers, url } = req
 
     const obj = { body, url, params, query } as any

@@ -2,7 +2,7 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common'
 import { ForbiddenException, Injectable } from '@nestjs/common'
 
 import { ConfigsService } from '~/modules/configs/configs.service'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 import { getNestExecutionContextRequest } from '~/transformers/get-req.transformer'
 
 @Injectable()
@@ -38,7 +38,7 @@ export class EnrichmentOriginGuard implements CanActivate {
   }
 }
 
-function pickRequestOrigin(req: FastifyBizRequest): string | null {
+function pickRequestOrigin(req: HttpBizRequest): string | null {
   const originHeader = req.headers.origin
   if (typeof originHeader === 'string' && originHeader.length > 0) {
     return toOriginOrNull(originHeader)

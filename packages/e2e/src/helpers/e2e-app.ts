@@ -1,4 +1,4 @@
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import type { Pool } from 'pg'
 
 import {
@@ -16,7 +16,7 @@ export interface E2EBackend {
   siteUrl: string
   apiBase: string
   backendEnv: (tmpHomePath: string) => Record<string, string>
-  app: NestFastifyApplication
+  app: NestNodeApplication
   authApi: Record<string, any>
   pgUri: string
   redisUri: string
@@ -40,7 +40,7 @@ export async function createE2EBackend(): Promise<E2EBackend> {
     { initializeApp },
     { Test },
     { AppModule },
-    { fastifyApp },
+    { createHttpAdapter },
     pipes,
     pgProvider,
     constants,
@@ -50,7 +50,7 @@ export async function createE2EBackend(): Promise<E2EBackend> {
     import('~/global/index.global'),
     import('@nestjs/testing'),
     import('~/app.module'),
-    import('~/common/adapters/fastify.adapter'),
+    import('~/common/adapters/node.adapter'),
     import('~/common/zod'),
     import('~/processors/database/postgres.provider'),
     import('~/constants/system.constant'),
@@ -65,7 +65,9 @@ export async function createE2EBackend(): Promise<E2EBackend> {
   }).compile()
 
   const app =
-    testingModule.createNestApplication<NestFastifyApplication>(fastifyApp)
+    testingModule.createNestApplication<NestNodeApplication>(
+      createHttpAdapter(),
+    )
   const { requestCaseNormalizationPipeInstance } =
     await import('~/common/pipes/case-normalization.pipe')
   const { createWsAdapter } =
@@ -82,7 +84,7 @@ export async function createE2EBackend(): Promise<E2EBackend> {
     await import('~/database/app-migrations/app-migrations.service')
   await app.get(AppMigrationsService).run()
   await app.init()
-  await app.getHttpAdapter().getInstance().ready()
+
   await app.listen(0, '127.0.0.1')
 
   const address = app.getHttpServer().address()

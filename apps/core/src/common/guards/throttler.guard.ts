@@ -2,7 +2,7 @@ import type { ExecutionContext } from '@nestjs/common'
 import { Injectable } from '@nestjs/common'
 import { ThrottlerGuard } from '@nestjs/throttler'
 
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 import {
   getNestExecutionContextRequest,
   isHttpExecutionContext,
@@ -24,8 +24,8 @@ export class ExtendThrottlerGuard extends ThrottlerGuard {
     return super.shouldSkip(context)
   }
 
-  protected async getTracker(req: FastifyBizRequest) {
-    // Pass the Fastify request (not req.raw) so getIp can use the framework's
+  protected async getTracker(req: HttpBizRequest) {
+    // Pass the native request so getIp can use the framework's
     // trustProxy-resolved `request.ip` instead of falling back to raw,
     // client-spoofable forwarding headers.
     return getIp(req)

@@ -72,7 +72,7 @@ describe('RolesGuard', () => {
     expect(result).toBe(true)
   })
 
-  it('skips websocket contexts without reading HTTP request.raw', async () => {
+  it('skips websocket contexts without reading HTTP request', async () => {
     const { context } = createWsMockContext()
     await expect(guard.canActivate(context)).resolves.toBe(true)
     expect(authService.getSessionUser).not.toHaveBeenCalled()
@@ -91,10 +91,10 @@ describe('RolesGuard', () => {
     expect(request.hasReaderIdentity).toBe(true)
     expect(request.isAuthenticated).toBe(true)
     expect(request.isGuest).toBe(false)
-    expect(request.raw.hasAdminAccess).toBe(true)
-    expect(request.raw.hasReaderIdentity).toBe(true)
-    expect(request.raw.isAuthenticated).toBe(true)
-    expect(request.raw.isGuest).toBe(false)
+    expect(request.hasAdminAccess).toBe(true)
+    expect(request.hasReaderIdentity).toBe(true)
+    expect(request.isAuthenticated).toBe(true)
+    expect(request.isGuest).toBe(false)
   })
 
   it('should set isAuthenticated=false when no session', async () => {
@@ -107,10 +107,10 @@ describe('RolesGuard', () => {
     expect(request.hasReaderIdentity).toBe(false)
     expect(request.isAuthenticated).toBe(false)
     expect(request.isGuest).toBe(true)
-    expect(request.raw.hasAdminAccess).toBe(false)
-    expect(request.raw.hasReaderIdentity).toBe(false)
-    expect(request.raw.isAuthenticated).toBe(false)
-    expect(request.raw.isGuest).toBe(true)
+    expect(request.hasAdminAccess).toBe(false)
+    expect(request.hasReaderIdentity).toBe(false)
+    expect(request.isAuthenticated).toBe(false)
+    expect(request.isGuest).toBe(true)
   })
 
   it('should treat reader session as reader-identified but not admin-authorized', async () => {
@@ -139,7 +139,7 @@ describe('RolesGuard', () => {
 
     expect(request.readerId).toBe('reader-42')
     expect(request.hasReaderIdentity).toBe(true)
-    expect(request.raw.readerId).toBe('reader-42')
+    expect(request.readerId).toBe('reader-42')
   })
 
   it('should set readerId from request.user when session has no user id', async () => {

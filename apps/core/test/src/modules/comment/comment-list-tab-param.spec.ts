@@ -82,7 +82,7 @@ describe('CommentController list tab/state/author parameters', () => {
   const makeReply = () => {
     const headers = new Map<string, string>()
     const reply = {
-      header: vi.fn((name: string, value: string) => {
+      set: vi.fn((name: string, value: string) => {
         headers.set(name, value)
       }),
     } as any

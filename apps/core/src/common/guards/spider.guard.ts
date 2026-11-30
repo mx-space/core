@@ -49,7 +49,7 @@ export class SpiderGuard implements CanActivate {
 
     try {
       // Session (cookie or Bearer) → owner user.
-      const session = await this.authService.getSessionUser(request.raw)
+      const session = await this.authService.getSessionUser(request)
       if (session?.user?.role === 'owner') return true
 
       // API key (x-api-key header only).

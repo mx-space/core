@@ -19,7 +19,7 @@ import {
   CurrentReaderId,
   CurrentUser,
 } from '~/common/decorators/current-user.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { ReaderAuth } from '~/common/decorators/reader-auth.decorator'
 import { HasAdminAccess } from '~/common/decorators/role.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
@@ -28,7 +28,7 @@ import { MetaObjectBuilder } from '~/common/response/meta-builder'
 import { zEntityId } from '~/common/zod'
 import { PostRepository } from '~/modules/post/post.repository'
 import { readPaywallMeta } from '~/modules/post/post-paywall.util'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 
 import type { SessionUser } from '../auth/auth.types'
 import { ConfigsService } from '../configs/configs.service'
@@ -350,7 +350,7 @@ export class MembershipController {
 
   @ReaderAuth()
   @Get('/status')
-  async status(@Req() req: FastifyBizRequest) {
+  async status(@Req() req: HttpBizRequest) {
     const readerId = req.readerId!
     const membership = await this.membershipService.getByReaderId(readerId)
     if (!membership) {
@@ -367,10 +367,10 @@ export class MembershipController {
 
   @Post('/webhook/:provider')
   @HttpCode(200)
-  @WithFastifyRouteOptions({ rawBody: true })
+  @WithHttpRouteOptions({ rawBody: true })
   async webhook(
     @Param('provider') provider: string,
-    @Req() req: FastifyBizRequest,
+    @Req() req: HttpBizRequest,
     @Headers() headers: Record<string, string>,
   ) {
     assertNotDemoMode()

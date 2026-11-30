@@ -11,12 +11,12 @@ import {
   Req,
   Res,
 } from '@nestjs/common'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 import type { OpId } from 'loro-crdt'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { withMeta } from '~/common/response/envelope.types'
@@ -190,7 +190,7 @@ export class DraftController {
   async exportCrdt(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Query({ schema: DraftCrdtQuerySchema }) query: DraftCrdtQueryDto,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: NodeResponse,
   ) {
     const bytes = await this.draftService.exportCrdt(
       params.id,
@@ -205,10 +205,10 @@ export class DraftController {
   @Post('/:id/crdt')
   @Auth()
   @HttpCode(204)
-  @WithFastifyRouteOptions({ bodyLimit: CRDT_UPDATE_BODY_LIMIT })
+  @WithHttpRouteOptions({ bodyLimit: CRDT_UPDATE_BODY_LIMIT })
   async importCrdt(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
-    @Req() request: FastifyRequest,
+    @Req() request: NodeRequest,
   ) {
     if (!Buffer.isBuffer(request.body)) {
       throw createAppException(AppErrorCode.DRAFT_CRDT_UPDATE_REJECTED, {

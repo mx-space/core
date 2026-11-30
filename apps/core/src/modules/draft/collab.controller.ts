@@ -10,12 +10,12 @@ import {
   Req,
   Res,
 } from '@nestjs/common'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
 import { CurrentReaderId } from '~/common/decorators/current-user.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
 import { ReaderAuth } from '~/common/decorators/reader-auth.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
@@ -133,7 +133,7 @@ export class CollabController {
     params: CollabDocumentParamsDto,
     @Query({ schema: CollabCrdtQuerySchema }) query: CollabCrdtQueryDto,
     @CurrentReaderId() readerId: string,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: NodeResponse,
   ) {
     const bytes = await this.collab.exportCrdt(
       params.documentId,
@@ -149,12 +149,12 @@ export class CollabController {
   @Post('/documents/:documentId/crdt')
   @ReaderAuth()
   @HttpCode(204)
-  @WithFastifyRouteOptions({ bodyLimit: CRDT_UPDATE_BODY_LIMIT })
+  @WithHttpRouteOptions({ bodyLimit: CRDT_UPDATE_BODY_LIMIT })
   async importCrdt(
     @Param({ schema: CollabDocumentParamsSchema })
     params: CollabDocumentParamsDto,
     @CurrentReaderId() readerId: string,
-    @Req() request: FastifyRequest,
+    @Req() request: NodeRequest,
   ) {
     if (!Buffer.isBuffer(request.body)) {
       throw createAppException(AppErrorCode.DRAFT_CRDT_UPDATE_REJECTED, {

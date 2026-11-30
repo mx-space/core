@@ -1,4 +1,4 @@
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DeviceController } from '~/modules/auth/device.controller'
@@ -8,13 +8,13 @@ const makeReply = () => {
     status: vi.fn(),
     type: vi.fn(),
     send: vi.fn(),
-    header: vi.fn(),
+    set: vi.fn(),
     redirect: vi.fn(),
   }
   reply.status.mockReturnValue(reply)
   reply.type.mockReturnValue(reply)
   reply.send.mockReturnValue(reply)
-  reply.header.mockReturnValue(reply)
+  reply.set.mockReturnValue(reply)
   reply.redirect.mockReturnValue(reply)
   return reply
 }
@@ -47,20 +47,20 @@ describe('DeviceController web handoff', () => {
     await controller.webHandoff(
       'single-use-token',
       'comments',
-      reply as unknown as FastifyReply,
+      reply as unknown as NodeResponse,
     )
 
     expect(verifyOneTimeToken).toHaveBeenCalledWith({
       body: { token: 'single-use-token' },
       returnHeaders: true,
     })
-    expect(reply.header).toHaveBeenCalledWith('set-cookie', [
+    expect(reply.set).toHaveBeenCalledWith('set-cookie', [
       'better-auth.session_token=session; HttpOnly',
     ])
-    expect(reply.header).toHaveBeenCalledWith('cache-control', 'no-store')
+    expect(reply.set).toHaveBeenCalledWith('cache-control', 'no-store')
     expect(reply.redirect).toHaveBeenCalledWith(
-      'https://mx.example.com/admin#/comments',
       302,
+      'https://mx.example.com/admin#/comments',
     )
   })
 
@@ -71,7 +71,7 @@ describe('DeviceController web handoff', () => {
     await controller.webHandoff(
       'single-use-token',
       'https://attacker.example',
-      reply as unknown as FastifyReply,
+      reply as unknown as NodeResponse,
     )
 
     expect(reply.status).toHaveBeenCalledWith(400)

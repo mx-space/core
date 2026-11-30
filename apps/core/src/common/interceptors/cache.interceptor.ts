@@ -5,13 +5,14 @@ import type {
 } from '@nestjs/common'
 import { Injectable, Logger, RequestMethod } from '@nestjs/common'
 import { HttpAdapterHost, Reflector } from '@nestjs/core'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 import { Observable, of, tap } from 'rxjs'
 
 import { HTTP_CACHE, REDIS } from '~/app.config'
 import { RequestContext } from '~/common/contexts/request.context'
 import { API_CACHE_PREFIX } from '~/constants/cache.constant'
 import * as META from '~/constants/meta.constant'
+import { RESPONSE_PASSTHROUGH_METADATA } from '~/constants/system.constant'
 import { isTest } from '~/global/env.global'
 import { CacheService } from '~/processors/redis/cache.service'
 import {
@@ -40,8 +41,19 @@ export class HttpCacheInterceptor implements NestInterceptor {
       return call$
     }
 
+    // Raw handlers own the socket, headers and response lifetime. Their return
+    // value can be a native response/stream rather than serializable API data.
+    if (
+      this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
+      return call$
+    }
+
     const request = this.getRequest(context)
-    const res = context.switchToHttp().getResponse<FastifyReply>()
+    const res = context.switchToHttp().getResponse<NodeResponse>()
 
     const cacheOptions = this.reflector.get(
       META.HTTP_CACHE_META_OPTIONS,
@@ -122,22 +134,22 @@ export class HttpCacheInterceptor implements NestInterceptor {
     )
   }
 
-  private setPrivateCacheHeader(res: FastifyReply) {
-    if (res.raw.statusCode !== 200) return
+  private setPrivateCacheHeader(res: NodeResponse) {
+    if (res.statusCode !== 200) return
     const cacheValue = 'private, max-age=0, no-cache, no-store, must-revalidate'
-    res.header('cdn-cache-control', cacheValue)
-    res.header('cache-control', cacheValue)
-    res.header('cloudflare-cdn-cache-control', cacheValue)
+    res.set('cdn-cache-control', cacheValue)
+    res.set('cache-control', cacheValue)
+    res.set('cloudflare-cdn-cache-control', cacheValue)
   }
 
-  private setCacheHeader(res: FastifyReply, ttl: number) {
-    if (res.raw.statusCode !== 200) return
-    res.header('x-mx-cache', 'hit')
+  private setCacheHeader(res: NodeResponse, ttl: number) {
+    if (res.statusCode !== 200) return
+    res.set('x-mx-cache', 'hit')
 
     if (HTTP_CACHE.enableCDNHeader) {
       const cdnValue = `max-age=${ttl}, stale-while-revalidate=60`
-      res.header('cdn-cache-control', cdnValue)
-      res.header('Cloudflare-CDN-Cache-Control', cdnValue)
+      res.set('cdn-cache-control', cdnValue)
+      res.set('Cloudflare-CDN-Cache-Control', cdnValue)
     }
 
     if (res.getHeader('cache-control')) {
@@ -153,7 +165,7 @@ export class HttpCacheInterceptor implements NestInterceptor {
     }
 
     if (parts.length > 0) {
-      res.header('cache-control', parts.join(', '))
+      res.set('cache-control', parts.join(', '))
     }
   }
 

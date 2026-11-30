@@ -8,7 +8,7 @@ import {
   Query,
   Res,
 } from '@nestjs/common'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
@@ -153,14 +153,14 @@ export class AiSummaryController {
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Query({ schema: GetSummaryStreamQuerySchema })
     query: GetSummaryStreamQueryDto,
-    @Res() reply: FastifyReply,
+    @Res() reply: NodeResponse,
     @HasAdminAccess() isOwner?: boolean,
     @CurrentReaderId() readerId?: string,
   ) {
     initSse(reply)
 
     let closed = false
-    reply.raw.on('close', () => {
+    reply.on('close', () => {
       closed = true
     })
 

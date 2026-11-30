@@ -18,7 +18,7 @@ import { HttpCache } from '~/common/decorators/cache.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { EventBusEvents } from '~/constants/event-bus.constant'
 import { type StringIdDto, StringIdSchema } from '~/shared/dto/id.dto'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 
 import { AuthInstanceInjectKey } from './auth.constant'
 import type { InjectAuthInstance } from './auth.interface'
@@ -92,8 +92,8 @@ export class AuthController {
   @HttpCache({
     disable: true,
   })
-  async getSession(@Req() req: FastifyBizRequest) {
-    const session = await this.authService.getSessionUser(req.raw)
+  async getSession(@Req() req: HttpBizRequest) {
+    const session = await this.authService.getSessionUser(req)
 
     if (!session) {
       return null

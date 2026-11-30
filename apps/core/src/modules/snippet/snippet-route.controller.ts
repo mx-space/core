@@ -1,6 +1,6 @@
 import { All, Request, Response } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import {
   ApiController,
@@ -25,7 +25,7 @@ export class SnippetRouteController {
     private readonly serverlessService: ServerlessService,
   ) {}
 
-  @All('*')
+  @All('{*path}')
   @Throttle({
     default: {
       limit: 100,
@@ -35,15 +35,15 @@ export class SnippetRouteController {
   @HTTPDecorators.RawResponse
   async handleCustomPath(
     @HasAdminAccess() hasAdminAccess: boolean,
-    @Request() req: FastifyRequest,
-    @Response() reply: FastifyReply,
+    @Request() req: NodeRequest,
+    @Response() reply: NodeResponse,
   ) {
-    const rawPath = req.url.split('?')[0]
+    const rawPath = (req.url || '/').split('?')[0]
     const sPrefixIndex = rawPath.indexOf('/s')
     const subPath = rawPath.slice(Math.max(0, sPrefixIndex + 2))
     const path = subPath.replaceAll(/^\/+|\/+$/g, '')
 
-    const method = req.method.toUpperCase()
+    const method = (req.method || '').toUpperCase()
 
     // 1. Exact match — data type snippet
     const dataSnippet = await this.snippetService.getSnippetByPath(path)
@@ -114,15 +114,15 @@ export class SnippetRouteController {
     const skillIndex = `${path}/SKILL.md`
     const skillSnippet = await this.snippetService.getSnippetByPath(skillIndex)
     if (skillSnippet) {
-      return reply.redirect(`${apiRoutePrefix}/s/${skillIndex}`, 302)
+      return reply.redirect(302, `${apiRoutePrefix}/s/${skillIndex}`)
     }
 
     throw createAppException(AppErrorCode.SNIPPET_NOT_FOUND)
   }
 
-  private applySkillResponseHeaders(reply: FastifyReply) {
-    reply.header('Content-Type', 'text/markdown; charset=utf-8')
-    reply.header(
+  private applySkillResponseHeaders(reply: NodeResponse) {
+    reply.set('Content-Type', 'text/markdown; charset=utf-8')
+    reply.set(
       'Cache-Control',
       'public, max-age=300, stale-while-revalidate=3600',
     )
@@ -131,8 +131,8 @@ export class SnippetRouteController {
   private async executeFunction(
     snippet: SnippetRow,
     hasAdminAccess: boolean,
-    req: FastifyRequest,
-    reply: FastifyReply,
+    req: NodeRequest,
+    reply: NodeResponse,
   ) {
     if (!snippet.enable) {
       throw createAppException(AppErrorCode.INVALID_PARAMETER, {
@@ -150,7 +150,7 @@ export class SnippetRouteController {
         { req, res: createMockedContextResponse(reply), hasAdminAccess },
       )
 
-    if (!reply.sent) {
+    if (!reply.headersSent) {
       return reply.send(result)
     }
   }

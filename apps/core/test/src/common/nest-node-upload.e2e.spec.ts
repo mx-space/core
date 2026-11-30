@@ -1,4 +1,5 @@
-import FastifyMultipart from '@fastify/multipart'
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
+import type { BufferedUpload } from '~/types/upload'
 import {
   BadRequestException,
   Controller,
@@ -10,11 +11,9 @@ import {
   UseInterceptors,
 } from '@nestjs/common'
 import {
-  FastifyAdapter,
   FileInterceptor,
-  type NestFastifyApplication,
-  type UploadedMultipartFile,
-} from '@nestjs/platform-fastify'
+  type NestNodeApplication,
+} from '@nestjs/platform-node'
 import { Test } from '@nestjs/testing'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -26,7 +25,7 @@ import { requiredFilePipe } from '~/common/pipes/required-file.pipe'
 class UploadProbeController {
   @Post()
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 4 } }))
-  upload(@UploadedFile() file?: UploadedMultipartFile) {
+  upload(@UploadedFile() file?: BufferedUpload) {
     if (!file) throw new BadRequestException('File required')
     return {
       name: file.originalname,
@@ -41,7 +40,7 @@ class UploadProbeController {
       createAppException(AppErrorCode.MIME_ZIP_REQUIRED, { got }),
     ),
   )
-  zip(@UploadedFile(requiredFilePipe) file: UploadedMultipartFile) {
+  zip(@UploadedFile(requiredFilePipe) file: BufferedUpload) {
     return { size: file.size }
   }
 
@@ -58,41 +57,40 @@ function multipart(field: string, value: string, contentType = 'text/plain') {
   return `--boundary\r\nContent-Disposition: form-data; name="${field}"; filename="test.txt"\r\nContent-Type: ${contentType}\r\n\r\n${value}\r\n--boundary--\r\n`
 }
 
-describe('Nest 12.1 Fastify upload and cookie integration', () => {
-  let app: NestFastifyApplication
+describe('Native upload and cookie integration', () => {
+  let app: NestNodeApplication
 
   beforeAll(async () => {
-    const adapter = new FastifyAdapter()
-    adapter.register(FastifyMultipart, {
-      limits: { files: 1, fileSize: 2 },
-    })
+    const adapter = createHttpAdapter()
     const moduleRef = await Test.createTestingModule({
       imports: [UploadProbeModule],
     }).compile()
-    app = moduleRef.createNestApplication<NestFastifyApplication>(adapter)
+    app = moduleRef.createNestApplication<NestNodeApplication>(adapter)
     await app.init()
-    await adapter.getInstance().ready()
   })
 
   afterAll(async () => {
     await app?.close()
   })
 
-  it('uses the route limit and provides a buffered file', async () => {
-    const response = await app.inject({
-      method: 'POST',
-      url: '/upload-probe',
-      headers: { 'content-type': 'multipart/form-data; boundary=boundary' },
-      payload: multipart('file', 'abc'),
-    })
+  it.each(['abc', 'abcd'])(
+    'accepts a buffered file through the inclusive route limit: %s',
+    async (contents) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/upload-probe',
+        headers: { 'content-type': 'multipart/form-data; boundary=boundary' },
+        payload: multipart('file', contents),
+      })
 
-    expect(response.statusCode).toBe(201)
-    expect(response.json()).toEqual({
-      name: 'test.txt',
-      size: 3,
-      contents: 'abc',
-    })
-  })
+      expect(response.statusCode).toBe(201)
+      expect(response.json()).toEqual({
+        name: 'test.txt',
+        size: contents.length,
+        contents,
+      })
+    },
+  )
 
   it('rejects an unexpected field and a file above the route limit', async () => {
     const headers = { 'content-type': 'multipart/form-data; boundary=boundary' }
@@ -130,7 +128,7 @@ describe('Nest 12.1 Fastify upload and cookie integration', () => {
     expect(missing.body).toContain(AppErrorCode.FILE_REQUIRED)
   })
 
-  it('reads a cookie without registering @fastify/cookie', async () => {
+  it('reads a cookie without extra middleware', async () => {
     const response = await app.inject({
       method: 'GET',
       url: '/upload-probe/cookie',

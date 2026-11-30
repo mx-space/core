@@ -1,10 +1,10 @@
 import { HttpException } from '@nestjs/common'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 
 import type { FunctionContextResponse } from './function.types'
 
 export const createMockedContextResponse = (
-  reply: FastifyReply,
+  reply: NodeResponse,
 ): FunctionContextResponse => {
   const response: FunctionContextResponse = {
     throws(code, message) {
@@ -18,9 +18,9 @@ export const createMockedContextResponse = (
       return reply.send(data)
     },
     status(code: number, message?: string) {
-      reply.raw.statusCode = code
+      reply.statusCode = code
       if (message) {
-        reply.raw.statusMessage = message
+        reply.statusMessage = message
       }
       return response
     },

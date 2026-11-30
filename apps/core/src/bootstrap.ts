@@ -3,13 +3,13 @@ import { performance } from 'node:perf_hooks'
 
 import { Logger } from '@innei/pretty-logger-nestjs'
 import { NestFactory } from '@nestjs/core'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import pc from 'picocolors'
 import wcmatch from 'wildcard-match'
 
 import { CROSS_DOMAIN, DEBUG_MODE, PORT, TELEMETRY } from './app.config'
 import { AppModule } from './app.module'
-import { fastifyApp } from './common/adapters/fastify.adapter'
+import { createHttpAdapter } from './common/adapters/node.adapter'
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor'
 import { requestCaseNormalizationPipeInstance } from './common/pipes/case-normalization.pipe'
 import { standardSchemaValidationPipeInstance } from './common/zod'
@@ -34,9 +34,9 @@ export async function bootstrap() {
   const isInit = await checkInit()
   const checkedAt = performance.now()
 
-  const app = await NestFactory.create<NestFastifyApplication>(
+  const app = await NestFactory.create<NestNodeApplication>(
     AppModule.register(isInit),
-    fastifyApp,
+    createHttpAdapter(),
   )
   const createdAt = performance.now()
 
@@ -94,63 +94,57 @@ export async function bootstrap() {
   await app.init()
   const initializedAt = performance.now()
 
-  await app.listen(
-    {
-      host: '0.0.0.0',
-      port: +PORT,
-    },
-    async () => {
-      logger.info(
-        `Startup phases: database=${Math.round(checkedAt - startedAt)}ms ` +
-          `container=${Math.round(createdAt - checkedAt)}ms ` +
-          `setup/migrations=${Math.round(migratedAt - createdAt)}ms ` +
-          `app.init=${Math.round(initializedAt - migratedAt)}ms ` +
-          `listen=${Math.round(performance.now() - initializedAt)}ms`,
-      )
-      logger.info('ENV:', process.env.NODE_ENV)
-      const url = await app.getUrl()
-      const pid = process.pid
-      const env = cluster.isPrimary
-      const prefix = env ? 'P' : 'W'
-      if (!isMainProcess) {
-        return
-      }
+  await app.listen(+PORT, '0.0.0.0', async () => {
+    logger.info(
+      `Startup phases: database=${Math.round(checkedAt - startedAt)}ms ` +
+        `container=${Math.round(createdAt - checkedAt)}ms ` +
+        `setup/migrations=${Math.round(migratedAt - createdAt)}ms ` +
+        `app.init=${Math.round(initializedAt - migratedAt)}ms ` +
+        `listen=${Math.round(performance.now() - initializedAt)}ms`,
+    )
+    logger.info('ENV:', process.env.NODE_ENV)
+    const url = await app.getUrl()
+    const pid = process.pid
+    const env = cluster.isPrimary
+    const prefix = env ? 'P' : 'W'
+    if (!isMainProcess) {
+      return
+    }
 
-      logger.success(`[${prefix + pid}] Server listen on: ${url}`)
-      logger.success(
-        `[${prefix + pid}] Admin Local Dashboard: ${url}/proxy/qaqdmin`,
-      )
-      logger.info(
-        `[${prefix + pid}] If you want to debug local dev dashboard on production environment with https domain, you can go to: https://<your-prod-domain>/proxy/qaqdmin/dev-proxy`,
-      )
-      logger.info(
-        `[${prefix + pid}] If you want to debug local dev dashboard on dev environment with same site domain, you can go to: http://localhost:2333/proxy/qaqdmin/dev-proxy`,
-      )
-      logger.info(`Server is up. ${pc.yellow(`+${performance.now() | 0}ms`)}`)
+    logger.success(`[${prefix + pid}] Server listen on: ${url}`)
+    logger.success(
+      `[${prefix + pid}] Admin Local Dashboard: ${url}/proxy/qaqdmin`,
+    )
+    logger.info(
+      `[${prefix + pid}] If you want to debug local dev dashboard on production environment with https domain, you can go to: https://<your-prod-domain>/proxy/qaqdmin/dev-proxy`,
+    )
+    logger.info(
+      `[${prefix + pid}] If you want to debug local dev dashboard on dev environment with same site domain, you can go to: http://localhost:2333/proxy/qaqdmin/dev-proxy`,
+    )
+    logger.info(`Server is up. ${pc.yellow(`+${performance.now() | 0}ms`)}`)
 
-      if (TELEMETRY.enable) {
-        logger.info(
-          '[Telemetry] Anonymous telemetry is enabled. To disable, use --disable_telemetry or set MX_DISABLE_TELEMETRY=true',
-        )
-        sendTelemetry('startup')
-        startHeartbeat()
-      } else {
-        logger.info('[Telemetry] Telemetry is disabled.')
-      }
+    if (TELEMETRY.enable) {
+      logger.info(
+        '[Telemetry] Anonymous telemetry is enabled. To disable, use --disable_telemetry or set MX_DISABLE_TELEMETRY=true',
+      )
+      sendTelemetry('startup')
+      startHeartbeat()
+    } else {
+      logger.info('[Telemetry] Telemetry is disabled.')
+    }
 
-      // process.once: second Ctrl+C falls through to Node default for force-kill.
-      const shutdown = async (signal: NodeJS.Signals) => {
-        logger.info(`Received ${signal}, shutting down...`)
-        if (TELEMETRY.enable) stopHeartbeat()
-        try {
-          await app.close()
-        } catch (e) {
-          logger.error('Error during shutdown:', e)
-        }
-        process.exit(0)
+    // process.once: second Ctrl+C falls through to Node default for force-kill.
+    const shutdown = async (signal: NodeJS.Signals) => {
+      logger.info(`Received ${signal}, shutting down...`)
+      if (TELEMETRY.enable) stopHeartbeat()
+      try {
+        await app.close()
+      } catch (e) {
+        logger.error('Error during shutdown:', e)
       }
-      process.once('SIGINT', shutdown)
-      process.once('SIGTERM', shutdown)
-    },
-  )
+      process.exit(0)
+    }
+    process.once('SIGINT', shutdown)
+    process.once('SIGTERM', shutdown)
+  })
 }

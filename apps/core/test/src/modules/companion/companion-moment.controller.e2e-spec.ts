@@ -63,6 +63,27 @@ describe('Companion Moment endpoint', () => {
     ],
   })
 
+  it.each([
+    'text/plain',
+    'application/octet-stream',
+    'multipart/form-data',
+    undefined,
+  ])(
+    'rejects unsupported media before device authentication: %s',
+    async (type) => {
+      const response = await proxy.app.inject({
+        method: 'POST',
+        url: '/companion/recently',
+        payload: Buffer.from('bad'),
+        headers: type ? { 'content-type': type } : {},
+      })
+      expect(response.statusCode).toBe(415)
+      expect(response.json().error.code).toBe(
+        'COMPANION_MEDIA_TYPE_UNSUPPORTED',
+      )
+    },
+  )
+
   beforeEach(() => {
     vi.clearAllMocks()
     deviceRepository.findDeviceById.mockResolvedValue({

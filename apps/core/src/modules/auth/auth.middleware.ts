@@ -124,6 +124,11 @@ export class AuthMiddleware implements NestMiddleware, OnModuleInit {
 }
 
 export function shouldBypassBetterAuth(originalUrl: string) {
-  const pathname = originalUrl.split('?')[0]?.replace(/\/+$/, '') || ''
+  let pathname: string
+  try {
+    pathname = decodeURI(originalUrl.split('?')[0] || '').replace(/\/+$/, '')
+  } catch {
+    return false
+  }
   return /\/auth\/(?:token|session|providers|review-demo)$/.test(pathname)
 }

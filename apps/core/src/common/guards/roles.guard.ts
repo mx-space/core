@@ -30,32 +30,23 @@ export class RolesGuard extends AuthGuard implements CanActivate {
       // Reader sessions can still authorize routes after owner authentication fails.
     }
 
-    const session = await this.authService.getSessionUser(request.raw)
+    const session = await this.authService.getSessionUser(request)
     const readerId = session?.user?.id || request.user?.id
     const authProvider = session?.provider
     const hasReaderIdentity = !!readerId
 
     if (readerId) {
       request.readerId = readerId
-      Object.assign(request.raw, { readerId })
     }
 
     if (authProvider) {
       request.authProvider = authProvider
-      Object.assign(request.raw, { authProvider })
     }
 
     request.hasAdminAccess = hasAdminAccess
     request.hasReaderIdentity = hasReaderIdentity
     request.isGuest = !hasReaderIdentity
     request.isAuthenticated = hasAdminAccess
-
-    Object.assign(request.raw, {
-      hasAdminAccess,
-      hasReaderIdentity,
-      isGuest: !hasReaderIdentity,
-      isAuthenticated: hasAdminAccess,
-    })
 
     return true
   }

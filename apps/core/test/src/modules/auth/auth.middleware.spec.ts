@@ -147,6 +147,10 @@ describe('AuthMiddleware', () => {
   })
 
   describe('shouldBypassBetterAuth()', () => {
+    it('recognizes native decoded static routes without decoding separators', () => {
+      expect(shouldBypassBetterAuth('/api/v3/%61uth/%73ession/?x=1')).toBe(true)
+      expect(shouldBypassBetterAuth('/auth%2Fsession')).toBe(false)
+    })
     it('matches only local auth controller endpoints', () => {
       expect(shouldBypassBetterAuth('/auth/token')).toBe(true)
       expect(shouldBypassBetterAuth('/auth/session?x=1')).toBe(true)

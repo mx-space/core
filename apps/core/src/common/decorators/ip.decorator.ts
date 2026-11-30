@@ -1,6 +1,6 @@
 import type { ExecutionContext } from '@nestjs/common'
 import { createParamDecorator } from '@nestjs/common'
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 
 import { getIp } from '~/utils/ip.util'
 
@@ -10,7 +10,7 @@ export type IpRecord = {
 }
 export const IpLocation = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext) => {
-    const request = ctx.switchToHttp().getRequest<FastifyRequest>()
+    const request = ctx.switchToHttp().getRequest<NodeRequest>()
     const ip = getIp(request)
     const agent = request.headers['user-agent']
     return {

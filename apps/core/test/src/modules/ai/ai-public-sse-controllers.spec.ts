@@ -15,19 +15,17 @@ import { AiTranslationController } from '~/modules/ai/ai-translation/ai-translat
 function createMockReply() {
   const writes: string[] = []
   const reply: any = {
-    raw: {
-      setHeader: vi.fn(),
-      flushHeaders: vi.fn(),
-      writableEnded: false,
-      write: (chunk: string) => {
-        writes.push(chunk)
-        return true
-      },
-      end: () => {
-        reply.raw.writableEnded = true
-      },
-      on: vi.fn(),
+    setHeader: vi.fn(),
+    flushHeaders: vi.fn(),
+    writableEnded: false,
+    write: (chunk: string) => {
+      writes.push(chunk)
+      return true
     },
+    end: () => {
+      reply.writableEnded = true
+    },
+    on: vi.fn(),
   }
   return {
     reply,

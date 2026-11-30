@@ -1,42 +1,39 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 import type { Observable } from 'rxjs'
 
 import { applyRawCorsHeaders } from './sse.util'
 
-export function applyNdjsonHeaders(
-  reply: FastifyReply,
-  request?: FastifyRequest,
-) {
+export function applyNdjsonHeaders(reply: NodeResponse, request?: NodeRequest) {
   applyRawCorsHeaders(reply, request)
-  reply.raw.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
-  reply.raw.setHeader('Cache-Control', 'no-cache, no-transform')
-  reply.raw.setHeader('X-Accel-Buffering', 'no')
-  reply.raw.flushHeaders()
+  reply.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+  reply.setHeader('Cache-Control', 'no-cache, no-transform')
+  reply.setHeader('X-Accel-Buffering', 'no')
+  reply.flushHeaders()
 }
 
-export function writeNdjsonLine(reply: FastifyReply, line: unknown) {
-  reply.raw.write(`${JSON.stringify(line)}\n`)
+export function writeNdjsonLine(reply: NodeResponse, line: unknown) {
+  reply.write(`${JSON.stringify(line)}\n`)
 }
 
 export function subscribeNdjson(
-  reply: FastifyReply,
+  reply: NodeResponse,
   stream$: Observable<unknown>,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const subscription = stream$.subscribe({
       next: (line) => writeNdjsonLine(reply, line),
       error: (error) => {
-        if (!reply.raw.writableEnded) reply.raw.end()
+        if (!reply.writableEnded) reply.end()
         reject(error)
       },
       complete: () => {
-        if (!reply.raw.writableEnded) reply.raw.end()
+        if (!reply.writableEnded) reply.end()
         resolve()
       },
     })
-    reply.raw.once('close', () => {
+    reply.once('close', () => {
       subscription.unsubscribe()
-      if (!reply.raw.writableEnded) reply.raw.end()
+      if (!reply.writableEnded) reply.end()
       resolve()
     })
   })

@@ -74,8 +74,7 @@ export class CompanionPresenceExceptionFilter implements ExceptionFilter {
         code = 'COMPANION_RATE_LIMITED'
         message = 'Companion request rate exceeded.'
         const retryAfterHeader =
-          reply.getHeader?.('Retry-After') ??
-          reply.raw?.getHeader?.('Retry-After')
+          reply.getHeader?.('Retry-After') ?? reply?.getHeader?.('Retry-After')
         const retryAfterSeconds = Number(retryAfterHeader)
         retryAfterMs = Number.isFinite(retryAfterSeconds)
           ? Math.max(0, Math.ceil(retryAfterSeconds * 1_000))
@@ -95,7 +94,7 @@ export class CompanionPresenceExceptionFilter implements ExceptionFilter {
     }
 
     if (status === HttpStatus.TOO_MANY_REQUESTS && retryAfterMs !== null) {
-      reply.header(
+      reply.set(
         'Retry-After',
         String(Math.max(1, Math.ceil(retryAfterMs / 1_000))),
       )

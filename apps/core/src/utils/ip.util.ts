@@ -4,17 +4,17 @@
  */
 import type { IncomingMessage } from 'node:http'
 
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 
 const headerValue = (v: unknown): string | undefined =>
   (Array.isArray(v) ? v[0] : v) as string | undefined
 
-export const getIp = (request: FastifyRequest | IncomingMessage) => {
+export const getIp = (request: NodeRequest | IncomingMessage) => {
   const req = request as any
 
   const headers = request.headers
 
-  // Trust model: Fastify is configured with `trustProxy` (see fastify.adapter),
+  // The Node adapter is configured with trustProxy (see node.adapter),
   // so `request.ip` already resolves to the proxy-attested client IP by walking
   // only the trusted tail of `X-Forwarded-For`. Prefer it. We do NOT read the
   // leftmost XFF segment (the part fully under client control). Raw `True-Client-IP`
@@ -34,8 +34,7 @@ export const getIp = (request: FastifyRequest | IncomingMessage) => {
     forwardedFor?.split(',').at(-1)?.trim() ||
     headerValue(headers['x-real-ip']) ||
     req?.ips?.[0] ||
-    req?.raw?.connection?.remoteAddress ||
-    req?.raw?.socket?.remoteAddress ||
+    req?.socket?.remoteAddress ||
     ''
 
   return ip
