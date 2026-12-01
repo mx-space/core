@@ -196,3 +196,4 @@ minimumReleaseAgeExclude:
   - '@better-auth/prisma-adapter@1.7.16'
   - '@better-auth/telemetry@1.7.16'
   - better-call@1.4.5
+  - '@lobehub/oxlint-config@4.0.0'
