@@ -104,7 +104,7 @@ overrides:
   'postcss@<8.5.18': 8.5.34
   'protobufjs@>=7.5.0 <7.6.5': 7.6.6
   sharp: 0.35.6
-  'tar@<=7.5.17': 7.5.23
+  'tar@<=7.5.17': 7.5.24
 publicHoistPattern:
   - '*fastify*'
   - '*webpack*'

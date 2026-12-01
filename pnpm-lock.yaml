@@ -237,7 +237,7 @@ overrides:
   postcss@<8.5.18: 8.5.34
   protobufjs@>=7.5.0 <7.6.5: 7.6.6
   sharp: 0.35.6
-  tar@<=7.5.17: 7.5.23
+  tar@<=7.5.17: 7.5.24
 
 packageExtensionsChecksum: sha256-gDwxkGbKamzkwKMTPk01xwitLPwTc5VxPRKkVZiNVH0=
 
@@ -10168,8 +10168,8 @@ packages:
   tar-stream@3.2.2:
     resolution: {integrity: sha512-+8NeqHRjQWH9nYlwo2gamAMImZCVzI4UoEgDpWorBt9OEfppiZn+uSkskzQKPWIZyji/C8fpWO7u69G0DX0tbg==}
 
-  tar@7.5.23:
-    resolution: {integrity: sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   teex@1.0.1:
@@ -19570,7 +19570,7 @@ snapshots:
       https-proxy-agent: 7.0.6(supports-color@10.2.2)
       lockfile: 1.0.4
       semver: 7.8.6
-      tar: 7.5.23
+      tar: 7.5.24
       tmp: 0.2.7
     transitivePeerDependencies:
       - supports-color
@@ -20255,7 +20255,7 @@ snapshots:
       - bare-buffer
       - react-native-b4a
 
-  tar@7.5.23:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
