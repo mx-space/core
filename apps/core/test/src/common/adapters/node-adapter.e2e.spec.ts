@@ -207,6 +207,21 @@ describe('native HTTP transport contracts', () => {
     })
   })
 
+  it.each([[{ host: 'example.test' }], [{ origin: 'https://reader.example' }]])(
+    'varies on Origin exactly once for %j',
+    async (headers) => {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/transport/origin',
+        headers,
+      })
+      const vary = String(response.headers.vary ?? '')
+        .split(',')
+        .map((token) => token.trim().toLowerCase())
+      expect(vary.filter((token) => token === 'origin')).toHaveLength(1)
+    },
+  )
+
   it('runs CORS before the missing Origin fallback and trusts only the configured proxy tail', async () => {
     const response = await app.inject({
       method: 'GET',

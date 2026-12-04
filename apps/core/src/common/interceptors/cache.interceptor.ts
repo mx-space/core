@@ -41,17 +41,6 @@ export class HttpCacheInterceptor implements NestInterceptor {
       return call$
     }
 
-    // Raw handlers own the socket, headers and response lifetime. Their return
-    // value can be a native response/stream rather than serializable API data.
-    if (
-      this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
-        context.getHandler(),
-        context.getClass(),
-      ])
-    ) {
-      return call$
-    }
-
     const request = this.getRequest(context)
     const res = context.switchToHttp().getResponse<NodeResponse>()
 
@@ -67,6 +56,17 @@ export class HttpCacheInterceptor implements NestInterceptor {
 
     if (hasIdentity && !cacheOptions?.force) {
       this.setPrivateCacheHeader(res)
+      return call$
+    }
+
+    // Raw handlers own the socket, headers and response lifetime. Their return
+    // value can be a native response/stream rather than serializable API data.
+    if (
+      this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
+        context.getHandler(),
+        context.getClass(),
+      ])
+    ) {
       return call$
     }
 

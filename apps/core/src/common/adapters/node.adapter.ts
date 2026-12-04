@@ -32,11 +32,24 @@ export function resolveTrustProxy() {
   return raw.split(',').map((s) => s.trim())
 }
 
+// Fastify CORS always varied on Origin; the native cors middleware skips Vary
+// when Origin is absent or rejected, letting shared caches cross-serve CORS.
+function varyOnOrigin(response: NodeResponse) {
+  const current = response.getHeader('vary')
+  const value = Array.isArray(current) ? current.join(', ') : current
+  const tokens = String(value ?? '')
+    .split(',')
+    .map((token) => token.trim().toLowerCase())
+  if (tokens.includes('origin') || tokens.includes('*')) return
+  response.setHeader('Vary', value ? `${value}, Origin` : 'Origin')
+}
+
 function requestBoundary(
   request: NodeRequest,
   response: NodeResponse,
   next: () => void,
 ) {
+  varyOnOrigin(response)
   request.headers.origin ||= request.headers.host
   const url = request.url || ''
   const logWarn = (message: string) =>
@@ -61,7 +74,7 @@ function requestBoundary(
     response.send('Check request header to find an egg.')
     return
   }
-  if (/favicon\.ico$/.test(url) || /manifest\.json$/.test(url)) {
+  if (url.endsWith('favicon.ico') || url.endsWith('manifest.json')) {
     response.status(204).send()
     return
   }
