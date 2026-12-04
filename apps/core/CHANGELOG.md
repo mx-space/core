@@ -1,3 +1,9 @@
+## [18.3.0](https://github.com/mx-space/core/compare/v18.2.7...v18.3.0) (2026-12-04)
+
+### Features
+
+* **core:** replace bundled agent-browser with Cloudflare Browser Run ([ba8a0e6](https://github.com/mx-space/core/commit/ba8a0e64fd443cfa2b67e8a41ef09fe8c06b9cde))
+
 ## [18.2.7](https://github.com/mx-space/core/compare/v18.2.6...v18.2.7) (2026-11-30)
 
 ## [18.2.6](https://github.com/mx-space/core/compare/v18.2.5...v18.2.6) (2026-11-26)
