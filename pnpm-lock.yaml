@@ -249,8 +249,8 @@ importers:
         specifier: 4.7.1
         version: 4.7.1(content-tag@4.3.0)(prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)
       '@lobehub/oxlint-config':
-        specifier: 4.0.0
-        version: 4.0.0(oxlint@1.96.0)
+        specifier: 4.0.1
+        version: 4.0.1(oxlint@1.96.0)
       '@mx-space/cli':
         specifier: workspace:*
         version: link:packages/cli
@@ -3856,8 +3856,8 @@ packages:
   '@lit/reactive-element@2.1.2':
     resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
 
-  '@lobehub/oxlint-config@4.0.0':
-    resolution: {integrity: sha512-Y3RmaXnG12zVQDdqD6+vwquOCZ5yJg2t47vNHUDJgEIknaAYFVR/fRhKFEFZDK+d7xWV6aSmDPBCamywEvRUkA==}
+  '@lobehub/oxlint-config@4.0.1':
+    resolution: {integrity: sha512-pxQ7T4XzPxWTjCk1Ae6uC4OmJnqJgTi7uatgIwA5YkPGF0kXrhG2xPlhqwHf9kjNNbM1oUq1fhnYX+n1QFXTUQ==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       oxlint: '>=1.95.0 <2'
@@ -13782,7 +13782,7 @@ snapshots:
     dependencies:
       '@lit-labs/ssr-dom-shim': 1.6.0
 
-  '@lobehub/oxlint-config@4.0.0(oxlint@1.96.0)':
+  '@lobehub/oxlint-config@4.0.1(oxlint@1.96.0)':
     dependencies:
       oxlint: 1.96.0
 
