@@ -33,7 +33,7 @@ RUN npm i sharp -g
 RUN npm i sharp
 # WsAdapter, sandbox workers and loro-crdt (reads its wasm next to itself) load outside the Vite bundle.
 # The production image only copies the Vite bundle, so install it next to sharp.
-RUN npm i ws@8.21.3 undici@8.11.2 loro-crdt@1.16.4
+RUN npm i ws@8.23.1 undici@8.14.0 loro-crdt@1.19.1
 
 COPY --chmod=755 docker-entrypoint.sh .
 
