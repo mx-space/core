@@ -137,7 +137,7 @@
     "@types/js-yaml": "4.0.9",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "babel-plugin-react-compiler": "1.0.0",
     "code-inspector-plugin": "2.0.9",
     "happy-dom": "^21.0.4",
