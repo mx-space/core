@@ -25,7 +25,6 @@ import {
 import { CaptureStorageService } from '~/modules/enrichment/providers/open-graph/capture-storage.service'
 import { OpenGraphProvider } from '~/modules/enrichment/providers/open-graph/open-graph.provider'
 import { ProviderRegistry } from '~/modules/enrichment/providers/provider.registry'
-import { AgentBrowserSessionPool as BrowserSessionPool } from '~/processors/agent-browser/agent-browser-pool.service'
 import { SnowflakeService } from '~/shared/id/snowflake.service'
 import type { S3Uploader } from '~/utils/s3.util'
 
@@ -133,6 +132,7 @@ interface BuildOptions {
    * shape but in browser mode — exercises the "no bytes attached" branch).
    */
   withoutScreenshotBytes?: boolean
+  timeoutMs?: number
   /**
    * Override the HTML body the mocked `fetchPage` returns. Default has no
    * `og:image` so the fallback predicate will request a screenshot. Pass HTML
@@ -145,7 +145,6 @@ describe('OpenGraph capture integration', () => {
   let context: PgTestDatabase
   let snowflake: SnowflakeService
   const RESOLVE_URL = 'https://integration.example.test/post/1'
-  const activePools: BrowserSessionPool[] = []
 
   beforeAll(async () => {
     context = await createPgTestDatabase('mx_og_capture')
@@ -162,7 +161,6 @@ describe('OpenGraph capture integration', () => {
 
   afterEach(async () => {
     vi.restoreAllMocks()
-    await Promise.all(activePools.splice(0).map((p) => p.shutdown()))
   })
 
   async function buildHarness(opts: BuildOptions = {}) {
@@ -182,7 +180,14 @@ describe('OpenGraph capture integration', () => {
       get: vi.fn(async (key: string) => {
         if (key === 'thirdPartyServiceIntegration') {
           return {
-            openGraph: { enabled: true, fetchMode: 'browser', screenshot },
+            openGraph: {
+              enabled: true,
+              fetchMode: 'browser',
+              screenshot,
+              ...(opts.timeoutMs === undefined
+                ? {}
+                : { timeoutMs: opts.timeoutMs }),
+            },
           }
         }
         if (key === 'imageStorageOptions') {
@@ -227,11 +232,7 @@ describe('OpenGraph capture integration', () => {
       extractFromDoc: vi.fn(() => []),
     } as any
 
-    const browserFetchPool = new BrowserSessionPool({
-      maxSize: 1,
-      idleMs: 60_000,
-    })
-    const browserFetch = new BrowserFetchService(browserFetchPool)
+    const browserFetch = new BrowserFetchService({} as any)
     const png = await makePngBytes()
     // Stub network step but keep the real WeakMap / attach contract intact.
     // Honors the predicate form of `captureScreenshot` so tests can verify the
@@ -296,8 +297,6 @@ describe('OpenGraph capture integration', () => {
       pipeline,
       storage,
     )
-
-    activePools.push(browserFetchPool)
 
     return {
       service,
@@ -373,6 +372,22 @@ describe('OpenGraph capture integration', () => {
     expect(processSpy).not.toHaveBeenCalled()
     expect(fakeS3.putCalls).toHaveLength(0)
   })
+
+  it.each([
+    [undefined, 25_000],
+    [8_000, 25_000],
+    [40_000, 40_000],
+  ])(
+    'browser mode with configured timeout %s fetches with %i ms',
+    async (timeoutMs, want) => {
+      const { service, fetchPageSpy } = await buildHarness({ timeoutMs })
+      await service.resolve(RESOLVE_URL)
+      expect(fetchPageSpy).toHaveBeenCalledWith(
+        RESOLVE_URL,
+        expect.objectContaining({ timeoutMs: want }),
+      )
+    },
+  )
 
   it('pipeline returns null (oversize): response has no captureImage field', async () => {
     const { service, fakeS3 } = await buildHarness({

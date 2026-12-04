@@ -5,7 +5,6 @@ import { Injectable, Logger } from '@nestjs/common'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { BusinessEvents, EventScope } from '~/constants/business-event.constant'
 import { isDev } from '~/global/env.global'
-import { AgentBrowserService } from '~/processors/agent-browser/agent-browser.service'
 import { EmailService } from '~/processors/helper/helper.email.service'
 import { EventManagerService } from '~/processors/helper/helper.event.service'
 import { scheduleManager } from '~/utils/schedule.util'
@@ -15,6 +14,7 @@ import { OwnerService } from '../owner/owner.service'
 import { LinkRepository } from './link.repository'
 import { type LinkRow, LinkState, LinkType } from './link.types'
 import { LinkAvatarService } from './link-avatar.service'
+import { LinkHealthService } from './link-health.service'
 import { LinkApplyEmailType } from './link-mail.enum'
 
 const LinkStateMap: Record<LinkState, string> = {
@@ -35,7 +35,7 @@ export class LinkService {
     private readonly configsService: ConfigsService,
     private readonly ownerService: OwnerService,
     private readonly eventManager: EventManagerService,
-    private readonly agentBrowser: AgentBrowserService,
+    private readonly linkHealthService: LinkHealthService,
     private readonly linkAvatarService: LinkAvatarService,
   ) {}
 
@@ -224,32 +224,9 @@ export class LinkService {
 
   async checkLinkHealth() {
     const links = await this.linkRepository.findByState(LinkState.Pass)
-    // Probe through the shared agent-browser pool so JS-rendered landing
-    // pages, anti-bot challenges, and client-side redirects no longer look
-    // dead to us. The pool acts as a concurrency semaphore — `Promise.all`
-    // below queues at the pool, it does not fork one chromium per link.
-    const results = await Promise.all(
-      links.map(async ({ id, url }) => {
-        this.logger.debug(
-          `Checking friend link ${id} health via agent-browser -> ${url}`,
-        )
-        const probe = await this.agentBrowser.checkUrl(url, {
-          timeoutMs: 15_000,
-        })
-        if (probe.ok) {
-          return { id, status: probe.status ?? 200, finalUrl: probe.finalUrl }
-        }
-        return {
-          id,
-          status: probe.status ?? 'ERROR',
-          message: probe.error,
-          finalUrl: probe.finalUrl,
-        }
-      }),
+    return this.linkHealthService.checkAll(
+      links.map(({ id, url }) => ({ id, url })),
     )
-    const map: Record<string, unknown> = {}
-    for (const result of results) map[result.id] = result
-    return map
   }
 
   async canApplyLink() {

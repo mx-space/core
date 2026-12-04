@@ -1,12 +1,9 @@
 import { fetch, type Response } from 'undici'
 
-import { parseAndValidateUrl } from '~/processors/agent-browser/url-guard'
+import { parseAndValidateUrl } from '~/utils/url-guard'
 import { publicHttpDispatcher } from '~/utils/ssrf.util'
 
-export {
-  isPrivateIp,
-  UnsafeUrlError,
-} from '~/processors/agent-browser/url-guard'
+export { isPrivateIp, UnsafeUrlError } from '~/utils/url-guard'
 
 const MAX_REDIRECTS = 5
 // Pose as a current Chrome on macOS. Self-identifying "bot" UAs (the previous

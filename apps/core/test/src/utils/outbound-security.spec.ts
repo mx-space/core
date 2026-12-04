@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { safeFetch } from '~/modules/enrichment/providers/open-graph/safe-fetch'
-import {
-  isPrivateIp,
-  parseAndValidateUrl,
-} from '~/processors/agent-browser/url-guard'
+import { isPrivateIp, parseAndValidateUrl } from '~/utils/url-guard'
 import { readResponseBuffer } from '~/utils/http-response.util'
 import { assertPublicHttpUrl, publicHttpDispatcher } from '~/utils/ssrf.util'
 

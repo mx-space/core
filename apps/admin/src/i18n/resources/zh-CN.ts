@@ -2576,14 +2576,28 @@ export const zhCN = {
     'API 密钥',
   'settings.schema.thirdPartyServiceIntegration.polygon.enabled.title': '启用',
   'settings.schema.thirdPartyServiceIntegration.polygon.title': 'Polygon.io',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.accountId.title':
+    '账户 ID',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.description':
+    '具有 Browser Run - Edit 权限的自定义 API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.title':
+    'API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.actionLabel':
+    '前往 Cloudflare',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.description':
+    '打开 Cloudflare 控制台并预选 Browser Run - Edit 权限，创建后将 token 粘贴到上方。',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.title':
+    '创建 API 令牌',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.title':
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     '为未由专用服务商处理的 URL 获取 Open Graph / oEmbed 元数据，作为链接卡片的回退',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
     '启用',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.description':
-    '默认使用 HTTP 请求。受 Cloudflare 保护或反爬的网站可改用浏览器模式，通过 Docker 内置 Chromium 渲染；浏览器模式更慢且资源开销更高。',
+    '默认使用 HTTP 请求。依赖 JS 渲染或有反爬的网站可改用浏览器模式，通过 Cloudflare Browser Run 渲染（需先在 Cloudflare Browser Run 中配置）；浏览器模式更慢，且由 Cloudflare 按浏览器时长计费。',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.browser':
-    '无头浏览器（agent-browser）',
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.fetch':
     'HTTP 请求',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.title':
@@ -2615,7 +2629,7 @@ export const zhCN = {
   'settings.schema.thirdPartyServiceIntegration.openGraph.screenshot.webpQuality.title':
     'WebP 质量',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.description':
-    '获取模式默认 8000 毫秒，浏览器模式默认 25000 毫秒。范围 1000-60000',
+    '获取模式默认 8000 毫秒，浏览器模式至少 25000 毫秒。范围 1000-60000',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.title':
     '获取超时（毫秒）',
   'settings.schema.thirdPartyServiceIntegration.openGraph.title':

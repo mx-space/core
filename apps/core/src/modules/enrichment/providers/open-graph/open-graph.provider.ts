@@ -16,7 +16,7 @@ import { parseOpenGraph } from './og-parser'
 import { safeFetch, type SafeFetchResult } from './safe-fetch'
 
 const DEFAULT_FETCH_TIMEOUT_MS = 8_000
-const DEFAULT_BROWSER_TIMEOUT_MS = 25_000
+const MIN_BROWSER_TIMEOUT_MS = 25_000
 const DEFAULT_MAX_BODY_BYTES = 524_288
 const ID_HEX_LENGTH = 32
 
@@ -83,14 +83,14 @@ export class OpenGraphProvider implements EnrichmentProvider {
     const og = config.openGraph ?? {}
     const fetchMode = og.fetchMode ?? 'fetch'
     const maxBodyBytes = og.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES
-    const defaultTimeout =
+    const timeoutMs =
       fetchMode === 'browser'
-        ? DEFAULT_BROWSER_TIMEOUT_MS
-        : DEFAULT_FETCH_TIMEOUT_MS
-    const timeoutMs = og.timeoutMs ?? defaultTimeout
+        ? Math.max(og.timeoutMs ?? 0, MIN_BROWSER_TIMEOUT_MS)
+        : (og.timeoutMs ?? DEFAULT_FETCH_TIMEOUT_MS)
 
-    // Browser mode runs `fetchPage` (HTML + optional screenshot bytes in one
-    // session). HTTP mode stays on `safeFetch` — no Chromium spin-up, and
+    // Browser mode runs `fetchPage` through Cloudflare Browser Run (HTML, plus
+    // screenshot bytes when needed). HTTP mode stays on `safeFetch` — no
+    // Browser Run usage, and
     // screenshots are out of scope on that path (see spec Non-Goals). Note
     // these are NOT fallbacks for each other: a `browser`-mode fetch failure
     // throws, it does not silently downgrade to HTTP.
@@ -126,7 +126,7 @@ export class OpenGraphProvider implements EnrichmentProvider {
       parsedCache ?? (await parseOpenGraph(safe.body, safe.finalUrl, url))
 
     // oEmbed alternates are always plain JSON — keep them on the HTTP path
-    // even in browser mode (cheap, no Chromium spin-up).
+    // even in browser mode (cheap, no Browser Run usage).
     if (oembedUrl) {
       try {
         await enrichWithOEmbed(result, oembedUrl, {

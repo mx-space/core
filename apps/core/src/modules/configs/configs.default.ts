@@ -156,6 +156,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
         webpQuality: 75,
       },
     },
+    browserRun: { accountId: '', apiToken: '' },
     twelveData: { enabled: false, apiKey: '' },
     polygon: { enabled: false, apiKey: '' },
   },

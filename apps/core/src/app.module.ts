@@ -73,7 +73,7 @@ import { TaskModule } from './modules/task/task.module'
 import { TopicModule } from './modules/topic/topic.module'
 import { UpdateModule } from './modules/update/update.module'
 import { WebhookModule } from './modules/webhook/webhook.module'
-import { AgentBrowserModule } from './processors/agent-browser/agent-browser.module'
+import { BrowserRunModule } from './processors/browser-run/browser-run.module'
 import { DatabaseModule } from './processors/database/database.module'
 import { GatewayModule } from './processors/gateway/gateway.module'
 import { HelperModule } from './processors/helper/helper.module'
@@ -147,7 +147,7 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
     RenderEjsModule,
     // end biz
 
-    AgentBrowserModule,
+    BrowserRunModule,
     GatewayModule,
     HelperModule,
 

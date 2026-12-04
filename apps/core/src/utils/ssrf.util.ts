@@ -8,12 +8,9 @@ import {
   isPrivateIp,
   parseAndValidateUrl,
   UnsafeUrlError,
-} from '~/processors/agent-browser/url-guard'
+} from '~/utils/url-guard'
 
-export {
-  isPrivateIp,
-  UnsafeUrlError,
-} from '~/processors/agent-browser/url-guard'
+export { isPrivateIp, UnsafeUrlError } from '~/utils/url-guard'
 
 export interface AssertPublicHttpUrlOptions {
   /**
@@ -32,8 +29,7 @@ export interface AssertPublicHttpUrlOptions {
  * and rejects any target that points at loopback / link-local (incl.
  * 169.254.169.254 cloud metadata) / RFC1918 / CGNAT / IPv6 ULA + link-local /
  * IPv4-mapped addresses. Delegates the range checks to `url-guard.ts` so there
- * is a single source of truth shared with the agent-browser and Open Graph
- * fetchers.
+ * is a single source of truth shared with the Open Graph fetchers.
  *
  * Requests must use publicHttpDispatcher so DNS is validated at connection time.
  */

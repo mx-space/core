@@ -13,7 +13,11 @@ import type { TranslationKey } from '~/i18n/types'
 import { adminQueryKeys } from '~/query/keys'
 import { Button } from '~/ui/primitives/button'
 
-import { settingsQueryKey, systemGroupTranslationKeys } from '../constants'
+import {
+  BROWSER_RUN_TOKEN_TEMPLATE_URL,
+  settingsQueryKey,
+  systemGroupTranslationKeys,
+} from '../constants'
 import type { MembershipConfigValue } from '../utils/membership'
 import {
   cloneJson,
@@ -129,6 +133,8 @@ export function SystemSettings(props: {
   const handleFieldAction = useCallback(
     (actionId: string) => {
       if (actionId === 'test-ai-review') void presentTestAiReview()
+      else if (actionId === 'create-browser-run-token')
+        window.open(BROWSER_RUN_TOKEN_TEMPLATE_URL, '_blank', 'noopener')
       else
         toast.warning(
           t('settings.common.section.unknownAction', { action: actionId }),

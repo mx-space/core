@@ -645,11 +645,11 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
     'Fetch mode',
     [
       { label: 'HTTP fetch', value: 'fetch' },
-      { label: 'Headless browser (agent-browser)', value: 'browser' },
+      { label: 'Cloudflare Browser Run', value: 'browser' },
     ],
     {
       description:
-        'Defaults to HTTP fetch. For Cloudflare-protected or anti-bot sites, switch to browser mode to render via the chromium bundled in Docker. Browser mode is slower and more expensive.',
+        'Defaults to HTTP fetch. For JS-rendered or anti-bot sites, switch to browser mode to render via Cloudflare Browser Run (configure it under Cloudflare Browser Run first). Browser mode is slower and billed by Cloudflare per browser hour.',
     },
   ),
   timeoutMs: field.number(
@@ -661,7 +661,7 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
     'Fetch timeout (milliseconds)',
     {
       description:
-        'Defaults to 8000 in fetch mode and 25000 in browser mode. Range 1000-60000',
+        'Defaults to 8000 in fetch mode. Browser mode uses at least 25000. Range 1000-60000',
     },
   ),
   maxBodyBytes: field.number(
@@ -734,6 +734,18 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
   }).optional(),
 })
 
+const BrowserRunIntegrationSchema = section('Cloudflare Browser Run', {
+  accountId: field.plain(z.string().optional(), 'Account ID'),
+  apiToken: field.password(z.string().optional(), 'API Token', {
+    description: 'Custom API token with the Browser Run - Edit permission',
+  }),
+  createApiToken: field.action('Create API token', 'create-browser-run-token', {
+    description:
+      'Opens the Cloudflare dashboard with the Browser Run - Edit permission preselected. Paste the created token above.',
+    actionLabel: 'Open Cloudflare',
+  }),
+})
+
 export const ThirdPartyServiceIntegrationSchema = section(
   'Third-party integrations',
   {
@@ -746,6 +758,7 @@ export const ThirdPartyServiceIntegrationSchema = section(
     neteaseMusic: NeteaseMusicIntegrationSchema.optional(),
     qqMusic: QQMusicIntegrationSchema.optional(),
     openGraph: OpenGraphIntegrationSchema.optional(),
+    browserRun: BrowserRunIntegrationSchema.optional(),
     twelveData: TwelveDataIntegrationSchema.optional(),
     polygon: PolygonIntegrationSchema.optional(),
   },

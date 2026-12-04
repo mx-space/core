@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "LaTcRMMAFq",
+      "anchor": {
+        "blockId": "JNOiu_nh",
+        "quote": "",
+        "ask": "access-mode",
+        "choice": "rest",
+        "answer": null
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:26:03.039Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "pu7kiggLS3",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "rest",
+          "at": "2026-12-04T14:26:03.039Z"
+        }
+      ]
+    },
+    {
+      "id": "zz_P7weBnVQsqRZDp9XEb",
+      "anchor": {
+        "blockId": "Aq4_kpno",
+        "quote": "但文档未给最终 URL。"
+      },
+      "status": "resolved",
+      "statusAt": "2026-12-04T14:29:05.767Z",
+      "statusBy": "agent",
+      "statusName": "Claude Code",
+      "messages": [
+        {
+          "id": "W68tMMqled",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "我们的业务场景需要这个吗",
+          "at": "2026-12-04T14:26:37.759Z"
+        },
+        {
+          "id": "sOLaBzrIn5",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "基本不需要。友链 finalUrl 后台未读取；OG 只在相对路径 og:image/favicon 时以之为基准，且 og:url/canonical 优先；远端浏览器亦无需对最终 URL 做 SSRF 复查。故第 1 题的推荐已改为 REST，理由已在原文更新。",
+          "at": "2026-12-04T14:27:06.727Z"
+        }
+      ]
+    },
+    {
+      "id": "5Qsi3IsTEE",
+      "anchor": {
+        "blockId": "*",
+        "quote": "",
+        "submit": true,
+        "asks": [
+          "access-mode",
+          "credentials",
+          "link-health",
+          "og-unconfigured",
+          "rate-limit",
+          "failure-signal"
+        ]
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:27:36.815Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "2nGvkRN_yh",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "Submitted the answers",
+          "at": "2026-12-04T14:27:36.815Z"
+        }
+      ]
+    },
+    {
+      "id": "ZCGmjJbmhg",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "access-mode",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:17.924Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "tP2SFn33Xs",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已定为 REST /snapshot，写入「已定」与 BrowserRunService 设计。",
+          "at": "2026-12-04T14:29:17.924Z"
+        }
+      ]
+    },
+    {
+      "id": "AyhHziVupQ",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "credentials",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:18.295Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "RtXy8D4Cex",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已定为后台配置 thirdPartyServiceIntegration.browserRun（accountId + 加密 apiToken）。",
+          "at": "2026-12-04T14:29:18.295Z"
+        }
+      ]
+    },
+    {
+      "id": "Xh4GO7gDXb",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "link-health",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:18.661Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "gjMyexclsg",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已定 HTTP 优先，失败或疑似 challenge 再交 CF；未配置则只用 HTTP。",
+          "at": "2026-12-04T14:29:18.661Z"
+        }
+      ]
+    },
+    {
+      "id": "aSgwT53H6O",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "og-unconfigured",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:19.040Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "5LNm40TsIO",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已定运行时抛明确错误，并改选项文案。",
+          "at": "2026-12-04T14:29:19.040Z"
+        }
+      ]
+    },
+    {
+      "id": "AzIW-1GdOZ",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "rate-limit",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:19.435Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "72PdiBdQTo",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已定本地并发上限 2，429 退避后重试一次。",
+          "at": "2026-12-04T14:29:19.435Z"
+        }
+      ]
+    },
+    {
+      "id": "moTK8lKChc",
+      "anchor": {
+        "blockId": "N-kK1iTD",
+        "quote": "",
+        "ask": "failure-signal",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-04T14:29:20.012Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "Zzz_HxSUDR",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "未作答：以设计稿的目标与反目标为失败判据，已记入「已定」。",
+          "at": "2026-12-04T14:29:20.012Z"
+        }
+      ]
+    }
+  ]
+}

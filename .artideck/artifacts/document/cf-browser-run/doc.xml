@@ -1,0 +1,156 @@
+<doc>
+  <h1 id="ix7NcNMN">以 Cloudflare Browser Run 取代内置 agent-browser 与 Docker Chromium</h1>
+  <p id="DxTKYKxV">本文是由第 1 轮问答收敛而成的设计稿。读毕请于文末选 approve 或 revise 并 Submit；也可在任意段落留评论。</p>
+  <h2 id="39T6nrE3">意图与缘由</h2>
+  <p id="NZnIrr3E">core 今有两处用无头浏览器：OG enrichment 的 <code>fetchMode = &quot;browser&quot;</code>，以及友链健康检查（<code>LinkService.checkLinkHealth</code>，恒走浏览器）。为此镜像内装了 Alpine chromium、字体与 <code>agent-browser</code> CLI，进程内维护 session pool、egress proxy、watchdog IPC，容器入口再套一层 <code>docker-browser-watchdog.mjs</code> 回收卡死与僵尸进程。</p>
+  <p id="swYMCfq1">本次删去以上全部，改为在需要渲染时调用 Cloudflare Browser Run 的 REST Quick Actions。<i>吾之猜测</i>：动机在于镜像体积、常驻内存，以及 chromium 失控带来的运维负担。</p>
+  <h2 id="wBnvh54O">目标</h2>
+  <ul id="FrTxW3gL">
+    <li>镜像内不再有任何浏览器、CLI 或浏览器守护进程。</li>
+    <li>OG 的 browser 模式改走 Browser Run，对外行为不变：渲染后 HTML、目标站 4xx/5xx 判失败、遇 challenge 页重试一次、og:image 缺失时补截图。</li>
+    <li>友链健康检查改为先发 HTTP 请求，仅在失败或疑似 challenge 时交 Browser Run。</li>
+    <li>凭据由后台配置，不依赖环境变量。</li>
+  </ul>
+  <h2 id="QzfRP4CP">非目标</h2>
+  <ul id="nwaz-Kyg">
+    <li>不做 CDP 接入，不引入 puppeteer-core 或 playwright-core。</li>
+    <li>不保留本地浏览器作为后备，也不保留切回本地浏览器的开关。</li>
+    <li>不改数据库 schema，不改对外 API 形状。<code>fetchMode</code> 的取值仍为 <code>&apos;fetch&apos; | &apos;browser&apos;</code>。</li>
+  </ul>
+  <h2 id="7ugdwsdY">反目标</h2>
+  <ul id="FutS4t5G">
+    <li>OG 设为 browser 而 Browser Run 未配置时，不得静默降为 HTTP。</li>
+    <li>不得在日志或错误信息中带出 apiToken。</li>
+  </ul>
+  <h2 id="YKO8t3zp">约束</h2>
+  <ul id="j1HsPqS3">
+    <li>端点为 <code>POST https://api.cloudflare.com/client/v4/accounts/{accountId}/browser-run/snapshot</code>，鉴权用 <code>Authorization: Bearer {apiToken}</code>，token 权限为 Browser Run - Edit（部分文档写作 Browser Rendering - Edit）。</li>
+    <li><code>/snapshot</code> 的 <code>formats</code> 至少要两项，默认为 <code>[&quot;content&quot;,&quot;screenshot&quot;]</code>，任一项失败则整个请求失败。成功响应为 <code>{ success: true, result: { content, screenshot(base64) }, meta: { status, title } }</code>。</li>
+    <li><code>gotoOptions.timeout</code> 最大 60s，<code>waitUntil</code> 可取 <code>domcontentloaded | load | networkidle0 | networkidle2</code>。截图要带 <code>quality</code>，须同时设 <code>type: &quot;jpeg&quot;</code>。</li>
+    <li>限流时返回 429，带 <code>Retry-After</code> 头，body 为 <code>errors[0].code = 2001</code>。Free 计划：每 10 秒 1 次请求，每日共 10 分钟浏览器时长；Paid 计划：每秒 30 次，每月 10 小时，超出 $0.09/小时。</li>
+    <li>Dokploy 两副本滚动部署：本次不涉及 DB；配置新增字段属加法，旧 pod 读到亦无碍。</li>
+  </ul>
+  <h2 id="9lCgHLWz">已定</h2>
+  <ul id="BkDF0PzQ">
+    <li>删 agent-browser CLI、chromium 与字体、全部 <code>AGENT_BROWSER_*</code> 环境变量（君定）</li>
+    <li>删 watchdog、session pool、egress proxy 及其文档与测试；entrypoint 直接 <code>exec node main.mjs &quot;$@&quot;</code>（君定）</li>
+    <li>浏览器能力由 CF Browser Run 提供（君定）</li>
+    <li>接入方式用 REST <code>/snapshot</code>，不用 CDP（君定；最终 URL 于本业务无用：友链的 finalUrl 后台不读，OG 的 canonical 先取 og:url / canonical）</li>
+    <li>凭据放后台配置 <code>thirdPartyServiceIntegration.browserRun</code>（君从推荐）</li>
+    <li>友链检查先 HTTP，失败或疑似 challenge 再交 CF；未配置 CF 则只用 HTTP（君从推荐）</li>
+    <li>OG 设为 browser 而 CF 未配置时，运行时抛明确错误；后台选项文案改为 Cloudflare Browser Run（君从推荐）</li>
+    <li>本地同时最多 2 个请求；遇 429 按 Retry-After 退避，只重试一次（君从推荐）</li>
+    <li><code>url-guard</code> 移至 <code>apps/core/src/utils/url-guard.ts</code>，只做入口 URL 校验（吾议）</li>
+    <li>旧环境变量直接忽略，不做兼容告警（吾议）</li>
+    <li>失败标准未另定，即以上文的目标与反目标为准（君未答，吾议）</li>
+  </ul>
+  <h2 id="N0R5Nr5k">设计</h2>
+  <mermaid id="9pKubSCD">flowchart LR
+  OG[OpenGraphProvider] --&gt;|fetchMode=browser| BF[BrowserFetchService]
+  OG --&gt;|fetchMode=fetch| SF[safeFetch]
+  LS[LinkService.checkLinkHealth] --&gt; HP[HTTP 探测]
+  HP --&gt;|失败或疑似 challenge 且已配置| BR
+  BF --&gt; BR[BrowserRunService]
+  BR --&gt;|POST /browser-run/snapshot| CF[(Cloudflare Browser Run)]
+  CFG[thirdPartyServiceIntegration.browserRun] --&gt; BR</mermaid>
+  <h3 id="hdh1m4n2">BrowserRunService（新，<code>processors/browser-run/</code>，Global module）</h3>
+  <ul id="8iCHER3B">
+    <li><code>isConfigured(): Promise&lt;boolean&gt;</code>：accountId 与 apiToken 皆非空时为真。</li>
+    <li><code>snapshot(url, { timeoutMs, signal?, screenshot?: boolean })</code> 返回 <code>{ html, status, title, screenshot?: Buffer }</code>。</li>
+    <li>请求体包含 <code>url</code>、<code>userAgent</code>（沿用 <code>OG_USER_AGENT</code>）、<code>setExtraHTTPHeaders: { &apos;Accept-Language&apos;: OG_ACCEPT_LANGUAGE }</code>、<code>gotoOptions: { waitUntil: &apos;networkidle2&apos;, timeout }</code>、<code>viewport: { width: 1280, height: 720 }</code>。需要截图时 <code>formats: [&quot;content&quot;,&quot;screenshot&quot;]</code> 并带 <code>screenshotOptions: { type: &apos;jpeg&apos;, quality: 90 }</code>；不需要时 <code>formats: [&quot;content&quot;,&quot;links&quot;]</code>，以满足至少两项的要求（吾议）。</li>
+    <li>传给 CF 的 timeout 取 <code>min(timeoutMs, 60000)</code>；本地 AbortController 以 timeoutMs 为界。</li>
+    <li>并发：进程内信号量，上限 2；排队等待同样受 signal 与超时约束。</li>
+    <li>遇 429：读 Retry-After；若剩余时间足够，等待后重试一次，否则直接失败。</li>
+    <li>错误分三类：<code>BrowserRunNotConfiguredError</code>；CF 返回 <code>success: false</code> 或非 2xx 时，错误信息只带 HTTP 状态与 <code>errors[0].code/message</code>；超时与中止。</li>
+    <li>用全局 <code>fetch</code>（undici）发请求，不经 SSRF 守卫（目标是 CF 官方 API）。</li>
+  </ul>
+  <h3 id="dfqmqeUd">BrowserFetchService（重写，公开方法不变）</h3>
+  <ul id="vhEnlOQX">
+    <li><code>fetchHtml</code>、<code>fetchPage</code>、<code>attachScreenshotBytes</code>、<code>takeScreenshotBytes</code> 签名不变，<code>OpenGraphProvider</code> 与 <code>EnrichmentService</code> 不动。</li>
+    <li>流程：<code>parseAndValidateUrl</code> 与 <code>assertHostnameSafe</code>，再调 snapshot。<code>status &gt;= 400</code> 时抛出 <code>browser navigation returned HTTP {status} for {url}</code>。<code>detectChallenge</code> 命中则重新请求一次，仍命中则抛 <code>ChallengeBlockedError</code>。最后按 maxBodyBytes 截断，<code>finalUrl</code> 取原 URL。</li>
+    <li>截图决策：<code>captureScreenshot</code> 为函数时，先以 <code>[&quot;content&quot;,&quot;links&quot;]</code> 取 HTML，判定需要截图后再请求一次带截图的 snapshot（吾议：截图只在 og:image 缺失时才要，多数页面省去截图的浏览器时长）。截图失败只记 debug，不影响 HTML 结果，与今日相同。</li>
+    <li>CF 未配置时，抛出的错误信息须提示两种出路：配置 Browser Run，或改回 <code>fetchMode = &quot;fetch&quot;</code>。</li>
+    <li>时间预算：默认配置会把 <code>openGraph.timeoutMs</code> 存为 8000，在 browser 模式下不够用。browser 模式实际取 <code>max(og.timeoutMs ?? 0, 25000)</code>，配置项说明改为「browser 模式下最少 25 秒」。HTML 请求与截图请求各有一份完整预算，排队等待与 Retry-After 退避计入所在那次请求的预算（吾议）。</li>
+  </ul>
+  <h3 id="U8iuscjq">友链健康检查</h3>
+  <p id="pwa3xtbM"><ref verify="cf-browser-run" to="rZTfwZg9wewyKtLqXgGrE" /> 实现时 challenge 判定改用较窄的列表，CF 复探另限并发 2，详见文末「实现结论」。</p>
+  <ul id="CauTLctk">
+    <li>删除对 <code>AgentBrowserService</code> 的依赖。每条友链先经 <code>url-guard</code> 校验，再发 HTTP GET，超时 10s，跟随重定向，只读 head 部分。</li>
+    <li>2xx/3xx 且 head 不含 <code>OG_CHALLENGE_SIGNATURES</code>，即判健康。</li>
+    <li>否则，若 Browser Run 已配置，以 snapshot 再探，按 <code>meta.status</code> 判定；未配置则以 HTTP 结果为准。</li>
+    <li>Browser Run 自身出错（429 重试后仍失败、配额耗尽、401、超时、<code>success: false</code>）时，保留 HTTP 的失败结果，并在 message 后附 <code>Browser Run unavailable: {code}</code>，以便与站点本身故障区分（吾议）。</li>
+    <li>无论 HTTP 还是 snapshot，返回的若是 challenge 页（命中 <code>OG_CHALLENGE_SIGNATURES</code>），都视为站点存活：status 取实际状态码，不带 message，后台显示为绿（吾议：challenge 说明服务在线，CF 远端浏览器多半过不了 challenge，若判红则 CF 背后的友站会成片误报）。</li>
+    <li>返回形状仍为 <code>{ id, status, message?, finalUrl? }</code>，finalUrl 取 HTTP 重定向后的地址，若有。后台不受影响。</li>
+    <li><code>Promise.all</code> 之并发：HTTP 部分限 8（吾议），CF 部分由 BrowserRunService 的信号量控制。</li>
+  </ul>
+  <h3 id="vL-9r-uV">配置</h3>
+  <ul id="N6PyxLwZ">
+    <li>新增 <code>thirdPartyServiceIntegration.browserRun = section(&apos;Cloudflare Browser Run&apos;, { accountId: field.plain, apiToken: field.password })</code>，默认值为 <code>{ accountId: &apos;&apos;, apiToken: &apos;&apos; }</code>。apiToken 经 <code>field.password</code> 加密存储，API 响应中剔除。</li>
+    <li><code>openGraph.fetchMode</code> 中 browser 选项的 label 改为 <code>Cloudflare Browser Run</code>，description 改为说明需先配置 Browser Run，并提示计费。</li>
+    <li>后台 i18n（<code>apps/admin/src/i18n/resources/*.ts</code>）中提及 agent-browser 或 chromium 的文案一并更新。</li>
+  </ul>
+  <h3 id="RIAlfRN0">删除与迁移</h3>
+  <ul id="WQvl-BzA">
+    <li><code>apps/core/src/processors/agent-browser/</code> 整个目录删除（url-guard 先移出）；<code>app.module.ts</code> 中去掉 <code>AgentBrowserModule</code>，改注册 <code>BrowserRunModule</code>。</li>
+    <li>更新 url-guard 的引用：<code>ssrf.util.ts</code>、<code>safe-fetch.ts</code>、<code>browser-fetch.service.ts</code>，以及 <code>webhook.service.ts</code> 与 <code>sandbox-worker.runtime.js</code> 中引用旧路径的注释。</li>
+    <li><code>og-browser-constants.ts</code> 删去 <code>OG_LAUNCH_ARGS</code> 与 <code>OG_NETWORKIDLE_MS</code>。</li>
+    <li><code>dockerfile</code> 删除 chromium 与字体的 apk 段、<code>AGENT_BROWSER_VERSION</code> 与全局安装、<code>COPY docker-browser-watchdog.mjs</code>、三条 <code>AGENT_BROWSER_*</code> ENV。</li>
+    <li><code>docker-entrypoint.sh</code>：末行改为 <code>exec node main.mjs &quot;$@&quot;</code>；<code>ulimit -S -c</code> 一行原为 chromium 所设，一并删去（吾议）。</li>
+    <li>删除 <code>docker-browser-watchdog.mjs</code> 与 <code>docs/browser-watchdog.md</code>，并清理指向它们的链接。</li>
+    <li>删除以下测试：<code>agent-browser.service.spec</code>、<code>agent-browser-watchdog.spec</code>、<code>docker-browser-watchdog.spec</code>、<code>browser-session-pool.spec</code>、<code>browser-egress.spec</code>、<code>browser-fetch.live.spec</code>。<code>outbound-security.spec</code> 改 import 路径。</li>
+  </ul>
+  <h3 id="84FgtT2w">测试</h3>
+  <ul id="Pk7hZVit">
+    <li><code>browser-run.service.spec</code>：mock fetch，覆盖请求体与鉴权头、未配置、CF 错误体、429 加 Retry-After 重试一次、超时、并发上限 2。</li>
+    <li><code>browser-fetch.service.spec</code> 改为 mock BrowserRunService，覆盖状态码 ≥400、challenge 重试后仍失败、截图谓词两次请求、截断。</li>
+    <li>友链健康检查：HTTP 成功、HTTP 失败后走 CF、HTTP 失败且未配置 CF 三种情况。</li>
+    <li>手动验收：以真实 token 对 <a href="https://example.com"><code>https://example.com</code></a> 与一个返回 404 的地址各调一次 snapshot，核对 <code>meta.status</code>；构建镜像，确认镜像内已无 chromium，且容器可启动并通过 <code>/health</code>。</li>
+  </ul>
+  <h2 id="6dwjle0l">留给实现者</h2>
+  <ul id="7MDJ9nuQ">
+    <li>信号量与 Retry-After 的具体实现，以及错误类的放置位置。</li>
+    <li>友链检查的 HTTP 请求复用 <code>safeFetch</code> 还是另写一个轻量探测函数（须经 url-guard 并跟随重定向）。</li>
+    <li>snapshot 请求体字段名以 CF API reference 为准；若与本文不符，按实际 API 修正，语义不变。</li>
+  </ul>
+  <h2 id="h7fcI5ss">未验证与风险</h2>
+  <ul id="DNBS4td8">
+    <li>目标站返回 4xx/5xx 时，<code>/snapshot</code> 究竟是给出 <code>meta.status</code>，还是整个请求失败，文档未明言，须实测。若为后者，失败也当作「不健康 / 抛错」处理。</li>
+    <li>CF 的远端浏览器能否通过 Cloudflare 或其他 challenge 页，未实测。</li>
+    <li>Free 计划每日 10 分钟浏览器时长，OG 若频繁使用 browser 模式可能不够。</li>
+  </ul>
+  <h2 id="OVm1SYOz">用到的 artifact</h2>
+  <ul id="9iA0WBe7">
+    <li>本文：document <code>cf-browser-run</code>，<code>.artideck/artifacts/document/cf-browser-run/doc.xml</code>。第 1 轮 6 题的结论见上「已定」。</li>
+  </ul>
+  <h2 id="vMKt28HY">实现结论</h2>
+  <p id="stnIU4i1"><ref verify="cf-browser-run" to="rZTfwZg9wewyKtLqXgGrE" /></p>
+  <p id="wglNzaF6">与设计不同之处：</p>
+  <ul id="SeE_2UCH">
+    <li>友链检查判定 challenge 只认 <code>just a moment</code>、<code>verify you are human</code>、<code>attention required</code>、<code>pardon our interruption</code> 与响应头 <code>cf-mitigated: challenge</code>，不沿用 OG 的特征表：后者含 <code>403 forbidden</code>、<code>access denied</code>，会把已废弃站点判绿。若君希望普通 403 也算在线，此条即错。</li>
+    <li>友链检查自身限制同时最多 2 个 CF 复探，每个复探的 15 秒预算在取得名额后才开始计时；在 BrowserRunService 排队超时的请求单独标为 <code>queue timeout</code>。若友链很多而 CF 很快，这会让检查略慢。</li>
+    <li>友链检查遇网络错误时，message 附上 undici 的底层原因（如 <code>ECONNREFUSED</code>）。</li>
+    <li>实测发现 Cloudflare 会返回 <code>meta.finalUrl</code>，于是 OG 与友链都改用它作为最终 URL，不再固定取原 URL；若该字段缺失，则回退为原 URL。</li>
+    <li>Cloudflare 打不开目标页时返回 422（如 code 5006 DNS 失败），友链将其记为站点无法加载，而不记作 Browser Run 不可用。</li>
+    <li>后台「Cloudflare Browser Run」一节新增「前往 Cloudflare」按钮，打开预选 Browser Run Write 权限（权限组 ID <code>adddda876faa4a0590f1b23a038976e4</code>）的建 token 页面。</li>
+  </ul>
+  <p id="raTmxEuO">设计未明言、由吾定下的：</p>
+  <ul id="Vg7iOIKH">
+    <li>CF 账号计划：君确认为 Paid。</li>
+    <li>snapshot 不带状态码时，友链沿用 HTTP 的失败结果。</li>
+    <li>浏览器相关的 UA 与 Accept-Language 移入 <code>processors/browser-run/browser-run.constants.ts</code>，OG 常量文件只保留 challenge 相关项。</li>
+  </ul>
+  <p id="ufV6GjZF">途中遇到的坑：</p>
+  <ul id="Bx3m6e6j">
+    <li>undici 的 <code>Response[&apos;body&apos;]</code> 与 DOM <code>ReadableStream</code> 类型不兼容，typecheck 报错；改用 undici 自己的类型。</li>
+    <li>全量测试时 <code>assert-schema-current.spec</code> 在并行负载下一度超时 30 秒；单独跑通过，重跑整组亦通过，与本改动无关。</li>
+  </ul>
+  <details id="N-kK1iTD" summary="第 1 轮问答记录" open="false">
+    <p>1. 接入方式：<ask id="access-mode" recommend="rest"><option value="cdp">CDP：puppeteer-core 连远端浏览器</option><option value="rest">REST：/snapshot，无新依赖</option></ask></p>
+    <p>2. 凭据存放：<ask id="credentials" recommend="config"><option value="config">后台配置 browserRun { accountId, apiToken }</option><option value="env">环境变量</option></ask></p>
+    <p>3. 友链探测：<ask id="link-health" recommend="http-first"><option value="http-first">先 HTTP，失败或疑似 challenge 再交 CF</option><option value="cf-only">恒走 CF</option></ask></p>
+    <p>4. OG 未配置 CF：<ask id="og-unconfigured" recommend="runtime-error"><option value="runtime-error">运行时抛明确错误</option><option value="fallback-fetch">静默降为 HTTP</option></ask></p>
+    <p>5. 限流：<ask id="rate-limit" recommend="local-limit"><option value="local-limit">本地并发 2，429 退避重试一次</option><option value="none">不做本地限制</option></ask></p>
+    <p>6. 失败标准：<ask id="failure-signal" placeholder="例如：某类站点抓不到、费用上限、某行为必须保留" /></p>
+  </details>
+</doc>
+

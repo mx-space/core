@@ -2722,14 +2722,28 @@ export const enUS = {
   'settings.schema.thirdPartyServiceIntegration.polygon.enabled.title':
     'Enabled',
   'settings.schema.thirdPartyServiceIntegration.polygon.title': 'Polygon.io',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.accountId.title':
+    'Account ID',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.description':
+    'Custom API token with the Browser Run - Edit permission',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.apiToken.title':
+    'API token',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.actionLabel':
+    'Open Cloudflare',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.description':
+    'Opens the Cloudflare dashboard with the Browser Run - Edit permission preselected. Paste the created token above.',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.createApiToken.title':
+    'Create API token',
+  'settings.schema.thirdPartyServiceIntegration.browserRun.title':
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     'Fetches Open Graph / oEmbed metadata as a link card fallback for URLs not handled by a dedicated provider',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
     'Enabled',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.description':
-    'Defaults to HTTP fetch. For Cloudflare-protected or anti-bot sites, switch to browser mode to render via the chromium bundled in Docker. Browser mode is slower and more expensive.',
+    'Defaults to HTTP fetch. For JS-rendered or anti-bot sites, switch to browser mode to render via Cloudflare Browser Run (configure it under Cloudflare Browser Run first). Browser mode is slower and billed by Cloudflare per browser hour.',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.browser':
-    'Headless browser (agent-browser)',
+    'Cloudflare Browser Run',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.option.fetch':
     'HTTP fetch',
   'settings.schema.thirdPartyServiceIntegration.openGraph.fetchMode.title':
@@ -2761,7 +2775,7 @@ export const enUS = {
   'settings.schema.thirdPartyServiceIntegration.openGraph.screenshot.webpQuality.title':
     'WebP quality',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.description':
-    'Defaults to 8000 in fetch mode and 25000 in browser mode. Range 1000-60000',
+    'Defaults to 8000 in fetch mode. Browser mode uses at least 25000. Range 1000-60000',
   'settings.schema.thirdPartyServiceIntegration.openGraph.timeoutMs.title':
     'Fetch timeout (milliseconds)',
   'settings.schema.thirdPartyServiceIntegration.openGraph.title':

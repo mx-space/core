@@ -36,7 +36,7 @@ const net = require('node:net')
 
 // ===== SSRF egress guard (self-contained; the Worker runs as eval'd string
 // code and cannot import app modules) =====
-// Mirrors the range checks in apps/core/src/processors/agent-browser/url-guard.ts.
+// Mirrors the range checks in apps/core/src/utils/url-guard.ts.
 
 function ipv4ToParts(ip) {
   const parts = ip.split('.').map((p) => Number(p))
