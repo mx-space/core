@@ -1,4 +1,3 @@
-import type { OnModuleInit } from '@nestjs/common'
 import { Injectable, Logger } from '@nestjs/common'
 import type { Sharp } from 'sharp'
 import { rgbaToThumbHash } from 'thumbhash'
@@ -9,25 +8,17 @@ import { readResponseBuffer } from '~/utils/http-response.util'
 import { pickImagesFromMarkdown } from '~/utils/pic.util'
 import { AsyncQueue } from '~/utils/queue.util'
 import { assertPublicHttpUrl, publicHttpDispatcher } from '~/utils/ssrf.util'
-import { requireDepsWithInstall } from '~/utils/tool.util'
 
 import { HttpService } from './helper.http.service'
 
 @Injectable()
-export class ImageService implements OnModuleInit {
+export class ImageService {
   private logger: Logger
   constructor(
     private readonly httpService: HttpService,
     private readonly configsService: ConfigsService,
   ) {
     this.logger = new Logger(ImageService.name)
-  }
-
-  onModuleInit() {
-    requireDepsWithInstall('sharp').catch((error: any) => {
-      this.logger.error(`sharp install failed: ${error.message}`)
-      console.error(error)
-    })
   }
 
   async saveImageDimensionsFromMarkdownText(
@@ -140,7 +131,7 @@ export class ImageService implements OnModuleInit {
       new Response(response._data, { headers: response.headers }),
       8 * 1024 * 1024,
     )
-    const sharp = await requireDepsWithInstall('sharp')
+    const { default: sharp } = await import('sharp')
     const sharped = sharp(buffer, { limitInputPixels: 40_000_000 }) as Sharp
     const metadata = await sharped.metadata()
     const size = {

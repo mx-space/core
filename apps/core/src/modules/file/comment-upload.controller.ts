@@ -1,14 +1,12 @@
+import type { BufferedUpload } from '~/types/upload'
 import { Get, Post, Req, UploadedFile, UseInterceptors } from '@nestjs/common'
-import {
-  FileInterceptor,
-  type UploadedMultipartFile,
-} from '@nestjs/platform-fastify'
+import { FileInterceptor } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { ReaderAuth } from '~/common/decorators/reader-auth.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { requiredFilePipe } from '~/common/pipes/required-file.pipe'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 
 import { CommentUploadService } from './comment-upload.service'
 import { ReaderUploadQuotaInterceptor } from './reader-upload-quota.interceptor'
@@ -27,14 +25,14 @@ export class CommentUploadController {
   @UseInterceptors(
     ReaderUploadQuotaInterceptor,
     FileInterceptor('file', {
-      limits: (req: FastifyBizRequest) => ({
+      limits: (req: HttpBizRequest) => ({
         fileSize: req.commentUploadMaxFileSize!,
       }),
     }),
   )
   async upload(
-    @Req() req: FastifyBizRequest,
-    @UploadedFile(requiredFilePipe) file: UploadedMultipartFile,
+    @Req() req: HttpBizRequest,
+    @UploadedFile(requiredFilePipe) file: BufferedUpload,
   ) {
     const readerId = req.readerId || req.user?.id
     if (!readerId) {

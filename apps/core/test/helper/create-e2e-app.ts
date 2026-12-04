@@ -1,6 +1,6 @@
 import type { ModuleMetadata } from '@nestjs/common'
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 
 import { AppExceptionFilter } from '~/common/filters/app-exception.filter'
 import { HttpCacheInterceptor } from '~/common/interceptors/cache.interceptor'
@@ -12,7 +12,7 @@ import { setupE2EApp } from './setup-e2e'
 
 export const createE2EApp = (module: ModuleMetadata) => {
   const proxy: {
-    app: NestFastifyApplication
+    app: NestNodeApplication
   } = {} as any
 
   beforeAll(async () => {

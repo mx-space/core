@@ -1,11 +1,5 @@
 import { createHash } from 'node:crypto'
-import { createRequire } from 'node:module'
 import { join } from 'node:path'
-
-import { installPackage } from '@antfu/install-pkg'
-
-import { NODE_REQUIRE_PATH } from '~/constants/path.constant'
-import { logger } from '~/global/consola.global'
 
 export const md5 = (text: string) =>
   createHash('md5').update(text).digest('hex') as string
@@ -99,15 +93,4 @@ const XML_ESCAPE_MAP: Record<string, string> = {
 
 export function escapeXml(unsafe: string) {
   return unsafe.replaceAll(/["&'<>]/g, (c) => XML_ESCAPE_MAP[c] ?? c)
-}
-
-export const requireDepsWithInstall = async (deps: string) => {
-  const require = createRequire(NODE_REQUIRE_PATH)
-  try {
-    return require(require.resolve(deps))
-  } catch {
-    logger.info(`Installing ${deps}...`)
-    await installPackage(deps, { silent: false, cwd: NODE_REQUIRE_PATH })
-    return require(deps)
-  }
 }

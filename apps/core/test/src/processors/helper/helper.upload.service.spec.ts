@@ -1,34 +1,61 @@
-import type { FastifyRequest } from 'fastify'
-import { describe, expect, it, vi } from 'vitest'
+import { Readable } from 'node:stream'
+import type { NodeRequest } from '@nestjs/platform-node'
+import { describe, expect, it } from 'vitest'
 
 import { UploadService } from '~/processors/helper/helper.upload.service'
 
-function requestWithFileSpy() {
-  const file = vi.fn(async () => ({ fieldname: 'file' }))
-  return { file, req: { file } as unknown as FastifyRequest }
+function request(parts: string[]) {
+  const payload = parts.join('') + '--boundary--\r\n'
+  return Object.assign(Readable.from([Buffer.from(payload)]), {
+    headers: { 'content-type': 'multipart/form-data; boundary=boundary' },
+  }) as unknown as NodeRequest
+}
+function part(contents: string, field = 'file') {
+  return `--boundary\r\nContent-Disposition: form-data; name="${field}"; filename="视频.txt"\r\nContent-Type: text/plain\r\n\r\n${contents}\r\n`
+}
+async function read(stream: Readable) {
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk))
+  return Buffer.concat(chunks).toString()
 }
 
-describe('UploadService.getAndValidMultipartField', () => {
-  it('omits the limits option so the plugin-wide file size limit applies', async () => {
-    const { file, req } = requestWithFileSpy()
-    await new UploadService().getAndValidMultipartField(req)
-    expect(file).toHaveBeenCalledWith(undefined)
+describe('streaming multipart uploads', () => {
+  const service = new UploadService()
+  it('streams the original filename and bytes at the exact limit', async () => {
+    const file = await service.getAndValidMultipartField(
+      request([part('abc')]),
+      { maxFileSize: 3 },
+    )
+    expect(file.filename).toBe('视频.txt')
+    expect(await read(file.file)).toBe('abc')
   })
-
-  it('forwards an explicit maximum file size', async () => {
-    const { file, req } = requestWithFileSpy()
-    await new UploadService().getAndValidMultipartField(req, {
-      maxFileSize: 1024,
-    })
-    expect(file).toHaveBeenCalledWith({ limits: { fileSize: 1024 } })
+  it('rejects an oversized file rather than silently uploading truncated bytes', async () => {
+    const file = await service.getAndValidMultipartField(
+      request([part('abcd')]),
+      { maxFileSize: 3 },
+    )
+    await expect(read(file.file)).rejects.toMatchObject({ status: 413 })
   })
-
-  it('rejects a part sent under a field name other than "file"', async () => {
-    const req = {
-      file: async () => ({ fieldname: 'avatar' }),
-    } as unknown as FastifyRequest
+  it('retains the default 6 MiB limit', async () => {
+    const file = await service.getAndValidMultipartField(
+      request([part('x'.repeat(6 * 1024 * 1024 + 1))]),
+    )
+    await expect(read(file.file)).rejects.toMatchObject({ status: 413 })
+  })
+  it('rejects a different file field', async () => {
     await expect(
-      new UploadService().getAndValidMultipartField(req),
+      service.getAndValidMultipartField(request([part('abc', 'avatar')])),
     ).rejects.toThrow('The field name must be "file"')
+  })
+  it('rejects an extra file even after the first file has been consumed', async () => {
+    const file = await service.getAndValidMultipartField(
+      request([part('abc'), part('def')]),
+    )
+    await expect(read(file.file)).rejects.toMatchObject({ status: 400 })
+  })
+  it('rejects multipart requests containing no file', async () => {
+    await expect(
+      service.getAndValidMultipartField(request([])),
+    ).rejects.toThrow('Only file uploads are accepted!')
   })
 })

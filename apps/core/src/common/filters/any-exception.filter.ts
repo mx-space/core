@@ -1,6 +1,6 @@
 import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common'
 import { Catch, HttpException, HttpStatus, Logger } from '@nestjs/common'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import { AppException } from '~/common/errors/exception.types'
 import { EventScope } from '~/constants/business-event.constant'
@@ -58,8 +58,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   async catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp()
-    const response = ctx.getResponse<FastifyReply>()
-    const request = ctx.getRequest<FastifyRequest>()
+    const response = ctx.getResponse<NodeResponse>()
+    const request = ctx.getRequest<NodeRequest>()
 
     if (request.method === 'OPTIONS') return response.status(204).send()
 
@@ -80,7 +80,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       (exception as any)?.response?.message ||
       (exception as ErrorLike)?.message ||
       ''
-    const url = request.raw?.url || request.url || 'Unknown URL'
+    const url = request?.url || request.url || 'Unknown URL'
 
     if (status === HttpStatus.TOO_MANY_REQUESTS) {
       this.logger.warn(`IP: ${ip} suspected attack Path: ${decodeURI(url)}`)

@@ -25,6 +25,18 @@ describe('mxs snippet CRUD against real core', () => {
 
   const env = () => backend.backendEnv(tmpHome.path)
 
+  it('keeps string wildcard parameters through both public function entrypoints', async () => {
+    const name = `native-params-${Date.now()}`
+    const created = await runMxs(['--json', 'snippet', 'put', `root/${name}`, '--type', 'function', '--method', 'GET', '--enable', '--raw', 'export default async function handler(context) { return context.req.params }'], env())
+    expect(created.code, created.stderr || created.stdout).toBe(0)
+    const direct = await fetch(`${backend.siteUrl}/fn/root/${name}/a/b`)
+    expect(direct.status).toBe(200)
+    expect(await direct.json()).toEqual({ reference: 'root', name, '*': 'a/b' })
+    const alias = await fetch(`${backend.siteUrl}/s/root/${name}/a/b`)
+    expect(alias.status).toBe(200)
+    expect(await alias.json()).toEqual({ '*': `root/${name}/a/b` })
+  })
+
   it('puts, lists, gets, overwrites, and deletes a text snippet', async () => {
     const path = `root/e2e-snippet-${Date.now()}.txt`
 

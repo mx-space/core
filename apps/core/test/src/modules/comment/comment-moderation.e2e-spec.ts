@@ -2,7 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import { createCommentServiceFixture } from 'test/helper/comment-service-fixture'
 import {
   createPgTestDatabase,
@@ -29,7 +29,7 @@ import { SnowflakeService } from '~/shared/id/snowflake.service'
 // Real HTTP, schema/envelope, service, moderation lifecycle and PostgreSQL;
 // only external model, queue transport and notification transports are doubles.
 describe('comment moderation HTTP lifecycle', () => {
-  let app: NestFastifyApplication
+  let app: NestNodeApplication
   let db: PgTestDatabase
   let repository: CommentRepository
   let lifecycle: CommentLifecycleService

@@ -16,7 +16,7 @@ import {
   BypassCaseTransform,
 } from '~/common/decorators/bypass-case-transform.decorator'
 import { HttpCache } from '~/common/decorators/cache.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
 import { AppException } from '~/common/errors/exception.types'
 import { withMeta } from '~/common/response/envelope.types'
@@ -34,7 +34,7 @@ import {
   type CompanionPresenceRequestV2Dto,
   CompanionPresenceRequestV2Schema,
 } from './companion-presence.dto'
-import { companionPresenceFastifyErrorHandler } from './companion-presence.fastify'
+import { companionPresenceHttpErrorHandler } from './companion-presence.http'
 import { CompanionPresenceExceptionFilter } from './companion-presence.filter'
 import { CompanionPresenceStore } from './companion-presence.store'
 import {
@@ -73,9 +73,10 @@ export class CompanionPresenceController {
 
   @Put('/presence')
   @SkipThrottle()
-  @WithFastifyRouteOptions({
+  @WithHttpRouteOptions({
+    mediaTypes: ['application/json'],
     bodyLimit: COMPANION_PRESENCE_PAYLOAD_BYTES,
-    errorHandler: companionPresenceFastifyErrorHandler,
+    errorHandler: companionPresenceHttpErrorHandler,
   })
   @UseGuards(CompanionPresenceTransportGuard)
   @CompanionDeviceAuth('companion:presence:write')
@@ -96,9 +97,10 @@ export class CompanionPresenceController {
   @Post('/presence/clear')
   @HttpCode(200)
   @SkipThrottle()
-  @WithFastifyRouteOptions({
+  @WithHttpRouteOptions({
+    mediaTypes: ['application/json'],
     bodyLimit: COMPANION_PRESENCE_PAYLOAD_BYTES,
-    errorHandler: companionPresenceFastifyErrorHandler,
+    errorHandler: companionPresenceHttpErrorHandler,
   })
   @UseGuards(CompanionPresenceTransportGuard)
   @CompanionDeviceAuth('companion:presence:write')

@@ -13,7 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common'
 import { isUndefined, keyBy } from 'es-toolkit/compat'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 import { z } from 'zod'
 
 import { RequestContext } from '~/common/contexts/request.context'
@@ -182,9 +182,9 @@ export class CommentController {
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Body({ schema: z.object({ receipt: z.string().regex(/^[\da-f]{64}$/) }) })
     body: { receipt: string },
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: NodeResponse,
   ) {
-    reply.header('Cache-Control', 'no-store')
+    reply.set('Cache-Control', 'no-store')
     return CommentViews.moderation.parse(
       await this.commentService.getModerationStatus(params.id, body.receipt),
     )
@@ -194,14 +194,14 @@ export class CommentController {
   @Auth()
   async getRecentlyComments(
     @Query({ schema: CommentAdminPagerSchema }) query: CommentAdminPagerDto,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: NodeResponse,
   ) {
     const { size = 10, page = 1 } = query
     // Spec §6.2: legacy `?state=` is honored for one release with a
     // `Deprecation: true` response header so api-client can warn at the
     // boundary. `?tab=` takes precedence when both are present.
     if (!query.tab && query.state !== undefined) {
-      reply.header('Deprecation', 'true')
+      reply.set('Deprecation', 'true')
     }
     const comments = await this.commentService.getComments({
       size,

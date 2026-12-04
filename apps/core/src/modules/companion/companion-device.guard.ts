@@ -65,7 +65,7 @@ export class CompanionDeviceGuard implements CanActivate {
       scopes: [...device.scopes],
     }
     Object.assign(request, { companionDevice: principal })
-    Object.assign(request.raw, { companionDevice: principal })
+    Object.assign(request, { companionDevice: principal })
 
     await this.repository.markLastSeen(
       device.id,

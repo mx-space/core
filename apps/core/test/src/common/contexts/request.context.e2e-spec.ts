@@ -6,7 +6,7 @@ import {
   NestModule,
   Query,
 } from '@nestjs/common'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import { setupE2EApp } from 'test/helper/setup-e2e'
 
 import { RequestContext } from '~/common/contexts/request.context'
@@ -95,7 +95,7 @@ class RequestContextTestModule implements NestModule {
 }
 
 describe('RequestContext (e2e)', () => {
-  let app: NestFastifyApplication
+  let app: NestNodeApplication
 
   beforeAll(async () => {
     app = await setupE2EApp({

@@ -1,6 +1,9 @@
 import type { CallHandler, ExecutionContext } from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
 import { firstValueFrom, of } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { HTTPDecorators } from '~/common/decorators/http.decorator'
 
 vi.mock('~/global/env.global', async (importOriginal) => {
   const actual = await importOriginal<typeof import('~/global/env.global')>()
@@ -12,18 +15,18 @@ const { HttpCacheInterceptor } =
   await import('~/common/interceptors/cache.interceptor')
 
 interface FakeReply {
-  raw: { statusCode: number }
+  statusCode: number
   headers: Record<string, string>
-  header: (name: string, value: string) => void
+  set: (name: string, value: string) => void
   getHeader: (name: string) => string | undefined
 }
 
 const createReply = (): FakeReply => {
   const headers: Record<string, string> = {}
   return {
-    raw: { statusCode: 200 },
+    statusCode: 200,
     headers,
-    header(name, value) {
+    set(name, value) {
       headers[name] = value
     },
     getHeader(name) {
@@ -54,7 +57,7 @@ const createInterceptor = (store: Map<string, unknown>) => {
       store.set(key, value)
     }),
   }
-  const reflector = { get: vi.fn(() => undefined) }
+  const reflector = new Reflector()
   const httpAdapterHost = {
     httpAdapter: { getRequestMethod: () => 'GET' },
   }
@@ -85,6 +88,58 @@ describe('HttpCacheInterceptor entitlement-keyed caching', () => {
 
   afterEach(() => {
     REDIS.disableApiCache = originalDisableApiCache
+  })
+
+  it.each([undefined, { data: 'stale JSON' }])(
+    'leaves raw responses with their controller and never reads or writes shared JSON cache (%j)',
+    async (cached) => {
+      class RawController {
+        @HTTPDecorators.RawResponse
+        serve() {}
+      }
+      const store = new Map<string, unknown>([
+        ['mx-api-cache:/posts/paywalled-post', cached],
+      ])
+      const { interceptor, cacheManager } = createInterceptor(store)
+      const reply = createReply()
+      const context = createContext(baseRequest(), reply)
+      vi.spyOn(context, 'getHandler').mockReturnValue(
+        RawController.prototype.serve,
+      )
+
+      const result = await firstValueFrom(
+        await interceptor.intercept(context, createHandler(reply)),
+      )
+
+      expect(result).toBe(reply)
+      expect(cacheManager.get).not.toHaveBeenCalled()
+      expect(cacheManager.set).not.toHaveBeenCalled()
+      expect(reply.headers).toEqual({})
+    },
+  )
+
+  it('marks a raw response to an identified request as private without touching shared cache', async () => {
+    class RawController {
+      @HTTPDecorators.RawResponse
+      serve() {}
+    }
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(baseRequest({ hasAdminAccess: true }), reply)
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      RawController.prototype.serve,
+    )
+
+    await firstValueFrom(
+      await interceptor.intercept(context, createHandler(reply)),
+    )
+
+    expect(cacheManager.get).not.toHaveBeenCalled()
+    expect(cacheManager.set).not.toHaveBeenCalled()
+    expect(reply.headers['cache-control']).toBe(
+      'private, max-age=0, no-cache, no-store, must-revalidate',
+    )
   })
 
   it('never writes an entitled member response to the shared cache and sends private cache-control', async () => {

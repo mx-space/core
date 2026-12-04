@@ -1,9 +1,7 @@
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
 import { Controller, Get, Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
-import {
-  FastifyAdapter,
-  type NestFastifyApplication,
-} from '@nestjs/platform-fastify'
+import { type NestNodeApplication } from '@nestjs/platform-node'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { allowAllCors } from '~/utils/cors.util'
@@ -20,18 +18,18 @@ class PingController {
 class PingModule {}
 
 describe('allowAllCors', () => {
-  let app: NestFastifyApplication | undefined
+  let app: NestNodeApplication | undefined
 
   const boot = async () => {
-    app = await NestFactory.create<NestFastifyApplication>(
+    app = await NestFactory.create<NestNodeApplication>(
       PingModule,
-      new FastifyAdapter(),
+      createHttpAdapter(),
       { logger: false },
     )
     app.enableCors(allowAllCors)
     await app.init()
-    await app.getHttpAdapter().getInstance().ready()
-    return app.getHttpAdapter().getInstance()
+
+    return app
   }
 
   afterEach(async () => {

@@ -5,14 +5,14 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { AppErrorCode } from '~/common/errors'
 import { ReaderUploadQuotaInterceptor } from '~/modules/file/reader-upload-quota.interceptor'
-import type { FastifyBizRequest } from '~/transformers/get-req.transformer'
+import type { HttpBizRequest } from '~/transformers/get-req.transformer'
 
 describe('ReaderUploadQuotaInterceptor', () => {
   it('rejects disabled uploads before quota queries or body parsing', async () => {
     const request = {
       readerId: 'reader-1',
       user: { role: 'reader' },
-    } as FastifyBizRequest
+    } as HttpBizRequest
     const context = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as ExecutionContext
@@ -34,7 +34,7 @@ describe('ReaderUploadQuotaInterceptor', () => {
     const request = {
       readerId: 'reader-1',
       user: { role: 'owner' },
-    } as FastifyBizRequest
+    } as HttpBizRequest
     const context = {
       switchToHttp: () => ({ getRequest: () => request }),
     } as ExecutionContext

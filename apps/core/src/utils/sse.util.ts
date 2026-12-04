@@ -1,33 +1,32 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import { logger } from '~/global/consola.global'
 import { isDev } from '~/global/env.global'
 
 export function applyRawCorsHeaders(
-  reply: FastifyReply,
-  request?: FastifyRequest,
+  reply: NodeResponse,
+  request?: NodeRequest,
 ) {
-  // Fastify CORS plugin sets headers on reply but we bypass via reply.raw,
-  // so mirror the essentials manually for streaming endpoints.
+  // Preserve the existing public streaming CORS contract.
   const origin = (request?.headers.origin as string | undefined) || ''
   if (origin) {
-    reply.raw.setHeader('Access-Control-Allow-Origin', origin)
-    reply.raw.setHeader('Vary', 'Origin')
-    reply.raw.setHeader('Access-Control-Allow-Credentials', 'true')
+    reply.setHeader('Access-Control-Allow-Origin', origin)
+    reply.setHeader('Vary', 'Origin')
+    reply.setHeader('Access-Control-Allow-Credentials', 'true')
   }
 }
 
-export function initSse(reply: FastifyReply, request?: FastifyRequest) {
+export function initSse(reply: NodeResponse, request?: NodeRequest) {
   applyRawCorsHeaders(reply, request)
-  reply.raw.setHeader('Content-Type', 'text/event-stream')
-  reply.raw.setHeader('Cache-Control', 'no-cache, no-transform')
-  reply.raw.setHeader('Connection', 'keep-alive')
-  reply.raw.setHeader('X-Accel-Buffering', 'no')
-  reply.raw.flushHeaders()
+  reply.setHeader('Content-Type', 'text/event-stream')
+  reply.setHeader('Cache-Control', 'no-cache, no-transform')
+  reply.setHeader('Connection', 'keep-alive')
+  reply.setHeader('X-Accel-Buffering', 'no')
+  reply.flushHeaders()
 }
 
 export function sendSseEvent(
-  reply: FastifyReply,
+  reply: NodeResponse,
   event: string,
   data: unknown,
 ) {
@@ -35,7 +34,7 @@ export function sendSseEvent(
     if (isDev) {
       logger.debug(`[sse] event=${event} no-data`)
     }
-    reply.raw.write(`event: ${event}\n\n`)
+    reply.write(`event: ${event}\n\n`)
     return
   }
   const payload = typeof data === 'string' ? data : JSON.stringify(data ?? null)
@@ -44,10 +43,10 @@ export function sendSseEvent(
 
     logger.debug(`[sse] event=${event} size=${size}`)
   }
-  reply.raw.write(`event: ${event}\n`)
-  reply.raw.write(`data: ${payload}\n\n`)
+  reply.write(`event: ${event}\n`)
+  reply.write(`data: ${payload}\n\n`)
 }
 
-export function endSse(reply: FastifyReply) {
-  reply.raw.end()
+export function endSse(reply: NodeResponse) {
+  reply.end()
 }

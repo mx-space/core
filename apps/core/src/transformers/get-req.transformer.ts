@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http'
 
 import type { ExecutionContext } from '@nestjs/common'
-import type { FastifyRequest } from 'fastify'
+import type { NodeRequest } from '@nestjs/platform-node'
 
 import type { SessionUser } from '~/modules/auth/auth.types'
 
@@ -19,7 +19,8 @@ type BizRequest = {
   commentUploadMaxFileSize?: number
 }
 
-export type FastifyBizRequest = FastifyRequest & BizRequest
+export type HttpBizRequest = NodeRequest &
+  BizRequest & { method: string; url: string }
 
 export type BizIncomingMessage = IncomingMessage & BizRequest
 
@@ -31,6 +32,6 @@ export function isHttpExecutionContext(
 
 export function getNestExecutionContextRequest(
   context: ExecutionContext,
-): FastifyBizRequest {
-  return context.switchToHttp().getRequest<FastifyRequest>() as any
+): HttpBizRequest {
+  return context.switchToHttp().getRequest<NodeRequest>() as any
 }

@@ -52,6 +52,31 @@ const createService = () => {
 }
 
 describe('ServerlessService', () => {
+  it('preserves the public wildcard parameter inside a real sandbox', async () => {
+    const { service } = createService()
+    try {
+      const code = await service.compileTypescriptCode(
+        'export default async function handler(context) { return context.req.params }',
+      )
+      const result = await service.injectContextIntoServerlessFunctionAndCall(
+        { id: 'test-id', path: 'ref/name', raw: '', compiledCode: code } as any,
+        {
+          req: {
+            query: {},
+            headers: {},
+            params: { reference: 'ref', name: 'name', path: ['a', 'b'] },
+            method: 'GET',
+            url: '/fn/ref/name/a/b',
+          } as any,
+          res: {} as any,
+          hasAdminAccess: false,
+        },
+      )
+      expect(result).toEqual({ reference: 'ref', name: 'name', '*': 'a/b' })
+    } finally {
+      await service.onModuleDestroy()
+    }
+  })
   it('validates exported handler functions before function snippets are stored', async () => {
     const { service } = createService()
 

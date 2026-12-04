@@ -3,7 +3,7 @@ import type { SQL } from 'drizzle-orm'
 import { sql } from 'drizzle-orm'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
-import { createDocument, readDocContent } from '~/modules/draft/draft-crdt.doc'
+import { loadCrdtRuntime } from '~/modules/draft/draft-crdt.loader'
 import {
   buildFileUrlReferencePattern,
   containsFileUrlReference,
@@ -257,17 +257,18 @@ export class ContentUsageRepository {
   // A draft whose live content cannot be decoded is reported as using every
   // URL: cleanup must never treat unreadable work in progress as "unused".
   private async readLiveContent(documentId: string, snapshot: Buffer) {
+    const loro = await loadCrdtRuntime()
     try {
       const updates = await this.db.execute<{ bytes: Buffer }>(sql`
         select u.bytes from content_crdt_updates u
         where u.document_id = ${documentId}
         order by u.created_at asc, u.id asc
       `)
-      const doc = createDocument()
+      const doc = loro.createDocument()
       doc.import(new Uint8Array(snapshot))
       if (updates.rows.length)
         doc.importBatch(updates.rows.map((row) => new Uint8Array(row.bytes)))
-      const content = readDocContent(doc)
+      const content = loro.readDocContent(doc)
       return `${content.title}\n${content.content}\n${JSON.stringify(content.fields ?? null)}`
     } catch (error) {
       this.logger.warn(

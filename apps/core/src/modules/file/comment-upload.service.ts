@@ -1,7 +1,7 @@
+import type { BufferedUpload } from '~/types/upload'
 import { Readable } from 'node:stream'
 
 import { Injectable, Logger } from '@nestjs/common'
-import type { UploadedMultipartFile } from '@nestjs/platform-fastify'
 import { fileTypeFromBuffer } from 'file-type'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
@@ -84,7 +84,7 @@ export class CommentUploadService {
   }
 
   async uploadForReader(
-    file: UploadedMultipartFile,
+    file: BufferedUpload,
     readerId: string,
   ): Promise<ReaderUploadResult> {
     const { mimeWhitelist: whitelist, pendingTtlMinutes } =

@@ -5,7 +5,7 @@ import {
   BYPASS_CASE_TRANSFORM_ROOT,
   BypassCaseTransform,
 } from '~/common/decorators/bypass-case-transform.decorator'
-import { WithFastifyRouteOptions } from '~/common/decorators/fastify-route-options.decorator'
+import { WithHttpRouteOptions } from '~/common/decorators/http-route-options.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
 import { withMeta } from '~/common/response/envelope.types'
 
@@ -20,7 +20,7 @@ import {
   type CompanionMomentRequestV1Dto,
   CompanionMomentRequestV1Schema,
 } from './companion-presence.dto'
-import { companionPresenceFastifyErrorHandler } from './companion-presence.fastify'
+import { companionPresenceHttpErrorHandler } from './companion-presence.http'
 import { CompanionPresenceExceptionFilter } from './companion-presence.filter'
 import {
   asResponseMeta,
@@ -35,9 +35,10 @@ export class CompanionMomentController {
   constructor(private readonly momentService: CompanionMomentService) {}
 
   @Post('/recently')
-  @WithFastifyRouteOptions({
+  @WithHttpRouteOptions({
+    mediaTypes: ['application/json'],
     bodyLimit: COMPANION_MOMENT_PAYLOAD_BYTES,
-    errorHandler: companionPresenceFastifyErrorHandler,
+    errorHandler: companionPresenceHttpErrorHandler,
   })
   @CompanionDeviceAuth('companion:moment:write')
   async publish(

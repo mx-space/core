@@ -19,11 +19,7 @@ import {
   planPrune,
 } from './draft-cleanup.repository'
 import { pickSnapshot, sameRevisionContent } from './draft-content'
-import {
-  createContentDoc,
-  createDocument,
-  readDocContent,
-} from './draft-crdt.doc'
+import { type CrdtRuntime, loadCrdtRuntime } from './draft-crdt.loader'
 import { DraftCrdtService } from './draft-crdt.service'
 import {
   DraftOrganizerRepository,
@@ -519,12 +515,13 @@ export class DraftCleanupService {
     const current = await this.drafts.findBranchById(branch.id)
     if (!state || !current) throw new CleanupSkip()
     const head = await this.drafts.findRevisionById(current.headRevisionId)
-    const content = readDocContent(this.load(state))
+    const loro = await loadCrdtRuntime()
+    const content = loro.readDocContent(this.load(loro, state))
     if (head?.content !== content.content || head.title !== content.title) {
       throw new CleanupSkip()
     }
     await this.cleanup.bumpEpoch(tx, documentId)
-    const fresh = createContentDoc(content, `compact ${head.id}`)
+    const fresh = loro.createContentDoc(content, `compact ${head.id}`)
     return this.cleanup.replaceCrdt(tx, {
       documentId,
       frontiers: fresh.frontiers(),
@@ -550,7 +547,8 @@ export class DraftCleanupService {
     const state = await this.cleanup.crdtState(tx, branch.documentId)
     if (!state) return
     const head = await this.drafts.findRevisionById(current.headRevisionId)
-    const content = readDocContent(this.load(state))
+    const loro = await loadCrdtRuntime()
+    const content = loro.readDocContent(this.load(loro, state))
     if (head?.content !== content.content || head.title !== content.title) {
       throw new CleanupSkip()
     }
@@ -567,8 +565,11 @@ export class DraftCleanupService {
     }
   }
 
-  private load(state: { snapshot: Uint8Array; updates: Uint8Array[] }) {
-    const doc = createDocument()
+  private load(
+    loro: CrdtRuntime,
+    state: { snapshot: Uint8Array; updates: Uint8Array[] },
+  ) {
+    const doc = loro.createDocument()
     doc.import(state.snapshot)
     if (state.updates.length) doc.importBatch(state.updates)
     return doc

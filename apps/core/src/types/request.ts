@@ -1,9 +1,8 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import type { SessionUser } from '~/modules/auth/auth.types'
 
-export type AdapterRequest = FastifyRequest &
-  (
+export type AdapterRequest = NodeRequest & { method: string; url: string } & (
     | {
         isGuest: true
         isAuthenticated: false
@@ -16,4 +15,4 @@ export type AdapterRequest = FastifyRequest &
       }
   ) &
   Record<string, any>
-export type AdapterResponse = FastifyReply & Record<string, any>
+export type AdapterResponse = NodeResponse & Record<string, any>

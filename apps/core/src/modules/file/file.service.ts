@@ -9,6 +9,7 @@ import {
 } from 'node:fs/promises'
 import path, { resolve } from 'node:path'
 import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 
 import {
   Injectable,
@@ -73,34 +74,32 @@ export class FileService {
     return createReadStream(filePath)
   }
 
-  writeFile(
+  async writeFile(
     type: FileType,
     name: string,
     data: Readable,
     encoding?: BufferEncoding,
   ) {
-    // eslint-disable-next-line no-async-promise-executor
-    return new Promise(async (resolve, reject) => {
-      const filePath = this.resolveFilePath(type, name)
-      if (await this.checkIsExist(filePath)) {
-        reject(createAppException(AppErrorCode.FILE_EXISTS))
-        return
-      }
-      await mkdir(path.dirname(filePath), { recursive: true })
-
-      const writable = createWriteStream(filePath, {
-        encoding,
-      })
-      data.pipe(writable)
-      writable.on('close', () => {
-        resolve(null)
-      })
-      writable.on('error', () => reject(null))
-      data.on('end', () => {
-        writable.end()
-      })
-      data.on('error', () => reject(null))
+    const filePath = this.resolveFilePath(type, name)
+    if (await this.checkIsExist(filePath)) {
+      throw createAppException(AppErrorCode.FILE_EXISTS)
+    }
+    await mkdir(path.dirname(filePath), { recursive: true })
+    const writable = createWriteStream(filePath, { encoding, flags: 'wx' })
+    let created = false
+    writable.once('open', () => {
+      created = true
     })
+    try {
+      await pipeline(data, writable)
+      return null
+    } catch (error) {
+      if (created) await unlink(filePath).catch(() => {})
+      if ((error as NodeJS.ErrnoException)?.code === 'EEXIST') {
+        throw createAppException(AppErrorCode.FILE_EXISTS)
+      }
+      throw error
+    }
   }
 
   resolveUniqueLocalName(type: FileType, name: string) {

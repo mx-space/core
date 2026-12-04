@@ -1,3 +1,4 @@
+import type { BufferedUpload } from '~/types/upload'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 
@@ -14,8 +15,7 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common'
-import type { UploadedMultipartFile } from '@nestjs/platform-fastify'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
@@ -34,13 +34,13 @@ export class BackupController {
   @Post('/new')
   @HttpCode(200)
   @HTTPDecorators.RawResponse
-  async createNewBackupPost(@Res({ passthrough: true }) reply: FastifyReply) {
+  async createNewBackupPost(@Res({ passthrough: true }) reply: NodeResponse) {
     return this.createNewBackup(reply)
   }
 
   @Get('/new')
   @HTTPDecorators.RawResponse
-  async createNewBackup(@Res({ passthrough: true }) reply: FastifyReply) {
+  async createNewBackup(@Res({ passthrough: true }) reply: NodeResponse) {
     const res = await this.backupService.backup()
     if (typeof res == 'undefined') {
       throw createAppException(AppErrorCode.BACKUP_NOT_ENABLED)
@@ -55,7 +55,7 @@ export class BackupController {
         ? 'application/zip'
         : 'application/octet-stream',
     )
-    reply.header(
+    reply.set(
       'Content-Disposition',
       `attachment; filename="${path.basename(res.path)}"`,
     )
@@ -75,12 +75,12 @@ export class BackupController {
   @Get('/:dirname')
   async download(
     @Param('dirname') dirname: string,
-    @Res({ passthrough: true }) reply: FastifyReply,
+    @Res({ passthrough: true }) reply: NodeResponse,
   ) {
     const stream = await this.backupService.getFileStream(dirname)
     const legacy = String(stream.path).endsWith('.zip')
     reply.type(legacy ? 'application/zip' : 'application/octet-stream')
-    reply.header(
+    reply.set(
       'Content-Disposition',
       `attachment; filename="backup-${dirname}.${legacy ? 'zip' : 'mxbackup'}"`,
     )
@@ -91,7 +91,7 @@ export class BackupController {
   @HttpCode(200)
   @UseInterceptors(BackupUploadInterceptor)
   async uploadAndRestore(
-    @UploadedFile(requiredFilePipe) data: UploadedMultipartFile,
+    @UploadedFile(requiredFilePipe) data: BufferedUpload,
     @Body('decryptionKey') decryptionKey?: string,
   ) {
     await this.backupService.saveTempBackupByUpload(

@@ -1,6 +1,6 @@
 import type { CrdtFields } from './draft.types'
 import type { DocFields } from './draft-crdt.doc'
-import { SECRET_FIELD_KEYS } from './draft-crdt.doc'
+import { SECRET_FIELD_KEYS } from '@mx-space/editor/loro/fields'
 
 const pickKeys = (
   values: Record<string, unknown> | null | undefined,

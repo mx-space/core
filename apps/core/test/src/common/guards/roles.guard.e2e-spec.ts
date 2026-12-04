@@ -6,7 +6,7 @@ import {
   NestModule,
   UseGuards,
 } from '@nestjs/common'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import { vi } from 'vitest'
 
 import { RequestContext } from '~/common/contexts/request.context'
@@ -131,7 +131,7 @@ class RolesGuardE2ETestModule implements NestModule {
 }
 
 describe('RolesGuard (e2e)', () => {
-  let app: NestFastifyApplication
+  let app: NestNodeApplication
 
   beforeAll(async () => {
     app = await setupE2EApp({

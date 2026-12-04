@@ -1,9 +1,9 @@
 import { Controller, Get, Module, UseGuards } from '@nestjs/common'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import { Test } from '@nestjs/testing'
 import { vi } from 'vitest'
 
-import { fastifyApp } from '~/common/adapters/fastify.adapter'
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
 import { CurrentUser } from '~/common/decorators/current-user.decorator'
 import { AuthGuard } from '~/common/guards/auth.guard'
 import { standardSchemaValidationPipeInstance } from '~/common/zod'
@@ -87,16 +87,16 @@ const buildAuthService = () => {
 class BearerNarrowingTestModule {}
 
 describe('apiKey Bearer narrowing (e2e)', () => {
-  let app: NestFastifyApplication
+  let app: NestNodeApplication
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [BearerNarrowingTestModule],
     }).compile()
-    app = moduleRef.createNestApplication<NestFastifyApplication>(fastifyApp)
+    app =
+      moduleRef.createNestApplication<NestNodeApplication>(createHttpAdapter())
     app.useGlobalPipes(standardSchemaValidationPipeInstance)
     await app.init()
-    await app.getHttpAdapter().getInstance().ready()
   })
 
   afterAll(async () => {

@@ -36,12 +36,16 @@ const passthroughMedia = {
 }
 
 describe('FileController', () => {
-  it('serves a file whose name contains nested comment-upload directories', async () => {
+  it.each([
+    ['comments/reader-id/2026/08/comment-image.jpg', 'image/jpeg'],
+    ['100%.png', 'image/png'],
+    ['report%20name.png', 'image/png'],
+  ])('serves the already-decoded file name %s', async (name, mime) => {
     const stream = Readable.from(['image-bytes'])
     const getFileStream = vi.fn().mockResolvedValue(stream)
     const reply = {
       type: vi.fn().mockReturnThis(),
-      header: vi.fn().mockReturnThis(),
+      set: vi.fn().mockReturnThis(),
       send: vi.fn().mockReturnThis(),
     }
     const controller = new FileController(
@@ -57,17 +61,14 @@ describe('FileController', () => {
       'image',
       {
         params: {
-          '*': 'comments/reader-id/2026/08/comment-image.jpg',
+          path: name.split('/'),
         },
       } as any,
       reply as any,
     )
 
-    expect(getFileStream).toHaveBeenCalledWith(
-      'image',
-      'comments/reader-id/2026/08/comment-image.jpg',
-    )
-    expect(reply.type).toHaveBeenCalledWith('image/jpeg')
+    expect(getFileStream).toHaveBeenCalledWith('image', name)
+    expect(reply.type).toHaveBeenCalledWith(mime)
     expect(reply.send).toHaveBeenCalledWith(stream)
   })
 

@@ -1,5 +1,5 @@
 import { Body, HttpCode, Post, Res } from '@nestjs/common'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
@@ -27,7 +27,7 @@ export class AckController {
   @HTTPDecorators.RawResponse
   async ack(
     @Body({ schema: AckSchema }) body: AckDto,
-    @Res() res: FastifyReply,
+    @Res() res: NodeResponse,
   ) {
     const { type, payload } = body
 

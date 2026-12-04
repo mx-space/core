@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common'
 import { SkipThrottle } from '@nestjs/throttler'
 import ejs from 'ejs'
-import type { FastifyReply } from 'fastify'
+import type { NodeResponse } from '@nestjs/platform-node'
 import { z } from 'zod'
 
 import { API_VERSION } from '~/app.config'
@@ -73,7 +73,7 @@ export class DeviceController {
   async webHandoff(
     @Query('token') token: string | undefined,
     @Query('target') target: string | undefined,
-    @Res() reply: FastifyReply,
+    @Res() reply: NodeResponse,
   ) {
     if (!token || !target || !(target in webTargets)) {
       return reply.status(400).type('text/plain').send('Invalid handoff')
@@ -91,17 +91,17 @@ export class DeviceController {
       returnHeaders: true,
     })
     const setCookies = result.headers.getSetCookie()
-    if (setCookies.length > 0) reply.header('set-cookie', setCookies)
+    if (setCookies.length > 0) reply.set('set-cookie', setCookies)
 
     reply
-      .header('cache-control', 'no-store')
-      .header('referrer-policy', 'no-referrer')
-      .header('x-content-type-options', 'nosniff')
+      .set('cache-control', 'no-store')
+      .set('referrer-policy', 'no-referrer')
+      .set('x-content-type-options', 'nosniff')
 
     const { adminUrl } = await this.configsService.get('url')
     const destination = new URL(adminUrl)
     destination.hash = `#${webTargets[target as WebTarget]}`
-    return reply.redirect(destination.toString(), 302)
+    return reply.redirect(302, destination.toString())
   }
 
   @Get('/')
@@ -109,7 +109,7 @@ export class DeviceController {
   async page(
     @Query('user_code') userCode: string | undefined,
     @RequestHeaders('cookie') cookie: string | undefined,
-    @Res() reply: FastifyReply,
+    @Res() reply: NodeResponse,
   ) {
     const headers = new Headers()
     if (cookie) headers.set('cookie', cookie)
@@ -119,7 +119,7 @@ export class DeviceController {
     if (!user || user.role !== 'owner') {
       const returnUrl = `${deviceBasePath}${userCode ? `?user_code=${encodeURIComponent(userCode)}` : ''}`
       const redirect = `${adminLoginPath}?redirect=${encodeURIComponent(returnUrl)}`
-      return reply.redirect(redirect, 302)
+      return reply.redirect(302, redirect)
     }
 
     const normalizedUserCode = userCode?.trim() ?? ''
@@ -154,10 +154,7 @@ export class DeviceController {
       user,
       siteTitle: await this.resolveSiteTitle(),
     })
-    return reply
-      .header('cache-control', 'no-store')
-      .type('text/html')
-      .send(html)
+    return reply.set('cache-control', 'no-store').type('text/html').send(html)
   }
 
   @Post('verify')

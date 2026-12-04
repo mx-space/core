@@ -4,7 +4,6 @@ import {
   readVertexError,
   type VertexConnectionConfig,
 } from '@mx-space/ai/runtime'
-import sharp from 'sharp'
 
 import type {
   GeneratedImage,
@@ -155,6 +154,8 @@ async function transcodeVertexImages(
         : 'image/png'
   const quality =
     options.quality === 'low' ? 65 : options.quality === 'high' ? 95 : 82
+  if (images.every((image) => image.mimeType === targetMimeType)) return images
+  const { default: sharp } = await import('sharp')
   return Promise.all(
     images.map(async (image) => {
       if (image.mimeType === targetMimeType) return image

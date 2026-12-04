@@ -120,11 +120,9 @@ function isCliEntry(): boolean {
 if (isCliEntry()) {
   main()
     .then(() => {
-      // Force exit even if app.close() left handles open. ImageService's
-      // onModuleInit fires `requireDepsWithInstall('sharp')` which loads the
-      // sharp native binding once installed; sharp's worker pool keeps the
-      // event loop alive and migrate.mjs would otherwise hang here, blocking
-      // `service_completed_successfully` for mx-server in compose.
+      // Force exit even if app.close() left handles open; a lingering handle
+      // would hang migrate.mjs and block `service_completed_successfully`
+      // for mx-server in compose.
       process.exit(0)
     })
     .catch((err) => {

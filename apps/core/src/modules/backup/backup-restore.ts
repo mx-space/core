@@ -1,4 +1,4 @@
-import { FileInterceptor } from '@nestjs/platform-fastify'
+import { FileInterceptor } from '@nestjs/platform-node'
 import { z } from 'zod'
 
 export const RestoreKeySchema = z.string().max(16_384).optional()

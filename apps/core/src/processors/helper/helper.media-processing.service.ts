@@ -6,7 +6,6 @@ import type { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 
 import { Injectable, Logger } from '@nestjs/common'
-import sharp from 'sharp'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { TEMP_DIR } from '~/constants/path.constant'
@@ -56,6 +55,7 @@ export class MediaProcessingService {
     }
 
     try {
+      const { default: sharp } = await import('sharp')
       let image = sharp(buffer, { animated: true, autoOrient: true })
       if (options.imageMaxDimension) {
         image = image.resize({

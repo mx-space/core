@@ -90,29 +90,25 @@ class FakeRedis {
 }
 
 interface FauxReply {
-  raw: {
-    writes: string[]
-    write: (chunk: string) => void
-    on: (_evt: string, _cb: () => void) => void
-    setHeader: (_k: string, _v: string) => void
-    flushHeaders: () => void
-    end: () => void
-  }
+  writes: string[]
+  write: (chunk: string) => void
+  on: (_evt: string, _cb: () => void) => void
+  setHeader: (_k: string, _v: string) => void
+  flushHeaders: () => void
+  end: () => void
 }
 
 function createFauxReply(): FauxReply {
   const writes: string[] = []
   return {
-    raw: {
-      writes,
-      write(chunk: string) {
-        writes.push(chunk)
-      },
-      on() {},
-      setHeader() {},
-      flushHeaders() {},
-      end() {},
+    writes,
+    write(chunk: string) {
+      writes.push(chunk)
     },
+    on() {},
+    setHeader() {},
+    flushHeaders() {},
+    end() {},
   }
 }
 
@@ -184,7 +180,7 @@ describe('AiInFlightService — public SSE envelope', () => {
     }
     expected.push('event: done\n\n')
 
-    expect(reply.raw.writes).toEqual(expected)
+    expect(reply.writes).toEqual(expected)
   })
 
   it('CACHED-HYDRATE: bytes match pre-migration snapshot exactly', async () => {
@@ -218,7 +214,7 @@ describe('AiInFlightService — public SSE envelope', () => {
     await pipeEventsToReply(events, reply, () => cachedModel)
     await expect(result).resolves.toEqual(cachedModel)
 
-    const actualBytes = reply.raw.writes.join('')
+    const actualBytes = reply.writes.join('')
     const fixturePath = join(
       __dirname,
       '../../../fixtures/sse-cached-hydrate/summary.bytes',
@@ -253,13 +249,13 @@ describe('AiInFlightService — public SSE envelope', () => {
 
     await pipeEventsToReply(events, reply, () => ({ id: 'unused' }))
 
-    expect(reply.raw.writes).toEqual([
+    expect(reply.writes).toEqual([
       'event: error\n',
       'data: {"message":"boom"}\n\n',
     ])
   })
 
-  it('LEADER/FOLLOWER PARITY: same faux input produces byte-identical reply.raw.write sequences', async () => {
+  it('LEADER/FOLLOWER PARITY: same faux input produces byte-identical reply.write sequences', async () => {
     const chunks = ['alpha', 'beta', 'gamma']
 
     // LEADER PATH — first run acquires the lock and pushes events.
@@ -337,7 +333,7 @@ describe('AiInFlightService — public SSE envelope', () => {
     await follower.fakeRedis.set('ai:stream:parity:1:result', 'r-parity')
     await expect(followerRun.result).resolves.toEqual({ id: 'r-parity' })
 
-    expect(followerReply.raw.writes).toEqual(leaderReply.raw.writes)
+    expect(followerReply.writes).toEqual(leaderReply.writes)
   })
 
   it('Redis XADD field shape: [type, <name>, data, JSON.stringify(<payload>)]', async () => {

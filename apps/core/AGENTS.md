@@ -91,8 +91,8 @@ Two distinct SSE protocols live side-by-side; both are byte-pinned.
    - Wire format is one `data: <json>\n\n` line per event (no `event:` line).
    - 15-second heartbeat (`: ping\n\n`) prevents idle-proxy drops; cleared
      on stream end/abort.
-   - Reply guard: every write checks `reply.raw.writableEnded` first.
-     Fastify `request.raw.on('aborted')` mirrors `reply.raw.on('close')`.
+   - Reply guard: every write checks native `reply.writableEnded` first.
+     Native `request.on('aborted')` mirrors `reply.on('close')`.
 
 ### Inflight leader/follower — `modules/ai/ai-inflight/`
 

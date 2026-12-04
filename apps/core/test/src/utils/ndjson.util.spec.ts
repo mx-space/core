@@ -26,7 +26,7 @@ function fakeReply() {
     close() {
       listeners.get('close')?.()
     },
-    reply: { raw } as any,
+    reply: raw as any,
   }
 }
 
@@ -45,7 +45,7 @@ describe('subscribeNdjson', () => {
       '{"id":"1","kind":"post"}\n',
       '{"id":"2","missing":true}\n',
     ])
-    expect(reply.raw.writableEnded).toBe(true)
+    expect(reply.writableEnded).toBe(true)
   })
 
   it('unsubscribes when the client disconnects', async () => {
@@ -62,7 +62,7 @@ describe('subscribeNdjson', () => {
     )
     close()
     expect(cleaned).toBe(true)
-    reply.raw.end()
+    reply.end()
     await pending.catch(() => {})
   })
 })

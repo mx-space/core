@@ -10,7 +10,7 @@ import {
   Response,
 } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
@@ -77,7 +77,7 @@ export class ServerlessController {
     return log
   }
 
-  @All('/:reference/:name/*')
+  @All('/:reference/:name/*path')
   @Throttle({
     default: {
       limit: 1000,
@@ -89,8 +89,8 @@ export class ServerlessController {
     @Param({ schema: ServerlessReferenceSchema }) param: ServerlessReferenceDto,
     @HasAdminAccess() hasAdminAccess: boolean,
 
-    @Request() req: FastifyRequest,
-    @Response() reply: FastifyReply,
+    @Request() req: NodeRequest,
+    @Response() reply: NodeResponse,
   ) {
     return this.runServerlessFunction(param, hasAdminAccess, req, reply)
   }
@@ -107,10 +107,10 @@ export class ServerlessController {
     @Param({ schema: ServerlessReferenceSchema }) param: ServerlessReferenceDto,
     @HasAdminAccess() hasAdminAccess: boolean,
 
-    @Request() req: FastifyRequest,
-    @Response() reply: FastifyReply,
+    @Request() req: NodeRequest,
+    @Response() reply: NodeResponse,
   ) {
-    const requestMethod = req.method.toUpperCase()
+    const requestMethod = (req.method || '').toUpperCase()
     const { name, reference } = param
     const combinedPath = `${reference}/${name}`.replaceAll(/^\/+|\/+$/g, '')
     const snippet = await this.serverlessService.repository.findFunctionByPath(
@@ -141,7 +141,7 @@ export class ServerlessController {
         { req, res: createMockedContextResponse(reply), hasAdminAccess },
       )
 
-    if (!reply.sent) {
+    if (!reply.headersSent) {
       return reply.send(result)
     }
   }

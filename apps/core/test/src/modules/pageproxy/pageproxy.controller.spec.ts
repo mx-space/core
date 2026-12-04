@@ -43,7 +43,7 @@ describe('PageProxyController.proxyAssetRoute', () => {
       reply as any,
     )
 
-    expect(reply.code).toHaveBeenCalledWith(403)
+    expect(reply.status).toHaveBeenCalledWith(403)
     expect(reply.send).toHaveBeenCalledWith({
       message: 'path traversal denied',
     })

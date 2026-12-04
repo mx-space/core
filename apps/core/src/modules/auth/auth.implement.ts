@@ -1,3 +1,4 @@
+import { createAuthNodeRequest } from './auth-node-request'
 import type { ServerResponse } from 'node:http'
 import { IncomingMessage } from 'node:http'
 
@@ -489,18 +490,7 @@ export async function CreateAuth(
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
       res.setHeader('Access-Control-Max-Age', '86400')
 
-      const clonedRequest = new IncomingMessage(req.socket)
-      return toNodeHandler(auth)(
-        Object.assign(clonedRequest, req, {
-          url: req.originalUrl,
-
-          // https://github.com/Bekacru/better-call/blob/main/src/adapter/node.ts
-          socket: Object.assign(req.socket, {
-            encrypted: !isDev,
-          }),
-        }),
-        res,
-      )
+      return toNodeHandler(auth)(createAuthNodeRequest(req, !isDev), res)
     } catch (error) {
       console.error(error)
       res.end(error.message)

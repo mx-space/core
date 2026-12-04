@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 
 import { Module } from '@nestjs/common'
-import type { NestFastifyApplication } from '@nestjs/platform-fastify'
+import type { NestNodeApplication } from '@nestjs/platform-node'
 import { Test } from '@nestjs/testing'
 import { parseHTML } from 'linkedom'
 import { vi } from 'vitest'
 
-import { fastifyApp } from '~/common/adapters/fastify.adapter'
+import { createHttpAdapter } from '~/common/adapters/node.adapter'
 import { requestCaseNormalizationPipeInstance } from '~/common/pipes/case-normalization.pipe'
 import { standardSchemaValidationPipeInstance } from '~/common/zod'
 import { AuthInstanceInjectKey } from '~/modules/auth/auth.constant'
@@ -73,19 +73,19 @@ const authService = {
 class DeviceControllerTestModule {}
 
 describe('DeviceController (e2e)', () => {
-  let app: NestFastifyApplication
+  let app: NestNodeApplication
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [DeviceControllerTestModule],
     }).compile()
-    app = moduleRef.createNestApplication<NestFastifyApplication>(fastifyApp)
+    app =
+      moduleRef.createNestApplication<NestNodeApplication>(createHttpAdapter())
     app.useGlobalPipes(
       requestCaseNormalizationPipeInstance,
       standardSchemaValidationPipeInstance,
     )
     await app.init()
-    await app.getHttpAdapter().getInstance().ready()
   })
 
   beforeEach(() => {

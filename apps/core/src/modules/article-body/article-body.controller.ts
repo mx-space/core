@@ -1,5 +1,5 @@
 import { Body, Post, Req, Res } from '@nestjs/common'
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { NodeResponse, NodeRequest } from '@nestjs/platform-node'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { CurrentReaderId } from '~/common/decorators/current-user.decorator'
@@ -26,8 +26,8 @@ export class ArticleBodyController {
     @Lang() lang: string | undefined,
     @HasAdminAccess() isOwner: boolean,
     @CurrentReaderId() readerId: string | undefined,
-    @Req() request: FastifyRequest,
-    @Res() reply: FastifyReply,
+    @Req() request: NodeRequest,
+    @Res() reply: NodeResponse,
   ) {
     applyNdjsonHeaders(reply, request)
     await subscribeNdjson(
