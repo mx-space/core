@@ -18,7 +18,6 @@ import { DbQueryInterceptor } from './common/interceptors/db-query.interceptor'
 import { IdempotenceInterceptor } from './common/interceptors/idempotence.interceptor'
 import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { RequestContextMiddleware } from './common/middlewares/request-context.middleware'
-import { AppMigrationsModule } from './database/app-migrations/app-migrations.module'
 import { AckModule } from './modules/ack/ack.module'
 import { ActivityModule } from './modules/activity/activity.module'
 import { AggregateModule } from './modules/aggregate/aggregate.module'
@@ -86,7 +85,6 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
   imports: [
     PrettyLoggerModule,
     DatabaseModule,
-    AppMigrationsModule,
     RedisModule,
     TaskQueueModule,
 

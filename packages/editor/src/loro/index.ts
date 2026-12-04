@@ -27,6 +27,8 @@ import {
   type TreeID,
 } from 'loro-crdt'
 
+import { SECRET_FIELD_KEYS } from './fields'
+
 export type Frontiers = ReturnType<LoroDoc['frontiers']>
 export type PeerId = Parameters<LoroDoc['setPeerId']>[0]
 
@@ -48,8 +50,7 @@ const TITLE = 'title'
 export const FIELDS = 'fields'
 const SECTIONS: FieldsSection[] = ['meta', 'typeSpecificData']
 
-// Co-authors receive the whole doc, so secrets stay in the database row only.
-export const SECRET_FIELD_KEYS: ReadonlySet<string> = new Set(['password'])
+export { SECRET_FIELD_KEYS }
 
 const BLOCK_ID_ALPHABET =
   'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict'

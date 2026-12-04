@@ -25,6 +25,10 @@
       "types": "./src/loro/index.ts",
       "import": "./src/loro/index.ts"
     },
+    "./loro/fields": {
+      "types": "./src/loro/fields.ts",
+      "import": "./src/loro/fields.ts"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -44,6 +48,10 @@
       "./loro": {
         "types": "./dist/loro/index.d.ts",
         "import": "./dist/loro/index.js"
+      },
+      "./loro/fields": {
+        "types": "./dist/loro/fields.d.ts",
+        "import": "./dist/loro/fields.js"
       },
       "./package.json": "./package.json"
     }

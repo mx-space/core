@@ -1,5 +1,4 @@
 import type { ImageContent, Message, TextContent } from '@earendil-works/pi-ai'
-import sharp from 'sharp'
 
 export interface AgentToolImage {
   url: string
@@ -116,6 +115,7 @@ export function createImageLoader(options: {
     const bytes = Buffer.from(await response.arrayBuffer())
     if (bytes.byteLength > maxBytes) return null
 
+    const { default: sharp } = await import('sharp')
     const image = sharp(bytes, { animated: false })
     const { format } = await image.metadata()
     const keepPng = format === 'png'

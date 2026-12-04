@@ -13,7 +13,7 @@ import { createHttpAdapter } from './common/adapters/node.adapter'
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor'
 import { requestCaseNormalizationPipeInstance } from './common/pipes/case-normalization.pipe'
 import { standardSchemaValidationPipeInstance } from './common/zod'
-import { AppMigrationsService } from './database/app-migrations/app-migrations.service'
+import { runAppMigrations } from './database/app-migrations/run-app-migrations'
 import { logger } from './global/consola.global'
 import { isDev, isMainProcess, isTest } from './global/env.global'
 import { createWsAdapter } from './processors/gateway/ws/ws-adapter.factory'
@@ -88,7 +88,7 @@ export async function bootstrap() {
   // same `AppMigrationsService` and respect the advisory lock + ledger, so
   // multiple cluster workers / replicas hitting this concurrently is safe.
   if (isDev && !isTest) {
-    await app.get(AppMigrationsService).run()
+    await runAppMigrations(app)
   }
   const migratedAt = performance.now()
   await app.init()

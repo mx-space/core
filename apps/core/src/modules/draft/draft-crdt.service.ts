@@ -1,6 +1,7 @@
 import { mxLexicalToMarkdown } from '@mx-space/editor'
 import { Injectable, Logger } from '@nestjs/common'
-import { type LoroDoc, type OpId, VersionVector } from 'loro-crdt'
+import { SECRET_FIELD_KEYS } from '@mx-space/editor/loro/fields'
+import type { LoroDoc, OpId, VersionVector } from 'loro-crdt'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { FileReferenceType } from '~/modules/file/file-reference.enum'
@@ -26,21 +27,10 @@ import {
   pickSnapshot,
   sameRevisionContent,
 } from './draft-content'
-import {
-  createContentDoc,
-  createDocument,
-  type DocContent,
-  type DocFields,
-  editDocAt,
-  editDocFields,
-  readDocContent,
-  readDocFields,
-  revertChange,
-  SECRET_FIELD_KEYS,
-  vetUpdate,
-} from './draft-crdt.doc'
+import type { DocContent, DocFields } from './draft-crdt.doc'
 import { publicFields, withSecrets } from './draft-crdt.fields'
 import { DraftCrdtRepository } from './draft-crdt.repository'
+import { loadCrdtRuntime } from './draft-crdt.loader'
 
 const COMPACT_THRESHOLD = 100
 const MAX_UPDATE_BYTES = 4 * 1024 * 1024
@@ -265,12 +255,13 @@ export class DraftCrdtService {
     branchId: EntityId | string,
     since?: Uint8Array,
   ): Promise<{ documentId: string; update: Uint8Array }> {
+    const loro = await loadCrdtRuntime()
     const { doc, document } = await this.open(branchId)
     const documentId = String(document.id)
     if (!since) return { documentId, update: doc.export({ mode: 'snapshot' }) }
     let from: VersionVector
     try {
-      from = VersionVector.decode(since)
+      from = loro.VersionVector.decode(since)
     } catch {
       return { documentId, update: doc.export({ mode: 'snapshot' }) }
     }
@@ -286,13 +277,14 @@ export class DraftCrdtService {
     origin?: string,
     author?: string,
   ): Promise<{ branch: DraftBranchRow; document: ContentDocumentRow }> {
+    const loro = await loadCrdtRuntime()
     const session = await this.open(branchId)
     if (bytes.length > MAX_UPDATE_BYTES) {
       this.reject(session.branch, 'update is too large')
     }
     let probe: LoroDoc
     try {
-      probe = vetUpdate(session.doc, bytes, {
+      probe = loro.vetUpdate(session.doc, bytes, {
         author,
         forbidFields: author !== undefined,
       })
@@ -300,12 +292,12 @@ export class DraftCrdtService {
       this.reject(session.branch, (error as Error).message)
     }
     await this.append(session, bytes)
-    const fields = readDocFields(probe)
-    if (fields && !sameFields(readDocFields(session.doc), fields)) {
+    const fields = loro.readDocFields(probe)
+    if (fields && !sameFields(loro.readDocFields(session.doc), fields)) {
       // Concurrent imports each see only their own update; derive the row from every appended update.
       await this.crdt.withDocumentLock(session.document.id, async () => {
         const { doc, row } = await this.loadDocument(session.document.id)
-        const latest = readDocFields(doc)
+        const latest = loro.readDocFields(doc)
         if (row && latest) {
           await this.crdt.replaceFields(
             session.document.id,
@@ -322,9 +314,10 @@ export class DraftCrdtService {
     branchId: EntityId | string,
     kind: Extract<CheckpointKind, 'publish' | 'save'>,
   ): Promise<CheckpointResult> {
+    const loro = await loadCrdtRuntime()
     const session = await this.open(branchId)
     const head = await this.revision(session.branch.headRevisionId)
-    const snapshot = this.materialize(session, readDocContent(session.doc))
+    const snapshot = this.materialize(session, loro.readDocContent(session.doc))
     if (head.frontiers && sameRevisionContent(pickSnapshot(head), snapshot)) {
       return { branch: session.branch, revision: head }
     }
@@ -357,6 +350,7 @@ export class DraftCrdtService {
     baseRevisionId: EntityId | string | null,
     snapshot: RevisionSnapshot,
   ): Promise<CheckpointResult> {
+    const loro = await loadCrdtRuntime()
     return this.mutate(branchId, async (session) => {
       if (snapshot.contentFormat !== ContentFormat.Lexical) {
         throw createAppException(AppErrorCode.DRAFT_CRDT_FORMAT_UNSUPPORTED, {
@@ -378,7 +372,7 @@ export class DraftCrdtService {
         base ? (base.frontiers ?? (await this.importedFrontiers(base))) : null,
       )
 
-      const bytes = editDocAt(
+      const bytes = loro.editDocAt(
         session.doc,
         at ?? session.doc.frontiers(),
         target,
@@ -393,7 +387,7 @@ export class DraftCrdtService {
           kind: 'legacy-save',
           snapshot: this.materialize(
             session,
-            readDocContent(fork),
+            loro.readDocContent(fork),
             writeFields,
           ),
         }
@@ -413,7 +407,7 @@ export class DraftCrdtService {
       )
       const merged = this.materialize(
         session,
-        readDocContent(session.doc),
+        loro.readDocContent(session.doc),
         fields,
       )
       const inputs: CheckpointInput[] = sameRevisionContent(
@@ -457,6 +451,7 @@ export class DraftCrdtService {
     id: OpId,
     before: OpId[],
   ): Promise<CheckpointResult> {
+    const loro = await loadCrdtRuntime()
     return this.mutate(branchId, async (session) => {
       try {
         session.doc.getChangeAt(id)
@@ -465,12 +460,17 @@ export class DraftCrdtService {
       }
       await this.apply(
         session,
-        revertChange(session.doc, id, before, `undo ${id.peer}@${id.counter}`),
+        loro.revertChange(
+          session.doc,
+          id,
+          before,
+          `undo ${id.peer}@${id.counter}`,
+        ),
       )
       return this.checkpoint(
         session,
         'undo',
-        this.materialize(session, readDocContent(session.doc)),
+        this.materialize(session, loro.readDocContent(session.doc)),
       )
     })
   }
@@ -525,9 +525,10 @@ export class DraftCrdtService {
   }
 
   private async loadDocument(documentId: EntityId | string) {
+    const loro = await loadCrdtRuntime()
     for (;;) {
       const row = await this.crdt.findDoc(documentId)
-      const doc = createDocument()
+      const doc = loro.createDocument()
       if (!row) return { doc, row }
       const updates = await this.crdt.findUpdates(documentId)
       const current = await this.crdt.findDoc(documentId)
@@ -544,6 +545,7 @@ export class DraftCrdtService {
     document: ContentDocumentRow,
     locked = false,
   ): Promise<Session> {
+    const loro = await loadCrdtRuntime()
     let row = await this.crdt.findDoc(document.id)
     let branch = await this.ensureWorkingCopy(document, Boolean(row))
     if (!row) ({ branch, row } = await this.importDoc(document, branch))
@@ -558,7 +560,7 @@ export class DraftCrdtService {
       row = current
       updates = await this.crdt.findUpdates(document.id)
     }
-    const doc = createDocument()
+    const doc = loro.createDocument()
     doc.import(row.snapshot)
     if (updates.length) doc.importBatch(updates.map((update) => update.bytes))
     const session: Session = { branch, doc, document, row }
@@ -574,7 +576,7 @@ export class DraftCrdtService {
     }
     if (
       session.row.fields &&
-      !sameFields(readDocFields(doc), publicFields(session.row.fields))
+      !sameFields(loro.readDocFields(doc), publicFields(session.row.fields))
     ) {
       // Rows written by pods that predate fields in Loro, or a doc created before them.
       if (!locked) {
@@ -582,10 +584,13 @@ export class DraftCrdtService {
           this.openDocument(document, true),
         )
       }
-      const bytes = editDocFields(
+      const bytes = loro.editDocFields(
         doc,
         doc.frontiers(),
-        replacingPatch(readDocFields(doc), publicFields(session.row.fields)),
+        replacingPatch(
+          loro.readDocFields(doc),
+          publicFields(session.row.fields),
+        ),
         'migrate-fields',
       )
       if (bytes.length) await this.apply(session, bytes)
@@ -671,9 +676,10 @@ export class DraftCrdtService {
     document: ContentDocumentRow,
     branch: DraftBranchRow,
   ): Promise<{ branch: DraftBranchRow; row: CrdtDocRow }> {
+    const loro = await loadCrdtRuntime()
     const head = await this.revision(branch.headRevisionId)
     const fields = fieldsOf(head)
-    const doc = createContentDoc(
+    const doc = loro.createContentDoc(
       {
         content: head.content ?? EMPTY_STATE,
         fields: publicFields(fields),
@@ -699,7 +705,7 @@ export class DraftCrdtService {
           kind: 'import',
           snapshot: this.materializeFor(
             document.refType,
-            readDocContent(doc),
+            loro.readDocContent(doc),
             fields,
           ),
         },
@@ -713,6 +719,7 @@ export class DraftCrdtService {
   }
 
   private async reconcile(session: Session, head: ContentRevisionRow) {
+    const loro = await loadCrdtRuntime()
     if (head.contentFormat !== ContentFormat.Lexical) {
       this.logger.warn(
         `Skipping non-Lexical legacy head ${head.id} on CRDT document ${session.document.id}`,
@@ -724,7 +731,7 @@ export class DraftCrdtService {
       : null
     await this.apply(
       session,
-      editDocAt(
+      loro.editDocAt(
         session.doc,
         this.knownFrontiers(session.doc, synced?.frontiers) ??
           session.doc.frontiers(),
@@ -743,7 +750,7 @@ export class DraftCrdtService {
         kind: 'legacy-save',
         snapshot: this.materialize(
           session,
-          readDocContent(session.doc),
+          loro.readDocContent(session.doc),
           fields,
         ),
       },
@@ -755,6 +762,7 @@ export class DraftCrdtService {
     session: Session,
     revisionId: EntityId | string,
   ): Promise<CheckpointResult> {
+    const loro = await loadCrdtRuntime()
     const revision = await this.revision(revisionId, session.document.id)
     if (revision.contentFormat !== ContentFormat.Lexical) {
       throw createAppException(AppErrorCode.DRAFT_CRDT_FORMAT_UNSUPPORTED, {
@@ -764,7 +772,7 @@ export class DraftCrdtService {
     }
     await this.apply(
       session,
-      editDocAt(
+      loro.editDocAt(
         session.doc,
         session.doc.frontiers(),
         {
@@ -781,7 +789,7 @@ export class DraftCrdtService {
     return this.checkpoint(
       session,
       'restore',
-      this.materialize(session, readDocContent(session.doc), fields),
+      this.materialize(session, loro.readDocContent(session.doc), fields),
     )
   }
 
@@ -866,7 +874,8 @@ export class DraftCrdtService {
     session: Session,
     patch: CrdtFieldsPatch,
   ): Promise<CrdtFields> {
-    const bytes = editDocFields(
+    const loro = await loadCrdtRuntime()
+    const bytes = loro.editDocFields(
       session.doc,
       session.doc.frontiers(),
       publicPatch(patch),

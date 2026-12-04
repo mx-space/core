@@ -80,9 +80,9 @@ export async function createE2EBackend(): Promise<E2EBackend> {
   // was set. Match production bootstrap; do not pull in platform-socket.io.
   app.useWebSocketAdapter(createWsAdapter(app))
 
-  const { AppMigrationsService } =
-    await import('~/database/app-migrations/app-migrations.service')
-  await app.get(AppMigrationsService).run()
+  const { runAppMigrations } =
+    await import('~/database/app-migrations/run-app-migrations')
+  await runAppMigrations(app)
   await app.init()
 
   await app.listen(0, '127.0.0.1')

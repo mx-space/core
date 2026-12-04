@@ -702,9 +702,6 @@ importers:
 
   apps/core:
     dependencies:
-      '@antfu/install-pkg':
-        specifier: 2.1.0
-        version: 2.1.0
       '@apple/app-store-server-library':
         specifier: ^3.1.0
         version: 3.1.0(@noble/hashes@2.4.0)

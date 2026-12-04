@@ -57,7 +57,6 @@
     "changelog": true
   },
   "dependencies": {
-    "@antfu/install-pkg": "2.1.0",
     "@apple/app-store-server-library": "^3.1.0",
     "@babel/core": "8.1.4",
     "@babel/plugin-transform-modules-commonjs": "8.1.4",
