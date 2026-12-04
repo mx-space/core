@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "4.7.1",
-    "@lobehub/oxlint-config": "4.0.0",
+    "@lobehub/oxlint-config": "4.0.1",
     "@mx-space/cli": "workspace:*",
     "@types/node": "26.6.11",
     "cross-env": "10.1.0",
