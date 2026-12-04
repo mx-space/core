@@ -502,31 +502,55 @@ export class ConfigsService implements OnModuleInit {
 
   private validateMailProvider(config: IConfig) {
     const { mailOptions } = config
-    const errors: string[] = []
+    const errors = new Set<string>()
+    const primary = mailOptions.provider || 'smtp'
+    const chain = new Set([primary, ...(mailOptions.fallbackProviders ?? [])])
 
-    if (mailOptions.provider === 'resend') {
-      // Resend validation: `from` and `apiKey` are required
-      if (!mailOptions.from) {
-        errors.push('mailOptions.from: sender email address must not be empty')
-      }
-      if (!mailOptions.resend?.apiKey) {
-        errors.push(
-          'mailOptions.resend.apiKey: Resend API key must not be empty',
+    for (const provider of chain) {
+      if (provider === 'resend') {
+        if (!mailOptions.from) {
+          errors.add('mailOptions.from: sender email address must not be empty')
+        }
+        if (!mailOptions.resend?.apiKey) {
+          errors.add(
+            'mailOptions.resend.apiKey: Resend API key must not be empty',
+          )
+        }
+      } else if (provider === 'cloudflare') {
+        if (!mailOptions.from) {
+          errors.add('mailOptions.from: sender email address must not be empty')
+        }
+        if (!mailOptions.cloudflare?.accountId) {
+          errors.add(
+            'mailOptions.cloudflare.accountId: Cloudflare account ID must not be empty',
+          )
+        }
+        if (!mailOptions.cloudflare?.apiToken) {
+          errors.add(
+            'mailOptions.cloudflare.apiToken: Cloudflare API token must not be empty',
+          )
+        }
+      } else if (
+        provider === primary &&
+        !mailOptions.smtp?.user &&
+        !mailOptions.from
+      ) {
+        errors.add(
+          'mailOptions.smtp.user or mailOptions.from: at least one sender must be provided',
+        )
+      } else if (
+        provider !== primary &&
+        (!mailOptions.smtp?.host || !mailOptions.smtp?.user)
+      ) {
+        errors.add(
+          'mailOptions.smtp: host and username are required to use SMTP as a fallback',
         )
       }
-    } else if (
-      mailOptions.provider === 'smtp' && // SMTP validation: at least one of `user` or `from` is required
-      !mailOptions.smtp?.user &&
-      !mailOptions.from
-    ) {
-      errors.push(
-        'mailOptions.smtp.user or mailOptions.from: at least one sender must be provided',
-      )
     }
 
-    if (errors.length > 0) {
+    if (errors.size > 0) {
       throw createAppException(AppErrorCode.CONFIG_VALIDATION_FAILED, {
-        message: errors.join('; '),
+        message: [...errors].join('; '),
       })
     }
   }

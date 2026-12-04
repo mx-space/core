@@ -27,6 +27,17 @@ describe('encrypt.util', () => {
       expect(encrypted.resend.apiKey).toMatch(/^\$\$\{mx\}\$\$/)
     })
 
+    test('should encrypt mailOptions.cloudflare.apiToken only', () => {
+      const config = {
+        cloudflare: { accountId: 'acc', apiToken: 'cf-token' },
+      }
+
+      const encrypted = encryptObject(config, 'mailOptions')
+
+      expect(encrypted.cloudflare.apiToken).toMatch(/^\$\$\{mx\}\$\$/)
+      expect(encrypted.cloudflare.accountId).toBe('acc')
+    })
+
     test('should decrypt mailOptions.smtp.pass', () => {
       const config = {
         smtp: { pass: 'my-secret-password', user: 'user@example.com' },

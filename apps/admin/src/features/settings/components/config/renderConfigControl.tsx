@@ -6,6 +6,7 @@ import { TextArea, TextInput } from '~/ui/primitives/text-field'
 
 import { stringValue } from '../../utils/settings'
 import { TagsEditor } from '../TagsEditor'
+import { OrderedMultiSelect } from './OrderedMultiSelect'
 
 export function renderConfigControl(props: {
   field: ConfigFormField
@@ -17,7 +18,7 @@ export function renderConfigControl(props: {
   const placeholder = field.ui.placeholder
 
   switch (field.ui.component) {
-    case 'password':
+    case 'password': {
       return (
         <TextInput
           onChange={props.onChange as (value: string) => void}
@@ -26,7 +27,8 @@ export function renderConfigControl(props: {
           value={stringValue(props.value)}
         />
       )
-    case 'textarea':
+    }
+    case 'textarea': {
       return (
         <TextArea
           controlClassName="min-h-24"
@@ -35,7 +37,8 @@ export function renderConfigControl(props: {
           value={stringValue(props.value)}
         />
       )
-    case 'number':
+    }
+    case 'number': {
       return (
         <TextInput
           inputMode="decimal"
@@ -51,7 +54,8 @@ export function renderConfigControl(props: {
           }
         />
       )
-    case 'select':
+    }
+    case 'select': {
       return (
         <SelectField<number | string>
           aria-label={field.title}
@@ -64,14 +68,26 @@ export function renderConfigControl(props: {
           }
         />
       )
-    case 'tags':
+    }
+    case 'multi-select': {
+      return (
+        <OrderedMultiSelect
+          aria-label={field.title}
+          onChange={props.onChange}
+          options={field.ui.options ?? []}
+          value={Array.isArray(props.value) ? props.value.map(String) : []}
+        />
+      )
+    }
+    case 'tags': {
       return (
         <TagsEditor
           onChange={props.onChange}
           value={Array.isArray(props.value) ? props.value.map(String) : []}
         />
       )
-    case 'action':
+    }
+    case 'action': {
       return (
         <div>
           <Button
@@ -85,8 +101,9 @@ export function renderConfigControl(props: {
           </Button>
         </div>
       )
+    }
     case 'input':
-    default:
+    default: {
       return (
         <TextInput
           onChange={props.onChange as (value: string) => void}
@@ -94,5 +111,6 @@ export function renderConfigControl(props: {
           value={stringValue(props.value)}
         />
       )
+    }
   }
 }

@@ -21,6 +21,7 @@ export interface EmailTemplateResponse {
 export type ConfigFieldComponent =
   | 'action'
   | 'input'
+  | 'multi-select'
   | 'number'
   | 'password'
   | 'select'

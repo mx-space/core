@@ -76,26 +76,65 @@ const ResendConfigSchema = withMeta(
   },
 )
 
+const CloudflareMailConfigSchema = withMeta(
+  z
+    .object({
+      accountId: field.halfGrid(z.string().optional(), 'Account ID'),
+      apiToken: field.passwordHalfGrid(z.string().optional(), 'API Token', {
+        description: 'API token with the Email Sending: Edit permission',
+      }),
+      createApiToken: field.action(
+        'Create API token',
+        'create-email-sending-token',
+        {
+          description:
+            'Opens the Cloudflare dashboard with the Email Sending - Edit permission preselected. Paste the created token above.',
+          actionLabel: 'Open Cloudflare',
+        },
+      ),
+    })
+    .optional(),
+  {
+    title: 'Cloudflare Email Sending configuration',
+    'ui:options': { showWhen: { provider: 'cloudflare' } },
+  },
+)
+
+const MailProviderSchema = z.enum(['smtp', 'resend', 'cloudflare'])
+
+const MAIL_PROVIDER_OPTIONS = [
+  { label: 'SMTP', value: 'smtp' },
+  { label: 'Resend', value: 'resend' },
+  { label: 'Cloudflare Email Sending', value: 'cloudflare' },
+]
+
 export const MailOptionsSchema = section('Email notifications', {
   enable: field.toggle(z.boolean().optional(), 'Enable email notifications'),
   provider: field.select(
-    z.enum(['smtp', 'resend']).optional(),
+    MailProviderSchema.optional(),
     'Email provider',
-    [
-      { label: 'SMTP', value: 'smtp' },
-      { label: 'Resend', value: 'resend' },
-    ],
+    MAIL_PROVIDER_OPTIONS,
+  ),
+  fallbackProviders: field.multiSelect(
+    z.array(MailProviderSchema).optional(),
+    'Fallback providers',
+    MAIL_PROVIDER_OPTIONS,
+    {
+      description:
+        'Tried in the selected order when the primary provider fails to send. The primary provider is skipped if selected; each selected provider must be fully configured.',
+    },
   ),
   from: field.halfGrid(
     z.email().optional().or(z.literal('')),
     'Sender email address',
     {
       description:
-        'Required for Resend; optional for SMTP (defaults to the SMTP username if omitted)',
+        'Required for Resend and Cloudflare (must use a domain onboarded to Email Sending); optional for SMTP (defaults to the SMTP username if omitted)',
     },
   ),
   smtp: SmtpConfigSchema,
   resend: ResendConfigSchema,
+  cloudflare: CloudflareMailConfigSchema,
   rateLimit: field.number(
     z.preprocess(
       (val) => (val ? Number(val) : val),

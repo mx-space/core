@@ -14,20 +14,24 @@ import {
 } from '~/processors/redis/config-version.service'
 
 import { AssetService } from './helper.asset.service'
+import { createCloudflareMailClient } from './helper.email.cloudflare'
 
 type AddressInput = string | { address?: string } | AddressInput[]
 
-type MailProvider = 'smtp' | 'resend'
+type MailProvider = 'smtp' | 'resend' | 'cloudflare'
 type MailClient = {
   sendMail: (options: Mail.Options) => Promise<any>
   verify?: (callback: (error?: Error | null) => void) => void
   close?: () => void
 }
+type ProviderClient = { provider: MailProvider; client: MailClient }
+type MailOptionsConfig = Awaited<
+  ReturnType<ConfigsService['waitForConfigReady']>
+>['mailOptions']
 
 @Injectable()
 export class EmailService implements OnModuleInit, OnModuleDestroy {
-  private instance?: MailClient
-  private provider: MailProvider = 'smtp'
+  private clients: ProviderClient[] = []
   private logger: Logger
   private refreshPromise?: Promise<void>
   private appliedMailVersion = 0
@@ -105,8 +109,8 @@ export class EmailService implements OnModuleInit, OnModuleDestroy {
   }
 
   teardown() {
-    this.instance?.close?.()
-    this.instance = undefined
+    for (const { client } of this.clients) client.close?.()
+    this.clients = []
   }
 
   @OnEvent(EventBusEvents.EmailInit)
@@ -142,107 +146,131 @@ export class EmailService implements OnModuleInit, OnModuleDestroy {
     try {
       const { mailOptions } = await this.configsService.waitForConfigReady()
       this.teardown()
-      this.provider = (mailOptions.provider || 'smtp') as MailProvider
 
-      if (this.provider === 'resend') {
-        const apiKey = mailOptions.resend?.apiKey
-        if (!apiKey) {
-          this.logger.warn(
-            'Resend API key not configured; email service not started',
-          )
-          this.appliedMailVersion = nextVersion
-          this.mailConfigSynced = true
-          return
-        }
-        const { Resend } = await import('resend')
-        const resend = new Resend(apiKey)
-        this.instance = {
-          sendMail: async (options: Mail.Options) => {
-            const from = this.normalizeSingleAddress(options.from)
-            const to = this.normalizeAddressList(options.to)
-            if (!from || !to) {
-              throw createAppException(AppErrorCode.INTERNAL_ERROR, {
-                message: 'Failed to send email',
-              })
-            }
-            const cc = this.normalizeAddressList(options.cc)
-            const bcc = this.normalizeAddressList(options.bcc)
-            const replyTo = this.normalizeSingleAddress(options.replyTo)
-            const html =
-              this.normalizeContent(options.html) ||
-              this.normalizeContent(options.text)
-            if (!html) {
-              throw createAppException(AppErrorCode.INTERNAL_ERROR, {
-                message: 'Failed to send email',
-              })
-            }
-
-            return resend.emails.send({
-              from,
-              to,
-              subject: options.subject as string,
-              html,
-              text: this.normalizeContent(options.text),
-              cc,
-              bcc,
-              replyTo,
-              headers: options.headers as Record<string, string> | undefined,
-            })
-          },
-        }
-      } else {
-        const { smtp } = mailOptions
-        const { user, pass, host, port, secure } = smtp || {}
-        if (!user && !pass) {
-          this.logger.warn('Email notifications are disabled')
-          this.appliedMailVersion = nextVersion
-          this.mailConfigSynced = true
-          return
-        }
-        const { createTransport } = await import('nodemailer')
-        this.instance = createTransport({
-          host: host || '',
-          port: Number.parseInt((port as any) || '465'),
-          secure,
-          auth: { user, pass },
-          tls: {
-            rejectUnauthorized: false,
-          },
-        })
+      const primary = (mailOptions.provider || 'smtp') as MailProvider
+      const chain = new Set<MailProvider>([
+        primary,
+        ...((mailOptions.fallbackProviders ?? []) as MailProvider[]),
+      ])
+      const clients: ProviderClient[] = []
+      for (const provider of chain) {
+        const client = await this.createClient(provider, mailOptions)
+        if (client) clients.push({ provider, client })
       }
-
+      this.clients = clients
       this.appliedMailVersion = nextVersion
       this.mailConfigSynced = true
+
+      if (clients.length === 0) return
       const ready = await this.checkIsReady(false)
       if (ready) {
-        this.logger.log('Mail delivery service is ready!')
+        this.logger.log(
+          `Mail delivery service is ready! (${clients.map((c) => c.provider).join(' -> ')})`,
+        )
       }
     } catch (error) {
       this.logger.error(error instanceof Error ? error.message : String(error))
     }
   }
 
+  private async createClient(
+    provider: MailProvider,
+    mailOptions: MailOptionsConfig,
+  ): Promise<MailClient | undefined> {
+    if (provider === 'cloudflare') {
+      const { accountId, apiToken } = mailOptions.cloudflare || {}
+      if (!accountId || !apiToken) {
+        this.logger.warn(
+          'Cloudflare Email Sending account ID or API token not configured; provider skipped',
+        )
+        return
+      }
+      return createCloudflareMailClient({
+        accountId,
+        apiToken,
+        logger: this.logger,
+      })
+    }
+
+    if (provider === 'resend') {
+      const apiKey = mailOptions.resend?.apiKey
+      if (!apiKey) {
+        this.logger.warn('Resend API key not configured; provider skipped')
+        return
+      }
+      const { Resend } = await import('resend')
+      const resend = new Resend(apiKey)
+      return {
+        sendMail: async (options: Mail.Options) => {
+          const from = this.normalizeSingleAddress(options.from)
+          const to = this.normalizeAddressList(options.to)
+          if (!from || !to) {
+            throw createAppException(AppErrorCode.INTERNAL_ERROR, {
+              message: 'Failed to send email',
+            })
+          }
+          const cc = this.normalizeAddressList(options.cc)
+          const bcc = this.normalizeAddressList(options.bcc)
+          const replyTo = this.normalizeSingleAddress(options.replyTo)
+          const html =
+            this.normalizeContent(options.html) ||
+            this.normalizeContent(options.text)
+          if (!html) {
+            throw createAppException(AppErrorCode.INTERNAL_ERROR, {
+              message: 'Failed to send email',
+            })
+          }
+
+          return resend.emails.send({
+            from,
+            to,
+            subject: options.subject as string,
+            html,
+            text: this.normalizeContent(options.text),
+            cc,
+            bcc,
+            replyTo,
+            headers: options.headers as Record<string, string> | undefined,
+          })
+        },
+      }
+    }
+
+    const { user, pass, host, port, secure } = mailOptions.smtp || {}
+    if (!user && !pass) {
+      this.logger.warn('SMTP credentials not configured; provider skipped')
+      return
+    }
+    const { createTransport } = await import('nodemailer')
+    return createTransport({
+      host: host || '',
+      port: Number.parseInt((port as any) || '465'),
+      secure,
+      auth: { user, pass },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    })
+  }
+
   async checkIsReady(ensureFresh = true) {
     if (ensureFresh) {
       await this.ensureMailTransportFresh()
     }
-    if (!this.instance) {
-      return false
+    for (const { provider, client } of this.clients) {
+      if (provider !== 'smtp') return true
+      if (await this.verifyClient(client)) return true
     }
-    if (this.provider === 'resend') {
-      return true
-    }
-    return await this.verifyClient()
+    return false
   }
 
-  // Verify the client is reachable
-  private verifyClient() {
+  private verifyClient(client: MailClient) {
     return new Promise<boolean>((r) => {
-      if (!this.instance?.verify) {
+      if (!client.verify) {
         r(false)
         return
       }
-      this.instance.verify((error) => {
+      client.verify((error) => {
         if (error) {
           this.logger.error(
             'Failed to initialize the email client connection!',
@@ -269,7 +297,28 @@ export class EmailService implements OnModuleInit, OnModuleDestroy {
   }
 
   getInstance() {
-    return this.instance
+    return this.clients[0]?.client
+  }
+
+  private async sendThroughChain(options: Mail.Options) {
+    if (this.clients.length === 0) {
+      throw new Error('Email service is not initialized')
+    }
+    let lastError: unknown
+    for (const [index, { provider, client }] of this.clients.entries()) {
+      try {
+        return await client.sendMail(options)
+      } catch (error) {
+        lastError = error
+        const next = this.clients[index + 1]
+        if (next) {
+          this.logger.warn(
+            `Failed to send email via ${provider}, falling back to ${next.provider}: ${error instanceof Error ? error.message : String(error)}`,
+          )
+        }
+      }
+    }
+    throw lastError
   }
 
   async send(options: Mail.Options) {
@@ -300,10 +349,7 @@ export class EmailService implements OnModuleInit, OnModuleDestroy {
 
         try {
           await this.ensureMailTransportFresh()
-          if (!this.instance) {
-            throw new Error('Email service is not initialized')
-          }
-          const result = await this.instance.sendMail(item.options)
+          const result = await this.sendThroughChain(item.options)
           this.lastSendTime = Date.now()
           item.resolve(result)
         } catch (error) {

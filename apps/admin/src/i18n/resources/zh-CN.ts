@@ -2508,10 +2508,31 @@ export const zhCN = {
   'settings.schema.imageStorageOptions.secretId.title': '访问密钥 ID',
   'settings.schema.imageStorageOptions.secretKey.title': '访问密钥',
   'settings.schema.imageStorageOptions.title': '图片存储',
+  'settings.schema.mailOptions.cloudflare.accountId.title': '账户 ID',
+  'settings.schema.mailOptions.cloudflare.apiToken.description':
+    '需具备 Email Sending: Edit 权限的 API 令牌',
+  'settings.schema.mailOptions.cloudflare.apiToken.title': 'API 令牌',
+  'settings.schema.mailOptions.cloudflare.createApiToken.actionLabel':
+    '打开 Cloudflare',
+  'settings.schema.mailOptions.cloudflare.createApiToken.description':
+    '打开 Cloudflare 控制台并预选 Email Sending - Edit 权限，将生成的令牌粘贴到上方。',
+  'settings.schema.mailOptions.cloudflare.createApiToken.title':
+    '创建 API 令牌',
+  'settings.schema.mailOptions.cloudflare.title':
+    'Cloudflare Email Sending 配置',
   'settings.schema.mailOptions.enable.title': '启用邮件通知',
+  'settings.schema.mailOptions.fallbackProviders.description':
+    '主服务商发送失败时，按勾选顺序依次尝试。勾选主服务商本身会被跳过；所选服务商须已配置完整。',
+  'settings.schema.mailOptions.fallbackProviders.option.cloudflare':
+    'Cloudflare Email Sending',
+  'settings.schema.mailOptions.fallbackProviders.option.resend': 'Resend',
+  'settings.schema.mailOptions.fallbackProviders.option.smtp': 'SMTP',
+  'settings.schema.mailOptions.fallbackProviders.title': '备用服务商',
   'settings.schema.mailOptions.from.description':
-    'Resend 必填；SMTP 可选（留空时默认使用 SMTP 用户名）',
+    'Resend 与 Cloudflare 必填（须使用已在 Email Sending 中接入的域名）；SMTP 可选（留空时默认使用 SMTP 用户名）',
   'settings.schema.mailOptions.from.title': '发件人邮箱地址',
+  'settings.schema.mailOptions.provider.option.cloudflare':
+    'Cloudflare Email Sending',
   'settings.schema.mailOptions.provider.option.resend': 'Resend',
   'settings.schema.mailOptions.provider.option.smtp': 'SMTP',
   'settings.schema.mailOptions.provider.title': '邮件服务商',

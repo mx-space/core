@@ -314,6 +314,60 @@ describe('ConfigsService', () => {
     })
   })
 
+  describe('mail provider validation', () => {
+    function createService() {
+      const currentConfig = generateDefaultConfig()
+      const redisClient = {
+        get: vi.fn().mockResolvedValue(JSON.stringify(currentConfig)),
+        set: vi.fn().mockResolvedValue('OK'),
+      }
+      return new ConfigsService(
+        {
+          findAll: vi.fn().mockResolvedValue([]),
+          upsert: vi.fn(async (name: string, value: unknown) => ({
+            id: '1' as any,
+            name,
+            value,
+          })),
+        } as any,
+        {
+          getClient: vi.fn(() => redisClient),
+          waitForReady: vi.fn().mockResolvedValue(undefined),
+        } as any,
+        { bump: vi.fn().mockResolvedValue(1) } as any,
+        { emit: vi.fn() } as any,
+      )
+    }
+
+    const smtp = { user: 'u@x.com', pass: 'p', host: 'smtp.x.com', port: 465 }
+
+    it('rejects a fallback provider that is not configured', async () => {
+      await expect(
+        createService().patchAndValid('mailOptions', {
+          provider: 'smtp',
+          smtp,
+          fallbackProviders: ['cloudflare'],
+        }),
+      ).rejects.toMatchObject({
+        code: AppErrorCode.CONFIG_VALIDATION_FAILED,
+        message: expect.stringContaining('mailOptions.cloudflare.accountId'),
+      })
+    })
+
+    it('accepts configured fallback providers', async () => {
+      const result = await createService().patchAndValid('mailOptions', {
+        provider: 'smtp',
+        from: 'noreply@x.com',
+        smtp,
+        cloudflare: { accountId: 'acc', apiToken: 'tok' },
+        resend: { apiKey: 're_1' },
+        fallbackProviders: ['cloudflare', 'resend'],
+      })
+
+      expect(result.fallbackProviders).toEqual(['cloudflare', 'resend'])
+    })
+  })
+
   describe('AI provider and capability route validation', () => {
     function createService(
       currentConfig: ReturnType<typeof generateDefaultConfig>,

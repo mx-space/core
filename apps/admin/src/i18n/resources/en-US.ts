@@ -2649,10 +2649,31 @@ export const enUS = {
   'settings.schema.imageStorageOptions.secretId.title': 'Access Key ID',
   'settings.schema.imageStorageOptions.secretKey.title': 'Secret access key',
   'settings.schema.imageStorageOptions.title': 'Image storage',
+  'settings.schema.mailOptions.cloudflare.accountId.title': 'Account ID',
+  'settings.schema.mailOptions.cloudflare.apiToken.description':
+    'API token with the Email Sending: Edit permission',
+  'settings.schema.mailOptions.cloudflare.apiToken.title': 'API token',
+  'settings.schema.mailOptions.cloudflare.createApiToken.actionLabel':
+    'Open Cloudflare',
+  'settings.schema.mailOptions.cloudflare.createApiToken.description':
+    'Opens the Cloudflare dashboard with the Email Sending - Edit permission preselected. Paste the created token above.',
+  'settings.schema.mailOptions.cloudflare.createApiToken.title':
+    'Create API token',
+  'settings.schema.mailOptions.cloudflare.title':
+    'Cloudflare Email Sending configuration',
   'settings.schema.mailOptions.enable.title': 'Enable email notifications',
+  'settings.schema.mailOptions.fallbackProviders.description':
+    'Tried in the selected order when the primary provider fails to send. The primary provider is skipped if selected; each selected provider must be fully configured.',
+  'settings.schema.mailOptions.fallbackProviders.option.cloudflare':
+    'Cloudflare Email Sending',
+  'settings.schema.mailOptions.fallbackProviders.option.resend': 'Resend',
+  'settings.schema.mailOptions.fallbackProviders.option.smtp': 'SMTP',
+  'settings.schema.mailOptions.fallbackProviders.title': 'Fallback providers',
   'settings.schema.mailOptions.from.description':
-    'Required for Resend; optional for SMTP (defaults to the SMTP username if omitted)',
+    'Required for Resend and Cloudflare (must use a domain onboarded to Email Sending); optional for SMTP (defaults to the SMTP username if omitted)',
   'settings.schema.mailOptions.from.title': 'Sender email address',
+  'settings.schema.mailOptions.provider.option.cloudflare':
+    'Cloudflare Email Sending',
   'settings.schema.mailOptions.provider.option.resend': 'Resend',
   'settings.schema.mailOptions.provider.option.smtp': 'SMTP',
   'settings.schema.mailOptions.provider.title': 'Email provider',

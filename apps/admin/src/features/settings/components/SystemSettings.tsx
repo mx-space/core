@@ -15,6 +15,7 @@ import { Button } from '~/ui/primitives/button'
 
 import {
   BROWSER_RUN_TOKEN_TEMPLATE_URL,
+  EMAIL_SENDING_TOKEN_TEMPLATE_URL,
   settingsQueryKey,
   systemGroupTranslationKeys,
 } from '../constants'
@@ -135,6 +136,8 @@ export function SystemSettings(props: {
       if (actionId === 'test-ai-review') void presentTestAiReview()
       else if (actionId === 'create-browser-run-token')
         window.open(BROWSER_RUN_TOKEN_TEMPLATE_URL, '_blank', 'noopener')
+      else if (actionId === 'create-email-sending-token')
+        window.open(EMAIL_SENDING_TOKEN_TEMPLATE_URL, '_blank', 'noopener')
       else
         toast.warning(
           t('settings.common.section.unknownAction', { action: actionId }),

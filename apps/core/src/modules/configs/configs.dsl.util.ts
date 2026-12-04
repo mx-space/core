@@ -12,6 +12,7 @@ export type UIComponent =
   | 'number'
   | 'switch'
   | 'select'
+  | 'multi-select'
   | 'tags'
   | 'action'
 
@@ -204,6 +205,7 @@ function inferUIComponent(
   if (uiOptions?.type === 'password') return 'password'
   if (uiOptions?.type === 'textarea') return 'textarea'
   if (uiOptions?.type === 'select') return 'select'
+  if (uiOptions?.type === 'multi-select') return 'multi-select'
   if (uiOptions?.type === 'action') return 'action'
 
   const unwrapped = unwrapZodType(schema)
@@ -303,7 +305,7 @@ function extractField(key: string, schema: z.ZodType): FormField {
     field.ui.showWhen = uiOptions.showWhen
   }
 
-  if (component === 'select') {
+  if (component === 'select' || component === 'multi-select') {
     const options = getSelectOptions(schema, effectiveMeta)
     if (options) {
       field.ui.options = options

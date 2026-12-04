@@ -31,6 +31,23 @@ describe('generateFormDSL', () => {
     )
   })
 
+  test('renders mail fallback providers as an ordered multi-select', () => {
+    const dsl = generateFormDSL()
+    const mailSection = dsl.groups
+      .flatMap((group) => group.sections)
+      .find((section) => section.key === 'mailOptions')
+    const fallback = mailSection?.fields.find(
+      (field) => field.key === 'fallbackProviders',
+    )
+
+    expect(fallback?.ui.component).toBe('multi-select')
+    expect(fallback?.ui.options?.map((option) => option.value)).toEqual([
+      'smtp',
+      'resend',
+      'cloudflare',
+    ])
+  })
+
   test('keeps media features inside the unified AI section instead of exposing duplicate credential sections', () => {
     const dsl = generateFormDSL()
     const aiSections =

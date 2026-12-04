@@ -240,3 +240,12 @@ export const BROWSER_RUN_TOKEN_TEMPLATE_URL =
   'https://dash.cloudflare.com/?to=/:account/api-tokens' +
   `&permissionGroupKeys=${encodeURIComponent(JSON.stringify(BROWSER_RUN_PERMISSIONS))}` +
   `&name=${encodeURIComponent('Mix Space Browser Run')}`
+
+const EMAIL_SENDING_PERMISSIONS = [
+  { key: '5df633d6b41c42bcaf5b4a62b9d14b64', type: 'edit' },
+]
+
+export const EMAIL_SENDING_TOKEN_TEMPLATE_URL =
+  'https://dash.cloudflare.com/?to=/:account/api-tokens' +
+  `&permissionGroupKeys=${encodeURIComponent(JSON.stringify(EMAIL_SENDING_PERMISSIONS))}` +
+  `&name=${encodeURIComponent('Mix Space Email Sending')}`

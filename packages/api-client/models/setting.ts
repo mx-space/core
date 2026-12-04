@@ -21,12 +21,18 @@ declare class SmtpConfigModel {
 declare class ResendConfigModel {
   apiKey?: string
 }
+declare class CloudflareMailConfigModel {
+  accountId?: string
+  apiToken?: string
+}
 export declare class MailOptionsModel {
   enable: boolean
-  provider?: 'smtp' | 'resend'
+  provider?: 'smtp' | 'resend' | 'cloudflare'
+  fallbackProviders?: Array<'smtp' | 'resend' | 'cloudflare'>
   from?: string
   smtp?: SmtpConfigModel
   resend?: ResendConfigModel
+  cloudflare?: CloudflareMailConfigModel
 }
 export declare class CommentOptionsModel {
   antiSpam: boolean

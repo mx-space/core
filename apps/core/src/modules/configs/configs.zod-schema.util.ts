@@ -4,7 +4,8 @@ import { z } from 'zod'
  * UI Options for JSON Schema form rendering
  */
 export interface UIOptions {
-  type?: 'password' | 'textarea' | 'select' | 'hidden' | 'action'
+  type?:
+    'password' | 'textarea' | 'select' | 'multi-select' | 'hidden' | 'action'
   halfGrid?: boolean
   hide?: boolean
   connect?: boolean
@@ -148,6 +149,22 @@ export const field = {
       title,
       ...options,
       'ui:options': { type: 'select', values, ...options?.['ui:options'] },
+    }),
+
+  multiSelect: <T extends z.ZodType>(
+    schema: T,
+    title: string,
+    values: Array<{ label: string; value: string }>,
+    options?: Omit<SchemaMetadata, 'title'>,
+  ) =>
+    withMeta(schema, {
+      title,
+      ...options,
+      'ui:options': {
+        type: 'multi-select',
+        values,
+        ...options?.['ui:options'],
+      },
     }),
 
   hidden: <T extends z.ZodType>(schema: T, title?: string) =>
