@@ -1,0 +1,138 @@
+import { act, createElement } from 'react'
+import type { Root } from 'react-dom/client'
+import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
+import { I18nProvider } from '~/i18n'
+import { ModalRoot } from '~/ui/feedback/modal-imperative'
+
+let container: HTMLDivElement
+let root: Root
+
+const state = {
+  dirty: true,
+  onSave: undefined as undefined | (() => Promise<boolean>),
+}
+
+function Editor() {
+  useUnsavedGuard(state.dirty, { onSave: state.onSave })
+  return createElement('p', null, 'editor')
+}
+
+function mount() {
+  const router = createMemoryRouter(
+    [
+      {
+        element: createElement(
+          I18nProvider,
+          null,
+          createElement(Outlet),
+          createElement(ModalRoot),
+        ),
+        children: [
+          { path: '/setting/site', element: createElement(Editor) },
+          { path: '/setting/user', element: createElement('p', null, 'user') },
+        ],
+      },
+    ],
+    { initialEntries: ['/setting/site'] },
+  )
+  act(() => {
+    root.render(createElement(RouterProvider, { router }))
+  })
+  return router
+}
+
+async function flush() {
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 0))
+  })
+}
+
+function clickButton(label: string) {
+  const button = [...document.querySelectorAll('button')].find(
+    (b) => b.textContent === label,
+  )
+  if (!button) throw new Error(`no button ${label}`)
+  act(() => button.click())
+}
+
+beforeEach(() => {
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+  state.dirty = true
+  state.onSave = undefined
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  container.remove()
+  document.body.innerHTML = ''
+})
+
+describe('useUnsavedGuard', () => {
+  it('lets navigation through when nothing is dirty', async () => {
+    state.dirty = false
+    const router = mount()
+    await act(() => router.navigate('/setting/user'))
+    expect(router.state.location.pathname).toBe('/setting/user')
+  })
+
+  it('holds navigation while dirty and stays put on cancel', async () => {
+    const router = mount()
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    expect(router.state.location.pathname).toBe('/setting/site')
+    clickButton('取消')
+    await flush()
+    expect(router.state.location.pathname).toBe('/setting/site')
+  })
+
+  it('proceeds after discarding', async () => {
+    const router = mount()
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    clickButton('放弃修改')
+    await flush()
+    expect(router.state.location.pathname).toBe('/setting/user')
+  })
+
+  it('saves first and proceeds only when the save succeeds', async () => {
+    state.onSave = vi.fn().mockResolvedValue(true)
+    const router = mount()
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    clickButton('保存并继续')
+    await flush()
+    expect(state.onSave).toHaveBeenCalledTimes(1)
+    expect(router.state.location.pathname).toBe('/setting/user')
+  })
+
+  it('stays when the save fails', async () => {
+    state.onSave = vi.fn().mockResolvedValue(false)
+    const router = mount()
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    clickButton('保存并继续')
+    await flush()
+    expect(router.state.location.pathname).toBe('/setting/site')
+  })
+
+  it('asks the browser before unloading only while dirty', () => {
+    mount()
+    const dirtyEvent = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(dirtyEvent)
+    expect(dirtyEvent.defaultPrevented).toBe(true)
+
+    act(() => root.unmount())
+    root = createRoot(container)
+    state.dirty = false
+    mount()
+    const cleanEvent = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(cleanEvent)
+    expect(cleanEvent.defaultPrevented).toBe(false)
+  })
+})
