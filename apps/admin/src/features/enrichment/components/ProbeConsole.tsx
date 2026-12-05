@@ -51,28 +51,28 @@ export function ProbeConsole(props: {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <form
-        className="flex shrink-0 flex-col gap-3 border-b border-neutral-200 px-5 py-4 dark:border-neutral-800"
+        className="flex shrink-0 flex-col gap-3 border-b border-border px-5 py-4"
         onSubmit={onSubmit}
       >
         <div className="flex items-center gap-2 lg:hidden">
           <button
-            className="inline-flex size-8 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+            className="inline-flex size-8 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg"
             onClick={props.onBack}
             type="button"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
           </button>
-          <span className="text-sm font-medium text-neutral-950 dark:text-neutral-50">
+          <span className="text-sm font-medium text-fg">
             {t('enrichment.probe.title')}
           </span>
         </div>
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle"
           />
           <TextInput
-            controlClassName="h-9 pl-9 focus:border-neutral-400"
+            controlClassName="h-8 pl-9 focus:border-border-strong"
             onChange={setUrl}
             placeholder="https://..."
             value={url}
@@ -148,17 +148,17 @@ function ProbeResult(props: { result: EnrichmentProbeResult }) {
         </SmallBadge>
       </div>
       {props.result.error ? (
-        <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300">
+        <div className="rounded border border-danger/30 bg-danger-soft p-3 text-sm text-danger">
           {props.result.error.message}
         </div>
       ) : null}
       {props.result.result ? (
-        <section className="rounded border border-neutral-200 p-4 dark:border-neutral-800">
-          <h3 className="text-base font-semibold text-neutral-950 dark:text-neutral-50">
+        <section className="rounded border border-border p-4">
+          <h3 className="text-base font-semibold text-fg">
             {props.result.result.title}
           </h3>
           {props.result.result.description ? (
-            <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+            <p className="mt-2 text-sm leading-6 text-fg-muted">
               {props.result.result.description}
             </p>
           ) : null}

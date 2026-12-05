@@ -36,7 +36,7 @@ export function SubTaskList(props: { groupId: string }) {
 
   if (childrenQuery.isError) {
     return (
-      <div className="px-3 py-4 text-xs text-red-600 dark:text-red-400">
+      <div className="px-3 py-4 text-xs text-danger">
         {t('tasks.subTaskList.loadFailed')}
       </div>
     )
@@ -99,7 +99,7 @@ function SubTaskRow(props: { onOpen: () => void; task: AITask }) {
         {progress !== null ? (
           <div className="h-1 w-20 shrink-0 overflow-hidden rounded-full bg-surface-inset">
             <div
-              className="h-full rounded-full bg-[var(--color-primary)] transition-[width]"
+              className="h-full rounded-full bg-accent transition-[width]"
               style={{
                 width: `${Math.max(0, Math.min(100, progress))}%`,
               }}
@@ -122,8 +122,7 @@ function getChildLangLabel(
   t: (key: 'tasks.subTaskList.untitledLang') => string,
 ): string {
   const payload = task.payload as
-    | { lang?: unknown; targetLanguages?: unknown }
-    | undefined
+    { lang?: unknown; targetLanguages?: unknown } | undefined
   if (payload) {
     if (typeof payload.lang === 'string' && payload.lang) return payload.lang
     if (Array.isArray(payload.targetLanguages)) {

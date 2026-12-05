@@ -1,4 +1,4 @@
-import { ListTodo } from 'lucide-react'
+import { ListTodo, Loader2 } from 'lucide-react'
 
 import { useI18n } from '~/i18n'
 import { Button } from '~/ui/primitives/button'
@@ -47,15 +47,24 @@ export function TasksEmpty() {
   )
 }
 
-export function TaskDetailEmpty() {
+export function TaskDetailEmpty(props: { loading: boolean }) {
   const { t } = useI18n()
+
+  if (props.loading) {
+    return (
+      <div className="flex h-full min-h-[24rem] items-center justify-center">
+        <Loader2
+          aria-hidden="true"
+          className="size-5 animate-spin text-fg-subtle"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-full min-h-[24rem] flex-col items-center justify-center px-4 text-center">
       <ListTodo aria-hidden="true" className="size-8 text-fg-subtle" />
-      <p className="mt-3 text-sm text-fg-muted">
-        {t('tasks.empty.tasksDetail')}
-      </p>
+      <p className="mt-3 text-sm text-fg-muted">{t('tasks.empty.notFound')}</p>
     </div>
   )
 }

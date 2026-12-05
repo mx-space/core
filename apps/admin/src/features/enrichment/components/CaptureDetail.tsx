@@ -65,29 +65,29 @@ export function CaptureDetail(props: {
     <div className="flex h-full min-h-0 flex-col">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           <button
-            className="inline-flex size-8 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+            className="inline-flex size-8 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg lg:hidden"
             onClick={props.onBack}
             type="button"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
           </button>
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+            <h2 className="truncate text-base font-semibold text-fg">
               {props.row.title || props.row.url}
             </h2>
-            <p className="mt-1 truncate text-sm text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 truncate text-sm text-fg-subtle">
               {props.row.provider} · {props.quota?.fetchMode ?? 'capture'}
             </p>
           </div>
         </div>
         <a
-          className="inline-flex size-9 items-center justify-center rounded border border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
+          className="inline-flex size-9 items-center justify-center rounded border border-border text-fg-muted transition-colors hover:bg-surface-inset"
           href={props.row.url}
           rel="noreferrer"
           target="_blank"
@@ -98,7 +98,7 @@ export function CaptureDetail(props: {
       </div>
       <Scroll className="flex-1" innerClassName="px-5 py-4">
         <div
-          className="overflow-hidden rounded border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900"
+          className="overflow-hidden rounded border border-border bg-surface-inset"
           style={
             props.row.palette?.dominant
               ? { backgroundColor: props.row.palette.dominant }
@@ -147,7 +147,7 @@ export function CaptureDetail(props: {
             <div className="flex items-center gap-1.5">
               {props.row.palette.swatches.slice(0, 5).map((color) => (
                 <span
-                  className="block size-7 rounded border border-neutral-200 dark:border-neutral-800"
+                  className="block size-7 rounded border border-border"
                   key={color}
                   style={{ backgroundColor: color }}
                   title={color}
@@ -157,7 +157,7 @@ export function CaptureDetail(props: {
           </DetailBlock>
         ) : null}
       </Scroll>
-      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-5 py-4">
         <Button
           disabled={recaptureMutation.isPending || !!recaptureDisabledReason}
           onClick={() => recaptureMutation.mutate()}
@@ -173,7 +173,7 @@ export function CaptureDetail(props: {
           {t('enrichment.capture.recapture')}
         </Button>
         <Button
-          className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="border-danger/30 text-danger hover:bg-danger-soft"
           disabled={deleteMutation.isPending}
           onClick={() => void confirmDelete()}
           type="button"

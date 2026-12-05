@@ -12,8 +12,8 @@ export function TaskLogRow(props: { log: AITaskLog }) {
       <span
         className={cn(
           'font-medium uppercase',
-          props.log.level === 'error' && 'text-red-600 dark:text-red-400',
-          props.log.level === 'warn' && 'text-amber-600 dark:text-amber-400',
+          props.log.level === 'error' && 'text-danger',
+          props.log.level === 'warn' && 'text-warning',
           props.log.level === 'info' && 'text-fg-muted',
         )}
       >

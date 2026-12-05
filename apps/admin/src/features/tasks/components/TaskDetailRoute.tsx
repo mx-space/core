@@ -56,7 +56,8 @@ export function TaskDetailRoute() {
 
   useDocumentTitle(taskQuery.data?.type)
 
-  if (!id || !taskQuery.data) return <TaskDetailEmpty />
+  if (!id || !taskQuery.data)
+    return <TaskDetailEmpty loading={Boolean(id) && taskQuery.isLoading} />
 
   return (
     <TaskDetail

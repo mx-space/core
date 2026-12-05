@@ -6,7 +6,6 @@ import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { createTtsTask } from '~/api/ai'
-import { getCronTaskDefinitions } from '~/api/cron-tasks'
 import type { AITask, TaskScope } from '~/api/tasks'
 import {
   AITaskStatus,
@@ -32,19 +31,19 @@ import {
   scopeOptionKeys,
   statusCategoryStatuses,
   tasksQueryKey,
-  typeOptionKeys,
 } from '../constants'
 import { useTaskListSubscription } from '../hooks/useTaskSubscription'
+import { useTaskTypeOptions } from '../hooks/use-task-type-options'
 import {
   getErrorMessage,
   readPositivePage,
   readTaskStatusFilter,
   readTaskTypeFilter,
 } from '../utils/tasks'
-import type { TaskTypeOption } from './TaskListPane'
 import { TaskListPane } from './TaskListPane'
+import { TaskOverview, TasksCenteredEmpty } from './TaskOverview'
 import { TasksRouteContext } from './tasks-route-context'
-import { TaskDetailEmpty } from './TaskStates'
+import { TasksTabRow } from './TasksTabRow'
 
 const TASKS_BASE_PATH = '/tasks'
 
@@ -175,13 +174,6 @@ export function TasksRouteView() {
     [setListState],
   )
 
-  const cronDefinitionsQuery = useQuery({
-    enabled: scopeFilter === 'cron',
-    queryFn: getCronTaskDefinitions,
-    queryKey: adminQueryKeys.cron.definitions(),
-    staleTime: 5 * 60 * 1000,
-  })
-
   const retryMutation = useMutation({
     mutationFn: retryTask,
     onError: (error: unknown) =>
@@ -251,26 +243,7 @@ export function TasksRouteView() {
     },
   })
 
-  const typeOptions = useMemo<TaskTypeOption[] | null>(() => {
-    if (scopeFilter === 'ai') {
-      return typeOptionKeys.map((option) => ({
-        label: t(option.labelKey),
-        value: option.value,
-      }))
-    }
-    if (scopeFilter === 'cron') {
-      const definitions = cronDefinitionsQuery.data ?? []
-      if (definitions.length === 0) return null
-      return [
-        { label: t('tasks.filter.allType'), value: '' },
-        ...definitions.map((definition) => ({
-          label: definition.name,
-          value: definition.type,
-        })),
-      ]
-    }
-    return null
-  }, [cronDefinitionsQuery.data, scopeFilter, t])
+  const typeOptions = useTaskTypeOptions(scopeFilter)
 
   const headerActions: HeaderAction[] = [
     {
@@ -335,32 +308,51 @@ export function TasksRouteView() {
     ],
   )
 
+  const wholeEmpty =
+    !detailId &&
+    tasksQuery.isSuccess &&
+    total === 0 &&
+    !scopeFilter &&
+    !statusFilter &&
+    !typeFilter
+
   return (
     <AppPage>
-      <PageHeader
-        actions={headerActions}
-        description={t('routes.tasks.description')}
-        title={t('routes.tasks.title')}
-      />
-
       <TasksRouteContext.Provider value={routeContextValue}>
         <MasterDetailShell
+          empty={
+            wholeEmpty ? (
+              <TasksCenteredEmpty onAction={() => navigate('/ai/overview')} />
+            ) : null
+          }
           emptyDetail={
-            <section className="h-full min-h-0">
-              <TaskDetailEmpty />
-            </section>
+            <TaskOverview onOpen={openTask} tasks={tasks} total={total} />
+          }
+          header={
+            <>
+              <PageHeader
+                actions={headerActions}
+                count={tasksQuery.isSuccess ? total : undefined}
+              />
+              <TasksTabRow
+                livePaused={!socketConnected}
+                onScopeChange={handleScopeChange}
+                onStatusChange={handleStatusChange}
+                onTypeChange={handleTypeChange}
+                scope={scopeFilter}
+                status={statusFilter}
+                type={typeFilter}
+                typeOptions={typeOptions}
+              />
+            </>
           }
           list={
             <TaskListPane
               isError={tasksQuery.isError}
               isLoading={tasksQuery.isLoading}
-              livePaused={!socketConnected}
               onPageChange={setPage}
               onRefetch={() => void tasksQuery.refetch()}
-              onScopeChange={handleScopeChange}
               onSelectTask={openTask}
-              onStatusChange={handleStatusChange}
-              onTypeChange={handleTypeChange}
               page={page}
               pageCount={pageCount}
               pageSize={pageSize}
@@ -368,9 +360,7 @@ export function TasksRouteView() {
               selectedTaskId={detailId}
               status={statusFilter}
               tasks={tasks}
-              total={total}
               type={typeFilter}
-              typeOptions={typeOptions}
             />
           }
         />

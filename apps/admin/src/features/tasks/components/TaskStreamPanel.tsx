@@ -111,9 +111,9 @@ function LangCard(props: { lang: string; state: LangStreamState }) {
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-xs font-medium text-fg">
         <span>{langLabel}</span>
         {state.done ? (
-          <span className="text-emerald-600 dark:text-emerald-400">●</span>
+          <span className="text-success">●</span>
         ) : (
-          <span className="animate-pulse text-blue-500">●</span>
+          <span className="animate-pulse text-info">●</span>
         )}
       </div>
       {isLexical ? (

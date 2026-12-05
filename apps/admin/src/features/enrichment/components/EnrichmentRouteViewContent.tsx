@@ -1,5 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Eraser, RefreshCw } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import {
   useLocation,
@@ -8,34 +8,29 @@ import {
   useSearchParams,
 } from 'react-router'
 
-import {
-  getEnrichmentCaptureQuota,
-  getEnrichmentCaptures,
-  getEnrichmentList,
-  getEnrichmentProviders,
-} from '~/api/enrichment'
 import { useI18n } from '~/i18n'
-import { adminQueryKeys } from '~/query/keys'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
+import type { HeaderAction } from '~/ui/layout/page-layout'
 import { AppPage } from '~/ui/layout/page-layout'
-import { Button } from '~/ui/primitives/button'
-import { cn } from '~/utils/cn'
 
-import { defaultPageSize, enrichmentQueryKey } from '../constants'
-import type {
-  CacheFilterMode,
-  CaptureSortField,
-  EnrichmentSource,
-  ProbeHistoryEntry,
-  SortOrder,
-} from '../types/enrichment'
-import { formatBytes, isEnrichmentSource } from '../utils/enrichment'
+import { enrichmentQueryKey } from '../constants'
+import { useEnrichmentListParams } from '../hooks/use-enrichment-list-params'
+import { useEnrichmentQueries } from '../hooks/use-enrichment-queries'
+import {
+  useCacheRowActions,
+  useCaptureRowActions,
+} from '../hooks/use-enrichment-row-actions'
+import type { EnrichmentSource, ProbeHistoryEntry } from '../types/enrichment'
+import { isEnrichmentSource } from '../utils/enrichment'
 import { CacheListPanel } from './CacheListPanel'
 import { CaptureListPanel } from './CaptureListPanel'
 import { EnrichmentRouteContext } from './enrichment-route-context'
 import { CaptureControls, FilterSegment } from './EnrichmentControls'
 import { EnrichmentHeader } from './EnrichmentHeader'
-import { DetailEmpty } from './EnrichmentPrimitives'
+import {
+  EnrichmentCenteredEmpty,
+  EnrichmentOverview,
+} from './EnrichmentOverview'
 import { ProbeListPanel } from './ProbeListPanel'
 
 export function EnrichmentRouteViewContent() {
@@ -45,6 +40,7 @@ export function EnrichmentRouteViewContent() {
   const location = useLocation()
   const params = useParams<{ id?: string }>()
   const [searchParams] = useSearchParams()
+  const [listParams, updateListParams] = useEnrichmentListParams()
 
   const onProbeRoute = location.pathname === '/enrichment/probe'
   const detailId = !onProbeRoute && params.id ? params.id : null
@@ -54,107 +50,49 @@ export function EnrichmentRouteViewContent() {
     : isEnrichmentSource(sourceParam)
       ? sourceParam
       : 'cache'
+  const listSearch = location.search
 
-  const [cachePage, setCachePage] = useState(1)
-  const [cachePageSize, setCachePageSize] = useState(defaultPageSize)
-  const [capturePage, setCapturePage] = useState(1)
-  const [capturePageSize, setCapturePageSize] = useState(defaultPageSize)
-  const [filterMode, setFilterMode] = useState<CacheFilterMode>('all')
-  const [captureSort, setCaptureSort] =
-    useState<CaptureSortField>('last_accessed')
-  const [captureOrder, setCaptureOrder] = useState<SortOrder>('desc')
   const [probeHistory, setProbeHistory] = useState<ProbeHistoryEntry[]>([])
   const [selectedProbeId, setSelectedProbeId] = useState<string | null>(null)
 
-  const cacheQuery = useQuery({
-    enabled: source === 'cache',
-    placeholderData: (previous) => previous,
-    queryFn: () =>
-      getEnrichmentList({
-        onlyFailed: filterMode === 'failed',
-        page: cachePage,
-        size: cachePageSize,
-      }),
-    queryKey: adminQueryKeys.enrichment.cacheList({
-      filterMode,
-      page: cachePage,
-      size: cachePageSize,
-    }),
-  })
-
-  const captureQuery = useQuery({
-    enabled: source === 'screenshots',
-    placeholderData: (previous) => previous,
-    queryFn: () =>
-      getEnrichmentCaptures({
-        order: captureOrder,
-        page: capturePage,
-        size: capturePageSize,
-        sort: captureSort,
-      }),
-    queryKey: adminQueryKeys.enrichment.captureList({
-      order: captureOrder,
-      page: capturePage,
-      size: capturePageSize,
-      sort: captureSort,
-    }),
-  })
-
-  const quotaQuery = useQuery({
-    enabled: source === 'screenshots',
-    queryFn: getEnrichmentCaptureQuota,
-    queryKey: adminQueryKeys.enrichment.captureQuota(),
-    staleTime: 30_000,
-  })
-
-  const providersQuery = useQuery({
-    queryFn: getEnrichmentProviders,
-    queryKey: adminQueryKeys.enrichment.providers(),
-    staleTime: 30_000,
-  })
-
-  const cacheRows = cacheQuery.data?.data ?? []
-  const cachePager = cacheQuery.data?.pagination
-  const captureRows = captureQuery.data?.data ?? []
-  const capturePager = captureQuery.data?.pagination
-
-  const selectedCacheId = source === 'cache' ? detailId : null
-  const selectedCaptureId = source === 'screenshots' ? detailId : null
-
-  const buildListPath = useCallback((next: EnrichmentSource) => {
-    if (next === 'probe') return '/enrichment/probe'
-    if (next === 'screenshots') return '/enrichment?source=screenshots'
-    return '/enrichment'
-  }, [])
+  const {
+    cacheQuery,
+    cacheRows,
+    cacheTotal,
+    captureQuery,
+    captureRows,
+    captureTotal,
+    providersQuery,
+    quotaLabel,
+    quotaQuery,
+  } = useEnrichmentQueries(source, listParams)
 
   const switchSource = useCallback(
     (next: EnrichmentSource) => {
-      navigate(buildListPath(next), { replace: true })
+      if (next === 'probe') navigate('/enrichment/probe', { replace: true })
+      else if (next === 'screenshots')
+        navigate('/enrichment?source=screenshots', { replace: true })
+      else navigate('/enrichment', { replace: true })
     },
-    [buildListPath, navigate],
+    [navigate],
   )
 
   const closeDetail = useCallback(() => {
-    navigate(buildListPath(source), { replace: false })
-  }, [buildListPath, navigate, source])
+    navigate(
+      source === 'probe' ? '/enrichment/probe' : `/enrichment${listSearch}`,
+    )
+  }, [listSearch, navigate, source])
 
   const invalidateAll = useCallback(
     () => queryClient.invalidateQueries({ queryKey: enrichmentQueryKey }),
     [queryClient],
   )
 
-  const openCacheRow = useCallback(
+  const openRow = useCallback(
     (id: string) => {
-      navigate(`/enrichment/${encodeURIComponent(id)}`)
+      navigate(`/enrichment/${encodeURIComponent(id)}${listSearch}`)
     },
-    [navigate],
-  )
-
-  const openCaptureRow = useCallback(
-    (id: string) => {
-      navigate(`/enrichment/${encodeURIComponent(id)}?source=screenshots`)
-    },
-    [navigate],
+    [listSearch, navigate],
   )
 
   const jumpToScreenshot = useCallback(
@@ -166,12 +104,19 @@ export function EnrichmentRouteViewContent() {
 
   const handleCaptureDeleted = useCallback(
     (id: string) => {
-      if (selectedCaptureId === id) {
-        navigate('/enrichment?source=screenshots', { replace: true })
+      if (detailId === id) {
+        navigate(`/enrichment${listSearch}`, { replace: true })
       }
     },
-    [navigate, selectedCaptureId],
+    [detailId, listSearch, navigate],
   )
+
+  const cacheActions = useCacheRowActions({ invalidateAll })
+  const captureActions = useCaptureRowActions({
+    invalidateAll,
+    onDeleted: handleCaptureDeleted,
+    quota: quotaQuery.data ?? null,
+  })
 
   const pushProbeEntry = useCallback((entry: ProbeHistoryEntry) => {
     setProbeHistory((current) => [entry, ...current].slice(0, 20))
@@ -207,143 +152,169 @@ export function EnrichmentRouteViewContent() {
     ],
   )
 
+  const activeQuery = source === 'screenshots' ? captureQuery : cacheQuery
+  const wholeEmpty =
+    !detailId &&
+    ((source === 'cache' &&
+      listParams.filter === 'all' &&
+      cacheQuery.isSuccess &&
+      cacheTotal === 0) ||
+      (source === 'screenshots' &&
+        captureQuery.isSuccess &&
+        captureTotal === 0))
+
+  const headerActions: HeaderAction[] =
+    source === 'probe'
+      ? [
+          {
+            disabled: probeHistory.length === 0,
+            icon: Eraser,
+            iconOnly: true,
+            kind: 'button',
+            label: t('enrichment.probe.clear'),
+            onClick: () => {
+              setProbeHistory([])
+              setSelectedProbeId(null)
+            },
+          },
+        ]
+      : [
+          {
+            disabled: activeQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('common.refresh'),
+            onClick: () => {
+              void activeQuery.refetch()
+              void providersQuery.refetch()
+              if (source === 'screenshots') void quotaQuery.refetch()
+            },
+          },
+        ]
+
+  const trailing = wholeEmpty ? null : source === 'cache' ? (
+    <FilterSegment
+      onChange={(filter) => updateListParams({ filter, page: 1 })}
+      value={listParams.filter}
+    />
+  ) : source === 'screenshots' ? (
+    <CaptureControls
+      onOrderChange={(order) => updateListParams({ order, page: 1 })}
+      onSortChange={(sort) => updateListParams({ page: 1, sort })}
+      order={listParams.order}
+      sort={listParams.sort}
+    />
+  ) : null
+
+  const header = (
+    <EnrichmentHeader
+      actions={headerActions}
+      count={
+        source === 'cache'
+          ? cacheQuery.isSuccess
+            ? cacheTotal
+            : undefined
+          : source === 'screenshots'
+            ? captureQuery.isSuccess
+              ? captureTotal
+              : undefined
+            : probeHistory.length
+      }
+      onSourceChange={switchSource}
+      providers={providersQuery.data ?? null}
+      source={source}
+      trailing={trailing}
+    />
+  )
+
+  const overview =
+    source === 'screenshots' ? (
+      <EnrichmentOverview
+        items={captureRows.slice(0, 5).map((row) => ({
+          id: row.enrichmentId,
+          subtitle: row.url,
+          title: row.title || row.url,
+        }))}
+        onOpen={openRow}
+        providers={null}
+        quota={quotaLabel}
+        sentence={t('enrichment.overview.captureSentence', {
+          count: captureTotal,
+        })}
+      />
+    ) : (
+      <EnrichmentOverview
+        items={cacheRows.slice(0, 5).map((row) => ({
+          id: row.id,
+          subtitle: row.url,
+          title: row.normalized.title || row.url,
+        }))}
+        onOpen={openRow}
+        providers={providersQuery.data ?? null}
+        quota={null}
+        sentence={t('enrichment.overview.cacheSentence', { count: cacheTotal })}
+      />
+    )
+
+  const changePageSize = (size: number) => updateListParams({ page: 1, size })
+
   return (
     <AppPage>
-      <EnrichmentHeader
-        onSourceChange={switchSource}
-        providers={providersQuery.data ?? null}
-        source={source}
-      />
-
       <EnrichmentRouteContext.Provider value={routeContextValue}>
         <MasterDetailShell
-          emptyDetail={
-            <DetailEmpty label={t('enrichment.detail.emptyCache')} />
+          empty={
+            wholeEmpty ? (
+              <EnrichmentCenteredEmpty
+                actionLabel={t('enrichment.empty.openProbe')}
+                onAction={() => switchSource('probe')}
+                title={
+                  source === 'screenshots'
+                    ? t('enrichment.empty.captures')
+                    : t('enrichment.empty.cache')
+                }
+              />
+            ) : null
           }
+          emptyDetail={overview}
+          header={header}
           onDismiss={closeDetail}
           list={
-            <section className="flex h-full min-h-0 flex-col">
-              {source === 'cache' ? (
-                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2">
-                  <FilterSegment
-                    onChange={(next) => {
-                      setFilterMode(next)
-                      setCachePage(1)
-                    }}
-                    value={filterMode}
-                  />
-                  <Button
-                    aria-label={t('common.refresh')}
-                    disabled={cacheQuery.isFetching}
-                    iconOnly
-                    onClick={() => void cacheQuery.refetch()}
-                    title={t('common.refresh')}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <RefreshCw
-                      aria-hidden="true"
-                      className={cn(
-                        'size-4',
-                        cacheQuery.isFetching && 'animate-spin',
-                      )}
-                    />
-                  </Button>
-                </div>
-              ) : null}
-
-              {source === 'screenshots' ? (
-                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-2">
-                  <CaptureControls
-                    onOrderChange={(next) => {
-                      setCaptureOrder(next)
-                      setCapturePage(1)
-                    }}
-                    onSortChange={(next) => {
-                      setCaptureSort(next)
-                      setCapturePage(1)
-                    }}
-                    order={captureOrder}
-                    sort={captureSort}
-                  />
-                  <Button
-                    aria-label={t('common.refresh')}
-                    disabled={captureQuery.isFetching}
-                    iconOnly
-                    onClick={() => {
-                      void captureQuery.refetch()
-                      void quotaQuery.refetch()
-                    }}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <RefreshCw
-                      aria-hidden="true"
-                      className={cn(
-                        'size-4',
-                        captureQuery.isFetching && 'animate-spin',
-                      )}
-                    />
-                  </Button>
-                </div>
-              ) : null}
-
-              {source === 'cache' ? (
-                <CacheListPanel
-                  filterMode={filterMode}
-                  loading={cacheQuery.isLoading}
-                  onPageChange={setCachePage}
-                  onPageSizeChange={(size) => {
-                    setCachePageSize(size)
-                    setCachePage(1)
-                  }}
-                  onSelect={(row) => openCacheRow(row.id)}
-                  page={cachePage}
-                  pageCount={cachePager?.totalPage ?? 1}
-                  pageSize={cachePageSize}
-                  rows={cacheRows}
-                  selectedId={selectedCacheId}
-                  total={cachePager?.total ?? 0}
-                />
-              ) : null}
-
-              {source === 'screenshots' ? (
-                <CaptureListPanel
-                  loading={captureQuery.isLoading}
-                  onPageChange={setCapturePage}
-                  onPageSizeChange={(size) => {
-                    setCapturePageSize(size)
-                    setCapturePage(1)
-                  }}
-                  onSelect={(row) => openCaptureRow(row.enrichmentId)}
-                  page={capturePage}
-                  pageCount={capturePager?.totalPage ?? 1}
-                  pageSize={capturePageSize}
-                  quota={
-                    quotaQuery.data
-                      ? `${formatBytes(quotaQuery.data.used.totalBytes)} / ${formatBytes(
-                          quotaQuery.data.cap.maxTotalBytes,
-                        )}`
-                      : null
-                  }
-                  rows={captureRows}
-                  selectedId={selectedCaptureId}
-                  total={capturePager?.total ?? 0}
-                />
-              ) : null}
-
-              {source === 'probe' ? (
-                <ProbeListPanel
-                  history={probeHistory}
-                  onClear={() => {
-                    setProbeHistory([])
-                    setSelectedProbeId(null)
-                  }}
-                  onSelect={(entry) => setSelectedProbeId(entry.id)}
-                  selectedId={selectedProbeId}
-                />
-              ) : null}
-            </section>
+            source === 'cache' ? (
+              <CacheListPanel
+                actions={cacheActions}
+                filterMode={listParams.filter}
+                loading={cacheQuery.isLoading}
+                onPageChange={(page) => updateListParams({ page })}
+                onPageSizeChange={changePageSize}
+                onSelect={(row) => openRow(row.id)}
+                page={listParams.page}
+                pageCount={cacheQuery.data?.pagination?.totalPage ?? 1}
+                pageSize={listParams.size}
+                rows={cacheRows}
+                selectedId={detailId}
+              />
+            ) : source === 'screenshots' ? (
+              <CaptureListPanel
+                actions={captureActions}
+                loading={captureQuery.isLoading}
+                onPageChange={(page) => updateListParams({ page })}
+                onPageSizeChange={changePageSize}
+                onSelect={(row) => openRow(row.enrichmentId)}
+                page={listParams.page}
+                pageCount={captureQuery.data?.pagination?.totalPage ?? 1}
+                pageSize={listParams.size}
+                quota={quotaLabel}
+                rows={captureRows}
+                selectedId={detailId}
+              />
+            ) : (
+              <ProbeListPanel
+                history={probeHistory}
+                onSelect={(entry) => setSelectedProbeId(entry.id)}
+                selectedId={selectedProbeId}
+              />
+            )
           }
         />
       </EnrichmentRouteContext.Provider>

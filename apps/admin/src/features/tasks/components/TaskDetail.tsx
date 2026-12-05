@@ -130,7 +130,7 @@ export function TaskDetail(props: {
             {canDelete ? (
               <Button
                 aria-label={t('tasks.action.deleteTask')}
-                className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+                className="border-danger/30 text-danger hover:bg-danger-soft"
                 disabled={props.deleting}
                 iconOnly
                 onClick={() => props.onDelete(task)}
@@ -178,7 +178,7 @@ export function TaskDetail(props: {
       <Scroll className="flex-1" innerClassName="px-5 py-4">
         {task.error ? (
           <div
-            className="mb-5 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300"
+            className="mb-5 rounded border border-danger/30 bg-danger-soft p-3 text-sm text-danger"
             role="alert"
           >
             <span className="mr-1 font-medium">{t('tasks.task.error')}</span>
@@ -204,7 +204,7 @@ export function TaskDetail(props: {
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-inset">
               <div
-                className="h-full rounded-full bg-[var(--color-primary)] transition-[width]"
+                className="h-full rounded-full bg-accent transition-[width]"
                 style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
               />
             </div>
@@ -214,7 +214,7 @@ export function TaskDetail(props: {
                   aria-hidden="true"
                   className={cn(
                     'size-3',
-                    isRunning && 'animate-spin text-blue-500',
+                    isRunning && 'animate-spin text-info',
                   )}
                 />
                 {t('tasks.task.tokensGenerated', {

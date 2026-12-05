@@ -22,19 +22,19 @@ import {
 
 const statusDotClassName: Record<AITaskStatus, string> = {
   [AITaskStatus.Pending]: 'bg-border-strong',
-  [AITaskStatus.Running]: 'bg-blue-500',
-  [AITaskStatus.Completed]: 'bg-emerald-500',
-  [AITaskStatus.PartialFailed]: 'bg-amber-500',
-  [AITaskStatus.Failed]: 'bg-red-500',
+  [AITaskStatus.Running]: 'bg-info',
+  [AITaskStatus.Completed]: 'bg-success',
+  [AITaskStatus.PartialFailed]: 'bg-warning',
+  [AITaskStatus.Failed]: 'bg-danger',
   [AITaskStatus.Cancelled]: 'bg-fg-subtle',
 }
 
 const statusTextClassName: Record<AITaskStatus, string> = {
   [AITaskStatus.Pending]: 'text-fg-muted',
-  [AITaskStatus.Running]: 'text-blue-600 dark:text-blue-400',
-  [AITaskStatus.Completed]: 'text-emerald-600 dark:text-emerald-400',
-  [AITaskStatus.PartialFailed]: 'text-amber-600 dark:text-amber-400',
-  [AITaskStatus.Failed]: 'text-red-600 dark:text-red-400',
+  [AITaskStatus.Running]: 'text-info',
+  [AITaskStatus.Completed]: 'text-success',
+  [AITaskStatus.PartialFailed]: 'text-warning',
+  [AITaskStatus.Failed]: 'text-danger',
   [AITaskStatus.Cancelled]: 'text-fg-muted',
 }
 
@@ -64,8 +64,7 @@ export function TaskRow(props: {
       className={cn(
         'group block cursor-default border-b border-border px-3 py-2 last:border-b-0',
         'hover:bg-surface-inset',
-        'data-selected:bg-accent-soft data-selected:text-fg',
-        'data-selected:hover:bg-accent-soft',
+        'data-selected:bg-surface-inset data-selected:text-fg data-selected:shadow-[inset_2px_0_0_var(--color-accent)]',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
       )}
       dataId={task.id}
@@ -91,10 +90,7 @@ export function TaskRow(props: {
           </Badge>
         ) : null}
         {isBatchTask(task) ? (
-          <Layers
-            aria-hidden="true"
-            className="size-3 shrink-0 text-blue-500"
-          />
+          <Layers aria-hidden="true" className="size-3 shrink-0 text-info" />
         ) : null}
         <span className="ml-auto shrink-0 text-xs tabular-nums text-fg-subtle">
           {formatRelativeTimestamp(task.createdAt)}
@@ -117,7 +113,7 @@ export function TaskRow(props: {
           {t(taskStatusLabelKeys[effectiveStatus])}
         </span>
         {task.retryCount > 0 ? (
-          <span className="shrink-0 whitespace-nowrap text-xs text-amber-600 dark:text-amber-400">
+          <span className="shrink-0 whitespace-nowrap text-xs text-warning">
             {t('tasks.task.retryBadge', { count: task.retryCount })}
           </span>
         ) : null}
@@ -130,9 +126,7 @@ export function TaskRow(props: {
           <p
             className={cn(
               'min-w-0 flex-1 truncate text-xs',
-              failed && task.error
-                ? 'text-red-600/80 dark:text-red-400/80'
-                : 'text-fg-muted',
+              failed && task.error ? 'text-danger/80' : 'text-fg-muted',
             )}
           >
             {detailText}

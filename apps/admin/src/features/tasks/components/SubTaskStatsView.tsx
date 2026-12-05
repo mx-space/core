@@ -24,7 +24,7 @@ export function SubTaskStatsView(props: { task: AITask }) {
         <div
           className={cn(
             'h-full rounded transition-[width]',
-            stats.failed > 0 ? 'bg-red-500' : 'bg-blue-500',
+            stats.failed > 0 ? 'bg-danger' : 'bg-info',
           )}
           style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
         />

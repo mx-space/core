@@ -158,10 +158,10 @@ export function getProgress(task: AITask) {
 export function statusIconClassName(status: AITaskStatus) {
   return {
     [AITaskStatus.Pending]: 'text-fg-subtle',
-    [AITaskStatus.Running]: 'text-blue-500',
-    [AITaskStatus.Completed]: 'text-emerald-500',
-    [AITaskStatus.PartialFailed]: 'text-amber-500',
-    [AITaskStatus.Failed]: 'text-red-500',
+    [AITaskStatus.Running]: 'text-info',
+    [AITaskStatus.Completed]: 'text-success',
+    [AITaskStatus.PartialFailed]: 'text-warning',
+    [AITaskStatus.Failed]: 'text-danger',
     [AITaskStatus.Cancelled]: 'text-fg-subtle',
   }[status]
 }

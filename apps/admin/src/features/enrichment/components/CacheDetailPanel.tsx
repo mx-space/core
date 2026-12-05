@@ -100,13 +100,13 @@ export function CacheDetailPanel(props: {
     <div className="flex h-full min-h-0 flex-col">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           <button
-            className="inline-flex size-8 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
+            className="inline-flex size-8 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg lg:hidden"
             onClick={props.onBack}
             type="button"
           >
@@ -115,23 +115,21 @@ export function CacheDetailPanel(props: {
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               <ProviderBadge provider={row.provider} />
-              <h2 className="truncate text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+              <h2 className="truncate text-base font-semibold text-fg">
                 {row.normalized.title || row.url}
               </h2>
               {detailQuery.isFetching ? (
                 <Loader2
                   aria-hidden="true"
-                  className="size-3.5 animate-spin text-neutral-400"
+                  className="size-3.5 animate-spin text-fg-subtle"
                 />
               ) : null}
             </div>
-            <p className="mt-1 truncate text-sm text-neutral-500 dark:text-neutral-400">
-              {row.url}
-            </p>
+            <p className="mt-1 truncate text-sm text-fg-subtle">{row.url}</p>
           </div>
         </div>
         <a
-          className="inline-flex size-9 items-center justify-center rounded border border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
+          className="inline-flex size-9 items-center justify-center rounded border border-border text-fg-muted transition-colors hover:bg-surface-inset"
           href={row.url}
           rel="noreferrer"
           target="_blank"
@@ -147,7 +145,7 @@ export function CacheDetailPanel(props: {
         {row.capture ? (
           <DetailBlock title={t('enrichment.cache.screenshotTitle')}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-subtle">
                 <span>
                   {row.capture.width} x {row.capture.height}
                 </span>
@@ -199,7 +197,7 @@ export function CacheDetailPanel(props: {
         </DetailBlock>
       </Scroll>
 
-      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-5 py-4">
         <Button
           disabled={refreshMutation.isPending}
           onClick={() => refreshMutation.mutate()}
@@ -214,7 +212,7 @@ export function CacheDetailPanel(props: {
           {t('enrichment.cache.refresh')}
         </Button>
         <Button
-          className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="border-danger/30 text-danger hover:bg-danger-soft"
           disabled={invalidateMutation.isPending}
           onClick={() => void confirmInvalidate()}
           type="button"
@@ -238,8 +236,8 @@ function NormalizedPreview(props: { row: EnrichmentRowDetail }) {
     result.previewImage ?? result.thumbnailImage ?? result.captureImage
 
   return (
-    <section className="grid gap-4 border-b border-neutral-200 pb-5 md:grid-cols-[12rem_minmax(0,1fr)] dark:border-neutral-800">
-      <div className="flex aspect-video items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-900">
+    <section className="grid gap-4 border-b border-border pb-5 md:grid-cols-[12rem_minmax(0,1fr)]">
+      <div className="flex aspect-video items-center justify-center overflow-hidden rounded bg-surface-inset">
         {image?.url ? (
           <img
             alt={image.alt ?? result.title}
@@ -247,7 +245,7 @@ function NormalizedPreview(props: { row: EnrichmentRowDetail }) {
             src={image.url}
           />
         ) : (
-          <ImageIcon aria-hidden="true" className="size-8 text-neutral-300" />
+          <ImageIcon aria-hidden="true" className="size-8 text-fg-subtle" />
         )}
       </div>
       <div className="min-w-0">
@@ -255,11 +253,11 @@ function NormalizedPreview(props: { row: EnrichmentRowDetail }) {
           <SmallBadge>{result.category}</SmallBadge>
           {result.subtype ? <SmallBadge>{result.subtype}</SmallBadge> : null}
         </div>
-        <h3 className="mt-3 text-base font-semibold text-neutral-950 dark:text-neutral-50">
+        <h3 className="mt-3 text-base font-semibold text-fg">
           {result.title || props.row.url}
         </h3>
         {result.description ? (
-          <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+          <p className="mt-2 text-sm leading-6 text-fg-muted">
             {result.description}
           </p>
         ) : null}

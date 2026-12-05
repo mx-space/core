@@ -1,6 +1,12 @@
 import { useI18n } from '~/i18n'
 import type { EnrichmentCaptureJoinedRow } from '~/models/enrichment'
 import { CompactPagination } from '~/ui/data/compact-pagination'
+import type { ListAction } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
 
@@ -8,6 +14,7 @@ import { formatBytes } from '../utils/enrichment'
 import { ListEmpty, ListLoading } from './EnrichmentPrimitives'
 
 export function CaptureListPanel(props: {
+  actions: ListAction<EnrichmentCaptureJoinedRow>[]
   loading: boolean
   onPageChange: (page: number) => void
   onPageSizeChange: (size: number) => void
@@ -18,27 +25,10 @@ export function CaptureListPanel(props: {
   quota: null | string
   rows: EnrichmentCaptureJoinedRow[]
   selectedId: null | string
-  total: number
 }) {
   const { t } = useI18n()
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-1.5 text-xs text-fg-muted">
-        <span className="truncate">
-          {t('enrichment.capture.totalSuffix', { count: props.total })}
-          {props.quota ? ` · ${props.quota}` : ''}
-        </span>
-        {props.pageCount > 1 ? (
-          <CompactPagination
-            onPageChange={props.onPageChange}
-            onPageSizeChange={props.onPageSizeChange}
-            page={props.page}
-            pageCount={props.pageCount}
-            pageSize={props.pageSize}
-            pageSizes={[10, 20, 50]}
-          />
-        ) : null}
-      </div>
+    <div className="flex h-full min-h-0 flex-col">
       <Scroll className="flex-1">
         {props.loading && props.rows.length === 0 ? (
           <ListLoading />
@@ -47,6 +37,7 @@ export function CaptureListPanel(props: {
         ) : (
           props.rows.map((row) => (
             <CaptureRow
+              actions={props.actions}
               key={row.enrichmentId}
               onSelect={() => props.onSelect(row)}
               row={row}
@@ -55,45 +46,64 @@ export function CaptureListPanel(props: {
           ))
         )}
       </Scroll>
+      {props.quota || props.pageCount > 1 ? (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-fg-muted">
+          <span className="truncate tabular-nums">{props.quota}</span>
+          {props.pageCount > 1 ? (
+            <CompactPagination
+              onPageChange={props.onPageChange}
+              onPageSizeChange={props.onPageSizeChange}
+              page={props.page}
+              pageCount={props.pageCount}
+              pageSize={props.pageSize}
+              pageSizes={[10, 20, 50]}
+            />
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }
 
 function CaptureRow(props: {
+  actions: ListAction<EnrichmentCaptureJoinedRow>[]
   onSelect: () => void
   row: EnrichmentCaptureJoinedRow
   selected: boolean
 }) {
+  const row = props.row
   return (
-    <button
+    <ListRow
+      ariaCurrent={props.selected}
       className={cn(
-        'flex w-full items-start gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors last:border-b-0 dark:border-neutral-800/50',
+        'group flex w-full cursor-pointer items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0',
         props.selected
-          ? 'bg-neutral-100 dark:bg-neutral-900'
-          : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/70',
+          ? 'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset data-popup-open:bg-surface-inset',
       )}
-      onClick={props.onSelect}
-      type="button"
+      dataId={row.enrichmentId}
+      menuItems={() => buildMenuItemsFromActions(props.actions, row)}
+      onSelect={props.onSelect}
+      role="option"
+      selected={props.selected}
     >
-      <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-900">
+      <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded bg-surface-inset">
         <img
           alt=""
           className="h-full w-full object-cover"
-          src={props.row.publicUrl}
+          src={row.publicUrl}
         />
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-medium text-neutral-950 dark:text-neutral-50">
-          {props.row.title || props.row.url}
+        <h3 className="truncate text-sm font-medium text-fg">
+          {row.title || row.url}
         </h3>
-        <p className="mt-1 truncate text-xs text-neutral-500 dark:text-neutral-400">
-          {props.row.provider} · {formatBytes(props.row.bytes)} ·{' '}
-          {props.row.width} x {props.row.height}
+        <p className="mt-1 truncate text-xs text-fg-subtle">
+          {row.provider} · {formatBytes(row.bytes)} · {row.width} x {row.height}
         </p>
-        <p className="mt-1 truncate text-xs text-neutral-400">
-          {props.row.url}
-        </p>
+        <p className="mt-1 truncate text-xs text-fg-subtle">{row.url}</p>
       </div>
-    </button>
+      <RowActions actions={props.actions} target={row} />
+    </ListRow>
   )
 }
