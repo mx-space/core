@@ -41,7 +41,7 @@ function SaveBackupKeyModal() {
           {t('backup.key.saveDescription')}
         </p>
         {failed ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {t('backup.key.generateFailed')}
           </p>
         ) : keys ? (
@@ -198,7 +198,7 @@ function RestoreBackupKeyModal(props: {
           {t('backup.key.import')}
         </Button>
         {error ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         ) : null}

@@ -1,141 +1,111 @@
-import {
-  ArrowLeft,
-  Calendar,
-  Download,
-  HardDrive,
-  History,
-  Trash2,
-} from 'lucide-react'
+import { Calendar, HardDrive, Lock, MoreHorizontal } from 'lucide-react'
+import { Fragment } from 'react'
 
 import type { BackupFile } from '~/api/backups'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
+import { DetailHeader } from '~/ui/layout/detail-header'
+import type { ListAction } from '~/ui/list-actions'
+import { splitRowActions } from '~/ui/list-actions'
+import { DropdownMenu } from '~/ui/overlay/dropdown-menu'
 import { Button } from '~/ui/primitives/button'
-import { Panel } from '~/ui/primitives/panel'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { formatBackupDate } from '../utils/backup-file'
-import { ActionRow } from './ActionRow'
 import { InfoCard } from './InfoCard'
 
 export function BackupDetail(props: {
+  actions: ListAction<BackupFile>[]
   item: BackupFile
   onBack: () => void
-  onDelete: () => void
-  onDownload: () => void
-  onRollback: () => void
 }) {
   const { t } = useI18n()
+  const { inline, menu } = splitRowActions(props.actions, props.item)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
-          APP_SHELL_HEADER_HEIGHT_CLASS,
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
-          <button
-            className="inline-flex size-8 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
-            onClick={props.onBack}
-            type="button"
-          >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-          </button>
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-            {t('backup.detail.title')}
-          </h2>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            className="h-8 px-2"
-            onClick={props.onDownload}
-            type="button"
-            variant="subtle"
-          >
-            <Download aria-hidden="true" className="size-3.5" />
-            {t('backup.detail.download')}
-          </Button>
-          <Button
-            className="h-8 px-2"
-            onClick={props.onRollback}
-            type="button"
-            variant="subtle"
-          >
-            <History aria-hidden="true" className="size-3.5" />
-            {t('backup.detail.rollback')}
-          </Button>
-          <Button
-            className="h-8 px-2 text-danger"
-            onClick={props.onDelete}
-            type="button"
-            variant="subtle"
-          >
-            <Trash2 aria-hidden="true" className="size-3.5" />
-            {t('common.delete')}
-          </Button>
-        </div>
-      </div>
+      <DetailHeader
+        actions={
+          <>
+            {inline.map((action) => {
+              const Icon = action.icon!
+              return (
+                <Button
+                  aria-label={String(action.label)}
+                  iconOnly
+                  key={action.key}
+                  onClick={() => void action.run([props.item])}
+                  title={String(action.label)}
+                  type="button"
+                  variant="secondary"
+                >
+                  <Icon aria-hidden="true" className="size-4" />
+                </Button>
+              )
+            })}
+            <DropdownMenu>
+              <DropdownMenu.Trigger
+                render={
+                  <Button
+                    aria-label={t('common.moreActions')}
+                    iconOnly
+                    type="button"
+                    variant="ghost"
+                  />
+                }
+              >
+                <MoreHorizontal aria-hidden="true" className="size-4" />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content align="end">
+                {menu.map((action, index) => {
+                  const Icon = action.icon
+                  const firstDanger =
+                    action.danger && index > 0 && !menu[index - 1].danger
+                  return (
+                    <Fragment key={action.key}>
+                      {firstDanger ? <DropdownMenu.Separator /> : null}
+                      <DropdownMenu.Item
+                        danger={action.danger}
+                        onClick={() => void action.run([props.item])}
+                      >
+                        {Icon ? (
+                          <Icon aria-hidden="true" className="size-4" />
+                        ) : null}
+                        {action.label}
+                      </DropdownMenu.Item>
+                    </Fragment>
+                  )
+                })}
+              </DropdownMenu.Content>
+            </DropdownMenu>
+          </>
+        }
+        icon={HardDrive}
+        onBack={props.onBack}
+        subtitle={props.item.filename}
+        title={formatBackupDate(props.item.filename)}
+      />
 
       <Scroll className="flex-1" innerClassName="p-6">
-        <div className="mx-auto max-w-3xl space-y-6">
-          <div className="flex flex-col items-center py-8 text-center">
-            <div className="mb-4 flex size-20 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/50">
-              <HardDrive
-                aria-hidden="true"
-                className="size-10 text-blue-500 dark:text-blue-400"
-              />
-            </div>
-            <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
-              {formatBackupDate(props.item.filename)}
-            </h3>
-            <p className="mt-1 font-mono text-xs text-neutral-400">
-              {props.item.filename}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <InfoCard
-              icon={HardDrive}
-              label={t('backup.detail.size')}
-              value={props.item.size}
-            />
-            <InfoCard
-              icon={Calendar}
-              label={t('backup.detail.createdAt')}
-              value={formatBackupDate(props.item.filename)}
-            />
-          </div>
-
-          <Panel title={t('backup.detail.actionsTitle')}>
-            <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
-              <ActionRow
-                description={t('backup.actions.row.downloadDescription')}
-                icon={Download}
-                label={t('backup.actions.row.downloadLabel')}
-                onClick={props.onDownload}
-                tone="blue"
-              />
-              <ActionRow
-                description={t('backup.actions.row.rollbackDescription')}
-                icon={History}
-                label={t('backup.actions.row.rollbackLabel')}
-                onClick={props.onRollback}
-                tone="amber"
-              />
-              <ActionRow
-                description={t('backup.actions.row.deleteDescription')}
-                icon={Trash2}
-                label={t('backup.actions.row.deleteLabel')}
-                onClick={props.onDelete}
-                tone="red"
-              />
-            </div>
-          </Panel>
+        <div className="mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <InfoCard
+            icon={HardDrive}
+            label={t('backup.detail.size')}
+            value={props.item.size}
+          />
+          <InfoCard
+            icon={Calendar}
+            label={t('backup.detail.createdAt')}
+            value={formatBackupDate(props.item.filename)}
+          />
+          <InfoCard
+            icon={Lock}
+            label={t('backup.detail.encryption')}
+            value={t(
+              props.item.encrypted
+                ? 'backup.detail.encryptionOn'
+                : 'backup.detail.encryptionOff',
+            )}
+          />
         </div>
       </Scroll>
     </div>

@@ -1,13 +1,10 @@
-import { ArrowLeft, ExternalLink, Loader2, RotateCcw } from 'lucide-react'
-import { Link } from 'react-router'
+import { ExternalLink, Loader2, RotateCcw } from 'lucide-react'
 
 import type { SearchDocumentAdminRow } from '~/api/search-index'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import { Button } from '~/ui/primitives/button'
+import { DetailHeader } from '~/ui/layout/detail-header'
+import { Button, ButtonLink } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import {
   buildEditUrl,
@@ -31,54 +28,49 @@ export function SearchIndexDetail(props: {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div
-        className={cn(
-          'flex shrink-0 items-center gap-2 border-b border-neutral-200 px-4 dark:border-neutral-800',
-          APP_SHELL_HEADER_HEIGHT_CLASS,
-        )}
-      >
-        <MobileHeaderAffordance />
-        <button
-          className="inline-flex size-8 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 lg:hidden dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
-          onClick={props.onBack}
-          type="button"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" />
-        </button>
-        <RefTypeBadge refType={row.refType} />
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-          {row.title || (
-            <span className="text-neutral-400">
-              {t('searchIndex.row.untitled')}
-            </span>
-          )}
-        </h2>
-        <div className="flex shrink-0 items-center gap-1">
-          {editUrl ? (
-            <Link
-              aria-label={t('searchIndex.action.viewSource')}
-              className="outline-hidden inline-flex size-9 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-950 focus-visible:ring-2 focus-visible:ring-neutral-400 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50"
-              title={t('searchIndex.action.viewSource')}
-              to={editUrl}
+      <DetailHeader
+        actions={
+          <>
+            {editUrl ? (
+              <ButtonLink
+                aria-label={t('searchIndex.action.viewSource')}
+                iconOnly
+                title={t('searchIndex.action.viewSource')}
+                to={editUrl}
+                variant="ghost"
+              >
+                <ExternalLink aria-hidden="true" className="size-4" />
+              </ButtonLink>
+            ) : null}
+            <Button
+              disabled={props.rebuilding}
+              onClick={props.onRebuild}
+              type="button"
+              variant="secondary"
             >
-              <ExternalLink aria-hidden="true" className="size-4" />
-            </Link>
-          ) : null}
-          <Button
-            disabled={props.rebuilding}
-            onClick={props.onRebuild}
-            type="button"
-            variant="primary"
-          >
-            {props.rebuilding ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <RotateCcw aria-hidden="true" className="size-4" />
-            )}
-            {t('searchIndex.action.rebuild')}
-          </Button>
-        </div>
-      </div>
+              {props.rebuilding ? (
+                <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              ) : (
+                <RotateCcw aria-hidden="true" className="size-4" />
+              )}
+              {t('searchIndex.action.rebuild')}
+            </Button>
+          </>
+        }
+        onBack={props.onBack}
+        title={
+          <>
+            <RefTypeBadge refType={row.refType} />
+            <span className="truncate">
+              {row.title || (
+                <span className="text-fg-subtle">
+                  {t('searchIndex.row.untitled')}
+                </span>
+              )}
+            </span>
+          </>
+        }
+      />
 
       <Scroll className="flex-1" innerClassName="px-5 py-4">
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">

@@ -1,18 +1,20 @@
-import { Play } from 'lucide-react'
-
 import type { CronTaskDefinition } from '~/api/cron-tasks'
 import { useI18n } from '~/i18n'
-import { ListRow } from '~/ui/list-actions'
+import type { ListAction } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { cn } from '~/utils/cn'
 
 import { taskTypeLabelKeys } from '../constants'
 import { formatNullableDate } from '../utils/cron'
 
 export function DefinitionListRow(props: {
+  actions: ListAction<CronTaskDefinition>[]
   definition: CronTaskDefinition
-  onRun: () => void
   onSelect: () => void
-  running: boolean
   selected: boolean
 }) {
   const { t } = useI18n()
@@ -23,12 +25,15 @@ export function DefinitionListRow(props: {
     <ListRow
       ariaCurrent={props.selected}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors dark:border-neutral-800',
+        'group flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-2.5 text-left transition-colors',
         props.selected
-          ? 'bg-neutral-100 dark:bg-neutral-900'
-          : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/70',
+          ? 'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset data-popup-open:bg-surface-inset',
       )}
       dataId={props.definition.type}
+      menuItems={() =>
+        buildMenuItemsFromActions(props.actions, props.definition)
+      }
       onSelect={props.onSelect}
       role="option"
       selected={props.selected}
@@ -36,7 +41,7 @@ export function DefinitionListRow(props: {
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-fg">{label}</div>
         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-          <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono dark:bg-neutral-900">
+          <code className="rounded bg-surface-inset px-1.5 py-0.5 font-mono">
             {props.definition.cronExpression}
           </code>
           <span className="truncate">
@@ -44,19 +49,7 @@ export function DefinitionListRow(props: {
           </span>
         </div>
       </div>
-      <button
-        aria-label={t('cron.definitions.runAria', { description: label })}
-        className="outline-hidden inline-flex size-8 shrink-0 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50"
-        disabled={props.running}
-        onClick={(event) => {
-          event.stopPropagation()
-          props.onRun()
-        }}
-        title={t('cron.definitions.run')}
-        type="button"
-      >
-        <Play aria-hidden="true" className="size-4" />
-      </button>
+      <RowActions actions={props.actions} target={props.definition} />
     </ListRow>
   )
 }

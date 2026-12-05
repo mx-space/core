@@ -1,12 +1,11 @@
 import { createContext, useContext } from 'react'
 
 import type { BackupFile } from '~/api/backups'
+import type { ListAction } from '~/ui/list-actions'
 
 export interface BackupRouteContextValue {
+  actions: ListAction<BackupFile>[]
   onBack: () => void
-  onDelete: (item: BackupFile) => void
-  onDownload: (item: BackupFile) => void
-  onRollback: (item: BackupFile) => void
 }
 
 export const BackupRouteContext = createContext<BackupRouteContextValue | null>(

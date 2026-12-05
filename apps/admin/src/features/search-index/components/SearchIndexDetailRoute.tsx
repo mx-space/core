@@ -8,7 +8,7 @@ import { useDocumentTitle } from '~/hooks/use-document-title'
 import { searchIndexQueryKey } from '../constants'
 import { useSearchIndexRouteContext } from './search-index-route-context'
 import { SearchIndexDetail } from './SearchIndexDetail'
-import { SearchIndexDetailEmptyState } from './SearchIndexDetailEmptyState'
+import { SearchIndexNotFound } from './SearchIndexCenteredEmpty'
 
 export function SearchIndexDetailRoute() {
   const { id } = useParams<{ id: string }>()
@@ -25,7 +25,7 @@ export function SearchIndexDetailRoute() {
 
   useDocumentTitle(row?.title)
 
-  if (!id || !row) return <SearchIndexDetailEmptyState />
+  if (!id || !row) return <SearchIndexNotFound onBack={ctx.onBack} />
 
   return (
     <SearchIndexDetail

@@ -1,6 +1,11 @@
 import type { SearchDocumentAdminRow } from '~/api/search-index'
 import { useI18n } from '~/i18n'
-import { ListRow } from '~/ui/list-actions'
+import type { ListAction } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { cn } from '~/utils/cn'
 
 import { formatRelativeDate } from '../utils/format'
@@ -8,6 +13,7 @@ import { RefTypeBadge } from './RefTypeBadge'
 import { SmallBadge } from './SmallBadge'
 
 export function SearchIndexRow(props: {
+  actions: ListAction<SearchDocumentAdminRow>[]
   onSelect: () => void
   row: SearchDocumentAdminRow
   selected: boolean
@@ -19,10 +25,13 @@ export function SearchIndexRow(props: {
     <ListRow
       ariaCurrent={props.selected}
       className={cn(
-        'flex w-full cursor-pointer items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0',
-        props.selected ? 'bg-accent-soft text-fg' : 'hover:bg-surface-inset',
+        'group flex w-full cursor-pointer items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0',
+        props.selected
+          ? 'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset data-popup-open:bg-surface-inset',
       )}
       dataId={row.id}
+      menuItems={() => buildMenuItemsFromActions(props.actions, row)}
       onSelect={props.onSelect}
       role="option"
       selected={props.selected}
@@ -54,8 +63,11 @@ export function SearchIndexRow(props: {
           })}
         </div>
       </div>
-      <div className="shrink-0 text-xs text-fg-muted">
-        {formatRelativeDate(row.modifiedAt, t)}
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <span className="text-xs text-fg-muted">
+          {formatRelativeDate(row.modifiedAt, t)}
+        </span>
+        <RowActions actions={props.actions} target={row} />
       </div>
     </ListRow>
   )

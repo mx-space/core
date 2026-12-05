@@ -20,27 +20,3 @@ export function formatDateTime(value: number | string) {
     year: 'numeric',
   }).format(new Date(value))
 }
-
-export function formatLogTime(value: number) {
-  return new Intl.DateTimeFormat('zh-CN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(new Date(value))
-}
-
-export function formatRelativeDate(value: number, t: Translator) {
-  const diff = Date.now() - value
-  const absolute = Math.abs(diff)
-  const minute = 60 * 1000
-  const hour = 60 * minute
-  const day = 24 * hour
-
-  if (absolute < minute) return t('cron.relative.justNow')
-  if (absolute < hour)
-    return t('cron.relative.minutesAgo', { count: Math.round(diff / minute) })
-  if (absolute < day)
-    return t('cron.relative.hoursAgo', { count: Math.round(diff / hour) })
-
-  return formatDateTime(value)
-}

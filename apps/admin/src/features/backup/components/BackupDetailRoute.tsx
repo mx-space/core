@@ -30,17 +30,11 @@ export function BackupDetailRoute() {
 
   useDocumentTitle(item?.filename ?? filename)
 
-  if (!item) return <BackupDetailEmptyState />
+  if (!item) return <BackupDetailEmptyState onBack={ctx.onBack} />
 
   return (
     <section className="h-full min-h-0">
-      <BackupDetail
-        item={item}
-        onBack={ctx.onBack}
-        onDelete={() => ctx.onDelete(item)}
-        onDownload={() => ctx.onDownload(item)}
-        onRollback={() => ctx.onRollback(item)}
-      />
+      <BackupDetail actions={ctx.actions} item={item} onBack={ctx.onBack} />
     </section>
   )
 }

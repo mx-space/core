@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
 
 import type { SearchDocumentAdminRow } from '~/api/search-index'
+import type { ListAction } from '~/ui/list-actions'
 
 export interface SearchIndexRouteContextValue {
+  actions: ListAction<SearchDocumentAdminRow>[]
+  isRebuilding: (id: string) => boolean
   onBack: () => void
   onRebuild: (row: SearchDocumentAdminRow) => void
-  isRebuilding: (id: string) => boolean
 }
 
 export const SearchIndexRouteContext =
