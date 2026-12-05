@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
 import { says } from '~/database/schema'
@@ -32,22 +32,12 @@ export class SayRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 10): Promise<PaginationResult<SayRow>> {
-    page = Math.max(1, page)
-    size = Math.min(50, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(says)
-        .orderBy(desc(says.createdAt))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(says),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(says, {
+      page,
+      size,
+      orderBy: desc(says.createdAt),
+      mapRow,
+    })
   }
 
   async findRecent(size: number): Promise<SayRow[]> {
@@ -66,13 +56,7 @@ export class SayRepository extends BaseRepository {
   }
 
   async findById(id: EntityId | string): Promise<SayRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(says)
-      .where(eq(says.id, idBig))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(says, says.id, id, mapRow)
   }
 
   async create(input: SayCreateInput): Promise<SayRow> {
@@ -107,18 +91,10 @@ export class SayRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<SayRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(says)
-      .where(eq(says.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(says, says.id, id, mapRow)
   }
 
   async count(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(says)
-    return Number(row?.count ?? 0)
+    return this.countRows(says)
   }
 }

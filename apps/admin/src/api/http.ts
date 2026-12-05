@@ -55,10 +55,11 @@ export async function postJson<TResponse, TData>(
 type QueryObject = Record<string, boolean | number | string | undefined>
 type QueryValue =
   Array<number | string> | QueryObject | boolean | number | string | undefined
+export type QueryParams = Record<string, QueryValue>
 
 export async function getJson<TResponse>(
   path: string,
-  params?: Record<string, QueryValue>,
+  params?: QueryParams,
 ): Promise<TResponse> {
   return requestJson<TResponse>(withQuery(path, params), { method: 'GET' })
 }

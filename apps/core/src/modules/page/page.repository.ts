@@ -55,41 +55,20 @@ export class PageRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 10): Promise<PaginationResult<PageRow>> {
-    page = Math.max(1, page)
-    size = Math.min(50, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(pages)
-        .orderBy(asc(pages.order), asc(pages.createdAt))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(pages),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(pages, {
+      page,
+      size,
+      orderBy: [asc(pages.order), asc(pages.createdAt)],
+      mapRow,
+    })
   }
 
   async findById(id: EntityId | string): Promise<PageRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(pages)
-      .where(eq(pages.id, idBig))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(pages, pages.id, id, mapRow)
   }
 
   async findBySlug(slug: string): Promise<PageRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(pages)
-      .where(eq(pages.slug, slug))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(pages, eq(pages.slug, slug), mapRow)
   }
 
   async create(input: PageCreateInput): Promise<PageRow> {
@@ -139,12 +118,7 @@ export class PageRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<PageRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(pages)
-      .where(eq(pages.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(pages, pages.id, id, mapRow)
   }
 
   async updateOrder(id: EntityId | string, order: number): Promise<void> {
@@ -156,10 +130,7 @@ export class PageRepository extends BaseRepository {
   }
 
   async count(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(pages)
-    return Number(row?.count ?? 0)
+    return this.countRows(pages)
   }
 
   async sumTextLength(): Promise<number> {

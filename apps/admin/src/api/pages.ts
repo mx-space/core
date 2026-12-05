@@ -1,27 +1,25 @@
 import type { PaginateResult } from '~/models/base'
 import type { PageModel } from '~/models/page'
 
-import { deleteJson, getJson, patchJson } from './http'
+import { createCrudApi } from './crud'
+import { patchJson } from './http'
 
 export interface GetPagesParams {
   page?: number
   size?: number
 }
 
-export function getPages(params: GetPagesParams = {}) {
-  return getJson<PaginateResult<PageModel>>('/pages', {
-    page: params.page,
-    size: params.size,
-  })
-}
+const pagesApi = createCrudApi<
+  PageModel,
+  never,
+  never,
+  PaginateResult<PageModel>,
+  GetPagesParams
+>('/pages')
 
-export function getPageById(id: string) {
-  return getJson<PageModel>(`/pages/${id}`)
-}
-
-export function deletePage(id: string) {
-  return deleteJson<void>(`/pages/${id}`)
-}
+export const getPages = (params: GetPagesParams = {}) => pagesApi.list(params)
+export const getPageById = pagesApi.getById
+export const deletePage = pagesApi.remove
 
 export function reorderPages(seq: Array<{ id: string; order: number }>) {
   return patchJson<void, { seq: Array<{ id: string; order: number }> }>(

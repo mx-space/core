@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { PG_DB_TOKEN } from '~/constants/system.constant'
@@ -51,22 +51,12 @@ export class ProjectRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 10): Promise<PaginationResult<ProjectRow>> {
-    page = Math.max(1, page)
-    size = Math.min(50, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(projects)
-        .orderBy(desc(projects.createdAt))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(projects),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(projects, {
+      page,
+      size,
+      orderBy: desc(projects.createdAt),
+      mapRow,
+    })
   }
 
   async findAll(): Promise<ProjectRow[]> {
@@ -78,13 +68,7 @@ export class ProjectRepository extends BaseRepository {
   }
 
   async findById(id: EntityId | string): Promise<ProjectRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(projects)
-      .where(eq(projects.id, idBig))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(projects, projects.id, id, mapRow)
   }
 
   async create(input: ProjectCreateDto): Promise<ProjectRow> {
@@ -147,18 +131,10 @@ export class ProjectRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<ProjectRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(projects)
-      .where(eq(projects.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(projects, projects.id, id, mapRow)
   }
 
   async count(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(projects)
-    return Number(row?.count ?? 0)
+    return this.countRows(projects)
   }
 }

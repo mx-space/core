@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import slugify from 'slugify'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
@@ -35,22 +35,12 @@ export class TopicRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 10): Promise<PaginationResult<TopicRow>> {
-    page = Math.max(1, page)
-    size = Math.min(50, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(topics)
-        .orderBy(desc(topics.createdAt))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(topics),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(topics, {
+      page,
+      size,
+      orderBy: desc(topics.createdAt),
+      mapRow,
+    })
   }
 
   async findAll(): Promise<TopicRow[]> {
@@ -59,31 +49,15 @@ export class TopicRepository extends BaseRepository {
   }
 
   async findById(id: EntityId | string): Promise<TopicRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(topics)
-      .where(eq(topics.id, idBig))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(topics, topics.id, id, mapRow)
   }
 
   async findBySlug(slug: string): Promise<TopicRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(topics)
-      .where(eq(topics.slug, slug))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(topics, eq(topics.slug, slug), mapRow)
   }
 
   async findByName(name: string): Promise<TopicRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(topics)
-      .where(eq(topics.name, name))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(topics, eq(topics.name, name), mapRow)
   }
 
   async create(input: TopicCreateInput): Promise<TopicRow> {
@@ -124,18 +98,10 @@ export class TopicRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<TopicRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(topics)
-      .where(eq(topics.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(topics, topics.id, id, mapRow)
   }
 
   async count(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(topics)
-    return Number(row?.count ?? 0)
+    return this.countRows(topics)
   }
 }

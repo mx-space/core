@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq, inArray, sql } from 'drizzle-orm'
+import { desc, eq, inArray } from 'drizzle-orm'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
 import { subscribes } from '~/database/schema'
@@ -49,22 +49,12 @@ export class SubscribeRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 10): Promise<PaginationResult<SubscribeRow>> {
-    page = Math.max(1, page)
-    size = Math.min(50, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(subscribes)
-        .orderBy(desc(subscribes.createdAt))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(subscribes),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(subscribes, {
+      page,
+      size,
+      orderBy: desc(subscribes.createdAt),
+      mapRow,
+    })
   }
 
   async findAll(): Promise<SubscribeRow[]> {
@@ -76,31 +66,19 @@ export class SubscribeRepository extends BaseRepository {
   }
 
   async findById(id: EntityId | string): Promise<SubscribeRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(subscribes)
-      .where(eq(subscribes.id, idBig))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(subscribes, subscribes.id, id, mapRow)
   }
 
   async findByEmail(email: string): Promise<SubscribeRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(subscribes)
-      .where(eq(subscribes.email, email))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(subscribes, eq(subscribes.email, email), mapRow)
   }
 
   async findByCancelToken(token: string): Promise<SubscribeRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(subscribes)
-      .where(eq(subscribes.cancelToken, token))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(
+      subscribes,
+      eq(subscribes.cancelToken, token),
+      mapRow,
+    )
   }
 
   async create(input: {
@@ -137,12 +115,7 @@ export class SubscribeRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<SubscribeRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(subscribes)
-      .where(eq(subscribes.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(subscribes, subscribes.id, id, mapRow)
   }
 
   async updateByEmail(
@@ -182,9 +155,6 @@ export class SubscribeRepository extends BaseRepository {
   }
 
   async count(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(subscribes)
-    return Number(row?.count ?? 0)
+    return this.countRows(subscribes)
   }
 }

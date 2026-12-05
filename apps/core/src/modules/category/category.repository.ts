@@ -107,21 +107,11 @@ export class CategoryRepository extends BaseRepository {
   }
 
   async findBySlug(slug: string): Promise<CategoryRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(categories)
-      .where(eq(categories.slug, slug))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(categories, eq(categories.slug, slug), mapRow)
   }
 
   async findByName(name: string): Promise<CategoryRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(categories)
-      .where(eq(categories.name, name))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(categories, eq(categories.name, name), mapRow)
   }
 
   async create(input: CategoryCreateInput): Promise<CategoryRow> {
@@ -170,27 +160,15 @@ export class CategoryRepository extends BaseRepository {
    * business error.
    */
   async deleteById(id: EntityId | string): Promise<CategoryRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(categories)
-      .where(eq(categories.id, idBig))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(categories, categories.id, id, mapRow)
   }
 
   async countByType(type: CategoryType): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(categories)
-      .where(eq(categories.type, type))
-    return Number(row?.count ?? 0)
+    return this.countRows(categories, eq(categories.type, type))
   }
 
   async countAll(): Promise<number> {
-    const [row] = await this.db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(categories)
-    return Number(row?.count ?? 0)
+    return this.countRows(categories)
   }
 
   /**
