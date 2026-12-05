@@ -169,7 +169,7 @@ export function ComponentCleanupPanel(props: {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-danger text-white hover:bg-danger/90"
+          className="bg-danger text-surface-card hover:bg-danger/90"
           disabled={props.pending || selection.length === 0}
           onClick={() => props.onConfirm(selection)}
         >

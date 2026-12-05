@@ -186,7 +186,7 @@ function CleanupDialogBody(props: { focus?: CleanupCategory }) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-danger text-white hover:bg-danger/90"
+          className="bg-danger text-surface-card hover:bg-danger/90"
           disabled={
             run.isPending ||
             !preview ||

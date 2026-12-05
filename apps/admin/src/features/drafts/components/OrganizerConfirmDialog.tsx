@@ -93,7 +93,7 @@ export function OrganizerConfirmation(props: {
           {t('drafts.organizer.back')}
         </Button>
         <Button
-          className="bg-danger text-white hover:bg-danger/90"
+          className="bg-danger text-surface-card hover:bg-danger/90"
           disabled={totals.changed > 0 && !acknowledged}
           onClick={props.onConfirm}
         >

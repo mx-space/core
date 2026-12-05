@@ -117,7 +117,7 @@ function DeleteDraftDialogBody(props: DeleteDraftDialogProps) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-danger text-white hover:bg-danger/90"
+          className="bg-danger text-surface-card hover:bg-danger/90"
           onClick={() => modal.close(true)}
         >
           {t('drafts.deleteDialog.confirm', { size: formatBytes(total) })}

@@ -48,7 +48,7 @@ function BanReaderModal(props: BanReaderModalProps) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-danger text-white hover:bg-danger/90"
+          className="bg-danger text-surface-card hover:bg-danger/90"
           onClick={() => modal.close(reason.trim())}
           type="button"
         >
