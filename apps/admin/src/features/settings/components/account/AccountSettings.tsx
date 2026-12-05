@@ -7,6 +7,7 @@ import type { OauthProviderType } from '../../types/settings'
 
 import { authAsOwner } from '~/api/auth'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Drawer } from '~/ui/feedback/drawer'
 import { authClient } from '~/utils/authjs/auth'
 
@@ -54,16 +55,17 @@ export function AccountSettings() {
       { replace: true },
     )
 
-    void authClient.getSession().then((result) => {
+    void authClient.getSession().then(async (result) => {
       if (result.error || !result.data) {
         toast.error(t('settings.account.error.oauthValidateFailed'))
         return
       }
 
       toast.success(t('settings.account.success.oauthValidate'))
-      if (window.confirm(t('settings.account.prompt.setAsOwner'))) {
-        authAsOwnerMutation.mutate()
-      }
+      const ok = await confirmDialog({
+        title: t('settings.account.prompt.setAsOwner'),
+      })
+      if (ok) authAsOwnerMutation.mutate()
     })
   }, [authAsOwnerMutation, setSearchParams, t, validateProvider])
 

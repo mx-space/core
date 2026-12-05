@@ -44,7 +44,7 @@ function RollbackConfirmDialog(props: { filename: string }) {
         />
       </div>
       <ModalFooter>
-        <Button autoFocus onClick={() => modal.dismiss()} variant="secondary">
+        <Button autoFocus onClick={() => modal.close()} variant="secondary">
           {t('common.cancel')}
         </Button>
         <Button

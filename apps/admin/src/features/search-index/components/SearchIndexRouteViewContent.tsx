@@ -22,6 +22,7 @@ import {
 } from '~/api/search-index'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
@@ -124,6 +125,22 @@ export function SearchIndexRouteViewContent() {
     },
   })
 
+  const confirmRebuild = async (force: boolean) => {
+    const ok = await confirmDialog({
+      description: t(
+        force ? 'searchIndex.confirm.full' : 'searchIndex.confirm.incremental',
+      ),
+      destructive: force,
+      requireText: force ? 'rebuild' : undefined,
+      title: t(
+        force
+          ? 'searchIndex.action.fullRebuild'
+          : 'searchIndex.action.incrementalRebuild',
+      ),
+    })
+    if (ok) rebuildAllMutation.mutate(force)
+  }
+
   const rebuildOneMutation = useMutation({
     mutationFn: (row: SearchDocumentAdminRow) =>
       rebuildSearchIndexDocument(row.refType, row.refId),
@@ -180,11 +197,7 @@ export function SearchIndexRouteViewContent() {
                   aria-label={t('searchIndex.action.incrementalRebuild')}
                   disabled={rebuildAllMutation.isPending}
                   iconOnly
-                  onClick={() => {
-                    if (window.confirm(t('searchIndex.confirm.incremental'))) {
-                      rebuildAllMutation.mutate(false)
-                    }
-                  }}
+                  onClick={() => void confirmRebuild(false)}
                   title={t('searchIndex.action.incrementalRebuild')}
                   type="button"
                   variant="subtle"
@@ -204,11 +217,7 @@ export function SearchIndexRouteViewContent() {
                   className="text-amber-700 dark:text-amber-300"
                   disabled={rebuildAllMutation.isPending}
                   iconOnly
-                  onClick={() => {
-                    if (window.confirm(t('searchIndex.confirm.full'))) {
-                      rebuildAllMutation.mutate(true)
-                    }
-                  }}
+                  onClick={() => void confirmRebuild(true)}
                   title={t('searchIndex.action.fullRebuild')}
                   type="button"
                   variant="subtle"

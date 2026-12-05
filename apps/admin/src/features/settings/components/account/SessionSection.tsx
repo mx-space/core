@@ -7,6 +7,7 @@ import { resetAllCollections } from '~/data/resource/collection'
 import { IpInfoPopover } from '~/features/_shared/components/ip-info-popover'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { authClient } from '~/utils/authjs/auth'
 import { cn } from '~/utils/cn'
@@ -86,10 +87,14 @@ export function SessionSection() {
         sessions.length > 1 ? (
           <Button
             disabled={revokeOthersMutation.isPending}
-            onClick={() => {
-              if (window.confirm(t('settings.session.confirm.revokeOthers'))) {
-                revokeOthersMutation.mutate()
-              }
+            onClick={async () => {
+              const ok = await confirmDialog({
+                description: t('settings.session.confirm.revokeOthers'),
+                destructive: true,
+                requireText: 'revoke',
+                title: t('settings.session.action.revokeOthers'),
+              })
+              if (ok) revokeOthersMutation.mutate()
             }}
             type="button"
             variant="subtle"
@@ -165,16 +170,14 @@ export function SessionSection() {
                   </div>
                   <Button
                     disabled={deleteMutation.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          session.current
-                            ? t('settings.session.confirm.signOut')
-                            : t('settings.session.confirm.kick'),
-                        )
-                      ) {
-                        deleteMutation.mutate(session)
-                      }
+                    onClick={async () => {
+                      const ok = await confirmDialog({
+                        destructive: true,
+                        title: session.current
+                          ? t('settings.session.confirm.signOut')
+                          : t('settings.session.confirm.kick'),
+                      })
+                      if (ok) deleteMutation.mutate(session)
                     }}
                     type="button"
                     variant="subtle"

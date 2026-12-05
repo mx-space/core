@@ -8,6 +8,7 @@ import type { CronTaskType } from '~/api/cron-tasks'
 import { getCronTaskDefinitions } from '~/api/cron-tasks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
@@ -63,10 +64,12 @@ export function DefinitionsRouteViewContent() {
     scopeId: FOCUS_SCOPE_ID,
   })
 
-  const requestRun = (type: CronTaskType) => {
-    if (window.confirm(t('cron.definitions.confirmRun'))) {
-      run.mutate(type)
-    }
+  const requestRun = async (type: CronTaskType) => {
+    const ok = await confirmDialog({
+      description: t('cron.definitions.confirmRun'),
+      title: t('cron.definitions.run'),
+    })
+    if (ok) run.mutate(type)
   }
 
   const routeContextValue = useMemo(

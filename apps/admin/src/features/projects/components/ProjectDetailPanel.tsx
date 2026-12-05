@@ -1,9 +1,9 @@
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import type { ProjectModel } from '~/models/project'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Button } from '~/ui/primitives/button'
 import { MarkdownRender } from '~/ui/primitives/markdown-render'
@@ -24,12 +24,20 @@ export function ProjectDetailPanel(props: {
   project: ProjectModel
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const { deleteMutation } = useProjectMutations({
     onDeleted: props.onDeleted,
   })
 
   const images = props.project.images?.filter(Boolean) ?? []
+
+  const confirmDelete = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('projects.detail.delete'),
+      destructive: true,
+      title: t('projects.detail.delete'),
+    })
+    if (ok) deleteMutation.mutate(props.project.id)
+  }
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-surface-card">
@@ -70,23 +78,14 @@ export function ProjectDetailPanel(props: {
             {t('projects.detail.edit')}
           </Button>
           <Button
-            className="text-red-600 hover:text-red-700 dark:text-red-400"
+            className="text-danger"
             disabled={deleteMutation.isPending}
-            onClick={() => {
-              if (isConfirmingDelete) {
-                deleteMutation.mutate(props.project.id)
-              } else {
-                setIsConfirmingDelete(true)
-              }
-            }}
-            onMouseLeave={() => setIsConfirmingDelete(false)}
+            onClick={() => void confirmDelete()}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-4" />
-            {isConfirmingDelete
-              ? t('projects.detail.confirmDelete')
-              : t('projects.detail.delete')}
+            {t('projects.detail.delete')}
           </Button>
         </div>
       </div>

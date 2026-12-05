@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { getModelsByCapability } from '~/api/ai'
 import { useI18n } from '~/i18n'
 import type { TranslationKey } from '~/i18n/types'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { DropdownMenu } from '~/ui/overlay/dropdown-menu'
 import { Button } from '~/ui/primitives/button'
 import { SelectField } from '~/ui/primitives/select'
@@ -229,12 +230,12 @@ export function AIConfigEditor(props: {
               {providers.map((provider) => (
                 <ProviderRow
                   key={provider.id}
-                  onDelete={() => {
-                    if (
-                      window.confirm(t('settings.ai.confirm.deleteProvider'))
-                    ) {
-                      deleteProvider(provider.id)
-                    }
+                  onDelete={async () => {
+                    const ok = await confirmDialog({
+                      destructive: true,
+                      title: t('settings.ai.confirm.deleteProvider'),
+                    })
+                    if (ok) deleteProvider(provider.id)
                   }}
                   onEdit={() => setEditingId(provider.id)}
                   onToggle={(enabled) =>

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { CronTaskDefinition } from '~/api/cron-tasks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
@@ -22,10 +23,12 @@ export function DefinitionDetail(props: {
   const definition = props.definition
   const label = definition.description || t(taskTypeLabelKeys[definition.type])
 
-  const handleRun = () => {
-    if (window.confirm(t('cron.definitions.confirmRun'))) {
-      run.mutate(definition.type)
-    }
+  const handleRun = async () => {
+    const ok = await confirmDialog({
+      description: t('cron.definitions.confirmRun'),
+      title: t('cron.definitions.run'),
+    })
+    if (ok) run.mutate(definition.type)
   }
 
   const runsHref = `/tasks?scope=cron&type=${encodeURIComponent(definition.type)}`

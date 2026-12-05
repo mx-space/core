@@ -1,9 +1,9 @@
 import { Check, CircleAlert, Mail, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 
 import { useI18n } from '~/i18n'
 import type { LinkModel } from '~/models/link'
 import { LinkState, LinkType } from '~/models/link'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 
 import type { HealthEntry } from '../types/friends'
@@ -19,7 +19,15 @@ export function FriendRow(props: {
   onEdit: () => void
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+
+  const confirmRemove = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('friends.row.remove'),
+      destructive: true,
+      title: t('friends.row.remove'),
+    })
+    if (ok) props.onDelete()
+  }
 
   return (
     <tr className="align-top transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/50">
@@ -115,23 +123,13 @@ export function FriendRow(props: {
             {t('friends.row.edit')}
           </Button>
           <Button
-            className="h-8 px-2 text-red-600 dark:text-red-400"
-            onClick={() => {
-              if (isConfirmingDelete) {
-                props.onDelete()
-                setIsConfirmingDelete(false)
-              } else {
-                setIsConfirmingDelete(true)
-              }
-            }}
-            onMouseLeave={() => setIsConfirmingDelete(false)}
+            className="h-8 px-2 text-danger"
+            onClick={() => void confirmRemove()}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
-            {isConfirmingDelete
-              ? t('friends.row.confirm')
-              : t('friends.row.remove')}
+            {t('friends.row.remove')}
           </Button>
         </div>
       </td>

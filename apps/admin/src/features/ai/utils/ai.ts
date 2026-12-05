@@ -3,6 +3,7 @@ import { canonicalizeLanguageTag, isKnownLanguageTag } from '@mx-space/ai'
 import type { AIInsights, AISummary, AITranslation } from '~/api/ai'
 import { updateInsights, updateSummary, updateTranslation } from '~/api/ai'
 import type { TranslationKey, TranslationValues } from '~/i18n/types'
+import { fieldsDialog } from '~/ui/feedback/fields-dialog'
 
 export { getErrorMessage } from '~/features/tasks/utils/tasks'
 
@@ -27,64 +28,100 @@ export function parseLangInput(raw: string): {
   return { invalid, langs }
 }
 
-export function editSummaryItem(item: AISummary, t: Translator) {
-  const summary = window.prompt(t('ai.edit.summaryPrompt'), item.summary)
-  if (summary === null) return Promise.resolve({ cancelled: true })
-  if (!summary.trim()) throw new Error(t('ai.edit.summaryEmpty'))
+export async function editSummaryItem(item: AISummary, t: Translator) {
+  const values = await fieldsDialog({
+    fields: [
+      {
+        defaultValue: item.summary,
+        label: t('ai.edit.summaryPrompt'),
+        multiline: true,
+        name: 'summary',
+        required: true,
+      },
+    ],
+    title: t('common.edit'),
+  })
+  if (!values) return { cancelled: true }
 
-  return updateSummary(item.id, { summary })
+  return updateSummary(item.id, { summary: values.summary })
 }
 
-export function editTranslationItem(item: AITranslation, t: Translator) {
-  const title = window.prompt(t('ai.edit.titlePrompt'), item.title)
-  if (title === null) return Promise.resolve({ cancelled: true })
-  if (!title.trim()) throw new Error(t('ai.edit.titleEmpty'))
+export async function editTranslationItem(item: AITranslation, t: Translator) {
+  const isLexical = item.contentFormat === 'lexical'
+  const values = await fieldsDialog({
+    fields: [
+      {
+        defaultValue: item.title,
+        label: t('ai.edit.titlePrompt'),
+        name: 'title',
+        required: true,
+      },
+      {
+        defaultValue: item.subtitle ?? '',
+        label: t('ai.edit.subtitlePrompt'),
+        name: 'subtitle',
+      },
+      {
+        defaultValue: item.summary ?? '',
+        label: t('ai.edit.summaryOptionalPrompt'),
+        multiline: true,
+        name: 'summary',
+      },
+      isLexical
+        ? {
+            defaultValue: item.content ?? '',
+            label: t('ai.edit.lexicalPrompt'),
+            multiline: true,
+            name: 'content',
+          }
+        : {
+            defaultValue: item.text,
+            label: t('ai.edit.textPrompt'),
+            multiline: true,
+            name: 'text',
+            required: true,
+          },
+    ],
+    title: t('common.edit'),
+  })
+  if (!values) return { cancelled: true }
 
-  const subtitle = window.prompt(
-    t('ai.edit.subtitlePrompt'),
-    item.subtitle ?? '',
-  )
-  if (subtitle === null) return Promise.resolve({ cancelled: true })
+  const subtitle = values.subtitle.trim() || undefined
+  const summary = values.summary.trim() || undefined
 
-  const summary = window.prompt(
-    t('ai.edit.summaryOptionalPrompt'),
-    item.summary ?? '',
-  )
-  if (summary === null) return Promise.resolve({ cancelled: true })
-
-  if (item.contentFormat === 'lexical') {
-    const content = window.prompt(
-      t('ai.edit.lexicalPrompt'),
-      item.content ?? '',
-    )
-    if (content === null) return Promise.resolve({ cancelled: true })
-
+  if (isLexical) {
     return updateTranslation(item.id, {
-      content: content.trim() || undefined,
-      subtitle: subtitle.trim() || undefined,
-      summary: summary.trim() || undefined,
-      title,
+      content: values.content.trim() || undefined,
+      subtitle,
+      summary,
+      title: values.title,
     })
   }
 
-  const text = window.prompt(t('ai.edit.textPrompt'), item.text)
-  if (text === null) return Promise.resolve({ cancelled: true })
-  if (!text.trim()) throw new Error(t('ai.edit.textEmpty'))
-
   return updateTranslation(item.id, {
-    subtitle: subtitle.trim() || undefined,
-    summary: summary.trim() || undefined,
-    text,
-    title,
+    subtitle,
+    summary,
+    text: values.text,
+    title: values.title,
   })
 }
 
-export function editInsightsItem(item: AIInsights, t: Translator) {
-  const content = window.prompt(t('ai.edit.insightsPrompt'), item.content)
-  if (content === null) return Promise.resolve({ cancelled: true })
-  if (!content.trim()) throw new Error(t('ai.edit.insightsEmpty'))
+export async function editInsightsItem(item: AIInsights, t: Translator) {
+  const values = await fieldsDialog({
+    fields: [
+      {
+        defaultValue: item.content,
+        label: t('ai.edit.insightsPrompt'),
+        multiline: true,
+        name: 'content',
+        required: true,
+      },
+    ],
+    title: t('common.edit'),
+  })
+  if (!values) return { cancelled: true }
 
-  return updateInsights(item.id, { content })
+  return updateInsights(item.id, { content: values.content })
 }
 
 // Every row the TTS management page can act on already has narration, so

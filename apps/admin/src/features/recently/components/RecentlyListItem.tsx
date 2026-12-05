@@ -6,6 +6,7 @@ import { resolveEnrichment } from '~/api/enrichment'
 import { useI18n } from '~/i18n'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 
 import { refTypeIcons, refTypeLabelKeys } from '../constants'
@@ -19,8 +20,15 @@ export function RecentlyListItem(props: {
   onEnrichmentUpdate: (url: string, enrichment: EnrichmentResult) => void
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [retryingUrls, setRetryingUrls] = useState<Set<string>>(() => new Set())
+  const confirmDelete = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('recently.row.delete'),
+      destructive: true,
+      title: t('recently.row.delete'),
+    })
+    if (ok) props.onDelete(props.item.id)
+  }
   const totalVotes = props.item.up + props.item.down
   const upPercentage =
     totalVotes > 0 ? Math.round((props.item.up / totalVotes) * 100) : 50
@@ -135,25 +143,13 @@ export function RecentlyListItem(props: {
           </Button>
           <Button
             aria-label={t('recently.row.deleteAria')}
-            className="h-8 px-2 text-red-600 dark:text-red-400"
-            onClick={() => {
-              if (isConfirmingDelete) {
-                props.onDelete(props.item.id)
-                setIsConfirmingDelete(false)
-              } else {
-                setIsConfirmingDelete(true)
-              }
-            }}
-            onMouseLeave={() => setIsConfirmingDelete(false)}
+            className="h-8 px-2 text-danger"
+            onClick={() => void confirmDelete()}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
-            <span className="hidden sm:inline">
-              {isConfirmingDelete
-                ? t('recently.row.confirm')
-                : t('recently.row.delete')}
-            </span>
+            <span className="hidden sm:inline">{t('recently.row.delete')}</span>
           </Button>
         </div>
       </footer>

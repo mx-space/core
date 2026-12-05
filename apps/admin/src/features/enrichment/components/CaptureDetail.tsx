@@ -9,6 +9,7 @@ import type {
 import { deleteEnrichmentCapture, recaptureEnrichment } from '~/api/enrichment'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -51,6 +52,14 @@ export function CaptureDetail(props: {
       await props.invalidateAll()
     },
   })
+
+  const confirmDelete = async () => {
+    const ok = await confirmDialog({
+      destructive: true,
+      title: t('enrichment.capture.confirmDelete'),
+    })
+    if (ok) deleteMutation.mutate()
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -166,10 +175,7 @@ export function CaptureDetail(props: {
         <Button
           className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
           disabled={deleteMutation.isPending}
-          onClick={() => {
-            if (window.confirm(t('enrichment.capture.confirmDelete')))
-              deleteMutation.mutate()
-          }}
+          onClick={() => void confirmDelete()}
           type="button"
           variant="subtle"
         >

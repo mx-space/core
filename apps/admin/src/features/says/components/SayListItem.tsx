@@ -1,8 +1,8 @@
 import { Pencil, Quote, Trash2, User } from 'lucide-react'
-import { useState } from 'react'
 
 import { useI18n } from '~/i18n'
 import type { SayModel } from '~/models/say'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 
 import { formatSayDate } from '../utils/format'
@@ -13,7 +13,15 @@ export function SayListItem(props: {
   say: SayModel
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
+
+  const confirmDelete = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('says.actions.delete'),
+      destructive: true,
+      title: t('says.actions.delete'),
+    })
+    if (ok) props.onDelete(props.say.id)
+  }
 
   return (
     <article className="group border-b border-neutral-200 px-4 py-4 transition-colors last:border-b-0 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900/50">
@@ -54,25 +62,13 @@ export function SayListItem(props: {
           </Button>
           <Button
             aria-label={t('says.actions.deleteAria')}
-            className="h-8 px-2 text-red-600 hover:text-red-700 dark:text-red-400"
-            onClick={() => {
-              if (isConfirmingDelete) {
-                props.onDelete(props.say.id)
-                setIsConfirmingDelete(false)
-              } else {
-                setIsConfirmingDelete(true)
-              }
-            }}
-            onMouseLeave={() => setIsConfirmingDelete(false)}
+            className="h-8 px-2 text-danger"
+            onClick={() => void confirmDelete()}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
-            <span className="hidden sm:inline">
-              {isConfirmingDelete
-                ? t('says.actions.confirm')
-                : t('says.actions.delete')}
-            </span>
+            <span className="hidden sm:inline">{t('says.actions.delete')}</span>
           </Button>
         </div>
       </div>

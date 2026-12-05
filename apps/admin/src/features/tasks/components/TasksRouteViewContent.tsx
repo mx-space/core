@@ -19,6 +19,7 @@ import {
 import { useUrlListState } from '~/features/_shared/hooks/use-url-list-state'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
 import type { HeaderAction } from '~/ui/layout/page-layout'
 import { AppPage, PageHeader } from '~/ui/layout/page-layout'
@@ -285,10 +286,14 @@ export function TasksRouteView() {
       iconOnly: true,
       icon: Trash2,
       label: t('tasks.action.clearCompleted'),
-      onClick: () => {
-        if (window.confirm(t('tasks.confirm.clearCompleted'))) {
-          clearCompletedMutation.mutate()
-        }
+      onClick: async () => {
+        const ok = await confirmDialog({
+          description: t('tasks.confirm.clearCompleted'),
+          destructive: true,
+          requireText: 'clear',
+          title: t('tasks.action.clearCompleted'),
+        })
+        if (ok) clearCompletedMutation.mutate()
       },
       disabled: clearCompletedMutation.isPending,
     },
@@ -300,16 +305,20 @@ export function TasksRouteView() {
       continuing: continueTtsMutation.isPending,
       deleting: deleteMutation.isPending,
       onBack: closeDetail,
-      onCancel: (task: AITask) => {
-        if (window.confirm(t('tasks.confirm.cancelTask', { id: task.id }))) {
-          cancelMutation.mutate(task.id)
-        }
+      onCancel: async (task: AITask) => {
+        const ok = await confirmDialog({
+          destructive: true,
+          title: t('tasks.confirm.cancelTask', { id: task.id }),
+        })
+        if (ok) cancelMutation.mutate(task.id)
       },
       onContinueTts: (task: AITask) => continueTtsMutation.mutate(task),
-      onDelete: (task: AITask) => {
-        if (window.confirm(t('tasks.confirm.deleteTask', { id: task.id }))) {
-          deleteMutation.mutate(task.id)
-        }
+      onDelete: async (task: AITask) => {
+        const ok = await confirmDialog({
+          destructive: true,
+          title: t('tasks.confirm.deleteTask', { id: task.id }),
+        })
+        if (ok) deleteMutation.mutate(task.id)
       },
       onRetry: (task: AITask) => retryMutation.mutate(task.id),
       polling: !tasksQuery.isPaused,

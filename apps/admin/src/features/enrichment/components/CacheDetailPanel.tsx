@@ -18,6 +18,7 @@ import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import type { EnrichmentRow, EnrichmentRowDetail } from '~/models/enrichment'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -82,6 +83,14 @@ export function CacheDetailPanel(props: {
       await props.invalidateAll()
     },
   })
+
+  const confirmInvalidate = async () => {
+    const ok = await confirmDialog({
+      destructive: true,
+      title: t('enrichment.cache.confirmInvalidate'),
+    })
+    if (ok) invalidateMutation.mutate()
+  }
 
   if (!row) {
     return <DetailLoading label={t('enrichment.cache.loading')} />
@@ -207,11 +216,7 @@ export function CacheDetailPanel(props: {
         <Button
           className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
           disabled={invalidateMutation.isPending}
-          onClick={() => {
-            if (window.confirm(t('enrichment.cache.confirmInvalidate'))) {
-              invalidateMutation.mutate()
-            }
-          }}
+          onClick={() => void confirmInvalidate()}
           type="button"
           variant="subtle"
         >

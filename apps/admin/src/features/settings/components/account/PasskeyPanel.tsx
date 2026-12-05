@@ -7,6 +7,7 @@ import { deletePasskey, listPasskeys } from '~/api/auth'
 import { getOption, patchOption } from '~/api/options'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { FormSwitch } from '~/ui/primitives/switch'
@@ -180,10 +181,12 @@ export function PasskeyPanel() {
                   </p>
                 </div>
                 <Button
-                  onClick={() => {
-                    if (window.confirm(t('settings.passkey.confirm.delete'))) {
-                      deleteMutation.mutate(passkey.id)
-                    }
+                  onClick={async () => {
+                    const ok = await confirmDialog({
+                      destructive: true,
+                      title: t('settings.passkey.confirm.delete'),
+                    })
+                    if (ok) deleteMutation.mutate(passkey.id)
                   }}
                   type="button"
                   variant="subtle"

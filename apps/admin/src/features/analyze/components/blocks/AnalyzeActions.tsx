@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 
 import { deleteAllAnalyzeRecords } from '~/api/analyze'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { SegmentedControl } from '~/ui/primitives/segmented-control'
 import { cn } from '~/utils/cn'
@@ -36,6 +37,16 @@ export function AnalyzeActions(props: {
       await queryClient.invalidateQueries({ queryKey: analyzeQueryKey })
     },
   })
+
+  const confirmClear = async () => {
+    const ok = await confirmDialog({
+      description: t('analyze.confirm.clearAll'),
+      destructive: true,
+      requireText: 'clear',
+      title: t('analyze.action.clear'),
+    })
+    if (ok) deleteMutation.mutate()
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -76,11 +87,7 @@ export function AnalyzeActions(props: {
       <Button
         className="border-red-200 text-xs text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
         disabled={deleteMutation.isPending}
-        onClick={() => {
-          if (window.confirm(t('analyze.confirm.clearAll'))) {
-            deleteMutation.mutate()
-          }
-        }}
+        onClick={() => void confirmClear()}
         type="button"
         variant="subtle"
       >

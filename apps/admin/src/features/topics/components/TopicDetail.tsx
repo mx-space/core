@@ -18,6 +18,7 @@ import { useI18n } from '~/i18n'
 import type { NoteModel } from '~/models/note'
 import type { TopicModel } from '~/models/topic'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
@@ -164,16 +165,14 @@ export function TopicDetail(props: {
               loading={notesQuery.isLoading && notes.length === 0}
               notes={notes}
               onAdd={() => void openAddNotes()}
-              onRemove={(note) => {
-                if (
-                  window.confirm(
-                    t('topics.notes.confirmRemove', {
-                      title: note.title ?? '',
-                    }),
-                  )
-                ) {
-                  removeNoteMutation.mutate(note.id!)
-                }
+              onRemove={async (note) => {
+                const ok = await confirmDialog({
+                  destructive: true,
+                  title: t('topics.notes.confirmRemove', {
+                    title: note.title ?? '',
+                  }),
+                })
+                if (ok) removeNoteMutation.mutate(note.id!)
               }}
               pagination={notesPagination}
               page={notesPage}

@@ -167,6 +167,16 @@ export function BackupRouteViewContent() {
     },
   })
 
+  const confirmBatchDelete = async () => {
+    const ok = await confirmDialog({
+      destructive: true,
+      title: t('backup.actions.confirmBatchDelete', {
+        count: selectedKeys.size,
+      }),
+    })
+    if (ok) batchDeleteMutation.mutate()
+  }
+
   const toggleSelect = (filename: string, checked: boolean) => {
     setSelectedKeys((current) => {
       const next = new Set(current)
@@ -312,21 +322,11 @@ export function BackupRouteViewContent() {
                 {t('backup.actions.uploadRestore')}
               </Button>
               <Button
-                className="text-red-600 dark:text-red-400"
+                className="text-danger"
                 disabled={
                   selectedKeys.size === 0 || batchDeleteMutation.isPending
                 }
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      t('backup.actions.confirmBatchDelete', {
-                        count: selectedKeys.size,
-                      }),
-                    )
-                  ) {
-                    batchDeleteMutation.mutate()
-                  }
-                }}
+                onClick={() => void confirmBatchDelete()}
                 type="button"
                 variant="subtle"
               >

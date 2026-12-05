@@ -12,6 +12,7 @@ import {
   startLobeHubLogin,
 } from '~/api/ai'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import {
   Modal,
   ModalDescription,
@@ -137,7 +138,12 @@ export function LobeHubConnection(props: {
   }
 
   async function disconnect() {
-    if (!window.confirm(t('settings.ai.lobehub.disconnectConfirm'))) return
+    const ok = await confirmDialog({
+      description: t('settings.ai.lobehub.disconnectConfirm'),
+      destructive: true,
+      title: t('settings.ai.lobehub.disconnect'),
+    })
+    if (!ok) return
     setDisconnecting(true)
     try {
       await disconnectLobeHub()

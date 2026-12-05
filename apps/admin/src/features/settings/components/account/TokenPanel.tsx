@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { deleteToken, getTokens } from '~/api/auth'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 
@@ -84,16 +85,14 @@ export function TokenPanel() {
                   </div>
                   <div className="flex gap-1">
                     <Button
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            t('settings.token.confirm.delete', {
-                              name: token.name,
-                            }),
-                          )
-                        ) {
-                          deleteMutation.mutate(token.id)
-                        }
+                      onClick={async () => {
+                        const ok = await confirmDialog({
+                          destructive: true,
+                          title: t('settings.token.confirm.delete', {
+                            name: token.name,
+                          }),
+                        })
+                        if (ok) deleteMutation.mutate(token.id)
                       }}
                       type="button"
                       variant="subtle"

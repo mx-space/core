@@ -104,12 +104,14 @@ export function MaintenanceSettings() {
             rebuildSearchIndexMutation.isPending &&
             rebuildSearchIndexMutation.variables !== true
           }
-          onForceRebuild={() => {
-            if (
-              window.confirm(t('settings.maintenance.searchIndex.forceConfirm'))
-            ) {
-              rebuildSearchIndexMutation.mutate(true)
-            }
+          onForceRebuild={async () => {
+            const ok = await confirmDialog({
+              description: t('settings.maintenance.searchIndex.forceConfirm'),
+              destructive: true,
+              requireText: 'rebuild',
+              title: t('settings.maintenance.searchIndex.force'),
+            })
+            if (ok) rebuildSearchIndexMutation.mutate(true)
           }}
           onIncrementalRebuild={() => rebuildSearchIndexMutation.mutate(false)}
         />

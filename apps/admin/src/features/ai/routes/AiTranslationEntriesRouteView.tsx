@@ -16,6 +16,7 @@ import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
+import { fieldsDialog } from '~/ui/feedback/fields-dialog'
 import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
 import { Button } from '~/ui/primitives/button'
@@ -117,15 +118,13 @@ export function AiTranslationEntriesRouteView() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: (entry: TranslationEntry) => {
-      const translatedText = window.prompt(
-        t('ai.edit.translatedTextPrompt'),
-        entry.translatedText,
-      )
-      if (translatedText === null) return Promise.resolve(entry)
-
-      return updateTranslationEntry(entry.id, { translatedText })
-    },
+    mutationFn: ({
+      id,
+      translatedText,
+    }: {
+      id: TranslationEntry['id']
+      translatedText: string
+    }) => updateTranslationEntry(id, { translatedText }),
     onError: (error: unknown) =>
       toast.error(getErrorMessage(error, t('ai.toast.entrySaveFailed'))),
     onSuccess: async () => {
@@ -133,6 +132,26 @@ export function AiTranslationEntriesRouteView() {
       await invalidate()
     },
   })
+
+  const editEntry = async (entry: TranslationEntry) => {
+    const values = await fieldsDialog({
+      fields: [
+        {
+          defaultValue: entry.translatedText,
+          label: t('ai.edit.translatedTextPrompt'),
+          multiline: true,
+          name: 'translatedText',
+        },
+      ],
+      title: t('common.edit'),
+    })
+    if (values) {
+      updateMutation.mutate({
+        id: entry.id,
+        translatedText: values.translatedText,
+      })
+    }
+  }
 
   const deleteMutation = useMutation({
     mutationFn: deleteTranslationEntry,
@@ -273,7 +292,7 @@ export function AiTranslationEntriesRouteView() {
                     <div className="flex justify-end gap-2">
                       <Button
                         disabled={updateMutation.isPending}
-                        onClick={() => updateMutation.mutate(entry)}
+                        onClick={() => void editEntry(entry)}
                         type="button"
                         variant="subtle"
                       >
