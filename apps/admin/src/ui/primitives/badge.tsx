@@ -3,12 +3,7 @@ import type { ReactNode } from 'react'
 import { cn } from '~/utils/cn'
 
 export type BadgeTone =
-  | 'accent'
-  | 'danger'
-  | 'info'
-  | 'neutral'
-  | 'success'
-  | 'warning'
+  'accent' | 'danger' | 'info' | 'neutral' | 'success' | 'warning'
 
 export type BadgeSize = 'md' | 'sm'
 
@@ -32,39 +27,29 @@ const sizeClass: Record<BadgeSize, string> = {
 
 const borderedToneClass: Record<BadgeTone, string> = {
   accent: 'border-accent/40 bg-accent-soft text-accent',
-  danger:
-    'border-red-200 bg-red-50 text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300',
-  info: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300',
-  neutral:
-    'border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300',
-  success:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300',
-  warning:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300',
+  danger: 'border-danger/30 bg-danger-soft text-danger',
+  info: 'border-info/30 bg-info-soft text-info',
+  neutral: 'border-border-strong bg-surface-inset text-fg-muted',
+  success: 'border-success/30 bg-success-soft text-success',
+  warning: 'border-warning/30 bg-warning-soft text-warning',
 }
 
 const softToneClass: Record<BadgeTone, string> = {
   accent: 'bg-accent-soft text-accent',
-  danger: 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
-  info: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
-  neutral:
-    'bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400',
-  success:
-    'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300',
-  warning:
-    'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  danger: 'bg-danger-soft text-danger',
+  info: 'bg-info-soft text-info',
+  neutral: 'bg-surface-inset text-fg-subtle',
+  success: 'bg-success-soft text-success',
+  warning: 'bg-warning-soft text-warning',
 }
 
 const outlineToneClass: Record<BadgeTone, string> = {
   accent: 'border-accent text-accent',
-  danger: 'border-red-200 text-red-700 dark:border-red-900 dark:text-red-300',
-  info: 'border-blue-200 text-blue-700 dark:border-blue-900 dark:text-blue-300',
-  neutral:
-    'border-neutral-200 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300',
-  success:
-    'border-emerald-200 text-emerald-700 dark:border-emerald-900 dark:text-emerald-300',
-  warning:
-    'border-amber-200 text-amber-700 dark:border-amber-900 dark:text-amber-300',
+  danger: 'border-danger/40 text-danger',
+  info: 'border-info/40 text-info',
+  neutral: 'border-border-strong text-fg-muted',
+  success: 'border-success/40 text-success',
+  warning: 'border-warning/40 text-warning',
 }
 
 function toneClassFor(variant: BadgeVariant, tone: BadgeTone) {

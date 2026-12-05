@@ -44,7 +44,8 @@ function ConfirmDialog(props: ConfirmDialogProps) {
         </Button>
         <Button
           className={cn(
-            props.destructive && 'bg-red-600 text-white hover:bg-red-700',
+            props.destructive &&
+              'bg-danger text-surface-card hover:bg-danger/90',
           )}
           onClick={() => modal.close(true)}
         >

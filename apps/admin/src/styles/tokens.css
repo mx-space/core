@@ -17,6 +17,15 @@
   --color-accent-hover: #1d4ed8;
   --color-accent-soft: #eaf0ff;
 
+  --color-success: #15803d;
+  --color-success-soft: #e8f6ec;
+  --color-warning: #a16207;
+  --color-warning-soft: #fdf4dc;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdecec;
+  --color-info: #2563eb;
+  --color-info-soft: #eaf0ff;
+
   --text-xs: 0.625rem;
   --text-xs--line-height: 0.875rem;
   --text-sm: 0.75rem;
@@ -64,6 +73,15 @@
   --color-accent: #3b82f6;
   --color-accent-hover: #2563eb;
   --color-accent-soft: rgba(59, 130, 246, 0.12);
+
+  --color-success: #4ade80;
+  --color-success-soft: rgba(74, 222, 128, 0.12);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.12);
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.12);
+  --color-info: #60a5fa;
+  --color-info-soft: rgba(59, 130, 246, 0.12);
 }
 
 /* Mirrors the light @theme values so auth screens stay light under .dark. */
@@ -87,4 +105,13 @@
   --color-accent: #2563eb;
   --color-accent-hover: #1d4ed8;
   --color-accent-soft: #eaf0ff;
+
+  --color-success: #15803d;
+  --color-success-soft: #e8f6ec;
+  --color-warning: #a16207;
+  --color-warning-soft: #fdf4dc;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdecec;
+  --color-info: #2563eb;
+  --color-info-soft: #eaf0ff;
 }
