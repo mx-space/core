@@ -40,9 +40,15 @@ export const camelcaseKeys = <T = any>(
   return obj
 }
 
+const SNAKE_IDENTIFIER_RE = /^[a-zA-Z][\da-zA-Z_]*$/
+
 export function camelcase(str: string) {
-  return str.replace(/^_+/, '').replaceAll(/([_-][a-z])/gi, ($1) => {
-    return $1.toUpperCase().replace('-', '').replace('_', '')
-  })
+  // Legacy MongoDB primary key mapping (`_id` → `id`) kept for backwards compatibility.
+  if (str === '_id') return 'id'
+  // Only convert snake_case identifiers emitted by the server wire format.
+  // Leading underscores (`__meta`), BCP-47 tags (`zh-CN`), URLs, UUIDs, and
+  // other non-identifier dictionary keys stay verbatim.
+  if (!SNAKE_IDENTIFIER_RE.test(str)) return str
+  return str.replaceAll(/_([a-zA-Z])/g, (_, ch: string) => ch.toUpperCase())
 }
 const isMongoId = (id: string) => id.length === 24 && /^[\da-f]{24}$/i.test(id)

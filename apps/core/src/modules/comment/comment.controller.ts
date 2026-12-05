@@ -602,7 +602,7 @@ export class CommentController {
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
     @Body({ schema: EditCommentSchema }) body: EditCommentDto,
     @HasAdminAccess() hasAdminAccess: boolean,
-    @CurrentReaderId() readerId: string,
+    @CurrentReaderId() readerId?: string,
   ) {
     const { id } = params
     const { text } = body
@@ -610,7 +610,7 @@ export class CommentController {
     if (!comment) {
       throw createAppException(AppErrorCode.COMMENT_NOT_FOUND, { id })
     }
-    if (comment.readerId !== readerId && !hasAdminAccess) {
+    if (!hasAdminAccess && (!readerId || comment.readerId !== readerId)) {
       throw createAppException(AppErrorCode.COMMENT_FORBIDDEN)
     }
     await this.commentService.editComment(id, text)

@@ -320,8 +320,11 @@ function camelcaseKeys<T>(value: T): T {
   ) as T
 }
 
+const SNAKE_IDENTIFIER_RE = /^[a-zA-Z][\da-zA-Z_]*$/
+
 function toCamelCase(value: string) {
-  return value.replaceAll(/_([a-z])/g, (_, letter: string) =>
+  if (!SNAKE_IDENTIFIER_RE.test(value)) return value
+  return value.replaceAll(/_([a-zA-Z])/g, (_, letter: string) =>
     letter.toUpperCase(),
   )
 }

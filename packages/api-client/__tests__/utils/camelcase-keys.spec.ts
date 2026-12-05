@@ -147,4 +147,26 @@ describe('test camelcase keys', () => {
       'snow-7234567890': { xY: 2 },
     })
   })
+
+  it('case 10: preserves non-identifier dictionary keys (BCP-47 tags, URLs, UUIDs, leading underscores)', () => {
+    const obj = {
+      _id: 'legacy-mongo-id',
+      __meta: { inner_key: 1 },
+      _private_field: 2,
+      'zh-CN': { title_text: '中文' },
+      'en-US': { title_text: 'English' },
+      'https://example.com/my-post_1': { view_count: 10 },
+      '550e8400-e29b-41d4-a716-446655440000': { is_active: true },
+    }
+
+    expect(camelcaseKeys(obj)).toStrictEqual({
+      id: 'legacy-mongo-id',
+      __meta: { innerKey: 1 },
+      _private_field: 2,
+      'zh-CN': { titleText: '中文' },
+      'en-US': { titleText: 'English' },
+      'https://example.com/my-post_1': { viewCount: 10 },
+      '550e8400-e29b-41d4-a716-446655440000': { isActive: true },
+    })
+  })
 })

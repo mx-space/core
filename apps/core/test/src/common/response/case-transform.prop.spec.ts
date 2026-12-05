@@ -95,6 +95,41 @@ describe('case-transform property invariants', () => {
     )
   })
 
+  it('preserves non-identifier keys (BCP-47 tags, URLs with underscores, UUIDs) and leading underscores across snakeKey and camelKey', () => {
+    const arbNonIdentifierKey = fc.oneof(
+      fc
+        .tuple(fc.stringMatching(/^[a-z]{2}$/), fc.stringMatching(/^[A-Z]{2}$/))
+        .map(([a, b]) => `${a}-${b}`),
+      fc
+        .stringMatching(/^[a-z0-9_-]{3,16}$/)
+        .map((slug) => `https://example.com/${slug}`),
+      fc.uuid(),
+    )
+
+    fc.assert(
+      fc.property(arbNonIdentifierKey, (key) => {
+        expect(snakeKey(key)).toBe(key)
+        expect(camelKey(key)).toBe(key)
+      }),
+      { numRuns: 200 },
+    )
+
+    fc.assert(
+      fc.property(
+        fc.tuple(
+          fc.stringMatching(/^_{1,3}$/),
+          fc.stringMatching(/^[a-z][a-z_]{0,10}$/),
+        ),
+        ([prefix, body]) => {
+          const key = prefix + body
+          expect(snakeKey(key)).toBe(key)
+          expect(camelKey(key).startsWith(prefix)).toBe(true)
+        },
+      ),
+      { numRuns: 150 },
+    )
+  })
+
   it('shallow transformRequestCase only touches depth-0 keys and leaves nested objects untouched', () => {
     fc.assert(
       fc.property(
