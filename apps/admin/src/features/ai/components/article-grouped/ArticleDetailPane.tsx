@@ -1,4 +1,5 @@
 import { ArrowLeft, Loader2, Plus } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import type { ArticleInfo } from '~/api/ai'
@@ -28,6 +29,7 @@ interface ArticleDetailPaneProps<TItem> {
   onItemFocus?: (item: TItem) => void
   keyboardActions: ReadonlyArray<ListAction<TItem>>
   buildMenu: (item: TItem) => ContextMenuItem[]
+  pendingSlot?: ReactNode
 }
 
 export function ArticleDetailPane<TItem>(props: ArticleDetailPaneProps<TItem>) {
@@ -103,6 +105,8 @@ export function ArticleDetailPane<TItem>(props: ArticleDetailPaneProps<TItem>) {
         <span className="text-xs font-medium text-fg-subtle">
           {t(props.config.itemCountKey, { count: props.items.length })}
         </span>
+
+        {props.pendingSlot}
 
         {props.isLoading && props.items.length === 0 ? (
           <div className="flex justify-center py-8">

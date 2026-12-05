@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import type { ArticleInfo } from '~/api/ai'
@@ -11,12 +11,14 @@ import { confirmDialog } from '~/ui/feedback/confirm'
 import { ContentLayout, ContentLayoutSlot } from '~/ui/layout/content-layout'
 
 import { useAiDefaultLangs } from '../../hooks/use-ai-default-langs'
+import { usePendingAiTasks } from '../../hooks/use-pending-ai-tasks'
 import { getErrorMessage } from '../../utils/ai'
 import { useArticleGroupedRouteContext } from './article-grouped-route-context'
 import { ArticleDetailEmptyState } from './ArticleDetailEmptyState'
 import { ArticleDetailPane } from './ArticleDetailPane'
 import { ArticleEditPanel } from './ArticleEditPanel'
 import { presentGeneratePrompt } from './GeneratePromptModal'
+import { PendingTaskCards } from './PendingTaskCards'
 import { useItemActions } from './useItemActions'
 
 const EDIT_SPLIT_MIN_WIDTH = 800
@@ -29,7 +31,9 @@ export function ArticleGroupedDetailRoute<TItem>() {
   const { config } = ctx
   const defaultLangs = useAiDefaultLangs(config.generate.defaultLangsOptionKey)
 
+  const navigate = useNavigate()
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
+  const pendingTasks = usePendingAiTasks({ onSettled: ctx.invalidate })
 
   const detailQuery = useQuery({
     enabled: Boolean(id),
@@ -87,7 +91,7 @@ export function ArticleGroupedDetailRoute<TItem>() {
     mutationFn: ({ id: itemId, next }: { id: string; next: TItem }) =>
       config.updateItem(itemId, next),
     onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('ai.toast.deleteFailed'))),
+      toast.error(getErrorMessage(error, t('ai.toast.saveFailed'))),
     onSuccess: async () => {
       toast.success(t('ai.toast.saved'))
       setEditingItemId(null)
@@ -100,11 +104,20 @@ export function ArticleGroupedDetailRoute<TItem>() {
       config.generate.runTask(input),
     onError: (error: unknown) =>
       toast.error(getErrorMessage(error, t('ai.toast.taskCreateFailed'))),
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
+      if (result.taskId) pendingTasks.track(result.taskId)
       toast.success(
         result.created ? t('ai.toast.taskCreated') : t('ai.toast.taskExists'),
+        result.taskId
+          ? {
+              action: {
+                label: t('ai.pending.viewTask'),
+                onClick: () =>
+                  navigate(`/tasks/${encodeURIComponent(result.taskId)}`),
+              },
+            }
+          : undefined,
       )
-      await ctx.invalidate()
     },
   })
 
@@ -191,6 +204,12 @@ export function ArticleGroupedDetailRoute<TItem>() {
         items={detailItems}
         keyboardActions={keyboardActions}
         onBack={ctx.onBack}
+        pendingSlot={
+          <PendingTaskCards
+            onDismiss={pendingTasks.dismiss}
+            tasks={pendingTasks.pending}
+          />
+        }
         onDelete={(item) => void confirmAndDelete(item)}
         onEdit={(item) => setEditingItemId(config.getId(item))}
         onGenerate={() => void handleGenerate()}
