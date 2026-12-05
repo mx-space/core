@@ -58,11 +58,11 @@ export function OauthSection() {
       }
     >
       {oauthQuery.isLoading ? (
-        <div className="py-3 text-sm text-neutral-500">
+        <div className="py-3 text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : (
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+        <div className="divide-y divide-border">
           {oauthProviders.map((provider) => (
             <OauthProviderSection
               data={oauthData[provider.type]}

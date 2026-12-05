@@ -130,7 +130,7 @@ function MetaPresetModal(props: MetaPresetModalProps) {
         }
       />
       {presetsQuery.isLoading ? (
-        <div className="py-12 text-center text-sm text-neutral-500">
+        <div className="py-12 text-center text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : (

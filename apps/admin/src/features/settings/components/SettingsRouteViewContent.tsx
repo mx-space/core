@@ -130,17 +130,17 @@ export function SettingsRouteViewContent() {
           >
             <div
               className={cn(
-                'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
+                'flex shrink-0 items-center justify-between border-b border-border px-4',
                 APP_SHELL_HEADER_HEIGHT_CLASS,
               )}
             >
               <div className="flex min-w-0 items-center gap-2">
                 <MobileHeaderAffordance />
-                <h2 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+                <h2 className="text-lg font-semibold text-fg">
                   {t('settings.shell.title')}
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-2 text-xs text-neutral-400">
+              <span className="inline-flex items-center gap-2 text-xs text-fg-subtle">
                 {schemaQuery.isFetching ? (
                   <Loader2
                     aria-hidden="true"
@@ -166,10 +166,10 @@ export function SettingsRouteViewContent() {
                   return (
                     <button
                       className={cn(
-                        'outline-hidden flex w-full items-center gap-3 rounded px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary-shallow)]',
+                        'outline-hidden flex w-full items-center gap-3 rounded px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-accent/40',
                         selected
-                          ? 'bg-neutral-100 text-neutral-950 dark:bg-neutral-900 dark:text-neutral-50'
-                          : 'text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-900/70',
+                          ? 'bg-surface-inset text-fg'
+                          : 'text-fg-muted hover:bg-surface-inset/60',
                       )}
                       data-id={group.key}
                       data-scope-item="row"
@@ -181,8 +181,8 @@ export function SettingsRouteViewContent() {
                         className={cn(
                           'flex size-9 shrink-0 items-center justify-center rounded',
                           selected
-                            ? 'bg-neutral-200 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50'
-                            : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400',
+                            ? 'bg-border-strong text-fg'
+                            : 'bg-surface-inset text-fg-subtle',
                         )}
                       >
                         <Icon aria-hidden="true" className="size-4" />
@@ -191,7 +191,7 @@ export function SettingsRouteViewContent() {
                         <span className="block truncate text-sm font-medium">
                           {groupTitle}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-neutral-500 dark:text-neutral-400">
+                        <span className="mt-0.5 block truncate text-xs text-fg-subtle">
                           {groupDescription}
                         </span>
                       </span>

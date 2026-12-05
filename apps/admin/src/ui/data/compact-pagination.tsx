@@ -19,10 +19,10 @@ export function CompactPagination(props: CompactPaginationProps) {
   const canNext = props.page < props.pageCount
 
   return (
-    <div className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+    <div className="flex items-center gap-1 text-xs text-fg-subtle">
       <button
         aria-label={t('common.pagination.previousPage')}
-        className="flex size-6 items-center justify-center rounded-sm transition-colors hover:bg-neutral-100 disabled:opacity-30 disabled:hover:bg-transparent dark:hover:bg-neutral-800"
+        className="flex size-6 items-center justify-center rounded-sm transition-colors hover:bg-surface-inset disabled:opacity-30 disabled:hover:bg-transparent"
         disabled={!canPrev}
         onClick={() => {
           if (canPrev) props.onPageChange(props.page - 1)
@@ -33,16 +33,14 @@ export function CompactPagination(props: CompactPaginationProps) {
       </button>
 
       <span className="px-1 tabular-nums">
-        <span className="text-neutral-900 dark:text-neutral-100">
-          {props.page}
-        </span>
-        <span className="mx-1 text-neutral-300 dark:text-neutral-600">/</span>
+        <span className="text-fg">{props.page}</span>
+        <span className="mx-1 text-fg-subtle/50">/</span>
         <span>{props.pageCount}</span>
       </span>
 
       <button
         aria-label={t('common.pagination.nextPage')}
-        className="flex size-6 items-center justify-center rounded-sm transition-colors hover:bg-neutral-100 disabled:opacity-30 disabled:hover:bg-transparent dark:hover:bg-neutral-800"
+        className="flex size-6 items-center justify-center rounded-sm transition-colors hover:bg-surface-inset disabled:opacity-30 disabled:hover:bg-transparent"
         disabled={!canNext}
         onClick={() => {
           if (canNext) props.onPageChange(props.page + 1)
@@ -63,7 +61,7 @@ export function CompactPagination(props: CompactPaginationProps) {
             value: size,
           }))}
           popupClassName="text-xs"
-          triggerClassName="ml-1 h-auto w-auto border-0 bg-transparent px-1.5 py-0.5 text-xs tabular-nums hover:bg-neutral-100 dark:bg-transparent dark:hover:bg-neutral-800"
+          triggerClassName="ml-1 h-auto w-auto border-0 bg-transparent px-1.5 py-0.5 text-xs tabular-nums hover:bg-surface-inset dark:bg-transparent"
           value={props.pageSize}
         />
       ) : null}

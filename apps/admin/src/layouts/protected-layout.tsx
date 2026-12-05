@@ -24,7 +24,7 @@ export function ProtectedLayout() {
 
   if (loggedQuery.isLoading) {
     return (
-      <main className="flex h-dvh items-center justify-center bg-white text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+      <main className="flex h-dvh items-center justify-center bg-background text-sm text-fg-subtle">
         {t('app.loading.auth')}
       </main>
     )
@@ -56,7 +56,7 @@ export function ProtectedLayout() {
 
 function ShellContentLoader() {
   return (
-    <div className="flex h-full min-h-0 items-center justify-center bg-white text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+    <div className="flex h-full min-h-0 items-center justify-center bg-background text-sm text-fg-subtle">
       Loading...
     </div>
   )

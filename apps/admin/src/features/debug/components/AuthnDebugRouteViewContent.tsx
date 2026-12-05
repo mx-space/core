@@ -69,13 +69,10 @@ function DiagnosticAction(props: DiagnosticActionProps) {
   const Icon = props.icon
 
   return (
-    <section className="rounded border border-neutral-200 p-4 dark:border-neutral-800">
-      <Icon
-        aria-hidden="true"
-        className="mb-4 size-5 text-[var(--color-primary)]"
-      />
+    <section className="rounded border border-border p-4">
+      <Icon aria-hidden="true" className="mb-4 size-5 text-accent" />
       <h3 className="text-sm font-medium">{props.label}</h3>
-      <p className="mb-4 mt-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+      <p className="mb-4 mt-2 text-xs leading-5 text-fg-subtle">
         {props.description}
       </p>
       <Button onClick={props.onClick} type="button" variant="subtle">

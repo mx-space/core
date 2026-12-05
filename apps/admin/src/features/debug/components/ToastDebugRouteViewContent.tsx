@@ -298,12 +298,10 @@ interface ToastSectionProps {
 
 function ToastSection(props: ToastSectionProps) {
   return (
-    <section className="border-b border-neutral-100 px-4 py-4 last:border-0 dark:border-neutral-900">
-      <h3 className="mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">
-        {props.title}
-      </h3>
+    <section className="border-b border-border px-4 py-4 last:border-0">
+      <h3 className="mb-2 text-sm font-medium text-fg-muted">{props.title}</h3>
       {props.description ? (
-        <p className="mb-3 text-xs text-neutral-400">{props.description}</p>
+        <p className="mb-3 text-xs text-fg-subtle">{props.description}</p>
       ) : null}
       <div className="flex flex-wrap gap-2">{props.children}</div>
     </section>

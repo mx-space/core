@@ -111,16 +111,16 @@ function CreatedTokenModal(props: { token: TokenModel }) {
     <div className="flex w-full flex-col">
       <ModalHeader title={t('settings.token.modal.createdTitle')} />
       <div className="space-y-4 px-5 py-4">
-        <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
+        <div className="rounded border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">
           {t('settings.token.created.success')}
         </div>
-        <div className="rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
-          <span className="text-neutral-500">
+        <div className="rounded border border-border bg-surface-inset px-3 py-2 text-sm">
+          <span className="text-fg-subtle">
             {t('settings.token.created.nameLabel')}
           </span>
           <span className="font-medium">{token.name}</span>
         </div>
-        <div className="flex items-center gap-2 rounded border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="flex items-center gap-2 rounded border border-border bg-surface-inset p-3">
           <code className="min-w-0 flex-1 break-all text-xs">
             {token.token}
           </code>
@@ -136,8 +136,8 @@ function CreatedTokenModal(props: { token: TokenModel }) {
           </Button>
         </div>
         {token.expired ? (
-          <div className="rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
-            <span className="text-neutral-500">
+          <div className="rounded border border-border bg-surface-inset px-3 py-2 text-sm">
+            <span className="text-fg-subtle">
               {t('settings.token.created.expireAt')}
             </span>
             <span className="font-medium">
@@ -145,7 +145,7 @@ function CreatedTokenModal(props: { token: TokenModel }) {
             </span>
           </div>
         ) : null}
-        <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
+        <p className="rounded border border-warning/30 bg-warning-soft px-3 py-2 text-sm text-warning">
           {t('settings.token.created.hiddenWarning')}
         </p>
         <div className="flex justify-end">

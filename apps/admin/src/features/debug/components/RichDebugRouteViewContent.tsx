@@ -55,17 +55,17 @@ export function RichDebugRouteViewContent() {
     <div className="flex h-full min-h-0 flex-col bg-background">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           <MobileHeaderAffordance />
           <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-neutral-950 dark:text-neutral-50">
+            <div className="truncate text-sm font-medium text-fg">
               {t('debug.rich.title')}
             </div>
-            <div className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="truncate text-xs text-fg-subtle">
               {t('debug.rich.charsAndSize', {
                 chars: stats.textLength,
                 size: stats.contentSize,

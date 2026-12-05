@@ -85,7 +85,7 @@ export function FocusScope({
         // never affects layout. `-outline-offset-2` pulls the ring inside
         // the element so it doesn't bleed past adjacent surfaces.
         showOutline &&
-          'data-[scope-active]:outline-dashed data-[scope-active]:outline-2 data-[scope-active]:-outline-offset-2 data-[scope-active]:outline-blue-400/60',
+          'data-[scope-active]:outline-dashed data-[scope-active]:outline-2 data-[scope-active]:-outline-offset-2 data-[scope-active]:outline-info/60',
         className,
       )}
       onKeyDown={(event) => {

@@ -57,11 +57,11 @@ export function ConfigSectionFields(props: {
               <section className="space-y-3" key={fieldPath}>
                 {field.subsection ? (
                   <div>
-                    <h4 className="text-xs font-semibold uppercase text-neutral-500">
+                    <h4 className="text-xs font-semibold uppercase text-fg-subtle">
                       {localizedField.title}
                     </h4>
                     {localizedField.description ? (
-                      <p className="mt-1 text-xs text-neutral-500">
+                      <p className="mt-1 text-xs text-fg-subtle">
                         {localizedField.description}
                       </p>
                     ) : null}

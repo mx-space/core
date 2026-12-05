@@ -70,9 +70,9 @@ export function ServerlessDebugRouteViewContent() {
             </span>
           }
         >
-          <div className="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+          <div className="border-b border-border px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-neutral-500 dark:text-neutral-400">
+              <div className="text-xs text-fg-subtle">
                 {lineCount} lines saved in local storage.
               </div>
               <div className="flex items-center gap-2">
@@ -113,10 +113,10 @@ export function ServerlessDebugRouteViewContent() {
         >
           <div className="p-4">
             <Scroll
-              className="rounded border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900"
+              className="rounded border border-border bg-surface-inset"
               orientation="both"
             >
-              <pre className="min-h-[620px] p-3 font-mono text-xs leading-5 text-neutral-800 dark:text-neutral-100">
+              <pre className="min-h-[620px] p-3 font-mono text-xs leading-5 text-fg">
                 {result || 'Run the function to inspect its response.'}
               </pre>
             </Scroll>

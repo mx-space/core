@@ -43,7 +43,7 @@ function RootLayout() {
 
 function RouteLoadingFallback() {
   return (
-    <div className="flex h-full min-h-0 items-center justify-center bg-white text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+    <div className="flex h-full min-h-0 items-center justify-center bg-background text-sm text-fg-subtle">
       Loading...
     </div>
   )

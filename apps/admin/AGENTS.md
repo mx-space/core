@@ -61,14 +61,28 @@ select: (res: any) => Array.isArray(res) ? res : res?.data ?? []
 After modifying code, run focused type checking and linting on the changed files only.
 Run a production build before reporting completion for broad application changes.
 
-### Gray Scale Colors
+### Colors
 
-All gray colors MUST use `neutral` instead of `gray` to match the Vercel-style design:
-- Good: `text-neutral-500`, `bg-neutral-800`, `border-neutral-200`
-- Bad: `text-gray-500`, `bg-gray-800`, `border-gray-200`
+Use the Design System v2 semantic tokens, never raw palette classes:
 
-This rule applies only to raw color usage. For app surfaces, foregrounds, and borders
-prefer the Design System v2 semantic tokens documented below.
+| Raw | Token |
+|-----|-------|
+| `text-neutral-500 dark:text-neutral-400` | `text-fg-subtle` |
+| `text-neutral-600 dark:text-neutral-300` | `text-fg-muted` |
+| `bg-neutral-100 dark:bg-neutral-800` | `bg-surface-inset` |
+| `border-neutral-200 dark:border-neutral-800` | `border-border` |
+| red (error, delete, failed) | `danger` / `danger-soft` |
+| amber (warning, pending, unsaved) | `warning` / `warning-soft` |
+| green (success, published) | `success` / `success-soft` |
+| blue (info, queued, running) | `info` / `info-soft` |
+
+Decorative hues (chart series, editor and code themes, avatar palettes, collaborator
+cursors) may stay raw. `gray`/`zinc`/`slate`/`stone` are never used.
+
+`pnpm -C apps/admin run lint:colors` (`scripts/check-raw-colors.ts`, run in CI) counts
+raw palette classes and arbitrary font sizes per file against
+`scripts/raw-colors-baseline.json`. A file may only go down. After removing raw
+colors, lower the baseline with `pnpm -C apps/admin run lint:colors -- --update`.
 
 ### Typography
 
@@ -191,13 +205,6 @@ import { EmptyState } from '~/ui/patterns/EmptyState'
 Layout is `--surface-inset` background, `rounded-xl`, icon tile on `--surface-card`
 with `shadow-xs`. Two-line copy (title + helper), optional CTA below.
 
-### Legacy aliases
-
-`--color-primary`, `--color-primary-shallow`, `--color-primary-deep` remain as
-aliases pointing at the new accent palette so older code keeps working. They are
-written by `installThemeTokens()` in `src/theme.ts`. **New code uses
-`--color-accent*` directly**; do not introduce new `--color-primary*` references.
-
 ### Notes
 
 - `StatusPill`'s `archived` tone uses `neutral-{100,700}` (admin convention) instead
@@ -217,12 +224,38 @@ shells live in `apps/admin/src/ui/layout/`:
 
 - `content-layout.tsx` — list+detail pages (comments, drafts, topics)
 - `page-layout.tsx` — page shell with header
-- `master-detail-shell.tsx` — resizable list + routed detail. Pass `header` when the
-  page needs more actions, filters or a summary than a list column header can hold:
-  it spans both columns on desktop and sits above the list (covered by a pushed
-  detail) on mobile. Build it with `page-header-bar.tsx` (`PageHeaderBar`: title,
-  count, filters, actions, summary line); the list then drops its own header.
+- `master-detail-shell.tsx` — resizable list + routed detail. Pass the page header
+  (plus its tab row) as `header` so it spans list and detail; the list then drops its
+  own header. Pass `empty` when the whole data set is empty: the shell skips the split
+  and shows one centered empty state.
 - companion pieces in the same dir (`header-back-button.tsx`, `sidebar-*`, `resize-handle.tsx`)
+
+### Page anatomy
+
+- **Header** (`PageHeader`, 56px): icon · title · count · secondary icon buttons
+  (refresh, search, filter, ⋯) · at most one primary button. Title and icon default
+  to the route's `metadata`, so the header and sidebar share one name; pass `title`
+  only when they must differ.
+- **Create**: lives only in the header, worded "新建 + noun" / "New + noun", as the
+  primary button. The sidebar has no "写 X" entries; editor routes are `hidden` and
+  the list route's `matchPaths` keeps it highlighted.
+- **Tab row** (`PageTabRow` + `TabList`, 44px): tabs, filters and search; never in
+  the header. Related pages share one tab row (posts | categories, notes | topics,
+  AI assets tabs, analytics visits | content).
+- **Nothing selected** (`emptyDetail`): an overview of the page (counts,
+  distribution, recent items) or one sentence plus one secondary button. Never
+  "select an item on the left".
+- **Row actions** (`RowActions` from `ui/list-actions`): ⋯ always visible, up to two
+  hover icons, the same `ListAction[]` the context menu uses; delete is last,
+  `danger`, menu only. No always-visible bordered row buttons.
+- **URL state**: pagination, filters, search, time range and tab live in the URL
+  (`useUrlListState`); j/k focus navigation uses `replace`.
+- **Confirmation tiers**: undo toast for reversible deletes, `confirmDialog` with
+  `destructive` for irreversible ones, `requireText` for bulk wipes. Never
+  `window.confirm`/`prompt` or click-twice buttons.
+- **Unsaved edits**: editors use `useUnsavedGuard`; settings show a `SaveBar`.
+- **After an action**: land on its result (the run record, the new backup, the
+  generated asset) instead of reloading the page.
 
 ## Configuration Files
 

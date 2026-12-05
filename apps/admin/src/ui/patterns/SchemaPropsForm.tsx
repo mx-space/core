@@ -54,7 +54,7 @@ function FieldControl(props: {
       <label className="flex items-center justify-between gap-3 text-sm font-medium text-fg">
         <span>
           {field.label}
-          {field.required ? <span className="text-red-500"> *</span> : null}
+          {field.required ? <span className="text-danger"> *</span> : null}
         </span>
         <Switch
           aria-label={field.label}
@@ -70,7 +70,7 @@ function FieldControl(props: {
       <div className="grid gap-1.5 text-sm">
         <span className="font-medium text-fg">
           {field.label}
-          {field.required ? <span className="text-red-500"> *</span> : null}
+          {field.required ? <span className="text-danger"> *</span> : null}
         </span>
         <SelectField
           aria-label={field.label}

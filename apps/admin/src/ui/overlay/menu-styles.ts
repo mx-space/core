@@ -7,7 +7,7 @@
  *
  * Conventions:
  * - `item` adds the `group` class so descendant slots can react to parent
- *   data-attributes (e.g. `group-data-[danger]:text-red-500`).
+ *   data-attributes (e.g. `group-data-[danger]:text-danger`).
  * - Apply `data-danger=""` on the Item/SubmenuTrigger element to enable
  *   danger styling — both background and icon color cascade from there.
  * - Highlight cascades across hover (`data-[highlighted]`), submenu-open
@@ -35,7 +35,7 @@ export const menuStyles = {
    * up the red tint via `group-data-[danger]:`.
    */
   danger:
-    'text-red-600 data-[highlighted]:bg-red-50 data-[highlighted]:text-red-700 data-[popup-open]:bg-red-50 data-[popup-open]:text-red-700 data-[state=open]:bg-red-50 data-[state=open]:text-red-700 aria-expanded:bg-red-50 aria-expanded:text-red-700 dark:text-red-400 dark:data-[highlighted]:bg-red-950/30 dark:data-[highlighted]:text-red-300 dark:data-[popup-open]:bg-red-950/30 dark:data-[popup-open]:text-red-300 dark:data-[state=open]:bg-red-950/30 dark:data-[state=open]:text-red-300 dark:aria-expanded:bg-red-950/30 dark:aria-expanded:text-red-300',
+    'text-danger data-[highlighted]:bg-danger-soft data-[highlighted]:text-danger data-[popup-open]:bg-danger-soft data-[popup-open]:text-danger data-[state=open]:bg-danger-soft data-[state=open]:text-danger aria-expanded:bg-danger-soft aria-expanded:text-danger',
 
   /** Horizontal divider line. */
   separator: 'mx-1 my-1 h-px bg-border',
@@ -48,7 +48,7 @@ export const menuStyles = {
    * `data-danger=""`.
    */
   iconSlot:
-    'flex size-4 shrink-0 items-center justify-center text-fg-subtle group-data-[danger]:text-red-500 dark:group-data-[danger]:text-red-400',
+    'flex size-4 shrink-0 items-center justify-center text-fg-subtle group-data-[danger]:text-danger',
 
   /** Primary label cell — truncates inside a flex parent. */
   label: 'min-w-0 flex-1 truncate',
@@ -61,7 +61,7 @@ export const menuStyles = {
 
   /** Chevron next to a submenu trigger. */
   submenuArrow:
-    'ml-auto size-4 shrink-0 text-fg-subtle group-data-[danger]:text-red-500 dark:group-data-[danger]:text-red-400',
+    'ml-auto size-4 shrink-0 text-fg-subtle group-data-[danger]:text-danger',
 
   /** Right-positioned check indicator when checkbox items co-exist with iconned items. */
   indicatorRight:

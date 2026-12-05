@@ -31,7 +31,7 @@ export function ChildrenEditor(props: {
   }
 
   return (
-    <section className="rounded border border-neutral-200 p-3 dark:border-neutral-800">
+    <section className="rounded border border-border p-3">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium">
           {t('settings.meta.children.title')}

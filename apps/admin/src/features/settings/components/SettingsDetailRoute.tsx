@@ -53,7 +53,7 @@ export function SettingsDetailRoute() {
       <main className="flex h-full min-h-0 min-w-0 flex-col">
         <div
           className={cn(
-            'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-5 dark:border-neutral-800',
+            'flex shrink-0 items-center justify-between gap-3 border-b border-border px-5',
             APP_SHELL_HEADER_HEIGHT_CLASS,
           )}
         >
@@ -69,10 +69,10 @@ export function SettingsDetailRoute() {
               <ArrowLeft aria-hidden="true" className="size-4" />
             </Button>
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-medium text-neutral-950 dark:text-neutral-50">
+              <h1 className="truncate text-sm font-medium text-fg">
                 {activeTitle}
               </h1>
-              <p className="mt-0.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="mt-0.5 truncate text-xs text-fg-subtle">
                 {activeDescription}
               </p>
             </div>

@@ -64,7 +64,7 @@ export function PropsEditor(props: {
             value={jsonText}
           />
           {jsonInvalid ? (
-            <p className="text-xs text-red-600 dark:text-red-400" role="alert">
+            <p className="text-xs text-danger" role="alert">
               {t('dynamicProps.jsonInvalid')}
             </p>
           ) : null}

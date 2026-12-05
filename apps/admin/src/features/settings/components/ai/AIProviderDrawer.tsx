@@ -239,7 +239,7 @@ export function AIProviderDrawer(props: {
             onCheckedChange={(enabled) => props.onChange({ enabled })}
           />
           {!isLobeHub ? (
-            <div className="space-y-3 rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
+            <div className="space-y-3 rounded-xl border border-border p-3">
               {decisionEnabled ? (
                 <p className="text-sm text-fg">
                   {t('settings.ai.capability.decision')}

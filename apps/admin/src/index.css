@@ -66,13 +66,13 @@ body[data-sidebar-resizing='true'] main {
 
 @layer base {
   body a {
-    color: var(--color-primary);
+    color: var(--color-accent);
     transition: color 0.15s ease;
     text-decoration: none;
   }
 
   body a:hover {
-    color: var(--color-primary-shallow);
+    color: var(--color-accent-hover);
   }
 
   /* 按钮样式重置 - 针对自定义按钮组件 */

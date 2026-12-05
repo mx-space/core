@@ -147,7 +147,7 @@ export function AiProvidersStep(props: {
                   className="flex h-9 items-center gap-2 rounded-sm border border-border bg-surface-card px-3 text-sm shadow-xs"
                   key={provider.id}
                 >
-                  <span className="size-1.5 rounded-full bg-green-600" />
+                  <span className="size-1.5 rounded-full bg-success" />
                   <span className="truncate font-medium">{provider.name}</span>
                   {modelCounts[provider.id] ? (
                     <span className="ml-auto shrink-0 text-fg-muted">
@@ -265,7 +265,7 @@ function TestResultRow(props: { result: TestResult }) {
   const { t } = useI18n()
   if (props.result.ok) {
     return (
-      <span className="flex items-center gap-1.5 text-sm text-green-700">
+      <span className="flex items-center gap-1.5 text-sm text-success">
         <CircleCheck aria-hidden="true" className="size-4" />
         {t('setup.onboarding.ai.providers.testOk', {
           count: props.result.count,
@@ -274,7 +274,7 @@ function TestResultRow(props: { result: TestResult }) {
     )
   }
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-sm text-red-600">
+    <span className="flex min-w-0 items-center gap-1.5 text-sm text-danger">
       <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
       <span className="truncate">{props.result.message}</span>
     </span>

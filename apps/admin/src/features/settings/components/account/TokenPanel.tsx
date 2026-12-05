@@ -51,7 +51,7 @@ export function TokenPanel() {
   return (
     <Scroll className="flex-1">
       {tokensQuery.isLoading ? (
-        <div className="p-4 text-sm text-neutral-500">
+        <div className="p-4 text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : (tokensQuery.data ?? []).length === 0 ? (
@@ -60,7 +60,7 @@ export function TokenPanel() {
           label={t('settings.token.empty')}
         />
       ) : (
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+        <div className="divide-y divide-border">
           {tokensQuery.data?.map((token) => {
             return (
               <div className="p-4" key={token.id}>
@@ -69,10 +69,10 @@ export function TokenPanel() {
                     <h3 className="truncate text-sm font-medium">
                       {token.name}
                     </h3>
-                    <p className="mt-2 max-w-full truncate font-mono text-xs text-neutral-500">
+                    <p className="mt-2 max-w-full truncate font-mono text-xs text-fg-subtle">
                       {token.token}
                     </p>
-                    <p className="mt-2 text-xs text-neutral-500">
+                    <p className="mt-2 text-xs text-fg-subtle">
                       {t('settings.token.createdAt', {
                         time: formatDateTime(token.createdAt),
                       })}

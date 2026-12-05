@@ -64,7 +64,7 @@ export function AITextListField(props: {
         <div className="flex flex-wrap gap-1.5">
           {props.value.map((item) => (
             <button
-              className="rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-neutral-900 dark:text-neutral-300"
+              className="rounded bg-surface-inset px-2 py-1 text-xs text-fg-muted disabled:cursor-not-allowed disabled:opacity-60"
               disabled={props.disabled}
               key={item}
               onClick={() =>

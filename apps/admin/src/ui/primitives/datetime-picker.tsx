@@ -441,7 +441,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
     <Field.Root className={cn('grid gap-1.5 text-sm', props.className)}>
       <Field.Label className={cn('font-medium text-fg', props.labelClassName)}>
         {props.label}
-        {required ? <span className="text-red-500"> *</span> : null}
+        {required ? <span className="text-danger"> *</span> : null}
       </Field.Label>
       {control}
     </Field.Root>

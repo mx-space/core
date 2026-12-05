@@ -69,20 +69,18 @@ export function CodeEditor({
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 flex-col bg-white text-neutral-900 dark:bg-[#0d1117] dark:text-neutral-100',
+        'flex h-full min-h-0 flex-col bg-white text-fg dark:bg-[#0d1117]',
         className,
       )}
     >
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-neutral-200 px-4 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-4 text-xs text-fg-subtle">
         <div className="flex min-w-0 items-center gap-2">
           <Code2 aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="truncate font-medium uppercase">
             {title ?? language}
           </span>
           {onSave ? (
-            <span className="hidden text-neutral-600 sm:inline">
-              Cmd/Ctrl+S
-            </span>
+            <span className="hidden text-fg-subtle sm:inline">Cmd/Ctrl+S</span>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -106,7 +104,7 @@ export function CodeEditor({
           {onSave ? (
             <button
               aria-label={t('ui.codeEditor.saveAria')}
-              className="inline-flex size-6 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+              className="inline-flex size-6 items-center justify-center rounded-sm text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg"
               onClick={onSave}
               type="button"
             >
@@ -120,7 +118,7 @@ export function CodeEditor({
           height="100%"
           language={language}
           loading={
-            <div className="flex h-full items-center justify-center text-xs text-neutral-500">
+            <div className="flex h-full items-center justify-center text-xs text-fg-subtle">
               {t('ui.codeEditor.loadingMonaco')}
             </div>
           }

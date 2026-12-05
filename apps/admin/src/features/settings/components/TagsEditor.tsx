@@ -23,7 +23,7 @@ export function TagsEditor(props: {
       <div className="flex flex-wrap gap-2">
         {props.value.map((tag) => (
           <button
-            className="rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300"
+            className="rounded bg-surface-inset px-2 py-1 text-xs text-fg-muted"
             key={tag}
             onClick={() =>
               props.onChange(props.value.filter((item) => item !== tag))

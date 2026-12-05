@@ -38,15 +38,6 @@ export function useThemeMode() {
   return { isDark, setThemeMode, themeMode }
 }
 
-export function installThemeTokens() {
-  // Legacy --color-primary* aliases for any code still reading them.
-  // New code uses --color-accent* via tokens.css.
-  const root = document.documentElement.style
-  root.setProperty('--color-primary', '#2563eb')
-  root.setProperty('--color-primary-shallow', '#3b82f6')
-  root.setProperty('--color-primary-deep', '#1d4ed8')
-}
-
 /** Imperative setter for callers outside React. */
 export function setThemeMode(themeMode: ThemeMode) {
   useThemeStore.getState().setThemeMode(themeMode)

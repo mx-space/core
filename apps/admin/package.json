@@ -8,6 +8,7 @@
     "preview": "vite preview --port 2323",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",
+    "lint:colors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-raw-colors.ts",
     "test": "vitest --run",
     "typecheck": "tsrs --noEmit"
   },

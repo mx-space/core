@@ -21,14 +21,14 @@ export function ConfigFieldEditor(props: {
       )}
     >
       <div className="min-w-0">
-        <div className="text-sm text-neutral-800 dark:text-neutral-200">
+        <div className="text-sm text-fg">
           {field.title}
           {field.required ? (
-            <span className="ml-0.5 text-red-500">*</span>
+            <span className="ml-0.5 text-danger">*</span>
           ) : null}
         </div>
         {field.description ? (
-          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-xs leading-5 text-fg-subtle">
             {field.description}
           </p>
         ) : null}

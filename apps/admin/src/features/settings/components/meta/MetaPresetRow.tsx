@@ -25,7 +25,7 @@ export function MetaPresetRow(props: {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-fg">{props.preset.label}</span>
-          <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-fg-muted dark:bg-neutral-900">
+          <code className="rounded bg-surface-inset px-1.5 py-0.5 font-mono text-xs text-fg-muted">
             {props.preset.key}
           </code>
           <SmallBadge>{t(fieldTypeLabelKeys[props.preset.type])}</SmallBadge>

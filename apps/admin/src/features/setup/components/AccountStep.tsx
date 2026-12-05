@@ -200,7 +200,7 @@ export function AccountStep(props: {
               <FieldHint>
                 <span
                   className={
-                    username && !usernameValid ? 'text-red-600' : undefined
+                    username && !usernameValid ? 'text-danger' : undefined
                   }
                 >
                   {t('setup.onboarding.account.usernameHint')}

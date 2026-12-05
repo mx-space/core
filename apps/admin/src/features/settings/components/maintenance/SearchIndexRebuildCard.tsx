@@ -35,7 +35,7 @@ export function SearchIndexRebuildCard(props: {
           {t('settings.maintenance.searchIndex.incremental')}
         </Button>
         <Button
-          className="border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-950 dark:text-amber-300 dark:hover:bg-amber-950/30"
+          className="border-warning/30 text-warning hover:bg-warning-soft"
           disabled={props.incrementalLoading || props.forceLoading}
           onClick={props.onForceRebuild}
           type="button"

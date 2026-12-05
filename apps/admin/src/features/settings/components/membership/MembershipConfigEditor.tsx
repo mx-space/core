@@ -210,7 +210,7 @@ export function MembershipConfigEditor(props: {
             {setupComplete ? (
               <CheckCircle2
                 aria-hidden="true"
-                className="size-5 text-emerald-600 dark:text-emerald-400"
+                className="size-5 text-success"
               />
             ) : (
               <PlugZap aria-hidden="true" className="size-5 text-fg-muted" />
@@ -269,7 +269,7 @@ export function MembershipConfigEditor(props: {
             {t('settings.membership.environment.description')}
           </p>
           {!providerSupported ? (
-            <div className="flex items-start gap-2 border-l-2 border-amber-400 py-1 pl-3 text-xs leading-5 text-amber-700 dark:text-amber-300">
+            <div className="flex items-start gap-2 border-l-2 border-warning py-1 pl-3 text-xs leading-5 text-warning">
               <AlertTriangle
                 aria-hidden="true"
                 className="mt-0.5 size-4 shrink-0"
@@ -448,7 +448,7 @@ export function MembershipConfigEditor(props: {
                   >
                     <Check
                       aria-hidden="true"
-                      className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                      className="size-3.5 shrink-0 text-success"
                     />
                     <code>{event}</code>
                   </li>

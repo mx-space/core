@@ -144,11 +144,9 @@ function SeoI18nFieldRow(props: {
   return (
     <div className="grid items-start gap-x-8 gap-y-2 md:grid-cols-2">
       <div className="min-w-0 md:pt-1.5">
-        <div className="text-sm text-neutral-800 dark:text-neutral-200">
-          {props.title}
-        </div>
+        <div className="text-sm text-fg">{props.title}</div>
         {props.description ? (
-          <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-xs leading-5 text-fg-subtle">
             {props.description}
           </p>
         ) : null}

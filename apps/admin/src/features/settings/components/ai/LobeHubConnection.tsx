@@ -187,9 +187,7 @@ export function LobeHubConnection(props: {
           </div>
           <span
             className={
-              connected
-                ? 'text-xs text-emerald-600 dark:text-emerald-400'
-                : 'text-xs text-fg-muted'
+              connected ? 'text-xs text-success' : 'text-xs text-fg-muted'
             }
           >
             {connected

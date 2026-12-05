@@ -36,6 +36,8 @@ jobs:
         run: npm run typecheck
       - name: Lint migrations (expand-contract guard)
         run: pnpm -C apps/core run lint:migrations
+      - name: Admin raw color guard
+        run: pnpm -C apps/admin run lint:colors
 
   docker:
     name: Docker build

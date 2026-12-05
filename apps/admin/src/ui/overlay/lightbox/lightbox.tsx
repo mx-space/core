@@ -29,7 +29,7 @@ export function Lightbox(props: LightboxProps) {
         />
         <Dialog.Popup
           className={cn(
-            'outline-hidden shadow-lg fixed inset-4 flex flex-col overflow-hidden rounded-lg border border-white/10 bg-neutral-950 sm:inset-8',
+            'outline-hidden shadow-lg fixed inset-4 flex flex-col overflow-hidden rounded-lg border border-white/10 bg-black sm:inset-8',
             props.className,
           )}
           style={{ zIndex: z }}
@@ -64,6 +64,6 @@ export function Lightbox(props: LightboxProps) {
 export const LightboxClose = Dialog.Close
 
 const lightboxButtonClass =
-  'inline-flex h-8 items-center gap-2 rounded-sm border border-white/15 px-2.5 text-xs text-neutral-200 transition-colors hover:bg-white/10'
+  'inline-flex h-8 items-center gap-2 rounded-sm border border-white/15 px-2.5 text-xs text-white/85 transition-colors hover:bg-white/10'
 
 export { lightboxButtonClass }

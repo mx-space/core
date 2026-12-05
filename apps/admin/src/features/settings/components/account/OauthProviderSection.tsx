@@ -111,13 +111,11 @@ export function OauthProviderSection(props: {
   return (
     <section className="py-4">
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex size-8 items-center justify-center rounded bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+        <span className="flex size-8 items-center justify-center rounded bg-surface-inset text-fg-subtle">
           <Icon aria-hidden="true" className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-            {props.label}
-          </h3>
+          <h3 className="text-sm font-medium text-fg">{props.label}</h3>
         </div>
         <FormSwitch
           checked={enabled}
@@ -190,7 +188,7 @@ export function OauthProviderSection(props: {
                   />
                 </>
               ) : (
-                <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                <p className="text-sm text-fg-muted">
                   {t('settings.oauth.reviewDemo.provisionFailed')}
                 </p>
               )
@@ -199,11 +197,11 @@ export function OauthProviderSection(props: {
         ) : null}
 
         <div className="grid gap-1.5 text-sm">
-          <span className="text-neutral-600 dark:text-neutral-300">
+          <span className="text-fg-muted">
             {t('settings.oauth.callbackLabel')}
           </span>
-          <div className="flex items-center gap-2 rounded bg-neutral-50 px-3 py-2 dark:bg-neutral-900">
-            <code className="min-w-0 flex-1 truncate text-xs text-neutral-600 dark:text-neutral-300">
+          <div className="flex items-center gap-2 rounded bg-surface-inset px-3 py-2">
+            <code className="min-w-0 flex-1 truncate text-xs text-fg-muted">
               {callbackUrl}
             </code>
             <Button
@@ -251,11 +249,9 @@ function ReviewDemoSecretRow(props: {
   const { t } = useI18n()
   return (
     <div className="grid gap-1.5 text-sm">
-      <span className="text-neutral-600 dark:text-neutral-300">
-        {props.label}
-      </span>
-      <div className="flex items-center gap-2 rounded bg-neutral-50 px-3 py-2 dark:bg-neutral-900">
-        <code className="min-w-0 flex-1 truncate text-xs text-neutral-600 dark:text-neutral-300">
+      <span className="text-fg-muted">{props.label}</span>
+      <div className="flex items-center gap-2 rounded bg-surface-inset px-3 py-2">
+        <code className="min-w-0 flex-1 truncate text-xs text-fg-muted">
           {props.value}
         </code>
         <Button

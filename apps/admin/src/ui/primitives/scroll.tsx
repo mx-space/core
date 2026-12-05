@@ -14,8 +14,7 @@ interface ScrollProps extends ComponentPropsWithoutRef<'div'> {
 const SCROLLBAR_BASE =
   'flex touch-none select-none p-0.5 opacity-0 transition-opacity duration-150 data-[hovering]:opacity-100 data-[scrolling]:opacity-100'
 
-const THUMB_BASE =
-  'flex-1 rounded-full bg-neutral-500/40 hover:bg-neutral-500/60 dark:bg-neutral-400/30 dark:hover:bg-neutral-400/50'
+const THUMB_BASE = 'flex-1 rounded-full bg-fg-subtle/40 hover:bg-fg-subtle/60'
 
 export const Scroll = forwardRef<HTMLDivElement, ScrollProps>(
   function Scroll(props, ref) {

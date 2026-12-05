@@ -81,11 +81,9 @@ export function AIModelAssignmentField(props: {
   return (
     <div className="grid items-center gap-2 text-sm md:grid-cols-[12rem_minmax(0,1fr)]">
       <div>
-        <div className="font-medium text-neutral-700 dark:text-neutral-300">
-          {props.label}
-        </div>
+        <div className="font-medium text-fg-muted">{props.label}</div>
         {props.description ? (
-          <p className="mt-1 text-xs text-neutral-500">{props.description}</p>
+          <p className="mt-1 text-xs text-fg-subtle">{props.description}</p>
         ) : null}
       </div>
       <div

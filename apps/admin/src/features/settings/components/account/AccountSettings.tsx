@@ -77,7 +77,7 @@ export function AccountSettings() {
         <SettingsSection
           actions={
             <button
-              className="text-sm text-[var(--color-primary)] hover:underline"
+              className="text-sm text-accent hover:underline"
               onClick={() => setActivePanel('tokens')}
               type="button"
             >
@@ -95,7 +95,7 @@ export function AccountSettings() {
         <SettingsSection
           actions={
             <button
-              className="text-sm text-[var(--color-primary)] hover:underline"
+              className="text-sm text-accent hover:underline"
               onClick={() => setActivePanel('passkeys')}
               type="button"
             >

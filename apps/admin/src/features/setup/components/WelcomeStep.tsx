@@ -123,13 +123,13 @@ export function WelcomeStep(props: {
               'flex items-center gap-2 rounded-sm px-3 py-2 text-sm',
               props.connected
                 ? 'bg-surface-inset text-fg'
-                : 'bg-red-50 text-red-700',
+                : 'bg-danger-soft text-danger',
             )}
           >
             {props.connected ? (
               <CircleCheck
                 aria-hidden="true"
-                className="size-4 shrink-0 text-green-600"
+                className="size-4 shrink-0 text-success"
               />
             ) : (
               <CircleAlert aria-hidden="true" className="size-4 shrink-0" />

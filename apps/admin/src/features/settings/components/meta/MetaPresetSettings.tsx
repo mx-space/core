@@ -99,7 +99,7 @@ export function MetaPresetSettings() {
       }
     >
       {presetsQuery.isLoading ? (
-        <div className="py-3 text-sm text-neutral-500">
+        <div className="py-3 text-sm text-fg-subtle">
           {t('settings.common.loading')}
         </div>
       ) : presets.length === 0 ? (
@@ -108,7 +108,7 @@ export function MetaPresetSettings() {
           label={t('settings.meta.empty')}
         />
       ) : (
-        <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+        <div className="divide-y divide-border">
           {presets.map((preset, index) => (
             <div
               className={cn(

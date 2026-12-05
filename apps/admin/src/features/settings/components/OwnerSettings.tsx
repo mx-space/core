@@ -189,7 +189,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
             type="file"
           />
           <button
-            className="group relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-neutral-100 text-lg font-semibold text-neutral-500 ring-4 ring-neutral-100 transition-all hover:ring-[var(--color-primary-shallow)] dark:bg-neutral-900 dark:ring-neutral-800"
+            className="group relative flex size-20 items-center justify-center overflow-hidden rounded-full bg-surface-inset text-lg font-semibold text-fg-subtle ring-4 ring-surface-inset transition-all hover:ring-accent/40"
             onClick={() => avatarInputRef.current?.click()}
             title={t('settings.owner.upload.avatarTooltip')}
             type="button"
@@ -215,18 +215,18 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
             </span>
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-base font-semibold text-neutral-950 dark:text-neutral-50">
+            <div className="truncate text-base font-semibold text-fg">
               {form.name || t('settings.owner.nameDefault')}
             </div>
-            <div className="mt-1 text-sm text-neutral-500">
+            <div className="mt-1 text-sm text-fg-subtle">
               @{form.username || t('settings.owner.usernameDefault')}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
               {form.mail ? (
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Mail
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-neutral-400"
+                    className="size-3.5 shrink-0 text-fg-subtle"
                   />
                   <span className="truncate">{form.mail}</span>
                 </span>
@@ -235,7 +235,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Shield
                     aria-hidden="true"
-                    className="size-3.5 shrink-0 text-neutral-400"
+                    className="size-3.5 shrink-0 text-fg-subtle"
                   />
                   <span>
                     {t('settings.owner.lastLoginAt', {
@@ -252,7 +252,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
                     <>
                       <Globe
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 text-neutral-400"
+                        className="size-3.5 shrink-0 text-fg-subtle"
                       />
                       <span>{ownerQuery.data.lastLoginIp}</span>
                     </>
@@ -316,7 +316,7 @@ export function OwnerSettings(props: { onSaved: () => Promise<unknown> }) {
           </div>
           <div className="space-y-2">
             {socialEntries.length === 0 ? (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-fg-subtle">
                 {t('settings.owner.social.empty')}
               </p>
             ) : (

@@ -83,7 +83,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
           className={cn('font-medium text-fg', props.labelClassName)}
         >
           {props.label}
-          {props.required ? <span className="text-red-500"> *</span> : null}
+          {props.required ? <span className="text-danger"> *</span> : null}
         </Field.Label>
         {control}
       </Field.Root>
@@ -142,7 +142,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
           className={cn('font-medium text-fg', props.labelClassName)}
         >
           {props.label}
-          {props.required ? <span className="text-red-500"> *</span> : null}
+          {props.required ? <span className="text-danger"> *</span> : null}
         </Field.Label>
         {control}
       </Field.Root>
