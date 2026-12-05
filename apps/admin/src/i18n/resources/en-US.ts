@@ -3702,6 +3702,12 @@ export const enUS = {
   'webhooks.add': 'Add',
   'webhooks.detail.backAria': 'Back to webhook list',
   'webhooks.detail.delete': 'Delete',
+  'webhooks.detail.testEventAria': 'Test event',
+  'webhooks.detail.testSend': 'Send test',
+  'webhooks.detail.testSending': 'Sending',
+  'webhooks.detail.testDelivered': 'Delivered · HTTP {status} · {ms} ms',
+  'webhooks.detail.testRejected': 'Receiver returned HTTP {status} · {ms} ms',
+  'webhooks.detail.testUnreachable': 'Could not reach the target · {ms} ms',
   'webhooks.detail.deleteTitle': 'Delete this webhook?',
   'webhooks.detail.deleteDescription':
     '{url} will stop receiving events, and its delivery records are deleted too.',
@@ -3771,7 +3777,6 @@ export const enUS = {
   'webhooks.dispatch.clearConfirm': 'Clear',
   'webhooks.toast.redispatched': 'Redispatched',
   'webhooks.toast.testFailed': 'Test request failed',
-  'webhooks.toast.tested': 'Test request sent',
   'webhooks.toast.updated': 'Webhook updated',
 
   'write.agent.aborting': 'Abort',

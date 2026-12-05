@@ -62,8 +62,18 @@ export function deleteWebhook(id: string) {
   return deleteJson<void>(`/webhooks/${id}`)
 }
 
+export interface WebhookTestResult {
+  durationMs: number
+  eventId: string
+  status: number
+  success: boolean
+}
+
 export function testWebhook(id: string, event: string) {
-  return postJson<void, { event: string }>(`/webhooks/${id}/test`, { event })
+  return postJson<WebhookTestResult, { event: string }>(
+    `/webhooks/${id}/test`,
+    { event },
+  )
 }
 
 export function getWebhookDispatches(

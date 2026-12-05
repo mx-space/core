@@ -6,7 +6,6 @@ export interface WebhooksRouteContextValue {
   onBack: () => void
   onDelete: (webhook: WebhookModel) => void
   onEdit: (webhook: WebhookModel) => Promise<void> | void
-  onTest: (id: string, event: string) => void
 }
 
 export const WebhooksRouteContext =

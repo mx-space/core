@@ -39,7 +39,6 @@ export function WebhookDetailRoute() {
         onBack={ctx.onBack}
         onDelete={() => ctx.onDelete(webhook)}
         onEdit={() => void ctx.onEdit(webhook)}
-        onTest={(event) => ctx.onTest(webhook.id, event)}
         showBack
         webhook={webhook}
       />

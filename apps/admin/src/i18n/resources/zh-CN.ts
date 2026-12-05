@@ -3520,6 +3520,12 @@ export const zhCN = {
   'webhooks.add': '添加',
   'webhooks.detail.backAria': '返回 Webhook 列表',
   'webhooks.detail.delete': '删除',
+  'webhooks.detail.testEventAria': '测试事件',
+  'webhooks.detail.testSend': '发送测试',
+  'webhooks.detail.testSending': '发送中',
+  'webhooks.detail.testDelivered': '已送达 · HTTP {status} · {ms} ms',
+  'webhooks.detail.testRejected': '对方返回 HTTP {status} · {ms} ms',
+  'webhooks.detail.testUnreachable': '无法连接目标地址 · {ms} ms',
   'webhooks.detail.deleteTitle': '删除此 Webhook？',
   'webhooks.detail.deleteDescription':
     '{url} 将不再收到推送，投递记录一并删除。',
@@ -3585,7 +3591,6 @@ export const zhCN = {
   'webhooks.dispatch.clearConfirm': '清空',
   'webhooks.toast.redispatched': '已重新推送',
   'webhooks.toast.testFailed': '测试请求发送失败',
-  'webhooks.toast.tested': '测试请求已发送',
   'webhooks.toast.updated': 'Webhook 更新成功',
 
   'write.agent.aborting': '中止',

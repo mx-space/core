@@ -23,6 +23,8 @@ import {
   type WebhookDto,
   type WebhookDtoPartial,
   WebhookSchema,
+  type WebhookTestDto,
+  WebhookTestSchema,
 } from './webhook.schema'
 import { WebhookService } from './webhook.service'
 import { type WebhookModel } from './webhook.types'
@@ -62,6 +64,15 @@ export class WebhookController {
   @Delete('/:id')
   delete(@Param({ schema: EntityIdSchema }) { id }: EntityIdDto) {
     return this.service.deleteWebhook(id)
+  }
+
+  @Post('/:id/test')
+  @HttpCode(200)
+  test(
+    @Param({ schema: EntityIdSchema }) { id }: EntityIdDto,
+    @Body({ schema: WebhookTestSchema }) body: WebhookTestDto,
+  ) {
+    return this.service.testWebhook(id, body.event)
   }
 
   @Get('/:id')

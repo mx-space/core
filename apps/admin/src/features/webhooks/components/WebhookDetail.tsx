@@ -3,7 +3,6 @@ import {
   ExternalLink,
   Globe,
   Pencil,
-  Play,
   Shield,
   Trash2,
   Webhook,
@@ -21,12 +20,12 @@ import { cn } from '~/utils/cn'
 
 import { getScopeText } from '../utils/webhooks'
 import { EventBadge, InfoCard, StatusDot } from './WebhookPrimitives'
+import { WebhookTestPanel } from './WebhookTestPanel'
 
 export function WebhookDetail(props: {
   onBack: () => void
   onDelete: () => void
   onEdit: () => void
-  onTest: (event: string) => void
   showBack: boolean
   webhook: WebhookModel
 }) {
@@ -163,25 +162,7 @@ export function WebhookDetail(props: {
             </div>
           </div>
 
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
-              {t('webhooks.detail.testTitle')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {props.webhook.events.map((event) => (
-                <Button
-                  className="h-8 px-2"
-                  key={event}
-                  onClick={() => props.onTest(event)}
-                  type="button"
-                  variant="subtle"
-                >
-                  <Play aria-hidden="true" className="size-3.5" />
-                  {event}
-                </Button>
-              ))}
-            </div>
-          </div>
+          <WebhookTestPanel webhook={props.webhook} />
         </div>
       </Scroll>
     </section>

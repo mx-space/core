@@ -28,6 +28,14 @@ const webhookServiceProvider = {
     transformEvents(events: string[]) {
       return events
     },
+    async testWebhook(id: string, event: string) {
+      return {
+        durationMs: 12,
+        eventId: `${id}:${event}`,
+        status: 204,
+        success: true,
+      }
+    },
   },
 }
 
@@ -51,5 +59,31 @@ describe('WebhookController contract (e2e)', () => {
     for (const row of body.data) {
       expect(row.secret).toBeUndefined()
     }
+  })
+
+  test('POST /webhooks/:id/test — sends one test delivery and returns its outcome', async () => {
+    const res = await proxy.app.inject({
+      method: 'POST',
+      url: `${apiRoutePrefix}/webhooks/7000000000000001000/test`,
+      headers: authPassHeader,
+      payload: { event: 'post.create' },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().data).toEqual({
+      duration_ms: 12,
+      event_id: '7000000000000001000:post.create',
+      status: 204,
+      success: true,
+    })
+  })
+
+  test('POST /webhooks/:id/test — requires an event', async () => {
+    const res = await proxy.app.inject({
+      method: 'POST',
+      url: `${apiRoutePrefix}/webhooks/7000000000000001000/test`,
+      headers: authPassHeader,
+      payload: {},
+    })
+    expect(res.statusCode).toBe(422)
   })
 })

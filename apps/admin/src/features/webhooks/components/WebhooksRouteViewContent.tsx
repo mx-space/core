@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import type { WebhookModel } from '~/api/webhooks'
-import { deleteWebhook, getWebhooks, testWebhook } from '~/api/webhooks'
+import { deleteWebhook, getWebhooks } from '~/api/webhooks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
@@ -71,17 +71,6 @@ export function WebhooksRouteViewContent() {
     },
   })
 
-  const testMutation = useMutation({
-    mutationFn: ({ event, id }: { event: string; id: string }) =>
-      testWebhook(id, event),
-    onSuccess: () => {
-      toast.success(t('webhooks.toast.tested'))
-    },
-    onError: () => {
-      toast.error(t('webhooks.toast.testFailed'))
-    },
-  })
-
   const openEditor = useCallback(
     async (webhook: WebhookModel | null) => {
       const saved = await presentWebhookEditor(webhook)
@@ -98,9 +87,8 @@ export function WebhooksRouteViewContent() {
       onBack: closeDetail,
       onDelete: (webhook: WebhookModel) => deleteMutation.mutate(webhook.id),
       onEdit: (webhook: WebhookModel) => openEditor(webhook),
-      onTest: (id: string, event: string) => testMutation.mutate({ event, id }),
     }),
-    [closeDetail, deleteMutation, openEditor, testMutation],
+    [closeDetail, deleteMutation, openEditor],
   )
 
   return (

@@ -16,3 +16,9 @@ export type WebhookDto = z.infer<typeof WebhookSchema>
 export const PartialWebhookSchema = WebhookSchema.partial()
 
 export type WebhookDtoPartial = z.infer<typeof PartialWebhookSchema>
+
+export const WebhookTestSchema = z.object({
+  event: z.string().min(1),
+})
+
+export type WebhookTestDto = z.infer<typeof WebhookTestSchema>
