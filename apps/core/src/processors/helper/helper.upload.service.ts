@@ -123,7 +123,7 @@ export class UploadService {
         file.once('error', fail)
         resolve({
           fieldname,
-          filename: info.filename,
+          filename: info.filename ?? '',
           encoding: info.encoding,
           mimetype: info.mimeType,
           file: output,
