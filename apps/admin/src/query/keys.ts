@@ -322,7 +322,7 @@ export const adminQueryKeys = {
     root: ['meta-presets'] as const,
   },
   subscribe: {
-    list: (params: { page: number; size: number }) =>
+    list: (params: { page: number; search: string; size: number }) =>
       ['subscribe', 'list', params] as const,
     root: ['subscribe'] as const,
     status: () => ['subscribe', 'status'] as const,

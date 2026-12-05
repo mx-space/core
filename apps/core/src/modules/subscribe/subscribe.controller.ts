@@ -8,7 +8,6 @@ import { HTTPDecorators } from '~/common/decorators/http.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { withMeta } from '~/common/response/envelope.types'
 import { MetaObjectBuilder } from '~/common/response/meta-builder'
-import { type BasicPagerDto, BasicPagerSchema } from '~/shared/dto/pager.dto'
 
 import { SubscribeTypeToBitMap } from './subscribe.constant'
 import {
@@ -17,6 +16,8 @@ import {
   type CancelSubscribeDto,
   CancelSubscribeSchema,
   type SubscribeDto,
+  type SubscribeListQueryDto,
+  SubscribeListQuerySchema,
   SubscribeSchema,
 } from './subscribe.schema'
 import { SubscribeService } from './subscribe.service'
@@ -39,9 +40,11 @@ export class SubscribeController {
 
   @Get('/')
   @Auth()
-  async list(@Query({ schema: BasicPagerSchema }) query: BasicPagerDto) {
-    const { page = 1, size = 10 } = query
-    const result = await this.service.list(page, size)
+  async list(
+    @Query({ schema: SubscribeListQuerySchema }) query: SubscribeListQueryDto,
+  ) {
+    const { page = 1, size = 10, search } = query
+    const result = await this.service.list(page, size, search)
     return withMeta(
       result.data,
       new MetaObjectBuilder().pagination(result.pagination).build(),
@@ -100,8 +103,12 @@ export class SubscribeController {
   async unsubscribeBatch(
     @Body({ schema: BatchUnsubscribeSchema }) body: BatchUnsubscribeDto,
   ) {
-    const { emails, all } = body
-    const deletedCount = await this.service.unsubscribeBatch(emails, all)
+    const { emails, all, search } = body
+    const deletedCount = await this.service.unsubscribeBatch(
+      emails,
+      all,
+      search,
+    )
     return { deletedCount }
   }
 }

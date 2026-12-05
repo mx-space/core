@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { BasicPagerSchema } from '~/shared/dto/pager.dto'
+
 import { SubscribeTypeToBitMap } from './subscribe.constant'
 
 const subscribeTypeKeys = Object.keys(SubscribeTypeToBitMap)
@@ -22,6 +24,7 @@ export const BatchUnsubscribeSchema = z
   .object({
     emails: z.array(z.email()).optional(),
     all: z.boolean().optional(),
+    search: z.string().trim().min(1).optional(),
   })
   .refine(
     (data) => data.all === true || (data.emails && data.emails.length > 0),
@@ -31,3 +34,9 @@ export const BatchUnsubscribeSchema = z
   )
 
 export type BatchUnsubscribeDto = z.infer<typeof BatchUnsubscribeSchema>
+
+export const SubscribeListQuerySchema = BasicPagerSchema.extend({
+  search: z.string().trim().min(1).optional(),
+})
+
+export type SubscribeListQueryDto = z.infer<typeof SubscribeListQuerySchema>

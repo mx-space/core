@@ -30,9 +30,14 @@ export function getSubscribeStatus() {
   return getJson<{ enable: boolean }>('/subscribe/status')
 }
 
-export function getSubscribers(params: { page: number; size: number }) {
+export function getSubscribers(params: {
+  page: number
+  search?: string
+  size: number
+}) {
   return getJson<SubscribeResponse>('/subscribe', {
     page: params.page,
+    search: params.search || undefined,
     size: params.size,
   })
 }
@@ -43,7 +48,10 @@ export function updateSubscribeEnabled(enabled: boolean) {
   })
 }
 
-export function unsubscribeBatch(params: { all: true } | { emails: string[] }) {
+export type UnsubscribeRequest =
+  { all: true; search?: string } | { emails: string[] }
+
+export function unsubscribeBatch(params: UnsubscribeRequest) {
   return deleteJson<{ deletedCount: number }, typeof params>(
     '/subscribe/unsubscribe/batch',
     params,

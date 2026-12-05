@@ -1,5 +1,4 @@
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
 
 import type { Subscriber } from '~/api/subscribe'
 import { useI18n } from '~/i18n'
@@ -16,7 +15,6 @@ export function SubscriberRow(props: {
   subscriber: Subscriber
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
   return (
     <article
@@ -49,24 +47,16 @@ export function SubscriberRow(props: {
       </time>
       <Button
         aria-label={t('subscribe.row.deleteAria')}
-        className="h-8 px-2 text-red-600 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 dark:text-red-400"
+        className="h-8 px-2 text-danger opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
         onClick={(event) => {
           event.stopPropagation()
-          if (isConfirmingDelete) {
-            props.onDelete()
-            setIsConfirmingDelete(false)
-          } else {
-            setIsConfirmingDelete(true)
-          }
+          props.onDelete()
         }}
-        onMouseLeave={() => setIsConfirmingDelete(false)}
         type="button"
         variant="subtle"
       >
         <Trash2 aria-hidden="true" className="size-3.5" />
-        {isConfirmingDelete
-          ? t('subscribe.row.confirm')
-          : t('subscribe.row.delete')}
+        {t('subscribe.row.delete')}
       </Button>
     </article>
   )

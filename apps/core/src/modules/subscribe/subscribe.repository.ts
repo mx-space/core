@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq, inArray } from 'drizzle-orm'
+import { desc, eq, ilike, inArray } from 'drizzle-orm'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
 import { subscribes } from '~/database/schema'
@@ -39,6 +39,8 @@ function buildSubscribeUpdate(
   return update
 }
 
+const emailMatches = (search: string) => ilike(subscribes.email, `%${search}%`)
+
 @Injectable()
 export class SubscribeRepository extends BaseRepository {
   constructor(
@@ -48,10 +50,15 @@ export class SubscribeRepository extends BaseRepository {
     super(db)
   }
 
-  async list(page = 1, size = 10): Promise<PaginationResult<SubscribeRow>> {
+  async list(
+    page = 1,
+    size = 10,
+    search?: string,
+  ): Promise<PaginationResult<SubscribeRow>> {
     return this.paginateTable(subscribes, {
       page,
       size,
+      where: search ? emailMatches(search) : undefined,
       orderBy: desc(subscribes.createdAt),
       mapRow,
     })
@@ -143,6 +150,14 @@ export class SubscribeRepository extends BaseRepository {
     const rows = await this.db
       .delete(subscribes)
       .where(inArray(subscribes.email, emails))
+      .returning({ id: subscribes.id })
+    return rows.length
+  }
+
+  async deleteMatching(search: string): Promise<number> {
+    const rows = await this.db
+      .delete(subscribes)
+      .where(emailMatches(search))
       .returning({ id: subscribes.id })
     return rows.length
   }

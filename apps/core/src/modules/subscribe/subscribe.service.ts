@@ -58,8 +58,8 @@ export class SubscribeService implements OnModuleInit, OnModuleDestroy {
     return this.subscribeRepository
   }
 
-  list(page: number, size: number) {
-    return this.subscribeRepository.list(page, size)
+  list(page: number, size: number, search?: string) {
+    return this.subscribeRepository.list(page, size, search)
   }
 
   private eventDispose: IEventManagerHandlerDisposer[] = []
@@ -267,10 +267,11 @@ export class SubscribeService implements OnModuleInit, OnModuleDestroy {
     return false
   }
 
-  async unsubscribeBatch(emails?: string[], all?: boolean) {
+  async unsubscribeBatch(emails?: string[], all?: boolean, search?: string) {
     if (all) {
-      const count = await this.subscribeRepository.deleteAll()
-      return count
+      return search
+        ? this.subscribeRepository.deleteMatching(search)
+        : this.subscribeRepository.deleteAll()
     }
     if (!emails?.length) return 0
 
