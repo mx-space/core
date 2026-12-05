@@ -5,11 +5,11 @@ import {
   ContentEntryListItem,
   ContentListStatusBadge,
 } from '~/features/_shared/components/content-list-item'
+import { ContentRowActions } from '~/features/_shared/components/content-row-actions'
 import { useAiQuickActions } from '~/features/ai/hooks/use-ai-quick-actions'
 import { useI18n } from '~/i18n'
 import type { NoteModel } from '~/models/note'
 import type { ListAction } from '~/ui/list-actions'
-import { RowActions } from '~/ui/list-actions'
 import { relativeTimeFromNow } from '~/utils/time'
 
 import type { NoteMetadataUpdate } from '../types/notes'
@@ -50,7 +50,13 @@ export function NoteRow(props: {
 
   return (
     <ContentEntryListItem
-      actions={<RowActions actions={props.actions} target={note} />}
+      actions={
+        <ContentRowActions
+          actions={props.actions}
+          menuItems={menuItems}
+          target={note}
+        />
+      }
       checkboxLabel={t('notes.list.checkboxAria', { title })}
       cursor={props.cursor}
       dataId={note.id}

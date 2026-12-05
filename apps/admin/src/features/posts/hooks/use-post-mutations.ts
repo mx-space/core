@@ -3,12 +3,13 @@ import { toast } from 'sonner'
 
 import {
   movePostCategory,
-  pinPost,
   publishPost,
   removePost,
   removePosts,
+  stagePostPin,
 } from '~/data/resources/post.mutations'
 import { useI18n } from '~/i18n'
+import { toastUndo } from '~/ui/feedback/toast-undo'
 
 import { postsQueryKey } from '../constants'
 import { getErrorMessage } from '../utils/errors'
@@ -71,20 +72,25 @@ export function usePostMutations(options: UsePostMutationsOptions = {}) {
     },
   })
 
-  const pinMutation = useMutation({
-    mutationFn: (payload: { id: string; isPinned: boolean }) =>
-      pinPost(payload.id, payload.isPinned),
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('posts.toast.pinFailed'))),
-    onSuccess: invalidatePosts,
-  })
+  const togglePin = async (id: string, isPinned: boolean) => {
+    const staged = await stagePostPin(id, isPinned)
+    toastUndo({
+      commit: () =>
+        staged.commit().then(invalidatePosts, (error: unknown) => {
+          toast.error(getErrorMessage(error, t('posts.toast.pinFailed')))
+        }),
+      message: isPinned ? t('posts.toast.pinned') : t('posts.toast.unpinned'),
+      onUndo: staged.cancel,
+      undoLabel: t('common.undo'),
+    })
+  }
 
   return {
     batchDeleteMutation,
     categoryMutation,
     deleteMutation,
     invalidatePosts,
-    pinMutation,
     publishMutation,
+    togglePin,
   }
 }

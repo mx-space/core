@@ -1,4 +1,10 @@
-import { deletePost, getPostById, patchPostPublish } from '~/api/posts'
+import {
+  deletePost,
+  getPostById,
+  patchPost,
+  patchPostPublish,
+} from '~/api/posts'
+import { deriveUpdate } from '~/data/resource/collection'
 import { createTransaction } from '~/data/resource/transaction'
 import type { PostModel } from '~/models/post'
 
@@ -27,14 +33,35 @@ export async function publishPost(
   return result
 }
 
-export async function pinPost(
+export interface StagedPostChange {
+  cancel: () => void
+  commit: () => Promise<PostModel>
+}
+
+export async function stagePostPin(
   id: string,
   isPinned: boolean,
-): Promise<PostModel | void> {
+): Promise<StagedPostChange> {
   await ensurePostHydrated(id)
-  return posts.update(id, (draft) => {
+  const current = posts.get(id)!
+  const { next, patch } = deriveUpdate(current, (draft) => {
     draft.pinAt = isPinned ? new Date().toISOString() : null
   })
+  const opId = posts._ops.begin({ entityId: id, kind: 'update', patch })
+
+  return {
+    cancel: () => posts._ops.rollback(opId),
+    commit: async () => {
+      try {
+        const echo = (await patchPost(id, patch)) ?? next
+        posts._ops.commit(opId, echo)
+        return echo
+      } catch (error) {
+        posts._ops.rollback(opId, error)
+        throw error
+      }
+    },
+  }
 }
 
 export async function movePostCategory(

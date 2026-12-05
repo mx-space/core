@@ -62,8 +62,8 @@ export function PostsRouteViewContent() {
     batchDeleteMutation,
     categoryMutation,
     deleteMutation,
-    pinMutation,
     publishMutation,
+    togglePin,
   } = usePostMutations({
     onBatchSuccess: () => selectionClearRef.current?.(),
   })
@@ -258,9 +258,7 @@ export function PostsRouteViewContent() {
                 onCategoryChange={(id, nextCategoryId) =>
                   categoryMutation.mutate({ categoryId: nextCategoryId, id })
                 }
-                onPinToggle={(id, isPinned) =>
-                  pinMutation.mutate({ id, isPinned })
-                }
+                onPinToggle={(id, isPinned) => void togglePin(id, isPinned)}
                 onPublishChange={(id, isPublished) =>
                   publishMutation.mutate({ id, isPublished })
                 }

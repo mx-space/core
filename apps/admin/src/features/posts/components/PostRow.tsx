@@ -5,11 +5,11 @@ import {
   ContentEntryListItem,
   ContentListStatusBadge,
 } from '~/features/_shared/components/content-list-item'
+import { ContentRowActions } from '~/features/_shared/components/content-row-actions'
 import { useAiQuickActions } from '~/features/ai/hooks/use-ai-quick-actions'
 import { useI18n } from '~/i18n'
 import type { PostModel } from '~/models/post'
 import type { ListAction } from '~/ui/list-actions'
-import { RowActions } from '~/ui/list-actions'
 import { Badge } from '~/ui/primitives/badge'
 import { relativeTimeFromNow } from '~/utils/time'
 
@@ -55,7 +55,13 @@ export function PostRow(props: {
 
   return (
     <ContentEntryListItem
-      actions={<RowActions actions={props.actions} target={post} />}
+      actions={
+        <ContentRowActions
+          actions={props.actions}
+          menuItems={menuItems}
+          target={post}
+        />
+      }
       checkboxLabel={t('posts.list.checkboxAria', { title })}
       cursor={props.cursor}
       dataId={post.id}
