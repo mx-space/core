@@ -82,6 +82,9 @@ export const enUS = {
   'ai.overview.action.delete': 'Delete',
   'ai.overview.action.open': 'Open',
   'ai.overview.action.regenerate': 'Regenerate',
+  'ai.overwriteConfirm.title': 'Replace the existing {kind} ({lang})?',
+  'ai.overwriteConfirm.description':
+    'The new result replaces the current one, and the model call is billed again.',
   'ai.overview.addLang': 'Add a language',
   'ai.overview.addLangInvalid':
     'Enter a valid BCP 47 language tag, e.g. en-US or zh-TW',
@@ -571,6 +574,7 @@ export const enUS = {
   'backup.detail.createdAt': 'Created at',
   'backup.detail.download': 'Download',
   'backup.detail.rollback': 'Rollback',
+  'backup.detail.rollingBack': 'Rolling back…',
   'backup.detail.size': 'File size',
   'backup.rollback.title': 'Roll back to this backup?',
   'backup.rollback.description':
@@ -580,6 +584,8 @@ export const enUS = {
   'backup.confirm.deleteTitle': 'Delete this backup?',
   'backup.toast.safetyBackupFailed':
     'The safety backup failed; rollback was aborted',
+  'backup.toast.safetyBackupRunning': 'Creating a safety backup…',
+  'backup.toast.rollingBack': 'Rolling back…',
   'backup.toast.reload': 'Reload',
   'backup.list.itemAria': 'Select backup',
   'backup.list.selectAll': 'Select all',
@@ -936,6 +942,12 @@ export const enUS = {
   'comments.reply.mentionLabel': 'Thread participants',
   'comments.toast.copied': 'Copied',
   'comments.toast.deleted': 'Deleted',
+  'comments.toast.markedJunk': 'Marked as spam',
+  'comments.toast.markedJunkCount': '{count} comments marked as spam',
+  'comments.toast.markedRead': 'Marked as read',
+  'comments.toast.markedReadCount': '{count} comments marked as read',
+  'comments.toast.markedUnread': 'Marked as unread',
+  'comments.toast.markedUnreadCount': '{count} comments marked as unread',
   'comments.toast.replied': 'Reply sent',
   'comments.toast.updated': 'Updated',
   'comments.topbar.menu': 'More',
@@ -1718,6 +1730,8 @@ export const enUS = {
   'posts.toast.copyTargetMissing': 'No {label} to copy',
   'posts.toast.deleted': 'Post deleted',
   'posts.toast.pinFailed': 'Failed to update pin state',
+  'posts.toast.pinned': 'Post pinned',
+  'posts.toast.unpinned': 'Post unpinned',
 
   'projects.create': 'New project',
   'projects.detail.close': 'Close',
@@ -3535,6 +3549,7 @@ export const enUS = {
     'The {count} selected subscribers stop receiving mail. This cannot be undone.',
   'subscribe.confirm.deleteMatchingDescription':
     'The {count} subscribers whose email contains “{search}” are removed. This cannot be undone.',
+  'subscribe.confirm.remaining': 'The other {count} are not affected.',
   'subscribe.row.selectAria': 'Select subscriber',
   'subscribe.stat.disabled': 'Disabled',
   'subscribe.stat.enabled': 'Enabled',
@@ -3694,6 +3709,7 @@ export const enUS = {
   'webhooks.detail.testDelivered': 'Delivered · HTTP {status} · {ms} ms',
   'webhooks.detail.testRejected': 'Receiver returned HTTP {status} · {ms} ms',
   'webhooks.detail.testUnreachable': 'Could not reach the target · {ms} ms',
+  'webhooks.detail.testResponseExcerpt': 'Response excerpt',
   'webhooks.detail.deleteTitle': 'Delete this webhook?',
   'webhooks.detail.deleteDescription':
     '{url} will stop receiving events, and its delivery records are deleted too.',
