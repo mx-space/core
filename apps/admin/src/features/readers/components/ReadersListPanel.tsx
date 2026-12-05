@@ -1,3 +1,4 @@
+import type { NavigateOptions } from 'react-router'
 import { Heart } from 'lucide-react'
 
 import type {
@@ -36,7 +37,7 @@ interface ReadersListPanelProps {
   isLoading: boolean
   isFetching: boolean
   detailId: string | null
-  onSelect: (reader: ReaderModel) => void
+  onSelect: (reader: ReaderModel, options?: NavigateOptions) => void
   search: string
   onSearchChange: (value: string) => void
   role: ReaderRoleFilter
@@ -70,7 +71,7 @@ export function ReadersListPanel(props: ReadersListPanelProps) {
     items: readers,
     onItemFocus: (id) => {
       const reader = readers.find((item) => item.id === id)
-      if (reader) props.onSelect(reader)
+      if (reader) props.onSelect(reader, { replace: true })
     },
     resetOn: [props.search, props.role],
     scopeId: FOCUS_SCOPE_ID,

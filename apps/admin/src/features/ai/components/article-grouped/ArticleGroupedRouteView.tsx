@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useLocation, useNavigate, useParams } from 'react-router'
 
 import type { ArticleInfo } from '~/api/ai'
@@ -89,8 +90,8 @@ export function ArticleGroupedRouteView<TItem>(
     })
   }
 
-  const openArticle = (article: ArticleInfo) => {
-    navigate(`${basePath}/${article.id}`)
+  const openArticle = (article: ArticleInfo, options?: NavigateOptions) => {
+    navigate(`${basePath}/${article.id}`, options)
   }
 
   const closeDetail = () => {

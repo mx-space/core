@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Trash2 } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -134,8 +135,8 @@ export function TasksRouteView() {
   }, [buildListSearch, navigate])
 
   const openTask = useCallback(
-    (id: string) => {
-      navigate(`${TASKS_BASE_PATH}/${id}${buildListSearch()}`)
+    (id: string, options?: NavigateOptions) => {
+      navigate(`${TASKS_BASE_PATH}/${id}${buildListSearch()}`, options)
     },
     [buildListSearch, navigate],
   )

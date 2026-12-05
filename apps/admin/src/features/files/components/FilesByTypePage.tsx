@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, RefreshCw, Upload } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -89,8 +90,11 @@ export function FilesByTypePage() {
   }, [buildListPath, navigate])
 
   const openItem = useCallback(
-    (item: FileRowItem<FileItem>) => {
-      navigate(`/files/${encodeURIComponent(item.id)}?type=${fileType}`)
+    (item: FileRowItem<FileItem>, options?: NavigateOptions) => {
+      navigate(
+        `/files/${encodeURIComponent(item.id)}?type=${fileType}`,
+        options,
+      )
     },
     [fileType, navigate],
   )
@@ -161,7 +165,7 @@ export function FilesByTypePage() {
     items: filtered,
     onItemFocus: (id) => {
       const item = filtered.find((entry) => entry.id === id)
-      if (item) openItem(item)
+      if (item) openItem(item, { replace: true })
     },
     resetOn: [fileType, searchQuery],
     scopeId: FOCUS_SCOPE_ID,

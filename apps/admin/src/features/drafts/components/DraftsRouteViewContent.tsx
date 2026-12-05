@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { getDrafts, getDraftStorage } from '~/api/drafts'
@@ -91,9 +92,9 @@ export function DraftsRouteViewContent() {
   })
 
   const openDraft = useCallback(
-    (draft: DraftCard) => {
+    (draft: DraftCard, options?: NavigateOptions) => {
       const qs = searchParams.toString()
-      navigate(`/drafts/${draft.id}${qs ? `?${qs}` : ''}`)
+      navigate(`/drafts/${draft.id}${qs ? `?${qs}` : ''}`, options)
     },
     [navigate, searchParams],
   )
@@ -130,7 +131,7 @@ export function DraftsRouteViewContent() {
     items: drafts,
     onItemFocus: (id) => {
       const draft = drafts.find((d) => d.id === id)
-      if (draft) openDraft(draft)
+      if (draft) openDraft(draft, { replace: true })
     },
     resetOn: [filterType, relation, sort],
     scopeId: FOCUS_SCOPE_ID,

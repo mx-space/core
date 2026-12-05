@@ -8,6 +8,7 @@ import {
   Search,
 } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -78,9 +79,10 @@ export function SearchIndexRouteViewContent() {
   }, [listQueryString, navigate])
 
   const openRow = useCallback(
-    (id: string) => {
+    (id: string, options?: NavigateOptions) => {
       navigate(
         `/maintenance/search-index/${encodeURIComponent(id)}${listQueryString ? `?${listQueryString}` : ''}`,
+        options,
       )
     },
     [listQueryString, navigate],
@@ -95,7 +97,7 @@ export function SearchIndexRouteViewContent() {
     actions: [],
     getId: (row) => row.id,
     items: rows,
-    onItemFocus: (id) => openRow(id),
+    onItemFocus: (id) => openRow(id, { replace: true }),
     resetOn: [refTypeFilter, langFilter, keyword, page, pageSize],
     scopeId: FOCUS_SCOPE_ID,
   })

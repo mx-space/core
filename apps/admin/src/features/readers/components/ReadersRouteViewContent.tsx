@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 
 import { getOwner } from '~/api/options'
@@ -35,9 +36,10 @@ export function ReadersRouteViewContent() {
   }, [list.listQueryString])
 
   const handleSelect = useCallback(
-    (reader: ReaderModel) => {
+    (reader: ReaderModel, options?: NavigateOptions) => {
       navigate(
         `/readers/${reader.id}${list.listQueryString ? `?${list.listQueryString}` : ''}`,
+        options,
       )
     },
     [list.listQueryString, navigate],

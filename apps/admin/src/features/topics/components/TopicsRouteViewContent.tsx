@@ -1,5 +1,6 @@
 import { Hash, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useRef } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
@@ -55,9 +56,9 @@ export function TopicsRouteViewContent() {
     })
 
   const openTopic = useCallback(
-    (topic: TopicModel) => {
+    (topic: TopicModel, options?: NavigateOptions) => {
       const qs = searchParams.toString()
-      navigate(`/notes/topic/${topic.id}${qs ? `?${qs}` : ''}`)
+      navigate(`/notes/topic/${topic.id}${qs ? `?${qs}` : ''}`, options)
     },
     [navigate, searchParams],
   )
@@ -110,7 +111,7 @@ export function TopicsRouteViewContent() {
     items: topics,
     onItemFocus: (id) => {
       const topic = topics.find((entry) => entry.id === id)
-      if (topic) openTopic(topic)
+      if (topic) openTopic(topic, { replace: true })
     },
     resetOn: [page],
     scopeId: FOCUS_SCOPE_ID,

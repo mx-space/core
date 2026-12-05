@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ListTodo, RefreshCw } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 
 import type { CronTaskType } from '~/api/cron-tasks'
@@ -45,8 +46,8 @@ export function DefinitionsRouteViewContent() {
   }, [navigate])
 
   const openDefinition = useCallback(
-    (type: CronTaskType) => {
-      navigate(`${DEFINITIONS_BASE_PATH}/${encodeURIComponent(type)}`)
+    (type: CronTaskType, options?: NavigateOptions) => {
+      navigate(`${DEFINITIONS_BASE_PATH}/${encodeURIComponent(type)}`, options)
     },
     [navigate],
   )
@@ -56,7 +57,7 @@ export function DefinitionsRouteViewContent() {
     getId: (definition) => definition.type,
     items: definitions,
     onItemFocus: (id) => {
-      openDefinition(id as CronTaskType)
+      openDefinition(id as CronTaskType, { replace: true })
     },
     resetOn: [],
     scopeId: FOCUS_SCOPE_ID,

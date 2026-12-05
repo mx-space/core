@@ -1,3 +1,4 @@
+import type { NavigateOptions } from 'react-router'
 import { Inbox, Loader2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
@@ -21,7 +22,7 @@ interface ArticleListPaneProps<TItem> {
   onSearchChange: (value: string) => void
   groups: ArticleGroup<TItem>[]
   selectedArticleId: string | null
-  onSelectArticle: (article: ArticleInfo) => void
+  onSelectArticle: (article: ArticleInfo, options?: NavigateOptions) => void
   isLoading: boolean
   hasNextPage: boolean
   isFetchingNextPage: boolean
@@ -44,7 +45,7 @@ export function ArticleListPane<TItem>(props: ArticleListPaneProps<TItem>) {
     resetOn: [props.search],
     onItemFocus: (id) => {
       const article = articles.find((a) => a.id === id)
-      if (article) props.onSelectArticle(article)
+      if (article) props.onSelectArticle(article, { replace: true })
     },
     actions: [
       {

@@ -7,6 +7,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -90,12 +91,13 @@ export function OrphanFilesPage() {
   }, [buildListPath, navigate])
 
   const openItem = useCallback(
-    (item: FileRowItem<OrphanFile>) => {
+    (item: FileRowItem<OrphanFile>, options?: NavigateOptions) => {
       const sp = new URLSearchParams()
       if (page > 1) sp.set('page', String(page))
       const qs = sp.toString()
       navigate(
         `/files/orphans/${encodeURIComponent(item.id)}${qs ? `?${qs}` : ''}`,
+        options,
       )
     },
     [navigate, page],
@@ -185,7 +187,7 @@ export function OrphanFilesPage() {
     onBeforeSelectionReset: () => setSelectAllAcross(false),
     onItemFocus: (id) => {
       const item = filtered.find((entry) => entry.id === id)
-      if (item) openItem(item)
+      if (item) openItem(item, { replace: true })
     },
     resetOn: [page, searchQuery],
     scopeId: FOCUS_SCOPE_ID,

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -95,13 +96,14 @@ export function CommentImagesPage() {
   }, [buildListPath, navigate])
 
   const openItem = useCallback(
-    (item: FileRowItem<CommentUploadFile>) => {
+    (item: FileRowItem<CommentUploadFile>, options?: NavigateOptions) => {
       const sp = new URLSearchParams()
       if (status) sp.set('status', status)
       if (page > 1) sp.set('page', String(page))
       const qs = sp.toString()
       navigate(
         `/files/comment-images/${encodeURIComponent(item.id)}${qs ? `?${qs}` : ''}`,
+        options,
       )
     },
     [navigate, page, status],
@@ -161,7 +163,7 @@ export function CommentImagesPage() {
     items: filtered,
     onItemFocus: (id) => {
       const item = filtered.find((entry) => entry.id === id)
-      if (item) openItem(item)
+      if (item) openItem(item, { replace: true })
     },
     resetOn: [status, page, searchQuery],
     scopeId: FOCUS_SCOPE_ID,

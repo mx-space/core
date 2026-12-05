@@ -1,3 +1,4 @@
+import type { NavigateOptions } from 'react-router'
 import { CloudOff } from 'lucide-react'
 import { useMemo } from 'react'
 
@@ -38,7 +39,7 @@ interface TaskListPaneProps {
   isLoading: boolean
   isError: boolean
   onRefetch: () => void
-  onSelectTask: (id: string) => void
+  onSelectTask: (id: string, options?: NavigateOptions) => void
   onScopeChange: (scope: TaskScope | '') => void
   onStatusChange: (status: TaskStatusCategory | '') => void
   onTypeChange: (type: string) => void
@@ -53,7 +54,7 @@ export function TaskListPane(props: TaskListPaneProps) {
     items: props.tasks,
     getId: (task) => task.id,
     resetOn: [props.scope, props.status, props.type, props.page],
-    onItemFocus: (id) => props.onSelectTask(id),
+    onItemFocus: (id) => props.onSelectTask(id, { replace: true }),
     actions: [
       {
         key: 'open',

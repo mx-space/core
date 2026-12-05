@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
@@ -66,8 +67,11 @@ export function RemoteFilesPage() {
   }, [navigate, pageQuery])
 
   const openItem = useCallback(
-    (item: FileRowItem<RemoteFile>) => {
-      navigate(`/files/remote/${encodeURIComponent(item.id)}${pageQuery}`)
+    (item: FileRowItem<RemoteFile>, options?: NavigateOptions) => {
+      navigate(
+        `/files/remote/${encodeURIComponent(item.id)}${pageQuery}`,
+        options,
+      )
     },
     [navigate, pageQuery],
   )
@@ -125,7 +129,7 @@ export function RemoteFilesPage() {
     items: filtered,
     onItemFocus: (id) => {
       const item = filtered.find((entry) => entry.id === id)
-      if (item) openItem(item)
+      if (item) openItem(item, { replace: true })
     },
     resetOn: [page, searchQuery],
     scopeId: FOCUS_SCOPE_ID,

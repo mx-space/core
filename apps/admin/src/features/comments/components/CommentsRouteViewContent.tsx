@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import type { CommentRefType } from '~/api/comments'
@@ -122,7 +123,7 @@ export function CommentsRouteViewContent() {
   const tabCounts = useCommentTabCounts({ refId, refType })
 
   const openComment = useCallback(
-    (comment: CommentModel) => {
+    (comment: CommentModel, options?: NavigateOptions) => {
       // Mark as read when opening — only fires for genuinely unread rows so
       // we don't spam the server when navigating among already-read items.
       if (
@@ -133,7 +134,7 @@ export function CommentsRouteViewContent() {
         markReadOnOpenMutation.mutate(comment.id)
       }
       const qs = searchParams.toString()
-      navigate(`/comments/${comment.id}${qs ? `?${qs}` : ''}`)
+      navigate(`/comments/${comment.id}${qs ? `?${qs}` : ''}`, options)
     },
     [markReadOnOpenMutation, navigate, searchParams],
   )
@@ -204,7 +205,7 @@ export function CommentsRouteViewContent() {
     onBeforeSelectionReset: () => setSelectAllMode(false),
     onItemFocus: (id) => {
       const comment = comments.find((c) => c.id === id)
-      if (comment) openComment(comment)
+      if (comment) openComment(comment, { replace: true })
     },
     resetOn: [tab, page],
     scopeId: FOCUS_SCOPE_ID,
