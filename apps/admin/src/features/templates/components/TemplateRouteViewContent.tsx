@@ -9,6 +9,7 @@ import {
   getEmailTemplate,
   updateEmailTemplate,
 } from '~/api/options'
+import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { confirmDialog } from '~/ui/feedback/confirm'
@@ -145,6 +146,13 @@ export function TemplateRouteViewContent() {
     })
     if (confirmed) resetMutation.mutate()
   }, [resetMutation, t])
+
+  useUnsavedGuard(isDirty, {
+    onSave: async () => {
+      await saveMutation.mutateAsync()
+      return true
+    },
+  })
 
   const handleSelect = useCallback(
     (next: TemplateType) => {

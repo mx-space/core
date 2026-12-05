@@ -14,10 +14,16 @@ let root: Root
 const state = {
   dirty: true,
   onSave: undefined as undefined | (() => Promise<boolean>),
+  onDiscard: undefined as undefined | (() => void),
+  markSaved: undefined as undefined | (() => void),
 }
 
 function Editor() {
-  useUnsavedGuard(state.dirty, { onSave: state.onSave })
+  const guard = useUnsavedGuard(state.dirty, {
+    onDiscard: state.onDiscard,
+    onSave: state.onSave,
+  })
+  state.markSaved = guard.markSaved
   return createElement('p', null, 'editor')
 }
 
@@ -65,6 +71,7 @@ beforeEach(() => {
   root = createRoot(container)
   state.dirty = true
   state.onSave = undefined
+  state.onDiscard = undefined
 })
 
 afterEach(() => {
@@ -89,6 +96,22 @@ describe('useUnsavedGuard', () => {
     clickButton('取消')
     await flush()
     expect(router.state.location.pathname).toBe('/setting/site')
+  })
+
+  it('runs onDiscard before proceeding', async () => {
+    const order: string[] = []
+    state.onDiscard = vi.fn(() => {
+      order.push('discard')
+    })
+    const router = mount()
+    router.subscribe((next) => {
+      if (next.location.pathname === '/setting/user') order.push('navigated')
+    })
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    clickButton('放弃修改')
+    await flush()
+    expect(order).toEqual(['discard', 'navigated'])
   })
 
   it('proceeds after discarding', async () => {
@@ -119,6 +142,16 @@ describe('useUnsavedGuard', () => {
     clickButton('保存并继续')
     await flush()
     expect(router.state.location.pathname).toBe('/setting/site')
+  })
+
+  it('lets a navigation fired right after a save through before re-render', async () => {
+    const router = mount()
+    act(() => {
+      state.markSaved!()
+      void router.navigate('/setting/user')
+    })
+    await flush()
+    expect(router.state.location.pathname).toBe('/setting/user')
   })
 
   it('asks the browser before unloading only while dirty', () => {

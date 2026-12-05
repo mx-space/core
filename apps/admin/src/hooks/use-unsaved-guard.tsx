@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { BlockerFunction } from 'react-router'
 import { useBlocker } from 'react-router'
 
 import { useI18n } from '~/i18n'
@@ -64,6 +65,7 @@ export async function askUnsaved(
 
 export interface UnsavedGuardOptions {
   description?: ReactNode
+  onDiscard?: () => void
   onSave?: () => Promise<boolean | void>
   title?: ReactNode
 }
@@ -71,12 +73,17 @@ export interface UnsavedGuardOptions {
 export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
   const optionsRef = useRef(options)
   optionsRef.current = options
+  const dirtyRef = useRef(dirty)
+  dirtyRef.current = dirty
 
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty &&
-      (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search),
+    useCallback<BlockerFunction>(
+      ({ currentLocation, nextLocation }) =>
+        dirtyRef.current &&
+        (currentLocation.pathname !== nextLocation.pathname ||
+          currentLocation.search !== nextLocation.search),
+      [],
+    ),
   )
 
   useEffect(() => {
@@ -89,7 +96,11 @@ export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
       title: current?.title,
     }).then(async (choice) => {
       if (cancelled) return
-      if (choice === 'discard') return blocker.proceed()
+      if (choice === 'discard') {
+        current?.onDiscard?.()
+        dirtyRef.current = false
+        return blocker.proceed()
+      }
       if (choice === 'save' && current?.onSave) {
         const saved = await current.onSave().catch(() => false)
         if (saved !== false) return blocker.proceed()
@@ -110,4 +121,10 @@ export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [dirty])
+
+  const markSaved = useCallback(() => {
+    dirtyRef.current = false
+  }, [])
+
+  return { markSaved }
 }

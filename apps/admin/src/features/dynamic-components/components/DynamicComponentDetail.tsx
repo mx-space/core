@@ -1,12 +1,11 @@
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
-import { useBlocker } from 'react-router'
+import { useState } from 'react'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
+import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
 import { useI18n } from '~/i18n'
 import { formatJson, samplePropsFromSchema } from '~/lib/dynamic-props'
-import { confirmDialog } from '~/ui/feedback/confirm'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { PropsEditor } from '~/ui/patterns/PropsEditor'
 import { Button } from '~/ui/primitives/button'
@@ -44,23 +43,10 @@ export function DynamicComponentDetail(props: {
   )
   const [sourceDraft, setSourceDraft] = useState<string | null>(null)
 
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      sourceDraft !== null &&
-      currentLocation.pathname !== nextLocation.pathname,
-  )
-
-  useEffect(() => {
-    if (blocker.state !== 'blocked') return
-    void confirmDialog({
-      confirmText: t('common.leave'),
-      description: t('dynamicComponents.source.leaveDescription'),
-      title: t('dynamicComponents.source.leaveTitle'),
-    }).then((ok) => {
-      if (ok) blocker.proceed()
-      else blocker.reset()
-    })
-  }, [blocker, t])
+  useUnsavedGuard(sourceDraft !== null, {
+    description: t('dynamicComponents.source.leaveDescription'),
+    title: t('dynamicComponents.source.leaveTitle'),
+  })
 
   return (
     <section className="flex h-full min-h-0 flex-col">
