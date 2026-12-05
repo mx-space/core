@@ -149,6 +149,7 @@ import {
   useCrdtDraft,
 } from '~/features/write/crdt/use-crdt-draft'
 import { MetaPresetSection } from '~/features/write/meta-presets'
+import { createLoadedContentTracker } from '~/features/write/utils/loaded-content'
 import type { DraftMergeConflict } from '~/features/write/utils/merge-draft-conflict'
 import { mergeDraftConflict } from '~/features/write/utils/merge-draft-conflict'
 import { useDocumentTitle } from '~/hooks/use-document-title'
@@ -1986,6 +1987,19 @@ function WritePage(props: { kind: WriteKind }) {
     setState((previous) => ({ ...previous, [key]: value }))
   }
 
+  const adoptLoadedContent = (content: string) => {
+    if (draftSession.crdt.active || draftSession.hasUnsavedChanges()) {
+      updateField('content', content)
+      return
+    }
+    const nextState = { ...state, content }
+    draftSession.accept(
+      draftSession.acceptedDraft(),
+      getDraftFingerprint(props.kind, nextState, isEditing ? id : undefined),
+    )
+    setState((previous) => ({ ...previous, content }))
+  }
+
   const updateContentFormat = (format: ContentFormat) => {
     setPreferredContentFormat(format)
     updateField('contentFormat', format)
@@ -2681,6 +2695,7 @@ function WritePage(props: { kind: WriteKind }) {
                           onContentChange={(content) =>
                             updateField('content', content)
                           }
+                          onLoadedContent={adoptLoadedContent}
                           crdt={draftSession.crdt}
                           ensureDocument={draftSession.ensureCrdt}
                           onMetaFieldsUpdate={applyAgentMetaUpdates}
@@ -5473,6 +5488,7 @@ function RichWriteSurface(props: {
   ensureDocument?: () => Promise<boolean>
   kind: WriteKind
   onContentChange: (content: string) => void
+  onLoadedContent: (content: string) => void
   onTextChange: (text: string) => void
   getMetaFields?: () => Record<string, unknown>
   metaFieldsSchema?: MetaFieldsSchema
@@ -5505,8 +5521,10 @@ function RichWriteSurface(props: {
     ensureDocument: props.ensureDocument,
   })
   const draftUploads = useDraftUploads(props.draftId)
+  const [loadedContent] = useState(createLoadedContentTracker)
   const latestCallbacks = useRef({
     onContentChange: props.onContentChange,
+    onLoadedContent: props.onLoadedContent,
     onTextChange: props.onTextChange,
   })
   const bindCrdtEditor = props.crdt?.bindEditor
@@ -5521,6 +5539,7 @@ function RichWriteSurface(props: {
 
   latestCallbacks.current = {
     onContentChange: props.onContentChange,
+    onLoadedContent: props.onLoadedContent,
     onTextChange: props.onTextChange,
   }
 
@@ -5572,9 +5591,15 @@ function RichWriteSurface(props: {
     ],
     onAgentLoopReady: agent.onAgentLoopReady,
     onChange: (value) => {
-      latestCallbacks.current.onContentChange(JSON.stringify(value))
+      const content = JSON.stringify(value)
+      if (loadedContent.matches(value)) {
+        latestCallbacks.current.onLoadedContent(content)
+      } else {
+        latestCallbacks.current.onContentChange(content)
+      }
     },
     onEditorReady: (editor) => {
+      loadedContent.capture(editor)
       lexicalEditorRef.current = editor
       setLexicalEditor(editor)
       if (crdtLockedRef.current) editor?.setEditable(false)
