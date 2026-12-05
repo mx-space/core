@@ -36,7 +36,7 @@ export function CompiledCodeModal(props: {
       {query.isLoading ? (
         <InlineLoading label={t('snippets.dialog.compiled.loading')} />
       ) : query.isError ? (
-        <p className="text-sm text-red-600">
+        <p className="text-sm text-danger">
           {getErrorMessage(
             query.error,
             t('snippets.dialog.compiled.loadFailed'),
@@ -44,7 +44,7 @@ export function CompiledCodeModal(props: {
         </p>
       ) : (
         <Scroll
-          className="rounded border border-neutral-200 bg-neutral-950 dark:border-neutral-800"
+          className="rounded border border-border bg-neutral-950"
           orientation="both"
           viewportClassName="max-h-[70svh]"
         >

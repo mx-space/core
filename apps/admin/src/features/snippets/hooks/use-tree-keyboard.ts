@@ -4,7 +4,10 @@ import { isTextInputTarget } from '~/ui/focus-scope/dom-utils'
 
 import type { SnippetModel } from '~/models/snippet'
 
-import type { SnippetTreeFolder } from '../components/SnippetList'
+import type {
+  SnippetTreeFolder,
+  SnippetTreeNode,
+} from '../components/SnippetList'
 
 export interface TreeFlatVisibleEntry {
   path: string
@@ -12,6 +15,30 @@ export interface TreeFlatVisibleEntry {
   folder?: SnippetTreeFolder
   file?: SnippetModel
   parentPath: string | null
+}
+
+export function buildTreeFlatVisible(
+  nodes: SnippetTreeNode[],
+  expandedPrefixes: Record<string, boolean>,
+): TreeFlatVisibleEntry[] {
+  const out: TreeFlatVisibleEntry[] = []
+  const visit = (node: SnippetTreeNode, parentPath: string | null) => {
+    if (node.kind === 'file') {
+      out.push({
+        file: node.snippet,
+        kind: 'file',
+        parentPath,
+        path: node.path,
+      })
+      return
+    }
+    out.push({ folder: node, kind: 'folder', parentPath, path: node.path })
+    if (expandedPrefixes[node.path] === true) {
+      for (const child of node.children) visit(child, node.path)
+    }
+  }
+  for (const node of nodes) visit(node, null)
+  return out
 }
 
 interface UseTreeKeyboardArgs {
@@ -67,6 +94,7 @@ export function useTreeKeyboard(args: UseTreeKeyboardArgs): void {
 
       // Don't intercept keystrokes inside text inputs.
       if (isTextInputTarget(active)) return
+      if (active.closest('[data-row-actions]')) return
 
       const visible = flatVisible
       if (visible.length === 0) return

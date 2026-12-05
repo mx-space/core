@@ -3,7 +3,7 @@ export function TemplateSkeleton() {
     <div className="space-y-3 p-4">
       {Array.from({ length: 10 }).map((_, index) => (
         <div
-          className="h-4 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900"
+          className="h-4 animate-pulse rounded bg-surface-inset"
           key={index}
         />
       ))}

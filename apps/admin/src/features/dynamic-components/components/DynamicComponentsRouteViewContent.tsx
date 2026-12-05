@@ -1,13 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo, useState } from 'react'
+import { Pencil, Trash2 } from 'lucide-react'
+import { useCallback, useMemo } from 'react'
+import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { deleteDynamicComponentEntry } from '~/api/dynamic-components'
+import { useUrlListState } from '~/features/_shared/hooks/use-url-list-state'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { confirmDialog } from '~/ui/feedback/confirm'
+import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
+import type { ListAction } from '~/ui/list-actions'
+import { useListKeyboard } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import { useComponentUsage } from '../hooks/use-component-usage'
@@ -29,30 +35,45 @@ import {
   DynamicComponentsHeader,
   USAGE_FILTERS,
 } from './DynamicComponentsHeader'
+import { DynamicComponentsOverview } from './DynamicComponentsOverview'
 import {
-  DynamicComponentDetailEmptyState,
-  DynamicComponentListEmptyState,
   DynamicComponentListSkeleton,
+  DynamicComponentsEmptyState,
 } from './DynamicComponentStates'
 
 const BASE_PATH = '/dynamic-components'
+const FOCUS_SCOPE_ID = 'dynamic-components-list'
+
+const listStateOptions = {
+  read: (params: URLSearchParams) => {
+    const usage = params.get('usage') as UsageFilter | null
+    return {
+      q: params.get('q') ?? '',
+      usage: usage && USAGE_FILTERS.includes(usage) ? usage : 'all',
+    } as { q: string; usage: UsageFilter }
+  },
+  write: (state: { q: string; usage: UsageFilter }) => {
+    const params = new URLSearchParams()
+    if (state.usage !== 'all') params.set('usage', state.usage)
+    if (state.q) params.set('q', state.q)
+    return params
+  },
+}
 
 export function DynamicComponentsRouteViewContent() {
   const { t } = useI18n()
   const navigate = useNavigate()
   const params = useParams<{ id?: string }>()
   const queryClient = useQueryClient()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const { items, query } = useDynamicCatalog()
   const usageQuery = useComponentUsage(query.data)
   const report = usageQuery.data
   const applyCatalog = useApplyDynamicCatalog()
-  const [search, setSearch] = useState('')
+  const [listState, setListState] = useUrlListState(listStateOptions)
+  const filter = listState.usage
+  const search = listState.q
 
-  const rawFilter = searchParams.get('usage')
-  const filter: UsageFilter = USAGE_FILTERS.includes(rawFilter as UsageFilter)
-    ? (rawFilter as UsageFilter)
-    : 'all'
   const statusById = useMemo(
     () => new Map(report?.entries.map((entry) => [entry.entryId, entry])),
     [report],
@@ -90,7 +111,22 @@ export function DynamicComponentsRouteViewContent() {
       }),
     [queryClient],
   )
-  const closeDetail = useCallback(() => navigate(BASE_PATH), [navigate])
+  const listSearch = searchParams.toString()
+  const closeDetail = useCallback(
+    () => navigate({ pathname: BASE_PATH, search: listSearch }),
+    [listSearch, navigate],
+  )
+  const openItem = useCallback(
+    (item: DynamicComponentItem, options?: NavigateOptions) =>
+      navigate(
+        {
+          pathname: `${BASE_PATH}/${encodeURIComponent(item.id)}`,
+          search: listSearch,
+        },
+        options,
+      ),
+    [listSearch, navigate],
+  )
 
   const openEditor = useCallback(
     async (item: DynamicComponentItem | null) => {
@@ -100,9 +136,9 @@ export function DynamicComponentsRouteViewContent() {
       const saved = result.catalog.components.find(
         (entry) => entry.url === result.url,
       )
-      if (saved?.id) navigate(`${BASE_PATH}/${encodeURIComponent(saved.id)}`)
+      if (saved?.id) openItem({ ...saved, id: saved.id })
     },
-    [applyCatalog, navigate],
+    [applyCatalog, openItem],
   )
 
   const deleteMutation = useMutation({
@@ -110,13 +146,57 @@ export function DynamicComponentsRouteViewContent() {
     onError: () => {
       toast.error(t('dynamicComponents.toast.deleteFailed'))
     },
-    onSuccess: (catalog) => {
+    onSuccess: (catalog, id) => {
       applyCatalog(catalog)
       toast.success(t('dynamicComponents.toast.deleted'))
-      closeDetail()
+      if (params.id === id) closeDetail()
     },
   })
   const versionCleanup = useRunComponentCleanup(() => void refreshAll())
+
+  const requestDelete = useCallback(
+    async (item: DynamicComponentItem) => {
+      const confirmed = await confirmDialog({
+        confirmText: t('common.delete'),
+        description: t('dynamicComponents.delete.description'),
+        destructive: true,
+        title: t('dynamicComponents.delete.title', { name: item.name }),
+      })
+      if (confirmed) deleteMutation.mutate(item.id)
+    },
+    [deleteMutation, t],
+  )
+
+  const actions = useMemo<ListAction<DynamicComponentItem>[]>(
+    () => [
+      {
+        icon: Pencil,
+        key: 'edit',
+        label: t('dynamicComponents.detail.edit'),
+        run: (targets) => void openEditor(targets[0]),
+      },
+      {
+        danger: true,
+        icon: Trash2,
+        key: 'delete',
+        label: t('dynamicComponents.detail.delete'),
+        run: (targets) => void requestDelete(targets[0]),
+      },
+    ],
+    [openEditor, requestDelete, t],
+  )
+
+  const { selection } = useListKeyboard<DynamicComponentItem>({
+    actions,
+    defaultExtras: false,
+    getId: (item) => item.id,
+    items: visibleItems,
+    onItemFocus: (id) => {
+      const item = visibleItems.find((entry) => entry.id === id)
+      if (item) openItem(item, { replace: true })
+    },
+    scopeId: FOCUS_SCOPE_ID,
+  })
 
   const ctxValue = useMemo(
     () => ({
@@ -124,21 +204,13 @@ export function DynamicComponentsRouteViewContent() {
         ? (versionCleanup.variables?.[0]?.key ?? null)
         : null,
       onBack: closeDetail,
-      onDelete: async (item: DynamicComponentItem) => {
-        const confirmed = await confirmDialog({
-          confirmText: t('common.delete'),
-          description: t('dynamicComponents.delete.description'),
-          destructive: true,
-          title: t('dynamicComponents.delete.title', { name: item.name }),
-        })
-        if (confirmed) deleteMutation.mutate(item.id)
-      },
+      onDelete: (item: DynamicComponentItem) => void requestDelete(item),
       onDeleteCandidate: (candidate: ComponentCleanupCandidate) =>
         versionCleanup.mutate([candidate]),
       onEdit: (item: DynamicComponentItem) => void openEditor(item),
       usage: report,
     }),
-    [closeDetail, deleteMutation, openEditor, report, t, versionCleanup],
+    [closeDetail, openEditor, report, requestDelete, versionCleanup],
   )
 
   const openCleanup = () => {
@@ -147,34 +219,25 @@ export function DynamicComponentsRouteViewContent() {
       if (result) void refreshAll()
     })
   }
+  const pageEmpty = query.isSuccess && items.length === 0
 
   return (
     <DynamicComponentsRouteContext.Provider value={ctxValue}>
       <MasterDetailShell
-        emptyDetail={<DynamicComponentDetailEmptyState />}
-        header={
-          <DynamicComponentsHeader
-            counts={counts}
-            filter={filter}
+        detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
+        empty={
+          pageEmpty ? (
+            <DynamicComponentsEmptyState
+              onCreate={() => void openEditor(null)}
+            />
+          ) : undefined
+        }
+        emptyDetail={
+          <DynamicComponentsOverview
+            items={items}
             onCleanup={openCleanup}
-            onCreate={() => void openEditor(null)}
-            onFilterChange={(next) =>
-              setSearchParams(
-                (current) => {
-                  const nextParams = new URLSearchParams(current)
-                  if (next === 'all') nextParams.delete('usage')
-                  else nextParams.set('usage', next)
-                  return nextParams
-                },
-                { replace: true },
-              )
-            }
-            onRefresh={() => void refreshAll()}
-            onSearchChange={setSearch}
-            refreshing={query.isFetching || usageQuery.isFetching}
+            onOpen={(item) => openItem(item)}
             report={report}
-            search={search}
-            total={items.length}
             usageState={
               usageQuery.isError
                 ? 'error'
@@ -184,32 +247,46 @@ export function DynamicComponentsRouteViewContent() {
             }
           />
         }
+        header={
+          <DynamicComponentsHeader
+            counts={counts}
+            filter={filter}
+            onCleanup={openCleanup}
+            onCreate={() => void openEditor(null)}
+            onFilterChange={(next) => setListState({ usage: next })}
+            onRefresh={() => void refreshAll()}
+            onSearchChange={(next) => setListState({ q: next })}
+            refreshing={query.isFetching || usageQuery.isFetching}
+            report={report}
+            search={search}
+            showTabRow={!pageEmpty}
+            total={items.length}
+          />
+        }
         list={
-          <Scroll className="h-full">
-            {query.isLoading && items.length === 0 ? (
-              <DynamicComponentListSkeleton />
-            ) : items.length === 0 ? (
-              <DynamicComponentListEmptyState
-                onCreate={() => void openEditor(null)}
-              />
-            ) : visibleItems.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-fg-subtle">
-                {t('dynamicComponents.noMatch')}
-              </p>
-            ) : (
-              <DynamicComponentList
-                items={visibleItems}
-                onSelect={(item) =>
-                  navigate({
-                    pathname: `${BASE_PATH}/${encodeURIComponent(item.id)}`,
-                    search: searchParams.toString(),
-                  })
-                }
-                reports={statusById}
-                selectedId={params.id ?? null}
-              />
-            )}
-          </Scroll>
+          <FocusScope
+            className="outline-hidden h-full min-h-0"
+            id={FOCUS_SCOPE_ID}
+          >
+            <Scroll className="h-full">
+              {query.isLoading && items.length === 0 ? (
+                <DynamicComponentListSkeleton />
+              ) : visibleItems.length === 0 ? (
+                <p className="px-4 py-10 text-center text-sm text-fg-subtle">
+                  {t('dynamicComponents.noMatch')}
+                </p>
+              ) : (
+                <DynamicComponentList
+                  actions={actions}
+                  cursorId={selection.cursorId}
+                  items={visibleItems}
+                  onSelect={(item) => openItem(item)}
+                  reports={statusById}
+                  selectedId={params.id ?? null}
+                />
+              )}
+            </Scroll>
+          </FocusScope>
         }
       />
     </DynamicComponentsRouteContext.Provider>

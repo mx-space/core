@@ -20,7 +20,7 @@ export function ExportOptionsGrid(props: ExportOptionsGridProps) {
         const checked = props.value[id]
         return (
           <label
-            className="flex cursor-pointer items-start gap-3 rounded p-1.5 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900"
+            className="flex cursor-pointer items-start gap-3 rounded p-1.5 transition-colors hover:bg-surface-inset"
             key={id}
           >
             <Checkbox
@@ -31,10 +31,10 @@ export function ExportOptionsGrid(props: ExportOptionsGridProps) {
               }
             />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-neutral-800 dark:text-neutral-200">
+              <span className="block text-sm font-medium text-fg">
                 {t(option.labelKey)}
               </span>
-              <span className="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="mt-0.5 block text-xs text-fg-subtle">
                 {t(option.descriptionKey)}
               </span>
             </span>

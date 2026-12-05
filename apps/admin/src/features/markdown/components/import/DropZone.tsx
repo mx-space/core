@@ -55,11 +55,9 @@ export function DropZone(props: DropZoneProps) {
 
   const baseClass = cn(
     'group relative flex cursor-pointer items-center transition-colors',
-    'border-2 border-dashed border-neutral-300 bg-neutral-50/60 text-neutral-600',
-    'dark:border-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-400',
-    !disabled && 'hover:border-neutral-400 dark:hover:border-neutral-600',
-    dragActive &&
-      'border-blue-500 bg-blue-50 dark:border-blue-500 dark:bg-blue-950/30',
+    'border-2 border-dashed border-border-strong bg-surface-inset text-fg-muted',
+    !disabled && 'hover:border-fg-subtle',
+    dragActive && 'border-accent bg-accent-soft',
     disabled && 'cursor-not-allowed opacity-70',
     isLarge
       ? 'h-full w-full flex-col justify-center rounded px-6 py-8 text-center'
@@ -83,7 +81,7 @@ export function DropZone(props: DropZoneProps) {
           <Loader2
             aria-hidden="true"
             className={cn(
-              'animate-spin text-neutral-400',
+              'animate-spin text-fg-subtle',
               isLarge ? 'mb-3 size-9' : 'size-4',
             )}
           />
@@ -95,22 +93,22 @@ export function DropZone(props: DropZoneProps) {
         <>
           <Upload
             aria-hidden="true"
-            className="mb-3 size-9 text-neutral-400 transition-colors group-hover:text-neutral-500"
+            className="mb-3 size-9 text-fg-subtle transition-colors group-hover:text-fg-muted"
           />
-          <p className="mb-1 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          <p className="mb-1 text-sm font-medium text-fg-muted">
             {t('markdown.import.empty')}
           </p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-fg-subtle">
             {t('markdown.import.dropSecondary')}
           </p>
         </>
       ) : (
         <>
-          <Upload aria-hidden="true" className="size-4 text-neutral-400" />
-          <span className="font-medium text-neutral-700 dark:text-neutral-300">
+          <Upload aria-hidden="true" className="size-4 text-fg-subtle" />
+          <span className="font-medium text-fg-muted">
             {t('markdown.import.append')}
           </span>
-          <span className="text-neutral-500">·</span>
+          <span className="text-fg-subtle">·</span>
           <span>{t('markdown.import.appendHint')}</span>
         </>
       )}

@@ -21,23 +21,23 @@ export function SkillFrontmatterPreview({ form }: { form: CreateSnippetData }) {
             {t('snippets.editor.skill.name')}
           </p>
           {!result.ok ? (
-            <p className="text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-danger">
               {t('snippets.editor.skill.parseError')}: {result.errorMessage}
             </p>
           ) : result.name === undefined ? (
             <p className="text-sm text-fg-subtle">—</p>
           ) : result.name === (form.path.split('/').at(-2) ?? '').trim() ? (
             <span className="flex items-center gap-1 text-sm text-fg">
-              <Check className="size-4 shrink-0 text-green-600 dark:text-green-400" />
+              <Check className="size-4 shrink-0 text-success" />
               {result.name}
             </span>
           ) : (
             <div>
               <span className="flex items-center gap-1 text-sm text-fg">
-                <X className="size-4 shrink-0 text-red-600 dark:text-red-400" />
+                <X className="size-4 shrink-0 text-danger" />
                 {result.name}
               </span>
-              <p className="mt-0.5 text-xs text-red-600 dark:text-red-400">
+              <p className="mt-0.5 text-xs text-danger">
                 {t('snippets.editor.skill.nameMismatch', {
                   value: form.path.split('/').at(-2) ?? '',
                 })}
@@ -55,10 +55,9 @@ export function SkillFrontmatterPreview({ form }: { form: CreateSnippetData }) {
           ) : !result.description ? (
             <div>
               <span className="flex items-center gap-1 text-sm text-fg">
-                <X className="size-4 shrink-0 text-red-600 dark:text-red-400" />
-                —
+                <X className="size-4 shrink-0 text-danger" />—
               </span>
-              <p className="mt-0.5 text-xs text-red-600 dark:text-red-400">
+              <p className="mt-0.5 text-xs text-danger">
                 {t('snippets.editor.skill.descriptionRequired')}
               </p>
             </div>

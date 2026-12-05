@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import { ImageIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -14,6 +15,22 @@ export function FileListEmpty(props: {
         action={props.action}
         description={props.hint}
         icon={ImageIcon}
+        title={props.label}
+      />
+    </div>
+  )
+}
+
+export function FilePageEmpty(props: {
+  action?: ReactNode
+  icon?: LucideIcon
+  label: string
+}) {
+  return (
+    <div className="flex h-full min-h-0 items-center justify-center px-4">
+      <EmptyState
+        action={props.action}
+        icon={props.icon ?? ImageIcon}
         title={props.label}
       />
     </div>

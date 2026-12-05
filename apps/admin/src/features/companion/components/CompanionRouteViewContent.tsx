@@ -15,9 +15,7 @@ import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { AppPage, PageHeader } from '~/ui/layout/page-layout'
-import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { CompanionCapabilityPanel } from './CompanionCapabilityPanel'
 import { CompanionDeviceList } from './CompanionDeviceList'
@@ -120,6 +118,9 @@ export function CompanionRouteViewContent() {
     if (confirmed) revokeDeviceMutation.mutate(device.id)
   }
 
+  const hasActivePairing =
+    pairing !== null && Date.parse(pairing.expiresAt) > Date.now()
+
   const isRefreshing =
     capabilitiesQuery.isFetching ||
     devicesQuery.isFetching ||
@@ -128,23 +129,17 @@ export function CompanionRouteViewContent() {
   return (
     <AppPage>
       <PageHeader
-        actions={
-          <Button
-            data-testid="companion-refresh"
-            disabled={isRefreshing}
-            onClick={() => void handleRefresh()}
-            type="button"
-            variant="secondary"
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn('size-3.5', isRefreshing && 'animate-spin')}
-            />
-            {t('companion.action.refresh')}
-          </Button>
-        }
+        actions={[
+          {
+            disabled: isRefreshing,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('companion.action.refresh'),
+            onClick: () => void handleRefresh(),
+          },
+        ]}
         description={t('routes.companion.description')}
-        title={t('routes.companion.title')}
       />
 
       <Scroll
@@ -171,9 +166,13 @@ export function CompanionRouteViewContent() {
           pairing={pairing}
         />
         <CompanionDeviceList
+          canCreatePairing={
+            !hasActivePairing && !createPairingMutation.isPending
+          }
           devices={devicesQuery.data ?? []}
           isError={devicesQuery.isError}
           isLoading={devicesQuery.isLoading}
+          onCreatePairing={() => createPairingMutation.mutate()}
           onRetry={() => void devicesQuery.refetch()}
           onRevoke={(device) => void handleRevoke(device)}
           revokingDeviceId={

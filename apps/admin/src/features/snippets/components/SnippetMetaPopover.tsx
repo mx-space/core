@@ -165,10 +165,5 @@ export function SnippetMetaPopover(props: SnippetMetaPopoverProps) {
 }
 
 function SectionDivider() {
-  return (
-    <div
-      aria-hidden="true"
-      className="my-4 h-px bg-neutral-200 dark:bg-neutral-800"
-    />
-  )
+  return <div aria-hidden="true" className="my-4 h-px bg-border" />
 }

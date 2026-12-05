@@ -57,18 +57,18 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
   if (props.failed) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex h-10 shrink-0 items-center border-b border-neutral-200 px-4 text-sm text-neutral-700 dark:border-neutral-800 dark:text-neutral-200">
+        <div className="flex h-10 shrink-0 items-center border-b border-border px-4 text-sm text-fg-muted">
           <span className="truncate font-medium">{props.item.filename}</span>
         </div>
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-          <div className="flex size-12 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-950/40 dark:text-red-400">
+          <div className="flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
             <AlertTriangle aria-hidden="true" className="size-6" />
           </div>
-          <h3 className="text-base font-medium text-neutral-900 dark:text-neutral-100">
+          <h3 className="text-base font-medium text-fg">
             {t('markdown.import.failPane.title')}
           </h3>
           {props.failureReason ? (
-            <p className="max-w-md text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="max-w-md text-xs text-fg-subtle">
               {props.failureReason}
             </p>
           ) : null}
@@ -88,18 +88,18 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
+          <span className="truncate text-sm font-medium text-fg">
             {props.item.filename}
           </span>
-          <span className="shrink-0 text-xs tabular-nums text-neutral-400">
+          <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
             {charCount.toLocaleString()}
           </span>
         </div>
         {props.edits ? (
           <button
-            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+            className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg"
             onClick={() => props.onResetEdits(props.item.filename)}
             type="button"
           >
@@ -117,19 +117,19 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
                 className={cn(
                   'text-xs font-medium',
                   props.invalid && !title.trim()
-                    ? 'text-red-500'
-                    : 'text-neutral-500',
+                    ? 'text-danger'
+                    : 'text-fg-subtle',
                 )}
                 htmlFor={`md-title-${props.item.filename}`}
               >
                 title{' '}
                 {props.invalid && !title.trim() ? (
-                  <span className="text-red-500"> *</span>
+                  <span className="text-danger"> *</span>
                 ) : null}
               </label>
               <TextInput
                 controlClassName={cn(
-                  props.invalid && !title.trim() && 'border-red-500',
+                  props.invalid && !title.trim() && 'border-danger',
                 )}
                 id={`md-title-${props.item.filename}`}
                 onChange={(value) =>
@@ -145,8 +145,8 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
                 className={cn(
                   'text-xs font-medium',
                   props.invalid && !slug.trim()
-                    ? 'text-red-500'
-                    : 'text-neutral-500',
+                    ? 'text-danger'
+                    : 'text-fg-subtle',
                 )}
                 htmlFor={`md-slug-${props.item.filename}`}
               >
@@ -157,7 +157,7 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
                   className="flex-1"
                   controlClassName={cn(
                     'font-mono',
-                    props.invalid && !slug.trim() && 'border-red-500',
+                    props.invalid && !slug.trim() && 'border-danger',
                   )}
                   id={`md-slug-${props.item.filename}`}
                   onChange={(value) =>
@@ -170,7 +170,7 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
                 />
                 <button
                   aria-label={t('markdown.import.regenSlug')}
-                  className="inline-flex h-9 items-center gap-1 rounded border border-neutral-200 bg-white px-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
+                  className="inline-flex h-9 items-center gap-1 rounded border border-border bg-surface-card px-2 text-xs text-fg-muted transition-colors hover:bg-surface-inset hover:text-fg disabled:opacity-50"
                   disabled={!title.trim()}
                   onClick={() =>
                     props.onEdit(props.item.filename, {
@@ -186,7 +186,7 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
 
             <div className="grid gap-1.5">
               <label
-                className="text-xs font-medium text-neutral-500"
+                className="text-xs font-medium text-fg-subtle"
                 htmlFor={`md-date-${props.item.filename}`}
               >
                 date
@@ -204,10 +204,10 @@ export function ParsedPreviewPane(props: ParsedPreviewPaneProps) {
           </div>
 
           <div className="space-y-2">
-            <div className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+            <div className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
               {t('markdown.import.preview')}
             </div>
-            <div className="max-h-[50svh] overflow-y-auto rounded border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+            <div className="max-h-[50svh] overflow-y-auto rounded border border-border bg-background p-4">
               <MarkdownRender text={props.item.text} />
             </div>
           </div>

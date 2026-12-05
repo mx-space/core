@@ -1,41 +1,41 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, RefreshCw, Upload } from 'lucide-react'
-import type { ChangeEvent } from 'react'
+import { RefreshCw, Upload } from 'lucide-react'
+import type { ChangeEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
-import type { FileItem } from '~/api/files'
+import type { FileItem, FileType } from '~/api/files'
 import { deleteFileByTypeAndName } from '~/api/files'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { DESKTOP_MEDIA_QUERY, useMediaQuery } from '~/hooks/use-media-query'
 import { useI18n } from '~/i18n'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import type { ListAction } from '~/ui/list-actions'
+import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
 import { useListKeyboard } from '~/ui/list-actions'
+import { TabList } from '~/ui/patterns/TabList'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { filesQueryKey, fileTypeOptions } from '../constants'
+import { useFileListNavigation } from '../hooks/useFileListNavigation'
 import { useFilesByTypeList } from '../hooks/useFilesByTypeList'
 import { useFileSearch } from '../hooks/useFileSearch'
 import { useFileUploader } from '../hooks/useFileUploader'
+import { useSearchTermParam } from '../hooks/useSearchTermParam'
 import type { FileRowItem } from '../utils/adapters'
 import { adaptFileItem } from '../utils/adapters'
+import { buildFileRowActions } from '../utils/file-row-actions'
 import { getErrorMessage } from '../utils/format'
-import { ChipStrip } from './ChipStrip'
-import { FileDetailEmpty } from './FileDetailEmpty'
-import { FileListEmpty } from './FileListEmpty'
+import { FileListEmpty, FilePageEmpty } from './FileListEmpty'
 import { FileListRow } from './FileListRow'
 import { FileListSkeleton } from './FileListSkeleton'
+import { FileOverview } from './FileOverview'
 import { FilePreviewLightbox } from './FilePreviewLightbox'
+import { FileSearchField } from './FileSearchField'
 import { FilesByTypeRouteContext } from './files-by-type-route-context'
-import { SearchRow } from './SearchRow'
 import { UploadDropZoneShell } from './UploadDropOverlay'
 import { UploadProgressDock } from './UploadProgressDock'
 
@@ -48,7 +48,8 @@ export function FilesByTypePage() {
   const params = useParams<{ id?: string }>()
   const detailName = params.id ?? null
   const { allFiles, fileType, filesQuery, setFileType } = useFilesByTypeList()
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useSearchTermParam()
+  const { closeDetail, openItem } = useFileListNavigation('/files')
   const [preview, setPreview] = useState<null | { name: string; url: string }>(
     null,
   )
@@ -78,26 +79,6 @@ export function FilesByTypePage() {
   useEffect(() => {
     setNaturalSize(null)
   }, [detailName])
-
-  const buildListPath = useCallback(() => {
-    const sp = new URLSearchParams()
-    sp.set('type', fileType)
-    return `/files?${sp.toString()}`
-  }, [fileType])
-
-  const closeDetail = useCallback(() => {
-    navigate(buildListPath())
-  }, [buildListPath, navigate])
-
-  const openItem = useCallback(
-    (item: FileRowItem<FileItem>, options?: NavigateOptions) => {
-      navigate(
-        `/files/${encodeURIComponent(item.id)}?type=${fileType}`,
-        options,
-      )
-    },
-    [fileType, navigate],
-  )
 
   const deleteMutation = useMutation({
     mutationFn: (item: FileItem) =>
@@ -137,26 +118,14 @@ export function FilesByTypePage() {
     [deleteMutation, t],
   )
 
-  const actions = useMemo<ListAction<FileRowItem<FileItem>>[]>(
-    () => [
-      {
-        key: 'open',
-        label: t('files.action.previewImage'),
-        run: (targets) => openItem(targets[0]),
-        shortcut: 'Enter',
-        shortcutLabel: '↵',
-      },
-      {
-        danger: true,
-        key: 'delete',
-        label: t('common.delete'),
-        multi: false,
-        run: (targets) => void confirmAndDelete(targets[0]),
-        shortcut: 'Backspace',
-        shortcutLabel: '⌫',
-      },
-    ],
-    [t, fileType, openItem, confirmAndDelete],
+  const actions = useMemo(
+    () =>
+      buildFileRowActions<FileItem>({
+        onDelete: (item) => void confirmAndDelete(item),
+        onOpen: (item) => openItem(item),
+        t,
+      }),
+    [t, openItem, confirmAndDelete],
   )
 
   const { selection } = useListKeyboard<FileRowItem<FileItem>>({
@@ -177,18 +146,23 @@ export function FilesByTypePage() {
     void uploader.upload(files)
   }
 
-  const fileChipOptions = fileTypeOptions.map((option) => ({
-    icon: option.icon,
-    label: t(option.labelKey),
-    value: option.value,
-  }))
+  const openUploadPicker = () => uploadInputRef.current?.click()
 
-  const refreshing = filesQuery.isFetching
+  const selectType = (next: FileType) => {
+    setFileType(next)
+    const sp = new URLSearchParams()
+    sp.set('type', next)
+    if (searchQuery) sp.set('q', searchQuery)
+    navigate(`/files?${sp.toString()}`, { replace: true })
+  }
+
+  const typeLabel = t(currentTypeOption.labelKey)
+  const isEmpty = !filesQuery.isLoading && adapted.length === 0
 
   const ctxValue = useMemo(
     () => ({
       fileType,
-      typeLabel: t(currentTypeOption.labelKey),
+      typeLabel,
       deleteDisabled: deleteMutation.isPending,
       onBack: closeDetail,
       onDelete: (item: FileRowItem<FileItem>) => void confirmAndDelete(item),
@@ -198,148 +172,151 @@ export function FilesByTypePage() {
     }),
     [
       fileType,
-      currentTypeOption.labelKey,
+      typeLabel,
       deleteMutation.isPending,
       closeDetail,
       confirmAndDelete,
       naturalSize,
-      t,
     ],
+  )
+
+  const withDropZone = (children: ReactNode) => (
+    <UploadDropZoneShell
+      enabled={isDesktop}
+      hint={
+        currentTypeOption.acceptImage
+          ? t('files.upload.overlay.hint.image')
+          : t('files.upload.overlay.hint.any')
+      }
+      label={t('files.upload.overlay.label')}
+      onFiles={(files) => void uploader.upload(files)}
+    >
+      {children}
+    </UploadDropZoneShell>
+  )
+
+  const header = (
+    <>
+      <PageHeader
+        actions={[
+          {
+            disabled: filesQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('files.action.refresh'),
+            onClick: () => void filesQuery.refetch(),
+          },
+          {
+            disabled: uploader.busy,
+            icon: Upload,
+            kind: 'button',
+            label: t('files.action.uploadFiles'),
+            onClick: openUploadPicker,
+            primary: true,
+          },
+        ]}
+        count={adapted.length}
+      />
+      <PageTabRow
+        trailing={
+          isEmpty ? null : (
+            <FileSearchField onChange={setSearchQuery} value={searchQuery} />
+          )
+        }
+      >
+        <TabList
+          activeKey={fileType}
+          ariaLabel={t('files.source.files')}
+          items={fileTypeOptions.map((option) => ({
+            key: option.value,
+            label: t(option.labelKey),
+          }))}
+          onSelect={selectType}
+        />
+      </PageTabRow>
+    </>
   )
 
   return (
     <FilesByTypeRouteContext.Provider value={ctxValue}>
+      <input
+        accept={currentTypeOption.acceptImage ? 'image/*' : undefined}
+        className="hidden"
+        multiple
+        onChange={onUploadChange}
+        ref={uploadInputRef}
+        type="file"
+      />
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
-        emptyDetail={<FileDetailEmpty />}
-        list={
-          <UploadDropZoneShell
-            enabled={isDesktop}
-            hint={
-              currentTypeOption.acceptImage
-                ? t('files.upload.overlay.hint.image')
-                : t('files.upload.overlay.hint.any')
-            }
-            label={t('files.upload.overlay.label')}
-            onFiles={(files) => void uploader.upload(files)}
-          >
-            <FocusScope
-              className="outline-hidden flex h-full min-h-0 flex-col"
-              id={FOCUS_SCOPE_ID}
-            >
-              <header
-                className={cn(
-                  'flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-page px-4',
-                  APP_SHELL_HEADER_HEIGHT_CLASS,
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <MobileHeaderAffordance />
-                  <h2 className="flex min-w-0 items-baseline gap-2 text-base font-semibold text-fg">
-                    <span className="truncate">{t('files.source.files')}</span>
-                    <span className="text-xs font-normal tabular-nums text-fg-muted">
-                      {filtered.length}
-                    </span>
-                  </h2>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <input
-                    accept={
-                      currentTypeOption.acceptImage ? 'image/*' : undefined
+        empty={
+          isEmpty
+            ? withDropZone(
+                <>
+                  <FilePageEmpty
+                    action={
+                      <Button
+                        disabled={uploader.busy}
+                        onClick={openUploadPicker}
+                        type="button"
+                        variant="secondary"
+                      >
+                        <Upload aria-hidden="true" className="size-4" />
+                        {t('files.action.uploadFiles')}
+                      </Button>
                     }
-                    className="hidden"
-                    multiple
-                    onChange={onUploadChange}
-                    ref={uploadInputRef}
-                    type="file"
+                    label={t('files.empty.filesOfType', { type: typeLabel })}
                   />
-                  <Button
-                    aria-label={t('files.action.upload')}
-                    disabled={uploader.busy}
-                    onClick={() => uploadInputRef.current?.click()}
-                    type="button"
-                    variant="subtle"
-                  >
-                    {uploader.busy ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="size-4 animate-spin"
-                      />
-                    ) : (
-                      <Upload aria-hidden="true" className="size-4" />
-                    )}
-                    <span>{t('files.action.upload')}</span>
-                  </Button>
-                  <Button
-                    aria-label={t('files.action.refresh')}
-                    disabled={refreshing}
-                    iconOnly
-                    onClick={() => void filesQuery.refetch()}
-                    type="button"
-                    variant="subtle"
-                  >
-                    <RefreshCw
-                      aria-hidden="true"
-                      className={cn('size-4', refreshing && 'animate-spin')}
-                    />
-                  </Button>
-                </div>
-              </header>
-
-              <ChipStrip
-                ariaLabel={t('files.source.files')}
-                onChange={(next) => {
-                  setFileType(next)
-                  navigate(`/files?type=${next}`, { replace: true })
-                }}
-                options={fileChipOptions}
-                value={fileType}
-              />
-
-              <SearchRow
-                onChange={setSearchQuery}
-                placeholder={t('files.search.placeholder')}
-                value={searchQuery}
-              />
-
-              <Scroll className="flex-1">
-                {filesQuery.isLoading && adapted.length === 0 ? (
-                  <FileListSkeleton />
-                ) : filtered.length === 0 ? (
-                  <FileListEmpty
-                    label={
-                      searchQuery
-                        ? t('files.search.noMatches')
-                        : t('files.empty.files')
-                    }
-                  />
-                ) : (
-                  filtered.map((item) => (
-                    <FileListRow<FileItem>
-                      actions={actions}
-                      cursor={selection.isCursor(item.id)}
-                      isDetailTarget={detailName === item.id}
-                      item={item}
-                      key={item.id}
-                      onSelect={(mode) => {
-                        if (mode === 'range') selection.selectRange(item.id)
-                        else if (mode === 'toggle')
-                          selection.toggleWithAnchor(item.id)
-                        else {
-                          selection.setCursor(item.id)
-                          openItem(item)
-                        }
-                      }}
-                      selected={selection.isSelected(item.id)}
-                    />
-                  ))
-                )}
-              </Scroll>
-
-              <UploadProgressDock items={uploader.items} />
-            </FocusScope>
-          </UploadDropZoneShell>
+                  <UploadProgressDock items={uploader.items} />
+                </>,
+              )
+            : undefined
         }
+        emptyDetail={
+          <FileOverview
+            items={adapted}
+            onOpen={(item) => openItem(item)}
+            total={adapted.length}
+          />
+        }
+        header={header}
+        list={withDropZone(
+          <FocusScope
+            className="outline-hidden flex h-full min-h-0 flex-col"
+            id={FOCUS_SCOPE_ID}
+          >
+            <Scroll className="flex-1">
+              {filesQuery.isLoading && adapted.length === 0 ? (
+                <FileListSkeleton />
+              ) : filtered.length === 0 ? (
+                <FileListEmpty label={t('files.search.noMatches')} />
+              ) : (
+                filtered.map((item) => (
+                  <FileListRow<FileItem>
+                    actions={actions}
+                    cursor={selection.isCursor(item.id)}
+                    isDetailTarget={detailName === item.id}
+                    item={item}
+                    key={item.id}
+                    onSelect={(mode) => {
+                      if (mode === 'range') selection.selectRange(item.id)
+                      else if (mode === 'toggle')
+                        selection.toggleWithAnchor(item.id)
+                      else {
+                        selection.setCursor(item.id)
+                        openItem(item)
+                      }
+                    }}
+                    selected={selection.isSelected(item.id)}
+                  />
+                ))
+              )}
+            </Scroll>
+
+            <UploadProgressDock items={uploader.items} />
+          </FocusScope>,
+        )}
       />
       <FilePreviewLightbox image={preview} onClose={() => setPreview(null)} />
     </FilesByTypeRouteContext.Provider>

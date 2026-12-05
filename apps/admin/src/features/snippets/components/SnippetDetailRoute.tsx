@@ -7,7 +7,7 @@ import { adminQueryKeys } from '~/query/keys'
 
 import { SnippetEditor } from './SnippetEditor'
 import { useSnippetsRouteContext } from './snippets-route-context'
-import { SnippetDetailEmpty, SnippetDetailLoading } from './SnippetStates'
+import { SnippetDetailLoading, SnippetDetailNotFound } from './SnippetStates'
 
 export function SnippetDetailRoute() {
   const { id } = useParams<{ id: string }>()
@@ -34,14 +34,14 @@ export function SnippetDetailRoute() {
     )
   }
 
-  if (!id) return <SnippetDetailEmpty />
+  if (!id) return <SnippetDetailNotFound onBack={ctx.onBack} />
 
   const snippet = detailQuery.data
   if (!snippet) {
     return detailQuery.isFetching ? (
       <SnippetDetailLoading />
     ) : (
-      <SnippetDetailEmpty />
+      <SnippetDetailNotFound onBack={ctx.onBack} />
     )
   }
 

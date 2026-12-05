@@ -6,7 +6,6 @@ import { toast } from 'sonner'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { HeaderBackButton } from '~/ui/layout/header-back-button'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
 
@@ -56,7 +55,6 @@ export function FileDetailPane(props: FileDetailPaneProps) {
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
           {props.isMobile && props.onBack ? (
             <HeaderBackButton onClick={props.onBack} />
           ) : null}
@@ -211,7 +209,7 @@ function IconActionButton(props: {
       className={cn(
         'inline-flex size-9 items-center justify-center rounded text-fg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         props.danger
-          ? 'hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 dark:hover:text-red-400'
+          ? 'hover:bg-danger-soft hover:text-danger'
           : 'hover:bg-surface-inset hover:text-fg',
       )}
       disabled={props.disabled}

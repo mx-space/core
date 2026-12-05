@@ -18,7 +18,7 @@ export function DispatchRow(props: {
   return (
     <div>
       <button
-        className="flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors hover:bg-neutral-50 dark:border-neutral-900 dark:hover:bg-neutral-900/50"
+        className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors hover:bg-surface-inset"
         onClick={props.onToggle}
         type="button"
       >
@@ -48,7 +48,7 @@ export function DispatchRow(props: {
         </time>
       </button>
       {props.expanded ? (
-        <div className="border-b border-neutral-100 bg-neutral-50 px-4 py-3 dark:border-neutral-900 dark:bg-neutral-900/50">
+        <div className="border-b border-border bg-surface-inset px-4 py-3">
           <div className="mb-3 flex justify-end">
             <Button
               className="h-8 px-2"

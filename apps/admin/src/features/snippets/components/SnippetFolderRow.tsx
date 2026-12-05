@@ -1,20 +1,17 @@
-import {
-  ChevronDown,
-  ChevronRight,
-  FilePlus,
-  Folder,
-  FolderOpen,
-} from 'lucide-react'
+import { ChevronDown, ChevronRight, Folder, FolderOpen } from 'lucide-react'
 import type { DragEvent } from 'react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useI18n } from '~/i18n'
+import type { ListAction } from '~/ui/list-actions'
+import { RowActions } from '~/ui/list-actions'
 import { TextInput } from '~/ui/primitives/text-field'
 import { cn } from '~/utils/cn'
 
 import type { SnippetTreeFolder } from './SnippetList'
 
 interface SnippetFolderRowProps {
+  actions: ListAction<SnippetTreeFolder>[]
   busy?: boolean
   children: React.ReactNode
   expanded: boolean
@@ -22,7 +19,6 @@ interface SnippetFolderRowProps {
   folder: SnippetTreeFolder
   level: number
   onContextMenu?: (folder: SnippetTreeFolder) => void
-  onCreateFileInFolder: (prefix: string) => void
   onDragEnd?: () => void
   onDragStart?: (path: string, kind: 'folder') => void
   onDropTo?: (targetPrefix: string) => void
@@ -74,11 +70,9 @@ export function SnippetFolderRow(props: SnippetFolderRowProps) {
         aria-level={props.level + 1}
         aria-selected={isFocused}
         className={cn(
-          'group flex h-8 w-full select-none items-center gap-1.5 pr-2 text-sm transition-colors',
-          'hover:bg-neutral-100 dark:hover:bg-neutral-800/50',
-          props.selected
-            ? 'bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-50'
-            : 'text-neutral-700 dark:text-neutral-300',
+          'group flex h-8 w-full select-none items-center gap-1.5 pr-1 text-sm transition-colors',
+          'hover:bg-surface-inset',
+          props.selected ? 'bg-surface-inset text-fg' : 'text-fg-muted',
           isDropTarget &&
             'bg-accent-soft ring-accent/40 ring-1 ring-inset hover:bg-accent-soft',
         )}
@@ -118,7 +112,7 @@ export function SnippetFolderRow(props: SnippetFolderRowProps) {
               ? t('snippets.aria.collapseFolder')
               : t('snippets.aria.expandFolder')
           }
-          className="flex size-5 shrink-0 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700"
+          className="flex size-5 shrink-0 items-center justify-center rounded text-fg-subtle hover:bg-surface-card hover:text-fg"
           onClick={() => {
             props.onFocus?.()
             props.onToggleFolder(folder.path)
@@ -155,9 +149,7 @@ export function SnippetFolderRow(props: SnippetFolderRowProps) {
                   aria-hidden="true"
                   className={cn(
                     'size-4',
-                    props.selected
-                      ? 'text-neutral-800 dark:text-neutral-100'
-                      : 'text-neutral-500 dark:text-neutral-400',
+                    props.selected ? 'text-fg' : 'text-fg-subtle',
                   )}
                 />
               ) : (
@@ -165,18 +157,14 @@ export function SnippetFolderRow(props: SnippetFolderRowProps) {
                   aria-hidden="true"
                   className={cn(
                     'size-4',
-                    props.selected
-                      ? 'text-neutral-800 dark:text-neutral-100'
-                      : 'text-neutral-500 dark:text-neutral-400',
+                    props.selected ? 'text-fg' : 'text-fg-subtle',
                   )}
                 />
               )}
               <span
                 className={cn(
                   'min-w-0 flex-1 truncate',
-                  props.selected
-                    ? 'font-medium text-neutral-950 dark:text-neutral-50'
-                    : 'text-neutral-700 dark:text-neutral-300',
+                  props.selected ? 'font-medium text-fg' : 'text-fg-muted',
                 )}
               >
                 {folder.name}
@@ -184,25 +172,17 @@ export function SnippetFolderRow(props: SnippetFolderRowProps) {
               {folder.staged ? (
                 <span
                   aria-label={t('snippets.list.pendingFolder')}
-                  className="size-1.5 shrink-0 rounded-full bg-amber-500"
+                  className="size-1.5 shrink-0 rounded-full bg-warning"
                   title={t('snippets.list.pendingFolder')}
                 />
               ) : null}
               {folder.count > 0 ? (
-                <span className="text-xs tabular-nums text-neutral-400">
+                <span className="text-xs tabular-nums text-fg-subtle">
                   {folder.count}
                 </span>
               ) : null}
             </button>
-            <button
-              aria-label={t('snippets.list.newFile')}
-              className="rounded p-0.5 text-neutral-400 opacity-0 transition-opacity hover:bg-neutral-200 hover:text-neutral-700 group-hover:opacity-100 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
-              onClick={() => props.onCreateFileInFolder(folder.path)}
-              title={t('snippets.list.newFile')}
-              type="button"
-            >
-              <FilePlus aria-hidden="true" className="size-3.5" />
-            </button>
+            <RowActions actions={props.actions} target={folder} />
           </>
         )}
       </div>
@@ -254,7 +234,7 @@ function FolderRenameField(props: FolderRenameFieldProps) {
     <TextInput
       aria-label={props.ariaLabel}
       autoComplete="off"
-      controlClassName="h-7 min-w-0 flex-1 px-1.5 text-sm focus:border-neutral-400 focus:ring-0"
+      controlClassName="h-7 min-w-0 flex-1 px-1.5 text-sm focus:border-border-strong focus:ring-0"
       onBlur={commit}
       onChange={setValue}
       onKeyDown={(event) => {

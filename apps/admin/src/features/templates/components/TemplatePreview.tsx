@@ -55,7 +55,7 @@ export function TemplatePreview(props: TemplatePreviewProps) {
             </span>
           ) : null}
           {props.error ? (
-            <span className="inline-flex min-w-0 items-center gap-1 text-xs text-red-600">
+            <span className="inline-flex min-w-0 items-center gap-1 text-xs text-danger">
               <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
               <span className="truncate">{t('templates.previewFailed')}</span>
             </span>
@@ -64,7 +64,7 @@ export function TemplatePreview(props: TemplatePreviewProps) {
       </div>
       {props.error ? (
         <div className="min-h-0 flex-1 overflow-auto p-4">
-          <pre className="whitespace-pre-wrap rounded border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800 dark:border-red-950 dark:bg-red-950/30 dark:text-red-200">
+          <pre className="whitespace-pre-wrap rounded border border-danger bg-danger-soft p-3 text-xs leading-5 text-danger">
             {props.error}
           </pre>
         </div>

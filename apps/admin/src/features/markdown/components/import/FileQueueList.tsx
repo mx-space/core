@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { RotateCcw, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { ParsedItem } from '../../types/markdown'
 
 import { useI18n } from '~/i18n'
-import { Button } from '~/ui/primitives/button'
+import type { ListAction } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import { DropZone } from './DropZone'
@@ -14,8 +15,8 @@ interface FileQueueListProps {
   failedSet: Set<string>
   items: ParsedItem[]
   onAppend: (files: File[]) => void
-  onClear: () => void
   onRemove: (filename: string) => void
+  onResetEdits: (filename: string) => void
   onSelect: (filename: string) => void
   parsing?: boolean
   selectedFilename: null | string
@@ -24,6 +25,31 @@ interface FileQueueListProps {
 export function FileQueueList(props: FileQueueListProps) {
   const { t } = useI18n()
   const listRef = useRef<HTMLDivElement>(null)
+  const { editedSet, onRemove, onResetEdits } = props
+
+  const actions = useMemo<ListAction<string>[]>(
+    () => [
+      {
+        available: ([filename]) => !!filename && editedSet.has(filename),
+        icon: RotateCcw,
+        key: 'reset-edits',
+        label: t('markdown.import.resetEdits'),
+        run: ([filename]) => {
+          if (filename) onResetEdits(filename)
+        },
+      },
+      {
+        danger: true,
+        icon: Trash2,
+        key: 'remove',
+        label: t('markdown.import.removeRow'),
+        run: ([filename]) => {
+          if (filename) onRemove(filename)
+        },
+      },
+    ],
+    [editedSet, onRemove, onResetEdits, t],
+  )
 
   useEffect(() => {
     if (!props.selectedFilename) return
@@ -35,6 +61,7 @@ export function FileQueueList(props: FileQueueListProps) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    if (!(event.target as HTMLElement).matches('[role="option"]')) return
     const filenames = props.items.map((it) => it.filename)
     if (filenames.length === 0) return
     const currentIndex = props.selectedFilename
@@ -50,22 +77,13 @@ export function FileQueueList(props: FileQueueListProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-neutral-200 px-3 dark:border-neutral-800">
-        <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+      <div className="flex h-10 shrink-0 items-center border-b border-border px-3">
+        <span className="text-xs font-medium uppercase tracking-wide text-fg-subtle">
           {t('markdown.import.filesCount', { count: props.items.length })}
         </span>
-        <Button
-          aria-label={t('markdown.import.clear')}
-          className="h-7 px-2 text-xs"
-          onClick={props.onClear}
-          type="button"
-          variant="subtle"
-        >
-          {t('markdown.import.clear')}
-        </Button>
       </div>
 
-      <div className="shrink-0 border-b border-neutral-200 p-2 dark:border-neutral-800">
+      <div className="shrink-0 border-b border-border p-2">
         <DropZone
           mode="compact"
           onFiles={props.onAppend}
@@ -85,10 +103,10 @@ export function FileQueueList(props: FileQueueListProps) {
           {props.items.map((item) => (
             <div data-filename={item.filename} key={item.filename}>
               <FileQueueItem
+                actions={actions}
                 edited={props.editedSet.has(item.filename)}
                 failed={props.failedSet.has(item.filename)}
                 filename={item.filename}
-                onRemove={props.onRemove}
                 onSelect={props.onSelect}
                 selected={props.selectedFilename === item.filename}
               />

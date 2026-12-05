@@ -9,13 +9,13 @@ export function WebhookListSkeleton() {
     <div className="animate-pulse">
       {[1, 2, 3, 4].map((index) => (
         <div
-          className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3 dark:border-neutral-900"
+          className="flex items-center gap-3 border-b border-border px-4 py-3"
           key={index}
         >
-          <div className="size-2 rounded-full bg-neutral-200 dark:bg-neutral-700" />
+          <div className="size-2 rounded-full bg-border-strong" />
           <div className="min-w-0 flex-1">
-            <div className="h-4 w-48 rounded bg-neutral-200 dark:bg-neutral-700" />
-            <div className="mt-2 h-3 w-28 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-48 rounded bg-surface-inset" />
+            <div className="mt-2 h-3 w-28 rounded bg-surface-inset" />
           </div>
         </div>
       ))}
@@ -23,18 +23,17 @@ export function WebhookListSkeleton() {
   )
 }
 
-export function WebhookListEmptyState(props: { onCreate: () => void }) {
+export function WebhookPageEmptyState(props: { onCreate: () => void }) {
   const { t } = useI18n()
   return (
-    <div className="flex items-center justify-center py-24">
+    <div className="flex h-full items-center justify-center px-4">
       <EmptyState
         action={
-          <Button onClick={props.onCreate} type="button">
+          <Button onClick={props.onCreate} type="button" variant="secondary">
             <Plus aria-hidden="true" className="size-4" />
-            {t('webhooks.empty.create')}
+            {t('webhooks.create')}
           </Button>
         }
-        description={t('webhooks.empty.description')}
         icon={Webhook}
         title={t('webhooks.empty.title')}
       />
@@ -42,15 +41,11 @@ export function WebhookListEmptyState(props: { onCreate: () => void }) {
   )
 }
 
-export function WebhookDetailEmptyState() {
+export function WebhookNotFoundState() {
   const { t } = useI18n()
   return (
-    <div className="flex h-full items-center justify-center bg-surface-card">
-      <EmptyState
-        description={t('webhooks.detailEmpty.description')}
-        icon={Webhook}
-        title={t('webhooks.detailEmpty.title')}
-      />
+    <div className="flex h-full items-center justify-center bg-surface-card px-4">
+      <EmptyState icon={Webhook} title={t('webhooks.detail.notFound')} />
     </div>
   )
 }

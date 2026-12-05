@@ -1,10 +1,12 @@
-import { Ban, Laptop, Loader2 } from 'lucide-react'
+import { Laptop, Loader2 } from 'lucide-react'
 
 import type { CompanionDevice, CompanionDeviceScope } from '~/api/companion'
 import { useI18n } from '~/i18n'
 import type { TranslationKey } from '~/i18n/types'
+import type { ListAction } from '~/ui/list-actions'
+import { buildMenuItemsFromActions, RowActions } from '~/ui/list-actions'
+import { ContextMenuTrigger } from '~/ui/overlay/context-menu'
 import { Badge } from '~/ui/primitives/badge'
-import { Button } from '~/ui/primitives/button'
 
 const scopeLabelKeys: Record<CompanionDeviceScope, TranslationKey> = {
   'companion:moment:write': 'companion.scope.momentWrite',
@@ -14,9 +16,9 @@ const scopeLabelKeys: Record<CompanionDeviceScope, TranslationKey> = {
 }
 
 interface CompanionDeviceRowProps {
+  actions: ListAction<CompanionDevice>[]
   device: CompanionDevice
   isRevoking: boolean
-  onRevoke: () => void
 }
 
 export function CompanionDeviceRow(props: CompanionDeviceRowProps) {
@@ -24,24 +26,33 @@ export function CompanionDeviceRow(props: CompanionDeviceRowProps) {
   const isRevoked = props.device.revokedAt !== null
 
   return (
-    <li
-      className="flex flex-col gap-4 bg-surface-card p-4 sm:flex-row sm:items-center sm:justify-between"
-      data-testid={`companion-device-${props.device.id}`}
+    <ContextMenuTrigger
+      items={() => buildMenuItemsFromActions(props.actions, props.device)}
     >
-      <div className="flex min-w-0 items-start gap-3">
+      <li
+        className="group flex items-start gap-3 bg-surface-card p-4"
+        data-testid={`companion-device-${props.device.id}`}
+      >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-inset text-fg-muted">
           <Laptop aria-hidden="true" className="size-4" />
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate text-sm font-semibold text-fg">
               {props.device.name}
             </h3>
-            <Badge tone={isRevoked ? 'neutral' : 'success'}>
-              {isRevoked
-                ? t('companion.devices.revoked')
-                : t('companion.devices.paired')}
-            </Badge>
+            {props.isRevoking ? (
+              <Badge tone="warning">
+                <Loader2 aria-hidden="true" className="size-3 animate-spin" />
+                {t('companion.devices.revoking')}
+              </Badge>
+            ) : (
+              <Badge tone={isRevoked ? 'neutral' : 'success'}>
+                {isRevoked
+                  ? t('companion.devices.revoked')
+                  : t('companion.devices.paired')}
+              </Badge>
+            )}
           </div>
           <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
             <div className="flex gap-1">
@@ -65,25 +76,8 @@ export function CompanionDeviceRow(props: CompanionDeviceRowProps) {
             ))}
           </div>
         </div>
-      </div>
-
-      <Button
-        className="shrink-0 text-red-700 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200"
-        data-testid={`companion-revoke-${props.device.id}`}
-        disabled={isRevoked || props.isRevoking}
-        onClick={props.onRevoke}
-        type="button"
-        variant="secondary"
-      >
-        {props.isRevoking ? (
-          <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
-        ) : (
-          <Ban aria-hidden="true" className="size-3.5" />
-        )}
-        {props.isRevoking
-          ? t('companion.devices.revoking')
-          : t('companion.devices.revoke')}
-      </Button>
-    </li>
+        <RowActions actions={props.actions} target={props.device} />
+      </li>
+    </ContextMenuTrigger>
   )
 }

@@ -52,9 +52,9 @@ export function UpdateDependenciesModal(props: {
             {t('snippets.dialog.update.refresh')}
           </Button>
         </div>
-        <div className="overflow-hidden rounded border border-neutral-200 dark:border-neutral-800">
+        <div className="overflow-hidden rounded border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+            <thead className="bg-surface-inset text-xs text-fg-subtle">
               <tr>
                 <th className="px-3 py-2 font-medium">
                   {t('snippets.dialog.update.col.name')}
@@ -70,7 +70,7 @@ export function UpdateDependenciesModal(props: {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
+            <tbody className="divide-y divide-border">
               {graphQuery.isLoading ? (
                 <tr>
                   <td className="px-3 py-8 text-center" colSpan={4}>
@@ -82,7 +82,7 @@ export function UpdateDependenciesModal(props: {
               ) : dependencies.length === 0 ? (
                 <tr>
                   <td
-                    className="px-3 py-8 text-center text-neutral-500"
+                    className="px-3 py-8 text-center text-fg-subtle"
                     colSpan={4}
                   >
                     {t('snippets.dialog.update.empty')}
@@ -130,7 +130,7 @@ function DependencyRow(props: {
     <tr>
       <td className="max-w-72 px-3 py-2">
         <a
-          className="break-all text-neutral-900 hover:underline dark:text-neutral-100"
+          className="break-all text-fg hover:underline"
           href={`https://npmjs.com/package/${props.name}`}
           rel="noreferrer"
           target="_blank"
@@ -138,10 +138,10 @@ function DependencyRow(props: {
           {props.name}
         </a>
       </td>
-      <td className="px-3 py-2 font-mono text-xs text-neutral-500">
+      <td className="px-3 py-2 font-mono text-xs text-fg-subtle">
         {props.currentVersion}
       </td>
-      <td className="px-3 py-2 font-mono text-xs text-neutral-500">
+      <td className="px-3 py-2 font-mono text-xs text-fg-subtle">
         {latestQuery.isLoading
           ? '...'
           : (latestVersion ?? t('snippets.dialog.update.fetchFailed'))}

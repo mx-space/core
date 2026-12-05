@@ -40,7 +40,7 @@ export function CompanionCapabilityPanel(props: CompanionCapabilityPanelProps) {
           <div className="flex min-w-0 items-start gap-3">
             <AlertTriangle
               aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+              className="mt-0.5 size-4 shrink-0 text-warning"
             />
             <p className="text-sm text-fg-muted">
               {t('companion.status.loadFailed')}

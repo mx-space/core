@@ -234,19 +234,19 @@ export function parsePackageInput(input: string) {
 export function logLevelColor(level: string) {
   switch (level) {
     case 'warn': {
-      return 'text-amber-700 dark:text-amber-400'
+      return 'text-warning'
     }
     case 'error': {
-      return 'text-red-700 dark:text-red-400'
+      return 'text-danger'
     }
     case 'info': {
-      return 'text-blue-700 dark:text-blue-400'
+      return 'text-info'
     }
     case 'debug': {
-      return 'text-neutral-600 dark:text-neutral-400'
+      return 'text-fg-subtle'
     }
     default: {
-      return 'text-neutral-700 dark:text-neutral-300'
+      return 'text-fg-muted'
     }
   }
 }

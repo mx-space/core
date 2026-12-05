@@ -1,54 +1,26 @@
-import type { LucideIcon } from 'lucide-react'
-import {
-  Code,
-  ExternalLink,
-  FileCode,
-  FileJson,
-  FileText,
-  FunctionSquare,
-  Lock,
-  Trash2,
-} from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useI18n } from '~/i18n'
 import type { SnippetModel } from '~/models/snippet'
-import { SnippetType } from '~/models/snippet'
-import type { ListRowSelectMode } from '~/ui/list-actions'
-import { ListRow } from '~/ui/list-actions'
+import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
+import { ListRow, RowActions } from '~/ui/list-actions'
 import { TextInput } from '~/ui/primitives/text-field'
 import { cn } from '~/utils/cn'
 
-const typeIconMap: Record<SnippetType, LucideIcon> = {
-  [SnippetType.JSON]: FileJson,
-  [SnippetType.JSON5]: Code,
-  [SnippetType.Function]: FunctionSquare,
-  [SnippetType.Skill]: FileText,
-  [SnippetType.Text]: FileText,
-  [SnippetType.YAML]: FileCode,
-}
-
-const typeIconColorMap: Record<SnippetType, string> = {
-  [SnippetType.JSON]: 'text-orange-500',
-  [SnippetType.JSON5]: 'text-purple-500',
-  [SnippetType.Function]: 'text-blue-500',
-  [SnippetType.Skill]: 'text-teal-500',
-  [SnippetType.Text]: 'text-neutral-500',
-  [SnippetType.YAML]: 'text-red-500',
-}
+import { getSnippetTypeIcon } from '../utils/snippet-type-icon'
 
 interface SnippetFileRowProps {
+  actions: ListAction<SnippetModel>[]
   busy?: boolean
   checked: boolean
   focusedPath: string | null
   level: number
   multiSelectActive: boolean
   onContextMenu?: (snippet: SnippetModel) => void
-  onDelete: () => void
   onDragEnd?: () => void
   onDragStart?: (path: string, kind: 'file') => void
   onFocus?: () => void
-  onOpenExternal: () => void
   onRenameCancel: () => void
   onRenameCommit: (path: string, draft: string) => void
   onSelect: (mode: ListRowSelectMode) => void
@@ -61,8 +33,7 @@ interface SnippetFileRowProps {
 export function SnippetFileRow(props: SnippetFileRowProps) {
   const { t } = useI18n()
   const { snippet } = props
-  const Icon = typeIconMap[snippet.type] ?? FileText
-  const iconColor = typeIconColorMap[snippet.type] ?? 'text-neutral-500'
+  const { color: iconColor, Icon } = getSnippetTypeIcon(snippet.type)
   const disabled = snippet.enable === false
   const fileName = snippet.path.split('/').at(-1) || snippet.path
   const isFocused = props.focusedPath === snippet.path
@@ -99,9 +70,10 @@ export function SnippetFileRow(props: SnippetFileRowProps) {
       <ListRow
         ariaCurrent={props.selected}
         className={cn(
-          'group flex h-8 w-full cursor-pointer items-center gap-1.5 px-2 transition-colors',
-          'hover:bg-neutral-100 dark:hover:bg-neutral-800/50',
-          props.selected ? 'bg-neutral-100 dark:bg-neutral-800' : null,
+          'group flex h-8 w-full cursor-pointer items-center gap-1.5 pl-2 pr-1 transition-colors',
+          'hover:bg-surface-inset',
+          props.selected &&
+            'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]',
           props.checked &&
             'bg-accent-soft shadow-[inset_2px_0_0_var(--color-accent)] hover:bg-accent-soft',
         )}
@@ -134,10 +106,8 @@ export function SnippetFileRow(props: SnippetFileRowProps) {
           <span
             className={cn(
               'min-w-0 flex-1 truncate text-sm',
-              disabled
-                ? 'text-neutral-400 line-through dark:text-neutral-500'
-                : 'text-neutral-700 dark:text-neutral-300',
-              props.selected && 'font-medium text-neutral-900 dark:text-white',
+              disabled ? 'text-fg-subtle line-through' : 'text-fg-muted',
+              props.selected && 'font-medium text-fg',
             )}
             onDoubleClick={(event) => {
               event.stopPropagation()
@@ -148,43 +118,11 @@ export function SnippetFileRow(props: SnippetFileRowProps) {
           </span>
         )}
         {snippet.private ? (
-          <Lock
-            aria-hidden="true"
-            className="size-3 shrink-0 text-neutral-400"
-          />
+          <Lock aria-hidden="true" className="size-3 shrink-0 text-fg-subtle" />
         ) : null}
-        <button
-          aria-label={t('snippets.list.openExternal')}
-          className="rounded p-0.5 text-neutral-400 opacity-0 transition-opacity hover:bg-neutral-200 hover:text-neutral-700 group-hover:opacity-100 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
-          onClick={(event) => {
-            event.stopPropagation()
-            props.onOpenExternal()
-          }}
-          title={t('snippets.list.openExternal')}
-          type="button"
-        >
-          <ExternalLink aria-hidden="true" className="size-3" />
-        </button>
-        <button
-          aria-label={
-            snippet.builtIn && snippet.type === SnippetType.Function
-              ? t('snippets.editor.action.reset')
-              : t('snippets.editor.action.delete')
-          }
-          className="rounded p-0.5 text-red-500 opacity-0 transition-opacity hover:bg-red-100 group-hover:opacity-100 dark:hover:bg-red-900/50"
-          onClick={(event) => {
-            event.stopPropagation()
-            props.onDelete()
-          }}
-          title={
-            snippet.builtIn && snippet.type === SnippetType.Function
-              ? t('snippets.editor.action.reset')
-              : t('snippets.editor.action.delete')
-          }
-          type="button"
-        >
-          <Trash2 aria-hidden="true" className="size-3" />
-        </button>
+        {isRenaming ? null : (
+          <RowActions actions={props.actions} target={snippet} />
+        )}
       </ListRow>
     </div>
   )
@@ -235,7 +173,7 @@ function FileRenameField(props: FileRenameFieldProps) {
     <TextInput
       aria-label={props.ariaLabel}
       autoComplete="off"
-      controlClassName="h-7 min-w-0 flex-1 px-1.5 text-sm focus:border-neutral-400 focus:ring-0"
+      controlClassName="h-7 min-w-0 flex-1 px-1.5 text-sm focus:border-border-strong focus:ring-0"
       onBlur={commit}
       onChange={setValue}
       onKeyDown={(event) => {

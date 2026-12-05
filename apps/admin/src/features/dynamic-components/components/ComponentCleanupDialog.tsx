@@ -97,7 +97,7 @@ export function ComponentCleanupPanel(props: {
                 <span
                   className={cn(
                     'flex-1 text-sm font-medium',
-                    warn ? 'text-amber-700 dark:text-amber-400' : 'text-fg',
+                    warn ? 'text-warning' : 'text-fg',
                   )}
                 >
                   {t(`dynamicComponents.cleanup.group.${group}`)} ·{' '}
@@ -138,7 +138,7 @@ export function ComponentCleanupPanel(props: {
                       ) : null}
                     </span>
                     {warn ? (
-                      <span className="text-xs text-amber-700 dark:text-amber-400">
+                      <span className="text-xs text-warning">
                         {t('dynamicComponents.cleanup.draftWarning', {
                           titles: draftTitles(item),
                         })}
@@ -169,7 +169,7 @@ export function ComponentCleanupPanel(props: {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
+          className="bg-danger text-white hover:bg-danger/90"
           disabled={props.pending || selection.length === 0}
           onClick={() => props.onConfirm(selection)}
         >

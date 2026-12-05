@@ -2,6 +2,12 @@ import { Code2 } from 'lucide-react'
 
 import { formatBytes } from '~/features/files/utils/format'
 import { useI18n } from '~/i18n'
+import type { ListAction } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { cn } from '~/utils/cn'
 
 import type { DynamicComponentItem } from '../types/dynamic-components'
@@ -9,6 +15,8 @@ import type { ComponentEntryReport } from '../utils/component-usage'
 import { ComponentUsageBadge } from './ComponentUsageBadge'
 
 export function DynamicComponentList(props: {
+  actions: ReadonlyArray<ListAction<DynamicComponentItem>>
+  cursorId: string | null
   items: DynamicComponentItem[]
   onSelect: (item: DynamicComponentItem) => void
   reports: Map<string, ComponentEntryReport>
@@ -19,17 +27,21 @@ export function DynamicComponentList(props: {
     <>
       {props.items.map((item) => {
         const report = props.reports.get(item.id)
+        const current = props.selectedId === item.id
         return (
-          <button
+          <ListRow
+            ariaCurrent={current}
             className={cn(
-              'flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors last:border-b-0 dark:border-neutral-900',
-              props.selectedId === item.id
-                ? 'bg-neutral-100 dark:bg-neutral-900'
-                : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/50',
+              'group relative flex cursor-default items-center gap-3 border-b border-border py-2.5 pr-2 pl-4 last:border-b-0',
+              'hover:bg-surface-inset data-popup-open:bg-surface-inset',
+              current &&
+                'bg-surface-inset before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent',
             )}
+            cursor={props.cursorId === item.id}
+            dataId={item.id}
             key={item.id}
-            onClick={() => props.onSelect(item)}
-            type="button"
+            menuItems={() => buildMenuItemsFromActions(props.actions, item)}
+            onSelect={() => props.onSelect(item)}
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-surface-inset text-fg-muted">
               <Code2 aria-hidden="true" className="size-4" />
@@ -50,7 +62,8 @@ export function DynamicComponentList(props: {
             <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
               {report ? formatBytes(report.bytes) : null}
             </span>
-          </button>
+            <RowActions actions={props.actions} target={item} />
+          </ListRow>
         )
       })}
     </>

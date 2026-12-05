@@ -23,7 +23,7 @@ export function PaletteSwatches(props: PaletteSwatchesProps) {
       {dominant ? (
         <Badge size="sm" title={dominant} variant="outline">
           <span
-            className="inline-block size-3 rounded border border-black/10 dark:border-white/10"
+            className="inline-block size-3 rounded border border-border"
             style={{ backgroundColor: dominant }}
           />
           <span className="font-mono">{dominant}</span>
@@ -32,7 +32,7 @@ export function PaletteSwatches(props: PaletteSwatchesProps) {
       {swatches.map((color) => (
         <span
           aria-hidden="true"
-          className="inline-block size-3 rounded border border-black/10 dark:border-white/10"
+          className="inline-block size-3 rounded border border-border"
           key={color}
           style={{ backgroundColor: color }}
           title={color}

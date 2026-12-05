@@ -11,8 +11,6 @@ import {
 import type { WebhookModel } from '~/api/webhooks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
-import { confirmDialog } from '~/ui/feedback/confirm'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Badge } from '~/ui/primitives/badge'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
@@ -33,15 +31,14 @@ export function WebhookDetail(props: {
   const targetUrl = props.webhook.payloadUrl || props.webhook.url
 
   return (
-    <section className="flex min-h-0 flex-col border-b border-neutral-200 dark:border-neutral-800">
+    <section className="flex min-h-0 flex-col border-b border-border">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
           {props.showBack ? (
             <Button
               aria-label={t('webhooks.detail.backAria')}
@@ -53,7 +50,7 @@ export function WebhookDetail(props: {
               <ArrowLeft aria-hidden="true" className="size-4" />
             </Button>
           ) : null}
-          <h2 className="truncate text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+          <h2 className="truncate text-base font-semibold text-fg">
             {t('webhooks.detail.title')}
           </h2>
         </div>
@@ -70,17 +67,7 @@ export function WebhookDetail(props: {
           </Button>
           <Button
             className="h-8 px-2 text-danger"
-            onClick={async () => {
-              const ok = await confirmDialog({
-                confirmText: t('webhooks.detail.delete'),
-                description: t('webhooks.detail.deleteDescription', {
-                  url: targetUrl,
-                }),
-                destructive: true,
-                title: t('webhooks.detail.deleteTitle'),
-              })
-              if (ok) props.onDelete()
-            }}
+            onClick={props.onDelete}
             type="button"
             variant="subtle"
           >
@@ -94,25 +81,22 @@ export function WebhookDetail(props: {
         <div className="mx-auto max-w-4xl space-y-6 p-6">
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
-              <div className="flex size-14 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-800">
-                <Webhook
-                  aria-hidden="true"
-                  className="size-7 text-neutral-500 dark:text-neutral-400"
-                />
+              <div className="flex size-14 items-center justify-center rounded-2xl bg-surface-inset">
+                <Webhook aria-hidden="true" className="size-7 text-fg-subtle" />
               </div>
-              <div className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border-2 border-white bg-white dark:border-neutral-950 dark:bg-neutral-950">
+              <div className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full border-2 border-surface-card bg-surface-card">
                 <StatusDot enabled={props.webhook.enabled} />
               </div>
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                <h2 className="truncate text-lg font-semibold text-fg">
                   {targetUrl}
                 </h2>
                 {targetUrl ? (
                   <a
-                    className="shrink-0 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
+                    className="shrink-0 text-fg-subtle hover:text-fg-muted"
                     href={targetUrl}
                     rel="noreferrer"
                     target="_blank"
@@ -121,7 +105,7 @@ export function WebhookDetail(props: {
                   </a>
                 ) : null}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
                 <Badge pill size="sm" variant="soft">
                   {props.webhook.enabled
                     ? t('webhooks.detail.enabled')
@@ -150,7 +134,7 @@ export function WebhookDetail(props: {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+            <h3 className="text-sm font-medium text-fg-subtle">
               {t('webhooks.detail.eventsCount', {
                 count: props.webhook.events.length,
               })}

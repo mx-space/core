@@ -1,156 +1,53 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Check,
-  Folder,
-  FolderPlus,
-  Import,
-  MoreHorizontal,
-  PackagePlus,
-  Plus,
-  RefreshCw,
-  Search,
-  X,
-} from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { toast } from 'sonner'
 
-import { getDependencyInstallUrl } from '~/api/dependencies'
-import {
-  createSnippet,
-  type CreateSnippetData,
-  deleteSnippet,
-  deleteSnippetByPath,
-  getSnippets,
-  resetFunctionSnippet,
-  type SnippetObject,
-} from '~/api/snippets'
-import { API_URL } from '~/constants/env'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
-import { presentTerminalOutput } from '~/features/snippets/components/terminal-output-modal'
+import { getSnippets } from '~/api/snippets'
 import { useI18n } from '~/i18n'
-import { SnippetModel, SnippetType } from '~/models/snippet'
+import type { SnippetModel } from '~/models/snippet'
 import { adminQueryKeys } from '~/query/keys'
-import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import type { ContextMenuItem } from '~/ui/overlay/context-menu'
-import { showContextMenu } from '~/ui/overlay/context-menu'
-import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { TextInput } from '~/ui/primitives/text-field'
-import { cn } from '~/utils/cn'
 
 import { emptySnippet, snippetsQueryKey } from '../constants'
+import type { SnippetMovePickerState } from '../hooks/use-snippet-row-actions'
+import { useSnippetRowActions } from '../hooks/use-snippet-row-actions'
 import { useSnippetRename } from '../hooks/use-snippet-rename'
+import { useSnippetDeletion } from '../hooks/use-snippet-deletion'
+import { useSnippetDrafts } from '../hooks/use-snippet-drafts'
+import { useSnippetMove } from '../hooks/use-snippet-move'
 import { useSnippetVfs } from '../hooks/use-snippet-vfs'
-import { useTreeDrag } from '../hooks/use-tree-drag'
-import type { TreeFlatVisibleEntry } from '../hooks/use-tree-keyboard'
-import { useTreeKeyboard } from '../hooks/use-tree-keyboard'
-import { useTreeSelection } from '../hooks/use-tree-selection'
-import { getErrorMessage, inferSnippetType } from '../utils/snippets'
-import { CompiledCodeModal } from './CompiledCodeModal'
-import { FunctionLogsDrawer } from './FunctionLogsDrawer'
-import { ImportSnippetModal } from './ImportSnippetModal'
-import { InstallDependencyModal } from './InstallDependencyModal'
+import { useSnippetsListSearch } from '../hooks/use-snippets-list-search'
 import {
-  buildFileMenuItems,
-  buildFolderMenuItems,
-  buildMultiSelectFileMenuItems,
-} from './SnippetContextMenuItems'
+  buildTreeFlatVisible,
+  useTreeKeyboard,
+} from '../hooks/use-tree-keyboard'
+import { useTreeSelection } from '../hooks/use-tree-selection'
+import {
+  collectAncestorPrefixes,
+  getParentPrefix,
+  hydrateExpandedPrefixes,
+  nextUntitledFilePath,
+  persistExpandedPrefixes,
+  toSnippetModel,
+} from '../utils/snippet-tree-paths'
+import { SnippetFolderDraftForm } from './SnippetFolderDraftForm'
 import {
   buildSnippetTree,
-  collectDescendantFolderPaths,
-  countDescendantFiles,
   filterTreeBySearch,
   flattenVisibleSnippets,
-  type SnippetFileDraft,
   SnippetList,
-  type SnippetTreeFolder,
-  type SnippetTreeNode,
 } from './SnippetList'
-import { basenameOf, SnippetMovePicker } from './SnippetMovePicker'
+import { SnippetMovePicker } from './SnippetMovePicker'
+import { SnippetsDialogs } from './SnippetsDialogs'
+import { SnippetsOverview } from './SnippetsOverview'
+import { SnippetsPageHeader } from './SnippetsPageHeader'
 import { SnippetsRouteContext } from './snippets-route-context'
-import {
-  SnippetDetailEmpty,
-  SnippetEmpty,
-  SnippetSkeleton,
-} from './SnippetStates'
-import { UpdateDependenciesModal } from './UpdateDependenciesModal'
+import { SnippetSkeleton, SnippetsPageEmpty } from './SnippetStates'
+import { SnippetsTabRow } from './SnippetsTabRow'
 
 const FOCUS_SCOPE_ID = 'snippets-list'
-const EXPANDED_STORAGE_KEY = 'snippets:expanded-prefixes'
-
-function hydrateExpandedPrefixes(): Record<string, boolean> {
-  if (typeof window === 'undefined') return {}
-  try {
-    const raw = window.localStorage.getItem(EXPANDED_STORAGE_KEY)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-      return {}
-    const out: Record<string, boolean> = {}
-    for (const [k, v] of Object.entries(parsed)) {
-      if (typeof v === 'boolean') out[k] = v
-    }
-    return out
-  } catch {
-    return {}
-  }
-}
-
-function collectAncestorPrefixes(path: string): string[] {
-  const out: string[] = []
-  let cursor = path
-  while (true) {
-    const idx = cursor.lastIndexOf('/')
-    if (idx === -1) break
-    cursor = cursor.slice(0, idx)
-    if (!cursor) break
-    out.push(`${cursor}/`)
-  }
-  return out
-}
-
-function toSnippetModel(object: SnippetObject): SnippetModel {
-  return {
-    ...new SnippetModel(),
-    ...object,
-    raw: '',
-    type: object.type ?? SnippetType.Text,
-  }
-}
-
-function buildSnippetExternalUrl(snippet: SnippetModel) {
-  return `${API_URL}/s/${snippet.path}`
-}
-
-function normalizeFolderPrefix(prefix: string) {
-  const normalized = prefix.trim().replaceAll(/^\/+|\/+$/g, '')
-  return normalized ? `${normalized}/` : ''
-}
-
-function getParentPrefix(path: string) {
-  const index = path.lastIndexOf('/')
-  return index === -1 ? '' : path.slice(0, index + 1)
-}
-
-function nextUntitledFileBasename(prefix: string, snippets: SnippetModel[]) {
-  const normalizedPrefix = normalizeFolderPrefix(prefix)
-  const existing = new Set(snippets.map((snippet) => snippet.path))
-  const base = `${normalizedPrefix}new.json`
-  if (!existing.has(base)) return 'new.json'
-  for (let i = 2; i < 1000; i++) {
-    const candidate = `${normalizedPrefix}new-${i}.json`
-    if (!existing.has(candidate)) return `new-${i}.json`
-  }
-  return `new-${Date.now()}.json`
-}
-
-function nextUntitledFilePath(prefix: string, snippets: SnippetModel[]) {
-  return `${normalizeFolderPrefix(prefix)}${nextUntitledFileBasename(prefix, snippets)}`
-}
 
 export function SnippetsRouteViewContent() {
   const { t } = useI18n()
@@ -158,7 +55,7 @@ export function SnippetsRouteViewContent() {
   const navigate = useNavigate()
   const params = useParams<{ id?: string }>()
   const selectedId = params.id ?? null
-  const [search, setSearch] = useState('')
+  const { search, setSearch, withListSearch } = useSnippetsListSearch()
   const [importOpen, setImportOpen] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
   const [installInitialPackages, setInstallInitialPackages] = useState('')
@@ -167,32 +64,24 @@ export function SnippetsRouteViewContent() {
     null,
   )
   const [logsTarget, setLogsTarget] = useState<SnippetModel | null>(null)
-  const [createDraft, setCreateDraft] = useState<CreateSnippetData | null>(null)
-  const [fileDraft, setFileDraft] = useState<SnippetFileDraft | null>(null)
   const [expandedPrefixes, setExpandedPrefixes] = useState<
     Record<string, boolean>
   >(() => hydrateExpandedPrefixes())
   const [selectedPrefix, setSelectedPrefix] = useState('')
   const [stagedPrefixes, setStagedPrefixes] = useState<string[]>([])
-  const [folderDraftParent, setFolderDraftParent] = useState<string | null>(
+  const [focusedPath, setFocusedPath] = useState<string | null>(null)
+  const [movePicker, setMovePicker] = useState<SnippetMovePickerState | null>(
     null,
   )
-  const [folderDraftName, setFolderDraftName] = useState('')
-  const [focusedPath, setFocusedPath] = useState<string | null>(null)
-  const [movePicker, setMovePicker] = useState<{
-    isFolder: boolean
-    paths: string[]
-  } | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
-  const rename = useSnippetRename({ queryClient, t })
   const {
     cancelRename,
     commitRename,
     pendingRenamePath,
     renamingPath,
     startRename,
-  } = rename
+  } = useSnippetRename({ queryClient, t })
 
   const listQuery = useQuery({
     placeholderData: (previous) => previous,
@@ -215,37 +104,13 @@ export function SnippetsRouteViewContent() {
     [search, treeNodes],
   )
 
-  const flatItems = useMemo(
-    () => flattenVisibleSnippets(displayTreeNodes, expandedPrefixes),
+  const { flatItems, treeFlatVisible } = useMemo(
+    () => ({
+      flatItems: flattenVisibleSnippets(displayTreeNodes, expandedPrefixes),
+      treeFlatVisible: buildTreeFlatVisible(displayTreeNodes, expandedPrefixes),
+    }),
     [displayTreeNodes, expandedPrefixes],
   )
-
-  const treeFlatVisible = useMemo<TreeFlatVisibleEntry[]>(() => {
-    const out: TreeFlatVisibleEntry[] = []
-    const visit = (node: SnippetTreeNode, parentPath: string | null) => {
-      if (node.kind === 'file') {
-        out.push({
-          file: node.snippet,
-          kind: 'file',
-          parentPath,
-          path: node.path,
-        })
-        return
-      }
-      out.push({
-        folder: node,
-        kind: 'folder',
-        parentPath,
-        path: node.path,
-      })
-      const expanded = expandedPrefixes[node.path] === true
-      if (expanded) {
-        for (const child of node.children) visit(child, node.path)
-      }
-    }
-    for (const node of displayTreeNodes) visit(node, null)
-    return out
-  }, [displayTreeNodes, expandedPrefixes])
 
   // Lazy-initialize focusedPath once the tree is hydrated: prefer the file
   // matching :id, then the current folder selection, then the first visible
@@ -267,24 +132,19 @@ export function SnippetsRouteViewContent() {
     if (firstVisible) setFocusedPath(firstVisible.path)
   }, [flatItems, focusedPath, selectedId, selectedPrefix, snippets])
 
-  useEffect(() => {
-    if (!focusedPath) return
-    const el = document.querySelector<HTMLElement>(
-      `[data-tree-path=${CSS.escape(focusedPath)}]`,
-    )
-    el?.focus()
-  }, [focusedPath])
+  const focusTreePath = useCallback((path: string | null) => {
+    if (!path) return
+    document
+      .querySelector<HTMLElement>(`[data-tree-path=${CSS.escape(path)}]`)
+      ?.focus()
+  }, [])
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      window.localStorage.setItem(
-        EXPANDED_STORAGE_KEY,
-        JSON.stringify(expandedPrefixes),
-      )
-    } catch {
-      // storage may be full or disabled; persistence is best-effort
-    }
+    focusTreePath(focusedPath)
+  }, [focusTreePath, focusedPath])
+
+  useEffect(() => {
+    persistExpandedPrefixes(expandedPrefixes)
   }, [expandedPrefixes])
 
   const revealOnMountRef = useRef(false)
@@ -308,47 +168,16 @@ export function SnippetsRouteViewContent() {
   }, [queryClient])
 
   const closeDetail = useCallback(() => {
-    navigate('/snippets')
-  }, [navigate])
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteSnippet,
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('snippets.toast.deleteFailed'))),
-    onSuccess: async () => {
-      toast.success(t('snippets.toast.deleted'))
-      closeDetail()
-      await invalidateSnippets()
-    },
-  })
-
-  const deleteFolderMutation = useMutation({
-    mutationFn: (path: string) => deleteSnippetByPath(path, true),
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('snippets.toast.deleteFailed'))),
-    onSuccess: async () => {
-      toast.success(t('snippets.toast.deleted'))
-      await invalidateSnippets()
-    },
-  })
-
-  const resetMutation = useMutation({
-    mutationFn: resetFunctionSnippet,
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('snippets.toast.resetFailed'))),
-    onSuccess: async () => {
-      toast.success(t('snippets.toast.reset'))
-      await invalidateSnippets()
-    },
-  })
+    navigate(withListSearch('/snippets'))
+  }, [navigate, withListSearch])
 
   const selectSnippet = useCallback(
     (snippet: SnippetModel) => {
       setSelectedPrefix(getParentPrefix(snippet.path))
       setFocusedPath(snippet.path)
-      navigate(`/snippets/${snippet.id}`)
+      navigate(withListSearch(`/snippets/${snippet.id}`))
     },
-    [navigate],
+    [navigate, withListSearch],
   )
 
   const vfs = useSnippetVfs()
@@ -358,125 +187,44 @@ export function SnippetsRouteViewContent() {
   })
   const { checked, clearChecked } = selection
 
-  const runBatchDelete = useCallback(async () => {
-    const paths = [...checked]
-    if (paths.length === 0) return
-    const confirmed = await confirmDialog({
-      destructive: true,
-      title: t('snippets.confirm.batchDelete', { count: paths.length }),
-    })
-    if (!confirmed) return
-    const result = await vfs.batchDelete(paths)
-    if (result.failed.length === 0) {
-      toast.success(t('snippets.toast.batchDeleted', { ok: result.ok }))
-    } else {
-      toast.error(
-        t('snippets.toast.batchDeletedPartial', {
-          failed: result.failed.length,
-          ok: result.ok,
-        }),
-      )
-    }
-    clearChecked()
-  }, [checked, clearChecked, t, vfs])
-
-  const createMutation = useMutation({
-    mutationFn: createSnippet,
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('snippets.toast.createFailed'))),
-    onSuccess: async (created) => {
-      setFileDraft(null)
-      await invalidateSnippets()
-      navigate(`/snippets/${created.id}`)
-    },
+  const deletion = useSnippetDeletion({
+    checked,
+    clearChecked,
+    closeDetail,
+    invalidateSnippets,
+    snippets,
+    vfs,
   })
+  const {
+    deleteFolder,
+    deletingFileId,
+    deletingFolderPath,
+    handleTreeDelete,
+    requestDelete,
+    runBatchDelete,
+  } = deletion
 
-  const startInlineCreate = useCallback(
-    (prefix: string) => {
-      const parentPrefix = normalizeFolderPrefix(prefix)
-      setSelectedPrefix(parentPrefix)
-      if (parentPrefix) {
-        setExpandedPrefixes((state) => ({ ...state, [parentPrefix]: true }))
-      }
-      const name = nextUntitledFileBasename(parentPrefix, snippets)
-      setFileDraft({ parentPrefix, name, type: inferSnippetType(name) })
-    },
-    [snippets],
-  )
-
-  const handleDraftChange = useCallback((name: string) => {
-    setFileDraft((current) =>
-      current ? { ...current, name, type: inferSnippetType(name) } : current,
-    )
-  }, [])
-
-  const handleDraftCancel = useCallback(() => {
-    setFileDraft(null)
-  }, [])
-
-  const handleDraftCommit = useCallback(() => {
-    if (!fileDraft) return
-    if (createMutation.isPending) return
-    const name = fileDraft.name.trim()
-    if (!name) {
-      setFileDraft(null)
-      return
-    }
-    if (name.includes('/')) {
-      toast.error(t('snippets.toast.renameInvalid'))
-      return
-    }
-    const fullPath = `${fileDraft.parentPrefix}${name}`
-    if (snippets.some((snippet) => snippet.path === fullPath)) {
-      toast.error(t('snippets.toast.renameConflict'))
-      return
-    }
-    const initialRaw =
-      fileDraft.type === SnippetType.JSON ||
-      fileDraft.type === SnippetType.JSON5
-        ? '{}'
-        : ''
-    createMutation.mutate({
-      ...emptySnippet,
-      comment: '',
-      enable: true,
-      path: fullPath,
-      private: false,
-      raw: initialRaw,
-      type: fileDraft.type,
-    })
-  }, [createMutation, fileDraft, snippets, t])
-
-  const startCreateFolder = useCallback((parentPrefix: string) => {
-    const normalizedParent = normalizeFolderPrefix(parentPrefix)
-    setSelectedPrefix(normalizedParent)
-    setFolderDraftParent(normalizedParent)
-    setFolderDraftName('')
-  }, [])
-
-  const cancelCreateFolder = useCallback(() => {
-    setFolderDraftParent(null)
-    setFolderDraftName('')
-  }, [])
-
-  const commitCreateFolder = useCallback(() => {
-    if (folderDraftParent === null) return
-    const nextPrefix = normalizeFolderPrefix(
-      `${folderDraftParent}${folderDraftName}`,
-    )
-    if (!nextPrefix) return
-    setStagedPrefixes((current) =>
-      current.includes(nextPrefix) ? current : [...current, nextPrefix],
-    )
-    setExpandedPrefixes((current) => ({
-      ...current,
-      [folderDraftParent]: true,
-      [nextPrefix]: true,
-    }))
-    setSelectedPrefix(nextPrefix)
-    setFolderDraftParent(null)
-    setFolderDraftName('')
-  }, [folderDraftName, folderDraftParent])
+  const drafts = useSnippetDrafts({
+    invalidateSnippets,
+    onCreated: (created) => navigate(withListSearch(`/snippets/${created.id}`)),
+    setExpandedPrefixes,
+    setSelectedPrefix,
+    setStagedPrefixes,
+    snippets,
+  })
+  const {
+    cancelCreateFolder,
+    commitCreateFolder,
+    fileDraft,
+    folderDraftName,
+    folderDraftParent,
+    handleDraftCancel,
+    handleDraftChange,
+    handleDraftCommit,
+    setFolderDraftName,
+    startCreateFolder,
+    startInlineCreate,
+  } = drafts
 
   const toggleFolder = useCallback((prefix: string) => {
     setExpandedPrefixes((state) => ({
@@ -494,162 +242,21 @@ export function SnippetsRouteViewContent() {
     [clearChecked],
   )
 
-  const requestDelete = useCallback(
-    async (snippet: SnippetModel) => {
-      const isReset = snippet.builtIn && snippet.type === SnippetType.Function
-      const confirmed = await confirmDialog({
-        destructive: !isReset,
-        title: isReset
-          ? t('snippets.confirm.resetBuiltIn', { name: snippet.path })
-          : t('snippets.confirm.delete', { name: snippet.path }),
-      })
-      if (!confirmed) return
-      if (isReset) {
-        resetMutation.mutate(snippet.id)
-      } else {
-        deleteMutation.mutate(snippet.id)
-      }
-    },
-    [deleteMutation, resetMutation, t],
-  )
-
-  const handleTreeDelete = useCallback(
-    async (path: string) => {
-      // Batch path: focused row is part of the multi-select.
-      if (checked.size > 0 && checked.has(path)) {
-        void runBatchDelete()
-        return
-      }
-      const file = snippets.find((entry) => entry.path === path)
-      if (file) {
-        void requestDelete(file)
-        return
-      }
-      // folder
-      const confirmed = await confirmDialog({
-        destructive: true,
-        title: t('snippets.confirm.delete', { name: path }),
-      })
-      if (!confirmed) return
-      deleteFolderMutation.mutate(path)
-    },
-    [checked, deleteFolderMutation, requestDelete, runBatchDelete, snippets, t],
-  )
-
-  const copyToClipboard = useCallback(
-    async (value: string) => {
-      try {
-        await navigator.clipboard.writeText(value)
-        toast.success(t('snippets.toast.copied'))
-      } catch {
-        toast.error(t('snippets.toast.copied'))
-      }
-    },
-    [t],
-  )
-
-  const handleFileContextMenu = useCallback(
-    (snippet: SnippetModel) => {
-      // Multi-select branch: right-click on a checked file with >1 selection.
-      if (checked.has(snippet.path) && checked.size > 1) {
-        const multiItems = buildMultiSelectFileMenuItems({
-          count: checked.size,
-          onDelete: () => void runBatchDelete(),
-          onMoveTo: () =>
-            setMovePicker({ isFolder: false, paths: [...checked] }),
-          t,
-        })
-        showContextMenu(multiItems)
-        return
-      }
-      // Right-click on an unchecked file while multi-select is active clears it
-      // first, then falls through to the single-row menu.
-      if (checked.size > 0 && !checked.has(snippet.path)) {
-        clearChecked()
-      }
-      const items = buildFileMenuItems({
-        onCopyPath: () => void copyToClipboard(snippet.path),
-        onCopyRawUrl: () =>
-          void copyToClipboard(buildSnippetExternalUrl(snippet)),
-        onDelete: () => requestDelete(snippet),
-        onMoveTo: () =>
-          setMovePicker({ isFolder: false, paths: [snippet.path] }),
-        onOpen: () => selectSnippet(snippet),
-        onOpenExternal: () =>
-          window.open(buildSnippetExternalUrl(snippet), '_blank'),
-        onRename: () => startRename(snippet.path),
-        onRevealInParent: () => {
-          const parent = getParentPrefix(snippet.path)
-          setSelectedPrefix(parent)
-          setFocusedPath(parent || snippet.path)
-        },
-        snippet,
-        t,
-      })
-      showContextMenu(items)
-    },
-    [
-      checked,
-      clearChecked,
-      copyToClipboard,
-      requestDelete,
-      runBatchDelete,
-      selectSnippet,
-      t,
-    ],
-  )
-
-  const handleFolderContextMenu = useCallback(
-    (folder: SnippetTreeFolder) => {
-      const descendantPaths = collectDescendantFolderPaths(folder)
-      const fileCount = countDescendantFiles(folder)
-      const items = buildFolderMenuItems({
-        fileCount,
-        folder,
-        onCollapseAll: () => {
-          setExpandedPrefixes((current) => {
-            const next = { ...current }
-            for (const path of descendantPaths) next[path] = false
-            return next
-          })
-        },
-        onCopyPath: () => void copyToClipboard(folder.path),
-        onDelete: () => {
-          void (async () => {
-            const confirmed = await confirmDialog({
-              destructive: true,
-              title: t('snippets.confirm.delete', {
-                name: `${folder.path} (${fileCount})`,
-              }),
-            })
-            if (!confirmed) return
-            deleteFolderMutation.mutate(folder.path)
-          })()
-        },
-        onExpandAll: () => {
-          setExpandedPrefixes((current) => {
-            const next = { ...current }
-            for (const path of descendantPaths) next[path] = true
-            return next
-          })
-        },
-        onMoveTo: () => setMovePicker({ isFolder: true, paths: [folder.path] }),
-        onNewFile: () => startInlineCreate(folder.path),
-        onNewFolder: () => startCreateFolder(folder.path),
-        onRename: () => startRename(folder.path),
-        t,
-      })
-      showContextMenu(items)
-    },
-    [
-      copyToClipboard,
-      deleteFolderMutation,
-      startCreateFolder,
-      startInlineCreate,
-      startRename,
-      t,
-    ],
-  )
+  const rowActions = useSnippetRowActions({
+    checked,
+    clearChecked,
+    deleteFolder,
+    requestDelete,
+    runBatchDelete,
+    selectSnippet,
+    setExpandedPrefixes,
+    setFocusedPath,
+    setMovePicker,
+    setSelectedPrefix,
+    startCreateFolder,
+    startInlineCreate,
+    startRename,
+  })
 
   useTreeKeyboard({
     disabled:
@@ -682,156 +289,25 @@ export function SnippetsRouteViewContent() {
         }
       }
     }
-    if (deleteMutation.isPending) {
-      const id = deleteMutation.variables
-      const file = snippets.find((entry) => entry.id === id)
-      if (file) out.add(file.path)
-    }
-    if (deleteFolderMutation.isPending && deleteFolderMutation.variables) {
-      out.add(deleteFolderMutation.variables)
-    }
+    const deletingFile = snippets.find((entry) => entry.id === deletingFileId)
+    if (deletingFile) out.add(deletingFile.path)
+    if (deletingFolderPath) out.add(deletingFolderPath)
     return out
-  }, [
-    deleteFolderMutation.isPending,
-    deleteFolderMutation.variables,
-    deleteMutation.isPending,
-    deleteMutation.variables,
-    pendingRenamePath,
-    snippets,
-  ])
-
-  const createMenuItems: ContextMenuItem[] = [
-    {
-      icon: Plus,
-      key: 'new-file',
-      label: t('snippets.action.create'),
-      onClick: () => startInlineCreate(selectedPrefix),
-    },
-    {
-      icon: FolderPlus,
-      key: 'new-folder',
-      label: t('snippets.list.newFolder'),
-      onClick: () => startCreateFolder(selectedPrefix),
-    },
-  ]
-
-  const overflowMenuItems: ContextMenuItem[] = [
-    {
-      disabled: listQuery.isFetching,
-      icon: (
-        <RefreshCw
-          aria-hidden="true"
-          className={cn('size-4', listQuery.isFetching && 'animate-spin')}
-        />
-      ),
-      key: 'refresh',
-      label: t('snippets.action.refresh'),
-      onClick: () => void listQuery.refetch(),
-    },
-    {
-      icon: Import,
-      key: 'import',
-      label: t('snippets.action.importPackage'),
-      onClick: () => setImportOpen(true),
-    },
-    {
-      icon: PackagePlus,
-      key: 'update-deps',
-      label: t('snippets.action.updateDeps'),
-      onClick: () => setDependenciesOpen(true),
-    },
-  ]
+  }, [deletingFileId, deletingFolderPath, pendingRenamePath, snippets])
 
   const handleSaved = useCallback(
     (snippet: SnippetModel) => {
-      navigate(`/snippets/${snippet.id}`)
+      navigate(withListSearch(`/snippets/${snippet.id}`))
       setStagedPrefixes((current) =>
         current.filter((prefix) => !snippet.path.startsWith(prefix)),
       )
-      setCreateDraft(null)
       void invalidateSnippets()
     },
-    [invalidateSnippets, navigate],
+    [invalidateSnippets, navigate, withListSearch],
   )
 
-  const commitSingleMove = useCallback(
-    async (args: { from: string; recursive: boolean; to: string }) => {
-      const targetPrefix = getParentPrefix(
-        args.to.endsWith('/') ? args.to.slice(0, -1) : args.to,
-      )
-      try {
-        await vfs.move(args)
-        toast.success(t('snippets.toast.moved', { target: targetPrefix }))
-      } catch (error) {
-        toast.error(getErrorMessage(error, t('snippets.toast.moveFailed')))
-        throw error
-      }
-    },
-    [t, vfs],
-  )
-
-  const handleMoveCommit = useCallback(
-    async (targetPrefix: string) => {
-      if (!movePicker) return
-      const { isFolder, paths } = movePicker
-      if (paths.length === 0) return
-      if (paths.length === 1) {
-        const from = paths[0]
-        const base = basenameOf(from)
-        const to = isFolder
-          ? `${targetPrefix}${base}/`
-          : `${targetPrefix}${base}`
-        await commitSingleMove({ from, recursive: isFolder, to })
-        return
-      }
-      // multi: files only
-      const moves = paths.map((from) => ({
-        from,
-        to: `${targetPrefix}${basenameOf(from)}`,
-      }))
-      const result = await vfs.batchMove(moves)
-      if (result.failed.length === 0) {
-        toast.success(t('snippets.toast.movedN', { count: result.ok }))
-      } else {
-        toast.error(
-          t('snippets.toast.movedPartial', {
-            failed: result.failed.length,
-            ok: result.ok,
-            total: paths.length,
-          }),
-        )
-      }
-      if (result.ok > 0) clearChecked()
-    },
-    [clearChecked, commitSingleMove, movePicker, t, vfs],
-  )
-
-  const treeDrag = useTreeDrag({
-    checkedSize: checked.size,
-    clearChecked,
-    isChecked: useCallback((path: string) => checked.has(path), [checked]),
-    onCommitMove: commitSingleMove,
-  })
-
-  const handleRootDragOver = useCallback(
-    (event: React.DragEvent<HTMLDivElement>) => {
-      if (event.target !== event.currentTarget) return
-      if (!treeDrag.isLegalTarget('')) return
-      event.preventDefault()
-      event.dataTransfer.dropEffect = 'move'
-    },
-    [treeDrag],
-  )
-
-  const handleRootDrop = useCallback(
-    (event: React.DragEvent<HTMLDivElement>) => {
-      if (event.target !== event.currentTarget) return
-      if (!treeDrag.isLegalTarget('')) return
-      event.preventDefault()
-      void treeDrag.onDropTo('')
-    },
-    [treeDrag],
-  )
+  const { handleMoveCommit, handleRootDragOver, handleRootDrop, treeDrag } =
+    useSnippetMove({ checked, clearChecked, movePicker, vfs })
 
   const handleInstallDependency = useCallback(() => {
     setInstallInitialPackages('')
@@ -840,8 +316,8 @@ export function SnippetsRouteViewContent() {
 
   const routeContextValue = useMemo(
     () => ({
-      deleting: deleteMutation.isPending,
-      emptySnippet: createDraft ?? {
+      deleting: deletion.isDeleting,
+      emptySnippet: {
         ...emptySnippet,
         path: nextUntitledFilePath(selectedPrefix, snippets),
       },
@@ -852,168 +328,85 @@ export function SnippetsRouteViewContent() {
       onOpenLogs: (snippet: SnippetModel) => setLogsTarget(snippet),
       onReset: requestDelete,
       onSaved: handleSaved,
-      resetting: resetMutation.isPending,
+      resetting: deletion.isResetting,
     }),
     [
       closeDetail,
-      createDraft,
-      deleteMutation.isPending,
+      deletion.isDeleting,
+      deletion.isResetting,
       handleInstallDependency,
       handleSaved,
       requestDelete,
-      resetMutation.isPending,
       selectedPrefix,
       snippets,
     ],
   )
 
-  const listHasContent = treeNodes.length > 0
-  const visibleHasContent = displayTreeNodes.length > 0
-  const selectedPrefixLabel =
-    selectedPrefix.length > 0 ? selectedPrefix : t('snippets.list.root')
+  const listHasContent = treeNodes.length > 0 || fileDraft !== null
+  const visibleHasContent = displayTreeNodes.length > 0 || fileDraft !== null
+  const pageEmpty =
+    listQuery.isSuccess &&
+    snippets.length === 0 &&
+    stagedPrefixes.length === 0 &&
+    fileDraft === null &&
+    folderDraftParent === null &&
+    selectedId === null
+
+  const header = (
+    <>
+      <SnippetsPageHeader
+        count={listQuery.isSuccess ? snippets.length : undefined}
+        onCreate={() => startInlineCreate(selectedPrefix)}
+        onCreateFolder={() => startCreateFolder(selectedPrefix)}
+        onImport={() => setImportOpen(true)}
+        onRefresh={() => void listQuery.refetch()}
+        onUpdateDependencies={() => setDependenciesOpen(true)}
+        refreshing={listQuery.isFetching}
+      />
+      {pageEmpty ? null : (
+        <SnippetsTabRow
+          onResetPrefix={() => setSelectedPrefix('')}
+          onSearchChange={setSearch}
+          onSearchExit={() => focusTreePath(focusedPath)}
+          search={search}
+          searchInputRef={searchInputRef}
+          selectedPrefix={selectedPrefix}
+        />
+      )}
+    </>
+  )
 
   return (
     <SnippetsRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
-        emptyDetail={<SnippetDetailEmpty />}
+        empty={
+          pageEmpty ? (
+            <SnippetsPageEmpty onCreate={() => startInlineCreate('')} />
+          ) : undefined
+        }
+        emptyDetail={
+          <SnippetsOverview
+            onCreate={() => startInlineCreate(selectedPrefix)}
+            onSelect={selectSnippet}
+            snippets={snippets}
+            treeNodes={treeNodes}
+          />
+        }
+        header={header}
         list={
           <FocusScope
             className="outline-hidden flex h-full min-h-0 flex-col"
             id={FOCUS_SCOPE_ID}
           >
-            <div
-              className={cn(
-                'flex shrink-0 items-center gap-1 border-b border-border px-2',
-                APP_SHELL_HEADER_HEIGHT_CLASS,
-              )}
-            >
-              <MobileHeaderAffordance />
-              <div className="relative flex min-w-0 flex-1 items-center">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1.5 size-3.5 text-fg-subtle"
-                />
-                <TextInput
-                  controlClassName="h-8 border-0 bg-transparent pl-7 text-sm shadow-none focus:border-0 focus:ring-0 focus:shadow-none"
-                  onChange={setSearch}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Escape') return
-                    if (search) {
-                      event.preventDefault()
-                      setSearch('')
-                      return
-                    }
-                    event.preventDefault()
-                    searchInputRef.current?.blur()
-                    if (!focusedPath) return
-                    const el = document.querySelector<HTMLElement>(
-                      `[data-tree-path=${CSS.escape(focusedPath)}]`,
-                    )
-                    el?.focus()
-                  }}
-                  placeholder={t('snippets.list.searchPlaceholder')}
-                  ref={searchInputRef}
-                  value={search}
-                />
-              </div>
-              <div className="flex shrink-0 items-center">
-                <Button
-                  aria-label={t('snippets.action.createMenu')}
-                  className="h-8 w-8"
-                  iconOnly
-                  onClick={() => showContextMenu(createMenuItems)}
-                  title={t('snippets.action.createMenu')}
-                  type="button"
-                  variant="ghost"
-                >
-                  <Plus aria-hidden="true" className="size-4" />
-                </Button>
-                <Button
-                  aria-label={t('shared.contentListItem.moreActions')}
-                  className="h-8 w-8"
-                  iconOnly
-                  onClick={() => showContextMenu(overflowMenuItems)}
-                  title={t('shared.contentListItem.moreActions')}
-                  type="button"
-                  variant="ghost"
-                >
-                  <MoreHorizontal aria-hidden="true" className="size-4" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="shrink-0 border-b border-border px-2 py-1.5">
-              <div className="flex min-h-7 items-center justify-between gap-2">
-                <button
-                  className={cn(
-                    'flex min-w-0 items-center gap-1.5 rounded-sm px-1.5 py-1 text-left text-xs transition-colors',
-                    'text-fg-muted hover:bg-surface-card hover:text-fg',
-                  )}
-                  onClick={() => setSelectedPrefix('')}
-                  title={selectedPrefixLabel}
-                  type="button"
-                >
-                  <Folder aria-hidden="true" className="size-3.5 shrink-0" />
-                  <span className="min-w-0 truncate">
-                    {selectedPrefixLabel}
-                  </span>
-                </button>
-                <span className="shrink-0 text-xs tabular-nums text-fg-subtle">
-                  {snippets.length}
-                </span>
-              </div>
-
-              {folderDraftParent !== null ? (
-                <form
-                  className="mt-1.5 flex items-center gap-1.5"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    commitCreateFolder()
-                  }}
-                >
-                  <FolderPlus
-                    aria-hidden="true"
-                    className="size-3.5 shrink-0 text-fg-subtle"
-                  />
-                  <TextInput
-                    autoFocus
-                    controlClassName="h-7 min-w-0 flex-1 border-0 bg-transparent px-2 text-xs shadow-none focus:border-0 focus:ring-0 focus:shadow-none"
-                    onChange={setFolderDraftName}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') {
-                        event.preventDefault()
-                        cancelCreateFolder()
-                      }
-                    }}
-                    placeholder={t('snippets.list.newFolderPlaceholder')}
-                    value={folderDraftName}
-                  />
-                  <Button
-                    aria-label={t('snippets.list.confirmFolder')}
-                    className="h-7 w-7"
-                    disabled={!folderDraftName.trim()}
-                    iconOnly
-                    title={t('snippets.list.confirmFolder')}
-                    type="submit"
-                    variant="subtle"
-                  >
-                    <Check aria-hidden="true" className="size-3.5" />
-                  </Button>
-                  <Button
-                    aria-label={t('snippets.list.cancelFolder')}
-                    className="h-7 w-7"
-                    iconOnly
-                    onClick={cancelCreateFolder}
-                    title={t('snippets.list.cancelFolder')}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <X aria-hidden="true" className="size-3.5" />
-                  </Button>
-                </form>
-              ) : null}
-            </div>
+            {folderDraftParent !== null ? (
+              <SnippetFolderDraftForm
+                name={folderDraftName}
+                onCancel={cancelCreateFolder}
+                onChange={setFolderDraftName}
+                onCommit={commitCreateFolder}
+              />
+            ) : null}
 
             <Scroll
               className="flex-1"
@@ -1022,35 +415,30 @@ export function SnippetsRouteViewContent() {
             >
               {listQuery.isLoading && !listHasContent ? (
                 <SnippetSkeleton />
-              ) : !listHasContent ? (
-                <SnippetEmpty />
               ) : !visibleHasContent ? (
-                <div className="flex min-h-[12rem] items-center justify-center px-4 text-center text-sm text-neutral-400">
+                <div className="flex min-h-[12rem] items-center justify-center px-4 text-center text-sm text-fg-subtle">
                   {t('snippets.list.noResults')}
                 </div>
               ) : (
                 <SnippetList
                   checked={checked}
                   expandedPrefixes={expandedPrefixes}
+                  fileActions={rowActions.fileActions}
                   fileDraft={fileDraft}
                   focusedPath={focusedPath}
+                  folderActions={rowActions.folderActions}
                   nodes={displayTreeNodes}
-                  onCreateFileInFolder={startInlineCreate}
                   onDraftCancel={handleDraftCancel}
                   onDraftChange={handleDraftChange}
                   onDraftCommit={handleDraftCommit}
-                  onDelete={requestDelete}
                   onDragEnd={treeDrag.endDrag}
                   onDragStart={treeDrag.startDrag}
                   onDropTo={(targetPrefix) =>
                     void treeDrag.onDropTo(targetPrefix)
                   }
-                  onFileContextMenu={handleFileContextMenu}
+                  onFileContextMenu={rowActions.handleFileContextMenu}
                   onFocusPath={setFocusedPath}
-                  onFolderContextMenu={handleFolderContextMenu}
-                  onOpenExternal={(snippet) =>
-                    window.open(buildSnippetExternalUrl(snippet), '_blank')
-                  }
+                  onFolderContextMenu={rowActions.handleFolderContextMenu}
                   onRenameCancel={cancelRename}
                   onRenameCommit={commitRename}
                   onSelect={selection.handleFileClick}
@@ -1073,8 +461,21 @@ export function SnippetsRouteViewContent() {
         }
       />
 
-      <ImportSnippetModal
-        onClose={() => setImportOpen(false)}
+      <SnippetsDialogs
+        compiledTarget={compiledTarget}
+        dependenciesOpen={dependenciesOpen}
+        importOpen={importOpen}
+        installInitialPackages={installInitialPackages}
+        installOpen={installOpen}
+        logsTarget={logsTarget}
+        onCloseCompiled={() => setCompiledTarget(null)}
+        onCloseDependencies={() => setDependenciesOpen(false)}
+        onCloseImport={() => setImportOpen(false)}
+        onCloseInstall={() => {
+          setInstallOpen(false)
+          setInstallInitialPackages('')
+        }}
+        onCloseLogs={() => setLogsTarget(null)}
         onImported={(packages) => {
           void invalidateSnippets()
           closeDetail()
@@ -1083,48 +484,6 @@ export function SnippetsRouteViewContent() {
             setInstallOpen(true)
           }
         }}
-        open={importOpen}
-      />
-      <InstallDependencyModal
-        initialPackages={installInitialPackages}
-        onClose={() => {
-          setInstallOpen(false)
-          setInstallInitialPackages('')
-        }}
-        onInstall={(packages) => {
-          presentTerminalOutput({
-            onFinish: () => toast.success(t('snippets.toast.installComplete')),
-            title: t('snippets.dialog.install.title'),
-            url: getDependencyInstallUrl(packages),
-          })
-        }}
-        open={installOpen}
-      />
-      <UpdateDependenciesModal
-        onClose={() => setDependenciesOpen(false)}
-        onInstall={(packageName, onFinish) => {
-          presentTerminalOutput({
-            onFinish: () => {
-              toast.success(t('snippets.toast.updateComplete'))
-              onFinish?.()
-            },
-            title: t('snippets.dialog.updateTitle', { name: packageName }),
-            url: getDependencyInstallUrl(packageName),
-          })
-        }}
-        open={dependenciesOpen}
-      />
-      <CompiledCodeModal
-        onClose={() => setCompiledTarget(null)}
-        open={compiledTarget !== null}
-        snippet={
-          compiledTarget?.type === SnippetType.Function ? compiledTarget : null
-        }
-      />
-      <FunctionLogsDrawer
-        onClose={() => setLogsTarget(null)}
-        open={logsTarget !== null}
-        snippet={logsTarget?.type === SnippetType.Function ? logsTarget : null}
       />
       <SnippetMovePicker
         isFolderSource={movePicker?.isFolder ?? false}

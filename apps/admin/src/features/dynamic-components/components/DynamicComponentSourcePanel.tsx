@@ -102,7 +102,7 @@ export function DynamicComponentSourcePanel(props: {
         </div>
         {live.error ? (
           <div
-            className="border-t border-red-500/20 bg-red-500/10 px-4 py-2 font-mono text-xs text-red-600 dark:text-red-400"
+            className="border-t border-danger bg-danger-soft px-4 py-2 font-mono text-xs text-danger"
             role="alert"
           >
             {live.error} · {t('dynamicComponents.source.keptLastWorking')}

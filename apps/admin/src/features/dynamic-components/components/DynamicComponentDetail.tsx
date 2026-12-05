@@ -6,7 +6,6 @@ import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
 import { useI18n } from '~/i18n'
 import { formatJson, samplePropsFromSchema } from '~/lib/dynamic-props'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { PropsEditor } from '~/ui/patterns/PropsEditor'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
@@ -52,12 +51,11 @@ export function DynamicComponentDetail(props: {
     <section className="flex h-full min-h-0 flex-col">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-2 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-2 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
           <Button
             aria-label={t('dynamicComponents.detail.backAria')}
             className="h-8 px-2 lg:hidden"
@@ -67,7 +65,7 @@ export function DynamicComponentDetail(props: {
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
           </Button>
-          <h2 className="truncate text-lg font-semibold text-fg">
+          <h2 className="truncate text-base font-semibold text-fg">
             {item.name}
           </h2>
           {props.report ? <ComponentUsageBadge report={props.report} /> : null}
@@ -83,7 +81,7 @@ export function DynamicComponentDetail(props: {
             {t('dynamicComponents.detail.edit')}
           </Button>
           <Button
-            className="h-8 px-2 text-red-600 dark:text-red-400"
+            className="h-8 px-2 text-danger"
             onClick={props.onDelete}
             type="button"
             variant="subtle"

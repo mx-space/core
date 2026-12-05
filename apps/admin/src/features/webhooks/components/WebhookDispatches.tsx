@@ -86,14 +86,14 @@ export function WebhookDispatches(props: { webhookId: string }) {
   const pagination = dispatchesQuery.data?.pagination
 
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden border-t border-neutral-200 dark:border-neutral-800">
+    <section className="flex min-h-0 flex-col overflow-hidden border-t border-border">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
-        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+        <h2 className="text-base font-semibold text-fg">
           {t('webhooks.dispatch.title')}
         </h2>
         <div className="flex items-center gap-3">
@@ -119,10 +119,10 @@ export function WebhookDispatches(props: { webhookId: string }) {
       <Scroll className="flex-1">
         {dispatchesQuery.isLoading && dispatches.length === 0 ? (
           <div className="flex justify-center py-20">
-            <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-950 dark:border-neutral-700 dark:border-t-neutral-100" />
+            <div className="size-6 animate-spin rounded-full border-2 border-border-strong border-t-fg" />
           </div>
         ) : dispatches.length === 0 ? (
-          <div className="py-20 text-center text-sm text-neutral-400">
+          <div className="py-20 text-center text-sm text-fg-subtle">
             {t('webhooks.dispatch.empty')}
           </div>
         ) : (
@@ -143,7 +143,7 @@ export function WebhookDispatches(props: { webhookId: string }) {
       </Scroll>
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="flex items-center justify-center gap-2 border-t border-neutral-200 py-2 text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+        <div className="flex items-center justify-center gap-2 border-t border-border py-2 text-sm text-fg-subtle">
           <Button
             disabled={page <= 1}
             onClick={() => setPage((current) => Math.max(1, current - 1))}

@@ -146,8 +146,7 @@ function WebhookEditorModal(props: WebhookEditorModalProps) {
 
         <fieldset className="grid gap-2.5">
           <legend className="text-sm font-medium text-fg">
-            {t('webhooks.editor.events')}{' '}
-            <span className="text-red-500">*</span>
+            {t('webhooks.editor.events')} <span className="text-danger">*</span>
           </legend>
           <p className="text-xs text-fg-muted">
             {t('webhooks.editor.eventsDescription')}
@@ -260,7 +259,7 @@ function WebhookEditorModal(props: WebhookEditorModalProps) {
 
       {error ? (
         <div
-          className="flex shrink-0 items-start gap-2 border-t border-red-500/20 bg-red-500/10 px-5 py-2.5 text-xs text-red-600 dark:text-red-400"
+          className="flex shrink-0 items-start gap-2 border-t border-danger/20 bg-danger-soft px-5 py-2.5 text-xs text-danger"
           role="alert"
         >
           <CircleAlert

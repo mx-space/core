@@ -24,10 +24,10 @@ function ImportConfirmModal(props: ImportConfirmModalProps) {
         <div className="flex items-start gap-3">
           <AlertCircle
             aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-amber-500"
+            className="mt-0.5 size-5 shrink-0 text-warning"
           />
           <div>
-            <p className="text-sm text-neutral-700 dark:text-neutral-300">
+            <p className="text-sm text-fg-muted">
               {t('markdown.confirm.message', { count: props.itemCount })}{' '}
               <Badge>
                 {props.importType === ImportType.Post
@@ -35,7 +35,7 @@ function ImportConfirmModal(props: ImportConfirmModalProps) {
                   : t('markdown.type.note')}
               </Badge>
             </p>
-            <p className="mt-2 text-xs text-neutral-500">
+            <p className="mt-2 text-xs text-fg-subtle">
               {t('markdown.confirm.note')}
             </p>
           </div>
@@ -58,9 +58,6 @@ function ImportConfirmModal(props: ImportConfirmModalProps) {
   )
 }
 
-/**
- * Open the markdown import confirmation modal. Resolves true on confirm.
- */
 export async function presentImportConfirm(
   options: ImportConfirmModalProps,
 ): Promise<boolean> {

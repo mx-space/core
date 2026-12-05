@@ -10,7 +10,7 @@ export function StatusDot(props: { enabled: boolean }) {
     <span
       className={[
         'inline-flex size-2 shrink-0 rounded-full',
-        props.enabled ? 'bg-green-500' : 'bg-neutral-400',
+        props.enabled ? 'bg-success' : 'bg-fg-subtle',
       ].join(' ')}
     />
   )
@@ -32,14 +32,12 @@ export function InfoCard(props: {
   const Icon = props.icon
 
   return (
-    <div className="rounded border border-neutral-200 p-4 dark:border-neutral-800">
-      <div className="mb-2 flex items-center gap-2 text-neutral-400 dark:text-neutral-500">
+    <div className="rounded border border-border p-4">
+      <div className="mb-2 flex items-center gap-2 text-fg-subtle">
         <Icon aria-hidden="true" className="size-4" />
         <span className="text-xs">{props.label}</span>
       </div>
-      <div className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-        {props.value}
-      </div>
+      <div className="text-sm font-medium text-fg">{props.value}</div>
     </div>
   )
 }
@@ -47,15 +45,15 @@ export function InfoCard(props: {
 export function JsonBlock(props: { content: unknown; label: string }) {
   return (
     <div>
-      <div className="mb-1 text-xs font-medium text-neutral-500">
+      <div className="mb-1 text-xs font-medium text-fg-subtle">
         {props.label}
       </div>
       <Scroll
-        className="rounded bg-neutral-100 dark:bg-neutral-800"
+        className="rounded bg-surface-inset"
         orientation="both"
         viewportClassName="max-h-56"
       >
-        <pre className="p-2 text-xs text-neutral-700 dark:text-neutral-300">
+        <pre className="p-2 text-xs text-fg-muted">
           {formatJson(props.content) || '-'}
         </pre>
       </Scroll>

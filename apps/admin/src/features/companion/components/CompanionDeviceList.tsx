@@ -1,7 +1,9 @@
-import { Laptop, RotateCcw } from 'lucide-react'
+import { Ban, KeyRound, Laptop, RotateCcw } from 'lucide-react'
+import { useMemo } from 'react'
 
 import type { CompanionDevice } from '~/api/companion'
 import { useI18n } from '~/i18n'
+import type { ListAction } from '~/ui/list-actions'
 import { EmptyState } from '~/ui/patterns/EmptyState'
 import { Button } from '~/ui/primitives/button'
 import { Panel } from '~/ui/primitives/panel'
@@ -9,9 +11,11 @@ import { Panel } from '~/ui/primitives/panel'
 import { CompanionDeviceRow } from './CompanionDeviceRow'
 
 interface CompanionDeviceListProps {
+  canCreatePairing: boolean
   devices: CompanionDevice[]
   isError: boolean
   isLoading: boolean
+  onCreatePairing: () => void
   onRetry: () => void
   onRevoke: (device: CompanionDevice) => void
   revokingDeviceId: null | string
@@ -19,6 +23,26 @@ interface CompanionDeviceListProps {
 
 export function CompanionDeviceList(props: CompanionDeviceListProps) {
   const { t } = useI18n()
+  const { onRevoke, revokingDeviceId } = props
+
+  const actions = useMemo<ListAction<CompanionDevice>[]>(
+    () => [
+      {
+        available: ([device]) =>
+          !!device &&
+          device.revokedAt === null &&
+          device.id !== revokingDeviceId,
+        danger: true,
+        icon: Ban,
+        key: 'revoke',
+        label: t('companion.devices.revoke'),
+        run: ([device]) => {
+          if (device) onRevoke(device)
+        },
+      },
+    ],
+    [onRevoke, revokingDeviceId, t],
+  )
 
   return (
     <Panel
@@ -54,8 +78,19 @@ export function CompanionDeviceList(props: CompanionDeviceListProps) {
         </div>
       ) : props.devices.length === 0 ? (
         <EmptyState
+          action={
+            <Button
+              data-testid="companion-empty-create-pairing"
+              disabled={!props.canCreatePairing}
+              onClick={props.onCreatePairing}
+              type="button"
+              variant="secondary"
+            >
+              <KeyRound aria-hidden="true" className="size-3.5" />
+              {t('companion.pairing.create')}
+            </Button>
+          }
           className="m-4"
-          description={t('companion.devices.emptyDescription')}
           icon={Laptop}
           title={t('companion.devices.emptyTitle')}
         />
@@ -66,10 +101,10 @@ export function CompanionDeviceList(props: CompanionDeviceListProps) {
         >
           {props.devices.map((device) => (
             <CompanionDeviceRow
+              actions={actions}
               device={device}
-              isRevoking={props.revokingDeviceId === device.id}
+              isRevoking={revokingDeviceId === device.id}
               key={device.id}
-              onRevoke={() => props.onRevoke(device)}
             />
           ))}
         </ul>

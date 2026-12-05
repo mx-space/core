@@ -3,14 +3,11 @@ import { ImageIcon } from 'lucide-react'
 import { useI18n } from '~/i18n'
 import { EmptyState } from '~/ui/patterns/EmptyState'
 
-export function FileDetailEmpty(props: { label?: string }) {
+export function FileDetailEmpty() {
   const { t } = useI18n()
   return (
     <div className="flex h-full min-h-[24rem] items-center justify-center px-4">
-      <EmptyState
-        icon={ImageIcon}
-        title={props.label ?? t('files.detail.empty')}
-      />
+      <EmptyState icon={ImageIcon} title={t('files.detail.notFound')} />
     </div>
   )
 }

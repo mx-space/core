@@ -9,7 +9,7 @@ import { adminQueryKeys } from '~/query/keys'
 import { WebhookDetail } from './WebhookDetail'
 import { WebhookDispatches } from './WebhookDispatches'
 import { useWebhooksRouteContext } from './webhooks-route-context'
-import { WebhookDetailEmptyState } from './WebhookStates'
+import { WebhookNotFoundState } from './WebhookStates'
 
 const LIST_PREFIX = adminQueryKeys.webhooks.list()
 
@@ -31,7 +31,7 @@ export function WebhookDetailRoute() {
 
   useDocumentTitle(webhook?.url)
 
-  if (!webhook) return <WebhookDetailEmptyState />
+  if (!webhook) return <WebhookNotFoundState />
 
   return (
     <section className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(18rem,0.75fr)]">

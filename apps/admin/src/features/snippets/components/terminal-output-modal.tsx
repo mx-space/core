@@ -90,7 +90,7 @@ function TerminalOutputModal(props: TerminalOutputModalProps) {
       <ModalHeader
         actions={
           connecting || running ? (
-            <span className="inline-flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-1 text-xs text-fg-subtle">
               {connecting ? (
                 <Loader2 aria-hidden="true" className="size-3 animate-spin" />
               ) : null}
@@ -104,7 +104,7 @@ function TerminalOutputModal(props: TerminalOutputModalProps) {
       />
       <div
         className={cn(
-          'min-h-0 flex-1 bg-slate-950 p-2',
+          'min-h-0 flex-1 bg-neutral-950 p-2',
           connecting && 'grid place-items-center',
         )}
       >

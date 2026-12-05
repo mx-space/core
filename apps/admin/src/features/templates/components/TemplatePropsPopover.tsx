@@ -57,16 +57,17 @@ export function TemplatePropsPopover(props: TemplatePropsPopoverProps) {
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <Popover.Trigger
+        aria-label={t('templates.props.button')}
         className={cn(
-          'inline-flex h-9 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-accent/15',
+          'shadow-xs inline-flex size-8 items-center justify-center rounded-sm border transition-colors focus-visible:ring-[3px] focus-visible:ring-accent/15',
           open
             ? 'border-border-strong bg-surface-inset text-fg'
             : 'border-border bg-surface-card text-fg hover:bg-surface-inset',
         )}
+        title={t('templates.props.button')}
         type="button"
       >
-        <Braces aria-hidden="true" className="size-4" />
-        <span className="hidden lg:inline">{t('templates.props.button')}</span>
+        <Braces aria-hidden="true" className="size-3.5" />
       </Popover.Trigger>
       <Popover.Content align="end" side="bottom" sideOffset={8} width="lg">
         <div className="flex flex-col overflow-hidden">
@@ -89,7 +90,7 @@ export function TemplatePropsPopover(props: TemplatePropsPopoverProps) {
           />
           <Popover.Footer>
             {parseError ? (
-              <span className="truncate text-red-600">{parseError}</span>
+              <span className="truncate text-danger">{parseError}</span>
             ) : (
               <span>{t('templates.props.hint')}</span>
             )}

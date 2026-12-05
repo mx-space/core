@@ -75,7 +75,7 @@ export function FunctionLogsDrawer(props: {
       }
     >
       <div className="flex h-full min-h-0 flex-col gap-3">
-        <div className="grid grid-cols-3 gap-1 rounded-sm bg-neutral-100 p-1 dark:bg-neutral-900">
+        <div className="grid grid-cols-3 gap-1 rounded-sm bg-surface-inset p-1">
           {[
             { label: t('snippets.dialog.logs.filter.all'), value: 'all' },
             {
@@ -88,8 +88,8 @@ export function FunctionLogsDrawer(props: {
               className={cn(
                 'rounded-xs px-3 py-1.5 text-xs font-medium transition-colors',
                 statusFilter === item.value
-                  ? 'shadow-xs bg-white text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100'
-                  : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200',
+                  ? 'shadow-xs bg-surface-card text-fg'
+                  : 'text-fg-subtle hover:text-fg-muted',
               )}
               key={item.value}
               onClick={() => setStatusFilter(item.value as StatusFilter)}
@@ -106,7 +106,7 @@ export function FunctionLogsDrawer(props: {
               <InlineLoading label={t('snippets.dialog.logs.loading')} />
             </div>
           ) : logs.length === 0 ? (
-            <div className="flex min-h-60 items-center justify-center text-sm text-neutral-500">
+            <div className="flex min-h-60 items-center justify-center text-sm text-fg-subtle">
               {t('snippets.dialog.logs.empty')}
             </div>
           ) : (
@@ -128,7 +128,7 @@ export function FunctionLogsDrawer(props: {
         </Scroll>
 
         {pagination && pagination.totalPage > 1 ? (
-          <div className="flex shrink-0 justify-center border-t border-neutral-200 pt-3 dark:border-neutral-800">
+          <div className="flex shrink-0 justify-center border-t border-border pt-3">
             <CompactPagination
               onPageChange={setPage}
               onPageSizeChange={() => undefined}
@@ -150,46 +150,46 @@ function LogItem(props: {
   onToggle: () => void
 }) {
   return (
-    <div className="overflow-hidden rounded border border-neutral-200 dark:border-neutral-800">
+    <div className="overflow-hidden rounded border border-border">
       <button
-        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900"
+        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-inset"
         onClick={props.onToggle}
         type="button"
       >
         {props.expanded ? (
           <ChevronDown
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-neutral-400"
+            className="size-3.5 shrink-0 text-fg-subtle"
           />
         ) : (
           <ChevronRight
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-neutral-400"
+            className="size-3.5 shrink-0 text-fg-subtle"
           />
         )}
         <span
           className={cn(
             'inline-block size-2 shrink-0 rounded-full',
-            props.log.status === 'success' ? 'bg-green-500' : 'bg-red-500',
+            props.log.status === 'success' ? 'bg-success' : 'bg-danger',
           )}
         />
         <span
           className={cn(
             'shrink-0 rounded px-1.5 py-0.5 text-xs font-medium',
             props.log.status === 'success'
-              ? 'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300'
-              : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300',
+              ? 'bg-success-soft text-success'
+              : 'bg-danger-soft text-danger',
           )}
         >
           {props.log.method}
         </span>
-        <span className="shrink-0 text-xs text-neutral-500">
+        <span className="shrink-0 text-xs text-fg-subtle">
           {props.log.executionTime}ms
         </span>
-        <span className="min-w-0 flex-1 truncate text-xs text-neutral-500">
+        <span className="min-w-0 flex-1 truncate text-xs text-fg-subtle">
           {props.log.ip}
         </span>
-        <span className="shrink-0 text-xs text-neutral-400">
+        <span className="shrink-0 text-xs text-fg-subtle">
           {relativeTimeFromNow(props.log.createdAt)}
         </span>
       </button>
@@ -207,21 +207,21 @@ function LogDetail(props: { id: string }) {
   })
 
   return (
-    <div className="border-t border-neutral-200 bg-neutral-50 px-3 py-3 dark:border-neutral-800 dark:bg-neutral-900/60">
+    <div className="border-t border-border bg-surface-inset px-3 py-3">
       {query.isLoading ? (
         <InlineLoading label={t('snippets.dialog.logs.detailLoading')} />
       ) : query.isError ? (
-        <p className="text-xs text-red-600">
+        <p className="text-xs text-danger">
           {getErrorMessage(query.error, t('snippets.dialog.logs.detailFailed'))}
         </p>
       ) : query.data ? (
         <div className="space-y-3">
           {query.data.logs && query.data.logs.length > 0 ? (
             <div>
-              <h4 className="mb-1.5 text-xs font-medium text-neutral-500">
+              <h4 className="mb-1.5 text-xs font-medium text-fg-subtle">
                 Console
               </h4>
-              <div className="rounded bg-neutral-100 p-3 font-mono text-xs text-neutral-800 dark:bg-neutral-950 dark:text-neutral-200">
+              <div className="rounded bg-surface-card p-3 font-mono text-xs text-fg">
                 {query.data.logs.map((entry, index) => (
                   <div
                     className={cn(
@@ -230,7 +230,7 @@ function LogDetail(props: { id: string }) {
                     )}
                     key={index}
                   >
-                    <span className="mr-2 select-none text-neutral-500">
+                    <span className="mr-2 select-none text-fg-subtle">
                       [{entry.level}]
                     </span>
                     {formatLogArgs(entry.args)}
@@ -241,13 +241,13 @@ function LogDetail(props: { id: string }) {
           ) : null}
           {query.data.error ? (
             <div>
-              <h4 className="mb-1.5 text-xs font-medium text-red-600">Error</h4>
-              <div className="rounded bg-red-100 p-3 font-mono text-xs text-red-900 dark:bg-red-950/90 dark:text-red-100">
+              <h4 className="mb-1.5 text-xs font-medium text-danger">Error</h4>
+              <div className="rounded bg-danger-soft p-3 font-mono text-xs text-danger">
                 <div className="font-semibold">
                   {query.data.error.name}: {query.data.error.message}
                 </div>
                 {query.data.error.stack ? (
-                  <pre className="mt-2 whitespace-pre-wrap break-all dark:text-red-200">
+                  <pre className="mt-2 whitespace-pre-wrap break-all">
                     {query.data.error.stack}
                   </pre>
                 ) : null}
@@ -256,13 +256,13 @@ function LogDetail(props: { id: string }) {
           ) : null}
           {(!query.data.logs || query.data.logs.length === 0) &&
           !query.data.error ? (
-            <p className="text-xs text-neutral-400">
+            <p className="text-xs text-fg-subtle">
               {t('snippets.dialog.logs.noOutput')}
             </p>
           ) : null}
         </div>
       ) : (
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-fg-subtle">
           {t('snippets.dialog.logs.detailFailed')}
         </p>
       )}

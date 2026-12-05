@@ -65,7 +65,7 @@ export function TemplateSplitView(props: TemplateSplitViewProps) {
       </Panel>
       <ResizeHandle
         aria-label={t('templates.split.aria')}
-        className="after:bg-neutral-300 after:opacity-100 dark:after:bg-neutral-700"
+        className="after:bg-border-strong after:opacity-100"
         disableDoubleClick
         // Double-click resets to the default split; `useDefaultLayout`
         // persists the resulting layout like any other change.

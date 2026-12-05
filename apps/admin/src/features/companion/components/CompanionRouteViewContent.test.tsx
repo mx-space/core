@@ -19,6 +19,7 @@ import {
 } from '~/api/companion'
 import { UI_LOCALE_STORAGE_KEY } from '~/constants/keys'
 import { I18nProvider } from '~/i18n'
+import type { ListAction } from '~/ui/list-actions'
 import { confirmDialog } from '~/ui/feedback/confirm'
 
 import { CompanionRouteViewContent } from './CompanionRouteViewContent'
@@ -41,6 +42,33 @@ vi.mock('sonner', () => ({
     success: vi.fn(),
   },
 }))
+
+vi.mock('~/ui/list-actions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('~/ui/list-actions')>()
+  return {
+    ...actual,
+    RowActions: <T,>(props: {
+      actions: ReadonlyArray<ListAction<T>>
+      target: T
+    }) =>
+      createElement(
+        'div',
+        { 'data-row-actions': '' },
+        actual.splitRowActions(props.actions, props.target).menu.map((action) =>
+          createElement(
+            'button',
+            {
+              'data-row-action': action.key,
+              key: action.key,
+              onClick: () => void action.run([props.target]),
+              type: 'button',
+            },
+            action.label,
+          ),
+        ),
+      ),
+  }
+})
 
 vi.mock('~/ui/primitives/scroll', () => ({
   Scroll: (props: { children: React.ReactNode }) =>
@@ -146,6 +174,19 @@ function getButton(harness: Harness, testId: string) {
   )
 }
 
+function getRowMenuAction(harness: Harness, deviceId: string, key: string) {
+  return harness.container.querySelector<HTMLButtonElement>(
+    `[data-testid="companion-device-${deviceId}"] [data-row-action="${key}"]`,
+  )
+}
+
+async function clickRevokeMenuItem(harness: Harness, deviceId: string) {
+  const item = getRowMenuAction(harness, deviceId, 'revoke')
+  expect(item).not.toBeNull()
+  act(() => item?.click())
+  await flush()
+}
+
 let harness: Harness
 let queryClient: QueryClient
 
@@ -249,7 +290,11 @@ describe('CompanionRouteViewContent', () => {
     expect(getCompanionDevices).toHaveBeenCalledTimes(1)
     expect(getCompanionPublicPresence).toHaveBeenCalledTimes(1)
 
-    act(() => getButton(harness, 'companion-refresh')?.click())
+    act(() =>
+      harness.container
+        .querySelector<HTMLButtonElement>('header button[aria-label="Refresh"]')
+        ?.click(),
+    )
     await flush()
 
     expect(getCompanionCapabilities).toHaveBeenCalledTimes(2)
@@ -339,17 +384,12 @@ describe('CompanionRouteViewContent', () => {
     renderRoute(harness)
     await flush()
 
-    act(() =>
-      getButton(harness, `companion-revoke-${activeDevice.id}`)?.click(),
-    )
-    await flush()
+    await clickRevokeMenuItem(harness, activeDevice.id)
+    expect(confirmDialog).toHaveBeenCalledOnce()
     expect(revokeCompanionDevice).not.toHaveBeenCalled()
 
     vi.mocked(confirmDialog).mockResolvedValue(true)
-    act(() =>
-      getButton(harness, `companion-revoke-${activeDevice.id}`)?.click(),
-    )
-    await flush()
+    await clickRevokeMenuItem(harness, activeDevice.id)
 
     expect(vi.mocked(revokeCompanionDevice).mock.calls[0]?.[0]).toBe(
       activeDevice.id,
@@ -365,13 +405,12 @@ describe('CompanionRouteViewContent', () => {
     renderRoute(harness)
     await flush()
 
-    const revokeButton = getButton(
-      harness,
-      `companion-revoke-${activeDevice.id}`,
-    )
-    expect(revokeButton?.disabled).toBe(true)
-    act(() => revokeButton?.click())
-    await flush()
+    expect(getRowMenuAction(harness, activeDevice.id, 'revoke')).toBeNull()
+    expect(
+      harness.container.querySelector(
+        `[data-testid="companion-device-${activeDevice.id}"]`,
+      )?.textContent,
+    ).toContain('Revoked')
     expect(confirmDialog).not.toHaveBeenCalled()
   })
 })

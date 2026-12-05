@@ -96,7 +96,7 @@ function VersionUsers(props: {
           : t('dynamicComponents.timeline.noUsers')}
         {candidate ? (
           <Button
-            className="h-7 px-2 text-xs text-red-600 dark:text-red-400"
+            className="h-7 px-2 text-xs text-danger"
             disabled={props.deleting}
             onClick={() => props.onDelete(candidate)}
             type="button"
@@ -149,7 +149,7 @@ function VersionUsers(props: {
         />
       ))}
       {!props.version.current ? (
-        <li className="text-xs text-amber-700 dark:text-amber-400">
+        <li className="text-xs text-warning">
           {t('dynamicComponents.timeline.republishHint')}
         </li>
       ) : null}

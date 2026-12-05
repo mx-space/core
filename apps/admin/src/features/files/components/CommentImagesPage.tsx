@@ -1,24 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
+import { MessageSquare, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import type { CommentUploadFile, CommentUploadStatus } from '~/api/files'
 import { deleteCommentUpload } from '~/api/files'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import type { ListAction } from '~/ui/list-actions'
+import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
 import { useListKeyboard } from '~/ui/list-actions'
+import { TabList } from '~/ui/patterns/TabList'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import {
   commentStatusOptions,
@@ -26,18 +24,20 @@ import {
   filesQueryKey,
 } from '../constants'
 import { useCommentImagesList } from '../hooks/useCommentImagesList'
+import { useFileListNavigation } from '../hooks/useFileListNavigation'
 import { useFileSearch } from '../hooks/useFileSearch'
+import { useSearchTermParam } from '../hooks/useSearchTermParam'
 import type { FileRowItem } from '../utils/adapters'
 import { adaptCommentUpload } from '../utils/adapters'
+import { buildFileRowActions } from '../utils/file-row-actions'
 import { getErrorMessage } from '../utils/format'
-import { ChipStrip } from './ChipStrip'
 import { CommentImagesRouteContext } from './comment-images-route-context'
-import { FileDetailEmpty } from './FileDetailEmpty'
-import { FileListEmpty } from './FileListEmpty'
+import { FileListEmpty, FilePageEmpty } from './FileListEmpty'
 import { FileListRow } from './FileListRow'
 import { FileListSkeleton } from './FileListSkeleton'
+import { FileOverview } from './FileOverview'
 import { FilePreviewLightbox } from './FilePreviewLightbox'
-import { SearchRow } from './SearchRow'
+import { FileSearchField } from './FileSearchField'
 
 const FOCUS_SCOPE_ID = 'comment-images-list'
 
@@ -57,7 +57,10 @@ export function CommentImagesPage() {
     status,
     total,
   } = useCommentImagesList()
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useSearchTermParam()
+  const { closeDetail, openItem } = useFileListNavigation(
+    '/files/comment-images',
+  )
   const [preview, setPreview] = useState<null | { name: string; url: string }>(
     null,
   )
@@ -82,32 +85,6 @@ export function CommentImagesPage() {
   useEffect(() => {
     if (fileSearch.query !== searchQuery) fileSearch.setQuery(searchQuery)
   }, [searchQuery])
-
-  const buildListPath = useCallback(() => {
-    const sp = new URLSearchParams()
-    if (status) sp.set('status', status)
-    if (page > 1) sp.set('page', String(page))
-    const qs = sp.toString()
-    return `/files/comment-images${qs ? `?${qs}` : ''}`
-  }, [page, status])
-
-  const closeDetail = useCallback(() => {
-    navigate(buildListPath())
-  }, [buildListPath, navigate])
-
-  const openItem = useCallback(
-    (item: FileRowItem<CommentUploadFile>, options?: NavigateOptions) => {
-      const sp = new URLSearchParams()
-      if (status) sp.set('status', status)
-      if (page > 1) sp.set('page', String(page))
-      const qs = sp.toString()
-      navigate(
-        `/files/comment-images/${encodeURIComponent(item.id)}${qs ? `?${qs}` : ''}`,
-        options,
-      )
-    },
-    [navigate, page, status],
-  )
 
   const deleteMutation = useMutation({
     mutationFn: deleteCommentUpload,
@@ -136,24 +113,13 @@ export function CommentImagesPage() {
     [deleteMutation, t],
   )
 
-  const actions = useMemo<ListAction<FileRowItem<CommentUploadFile>>[]>(
-    () => [
-      {
-        key: 'open',
-        label: t('files.action.previewImage'),
-        run: (targets) => openItem(targets[0]),
-        shortcut: 'Enter',
-        shortcutLabel: '↵',
-      },
-      {
-        danger: true,
-        key: 'delete',
-        label: t('common.delete'),
-        run: (targets) => void confirmAndDelete(targets[0]),
-        shortcut: 'Backspace',
-        shortcutLabel: '⌫',
-      },
-    ],
+  const actions = useMemo(
+    () =>
+      buildFileRowActions<CommentUploadFile>({
+        onDelete: (item) => void confirmAndDelete(item),
+        onOpen: (item) => openItem(item),
+        t,
+      }),
     [t, openItem, confirmAndDelete],
   )
 
@@ -169,12 +135,21 @@ export function CommentImagesPage() {
     scopeId: FOCUS_SCOPE_ID,
   })
 
-  const chipOptions = commentStatusOptions.map((option) => ({
-    label: t(option.labelKey),
-    value: option.value,
-  }))
+  const selectStatus = (next: CommentUploadStatus) => {
+    setStatus(next)
+    setPage(1)
+    const sp = new URLSearchParams()
+    if (next) sp.set('status', next)
+    if (searchQuery) sp.set('q', searchQuery)
+    const qs = sp.toString()
+    navigate(`/files/comment-images${qs ? `?${qs}` : ''}`, { replace: true })
+  }
 
-  const refreshing = commentsQuery.isFetching
+  const isEmpty =
+    !commentsQuery.isLoading &&
+    status === '' &&
+    total === 0 &&
+    adapted.length === 0
 
   const ctxValue = useMemo(
     () => ({
@@ -190,79 +165,81 @@ export function CommentImagesPage() {
     [status, page, deleteMutation.isPending, closeDetail, confirmAndDelete, t],
   )
 
+  const header = (
+    <>
+      <PageHeader
+        actions={[
+          {
+            disabled: commentsQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('files.action.refresh'),
+            onClick: () => void commentsQuery.refetch(),
+          },
+        ]}
+        count={total}
+      />
+      {isEmpty ? null : (
+        <PageTabRow
+          trailing={
+            <FileSearchField onChange={setSearchQuery} value={searchQuery} />
+          }
+        >
+          <TabList
+            activeKey={status}
+            ariaLabel={t('files.commentImages.filterAria')}
+            items={commentStatusOptions.map((option) => ({
+              key: option.value,
+              label: t(option.labelKey),
+            }))}
+            onSelect={selectStatus}
+          />
+        </PageTabRow>
+      )}
+    </>
+  )
+
   return (
     <CommentImagesRouteContext.Provider value={ctxValue}>
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
-        emptyDetail={<FileDetailEmpty />}
+        empty={
+          isEmpty ? (
+            <FilePageEmpty
+              action={
+                <Button
+                  onClick={() => navigate('/comments')}
+                  type="button"
+                  variant="secondary"
+                >
+                  <MessageSquare aria-hidden="true" className="size-4" />
+                  {t('files.commentImages.viewComments')}
+                </Button>
+              }
+              label={t('files.empty.commentImages')}
+            />
+          ) : undefined
+        }
+        emptyDetail={
+          <FileOverview
+            description={t('files.commentImages.description')}
+            items={adapted}
+            onOpen={(item) => openItem(item)}
+            total={total}
+          />
+        }
+        header={header}
         list={
           <FocusScope
             className="outline-hidden flex h-full min-h-0 flex-col"
             id={FOCUS_SCOPE_ID}
           >
-            <header
-              className={cn(
-                'flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-page px-4',
-                APP_SHELL_HEADER_HEIGHT_CLASS,
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <MobileHeaderAffordance />
-                <h2 className="flex min-w-0 items-baseline gap-2 text-base font-semibold text-fg">
-                  <span className="truncate">
-                    {t('files.source.commentImages')}
-                  </span>
-                  <span className="text-xs font-normal tabular-nums text-fg-muted">
-                    {total}
-                  </span>
-                </h2>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  aria-label={t('files.action.refresh')}
-                  disabled={refreshing}
-                  iconOnly
-                  onClick={() => void commentsQuery.refetch()}
-                  type="button"
-                  variant="subtle"
-                >
-                  <RefreshCw
-                    aria-hidden="true"
-                    className={cn('size-4', refreshing && 'animate-spin')}
-                  />
-                </Button>
-              </div>
-            </header>
-
-            <ChipStrip
-              ariaLabel={t('files.commentImages.filterAria')}
-              onChange={(next) => {
-                setStatus(next)
-                setPage(1)
-                // Filter change closes detail.
-                navigate(
-                  `/files/comment-images${next ? `?status=${next}` : ''}`,
-                  {
-                    replace: true,
-                  },
-                )
-              }}
-              options={chipOptions}
-              value={status}
-            />
-
-            <SearchRow
-              onChange={setSearchQuery}
-              placeholder={t('files.search.placeholder')}
-              value={searchQuery}
-            />
-
             <Scroll className="flex-1">
               {commentsQuery.isLoading && adapted.length === 0 ? (
                 <FileListSkeleton />
               ) : filtered.length === 0 ? (
                 <FileListEmpty
-                  hint={t('files.commentImages.description')}
                   label={
                     searchQuery
                       ? t('files.search.noMatches')

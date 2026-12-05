@@ -48,20 +48,18 @@ export function ExportPanel() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
-        <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-          {t('markdown.export.openHint')}
-        </span>
-        <div className="flex-1" />
-        <Badge className="tabular-nums" size="sm">
-          {t('markdown.export.enabledCount', { count: enabledCount })}
-        </Badge>
-      </div>
-
       <Scroll className="flex-1">
         <div className="mx-auto max-w-2xl px-6 py-8">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-fg">
+              {t('markdown.export.openHint')}
+            </h2>
+            <Badge className="tabular-nums" size="sm">
+              {t('markdown.export.enabledCount', { count: enabledCount })}
+            </Badge>
+          </div>
           <ExportOptionsGrid onChange={setConfig} value={config} />
-          <div className="mt-6 flex justify-end border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <div className="mt-6 flex justify-end border-t border-border pt-4">
             <ExportTrigger config={config} />
           </div>
         </div>

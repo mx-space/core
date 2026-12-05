@@ -125,11 +125,11 @@ export function ImportSnippetModal(props: {
               <div className="flex flex-wrap gap-2">
                 {availableQuery.data.map((item) => (
                   <span
-                    className="inline-flex items-center gap-1 rounded border border-neutral-200 text-sm dark:border-neutral-800"
+                    className="inline-flex items-center gap-1 rounded border border-border text-sm"
                     key={item.name}
                   >
                     <button
-                      className="px-2 py-1 text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-900"
+                      className="px-2 py-1 text-fg-muted hover:bg-surface-inset"
                       onClick={() => {
                         setName(item.name)
                         setProcessName(item.name)
@@ -140,7 +140,7 @@ export function ImportSnippetModal(props: {
                     </button>
                     {item.url ? (
                       <a
-                        className="pr-2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
+                        className="pr-2 text-fg-subtle hover:text-fg"
                         href={item.url}
                         rel="noreferrer"
                         target="_blank"
@@ -152,7 +152,7 @@ export function ImportSnippetModal(props: {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-fg-subtle">
                 {t('snippets.dialog.import.noAvailable')}
               </p>
             )}
@@ -160,8 +160,8 @@ export function ImportSnippetModal(props: {
         </div>
 
         {processName ? (
-          <div className="rounded border border-neutral-200 dark:border-neutral-800">
-            <div className="border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+          <div className="rounded border border-border">
+            <div className="border-b border-border px-4 py-3">
               <h3 className="text-sm font-medium">
                 {t('snippets.dialog.import.resultTitle', { name: processName })}
               </h3>
@@ -170,7 +170,7 @@ export function ImportSnippetModal(props: {
               {previewQuery.isLoading ? (
                 <InlineLoading label={t('snippets.dialog.import.parsing')} />
               ) : previewQuery.isError ? (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-danger">
                   {getErrorMessage(
                     previewQuery.error,
                     t('snippets.dialog.import.parseFailed'),
@@ -236,23 +236,21 @@ function PreviewTagList<TItem>(props: {
   const { t } = useI18n()
   return (
     <div>
-      <h4 className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-        {props.label}
-      </h4>
+      <h4 className="text-xs font-medium text-fg-subtle">{props.label}</h4>
       <div className="mt-2 flex flex-wrap gap-2">
         {props.items.length === 0 ? (
-          <span className="text-sm text-neutral-400">
+          <span className="text-sm text-fg-subtle">
             {t('snippets.dialog.import.none')}
           </span>
         ) : (
           props.items.map((item, index) => (
             <span
-              className="inline-flex items-center gap-1 rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
+              className="inline-flex items-center gap-1 rounded bg-surface-inset px-2 py-1 text-xs text-fg-muted"
               key={`${props.render(item)}-${index}`}
             >
               {props.render(item)}
               <button
-                className="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-100"
+                className="text-fg-subtle hover:text-fg"
                 onClick={() => props.onRemove(index)}
                 type="button"
               >

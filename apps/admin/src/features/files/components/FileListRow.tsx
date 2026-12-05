@@ -1,8 +1,10 @@
 import { FileIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
-
 import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
-import { buildMenuItemsFromActions, ListRow } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { Badge } from '~/ui/primitives/badge'
 import { Checkbox } from '~/ui/primitives/checkbox'
 import { cn } from '~/utils/cn'
@@ -21,7 +23,6 @@ interface FileListRowProps<TRaw> {
   onCheck?: (id: string, checked: boolean) => void
   onSelect: (mode: ListRowSelectMode) => void
   actions: ReadonlyArray<ListAction<FileRowItem<TRaw>>>
-  trailing?: ReactNode
 }
 
 export function FileListRow<TRaw>(props: FileListRowProps<TRaw>) {
@@ -36,6 +37,7 @@ export function FileListRow<TRaw>(props: FileListRowProps<TRaw>) {
         'group grid cursor-default grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-border px-4 py-2.5 last:border-b-0',
         'hover:bg-surface-inset',
         'data-popup-open:bg-surface-inset',
+        'aria-[current=true]:bg-surface-inset aria-[current=true]:shadow-[inset_2px_0_0_var(--color-accent)]',
         'data-selected:bg-accent-soft data-selected:text-fg',
         'data-selected:hover:bg-accent-soft',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
@@ -98,7 +100,7 @@ export function FileListRow<TRaw>(props: FileListRowProps<TRaw>) {
             </div>
           ) : null}
         </div>
-        {props.trailing}
+        <RowActions actions={props.actions} target={props.item} />
       </div>
     </ListRow>
   )

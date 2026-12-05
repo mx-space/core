@@ -221,7 +221,7 @@ function DynamicComponentEditorModal({ item }: EditorProps) {
 
       {error ? (
         <div
-          className="flex shrink-0 items-start gap-2 border-t border-red-500/20 bg-red-500/10 px-5 py-2.5 text-xs text-red-600 dark:text-red-400"
+          className="flex shrink-0 items-start gap-2 border-t border-danger bg-danger-soft px-5 py-2.5 text-xs text-danger"
           role="alert"
         >
           <CircleAlert

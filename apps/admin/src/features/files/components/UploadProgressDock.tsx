@@ -64,7 +64,7 @@ export function UploadProgressDock(props: UploadProgressDockProps) {
                 <div
                   className={cn(
                     'h-full transition-all',
-                    item.status === 'error' ? 'bg-red-500' : 'bg-accent',
+                    item.status === 'error' ? 'bg-danger' : 'bg-accent',
                   )}
                   style={{ width: `${item.progress}%` }}
                 />

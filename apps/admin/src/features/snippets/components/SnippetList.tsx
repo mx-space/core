@@ -1,6 +1,6 @@
 import { useI18n } from '~/i18n'
 import type { SnippetModel, SnippetType } from '~/models/snippet'
-import type { ListRowSelectMode } from '~/ui/list-actions'
+import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
 
 import { SnippetFileDraftRow } from './SnippetFileDraftRow'
 import { SnippetFileRow } from './SnippetFileRow'
@@ -37,16 +37,15 @@ interface SnippetListProps {
   checked: Set<string>
   expandedPrefixes: Record<string, boolean>
   focusedPath?: string | null
+  fileActions: ListAction<SnippetModel>[]
+  folderActions: ListAction<SnippetTreeFolder>[]
   nodes: SnippetTreeNode[]
-  onCreateFileInFolder: (prefix: string) => void
-  onDelete: (snippet: SnippetModel) => void
   onDragEnd?: () => void
   onDragStart?: (path: string, kind: 'file' | 'folder') => void
   onDropTo?: (targetPrefix: string) => void
   onFileContextMenu?: (snippet: SnippetModel) => void
   onFocusPath?: (path: string) => void
   onFolderContextMenu?: (folder: SnippetTreeFolder) => void
-  onOpenExternal: (snippet: SnippetModel) => void
   onRenameCancel: () => void
   onRenameCommit: (path: string, draft: string) => void
   onSelect: (snippet: SnippetModel, mode: ListRowSelectMode) => void
@@ -104,17 +103,16 @@ function SnippetTreeNodeRow(
     const fileNode = props.node
     return (
       <SnippetFileRow
+        actions={props.fileActions}
         busy={props.pendingPaths?.has(fileNode.path) ?? false}
         checked={props.checked.has(fileNode.path)}
         focusedPath={props.focusedPath ?? null}
         level={props.level}
         multiSelectActive={props.checked.size > 0}
         onContextMenu={props.onFileContextMenu}
-        onDelete={() => props.onDelete(fileNode.snippet)}
         onDragEnd={props.onDragEnd}
         onDragStart={(path) => props.onDragStart?.(path, 'file')}
         onFocus={() => props.onFocusPath?.(fileNode.path)}
-        onOpenExternal={() => props.onOpenExternal(fileNode.snippet)}
         onRenameCancel={props.onRenameCancel}
         onRenameCommit={props.onRenameCommit}
         onSelect={(mode) => props.onSelect(fileNode.snippet, mode)}
@@ -135,13 +133,13 @@ function SnippetTreeNodeRow(
       : null
   return (
     <SnippetFolderRow
+      actions={props.folderActions}
       busy={props.pendingPaths?.has(props.node.path) ?? false}
       expanded={expanded}
       focusedPath={props.focusedPath ?? null}
       folder={props.node}
       level={props.level}
       onContextMenu={props.onFolderContextMenu}
-      onCreateFileInFolder={props.onCreateFileInFolder}
       onDragEnd={props.onDragEnd}
       onDragStart={(path) => props.onDragStart?.(path, 'folder')}
       onDropTo={props.onDropTo}

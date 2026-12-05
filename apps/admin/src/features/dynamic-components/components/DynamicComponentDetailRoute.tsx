@@ -6,12 +6,12 @@ import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useDynamicCatalog } from '../hooks/use-dynamic-catalog'
 import { useDynamicComponentsRouteContext } from './dynamic-components-route-context'
 import { DynamicComponentDetail } from './DynamicComponentDetail'
-import { DynamicComponentDetailEmptyState } from './DynamicComponentStates'
+import { DynamicComponentNotFound } from './DynamicComponentStates'
 
 export function DynamicComponentDetailRoute() {
   const { id } = useParams<{ id: string }>()
   const ctx = useDynamicComponentsRouteContext()
-  const { items } = useDynamicCatalog()
+  const { items, query } = useDynamicCatalog()
   const item = items.find((entry) => entry.id === id)
   const report = ctx.usage?.entries.find((entry) => entry.entryId === id)
   const deletable = useMemo(
@@ -30,7 +30,7 @@ export function DynamicComponentDetailRoute() {
 
   useDocumentTitle(item?.name)
 
-  if (!item) return <DynamicComponentDetailEmptyState />
+  if (!item) return query.isLoading ? null : <DynamicComponentNotFound />
 
   return (
     <DynamicComponentDetail

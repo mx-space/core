@@ -24,14 +24,21 @@ export function ImportTopBar(props: ImportTopBarProps) {
   const submitDisabled = !props.hasData || props.importing
 
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-neutral-200 px-4 dark:border-neutral-800">
+    <>
+      {props.hasData ? (
+        <span className="hidden text-xs tabular-nums text-fg-subtle md:inline">
+          {t('markdown.import.parsedCount', { count: props.parsedCount })} ·{' '}
+          {props.totalChars.toLocaleString()}
+        </span>
+      ) : null}
+
       <label
-        className="shrink-0 text-xs font-medium uppercase tracking-wide text-neutral-500"
+        className="sr-only shrink-0 text-xs font-medium text-fg-subtle sm:not-sr-only"
         htmlFor="markdown-import-type"
       >
         {t('markdown.import.toLabel')}
       </label>
-      <div className="w-28 shrink-0">
+      <div className="w-24 shrink-0 sm:w-28">
         <SelectField<ImportType>
           id="markdown-import-type"
           onValueChange={props.onImportTypeChange}
@@ -43,15 +50,6 @@ export function ImportTopBar(props: ImportTopBarProps) {
           value={props.importType}
         />
       </div>
-
-      <div className="flex-1" />
-
-      {props.hasData ? (
-        <span className="hidden text-xs tabular-nums text-neutral-500 sm:inline dark:text-neutral-400">
-          {t('markdown.import.parsedCount', { count: props.parsedCount })} ·{' '}
-          {props.totalChars.toLocaleString()}
-        </span>
-      ) : null}
 
       {props.hasData ? (
         <Button
@@ -75,10 +73,10 @@ export function ImportTopBar(props: ImportTopBarProps) {
         ) : (
           <FileText aria-hidden="true" className="size-3.5" />
         )}
-        {props.hasData
-          ? t('markdown.import.submitButton', { count: props.parsedCount })
-          : t('markdown.import.submitButton', { count: 0 })}
+        {t('markdown.import.submitButton', {
+          count: props.hasData ? props.parsedCount : 0,
+        })}
       </Button>
-    </div>
+    </>
   )
 }
