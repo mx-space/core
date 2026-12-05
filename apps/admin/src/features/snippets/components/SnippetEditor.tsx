@@ -78,7 +78,6 @@ export function SnippetEditor(props: {
       toast.success(t('snippets.toast.saved'))
       guard.markSaved()
       setBaseline(form)
-      props.onSaved(snippet)
     },
   })
 
@@ -98,7 +97,7 @@ export function SnippetEditor(props: {
       toast.error(t('snippets.toast.nameRequired'))
       return
     }
-    mutation.mutate()
+    mutation.mutate(undefined, { onSuccess: props.onSaved })
   }
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {

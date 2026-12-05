@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useContext, useEffect, useRef } from 'react'
 import type { BlockerFunction } from 'react-router'
-import { useBlocker } from 'react-router'
+import { UNSAFE_DataRouterContext, useBlocker } from 'react-router'
 
 import { useI18n } from '~/i18n'
 import { ModalFooter, ModalTitle } from '~/ui/feedback/modal'
@@ -86,6 +86,8 @@ export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
     ),
   )
 
+  const router = useContext(UNSAFE_DataRouterContext)?.router
+
   useEffect(() => {
     if (blocker.state !== 'blocked') return
     let cancelled = false
@@ -103,6 +105,12 @@ export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
       }
       if (choice === 'save' && current?.onSave) {
         const saved = await current.onSave().catch(() => false)
+        const stillBlocked = router
+          ? [...router.state.blockers.values()].some(
+              (entry) => entry.state === 'blocked',
+            )
+          : true
+        if (!stillBlocked) return
         if (saved !== false) return blocker.proceed()
       }
       blocker.reset()
@@ -110,7 +118,7 @@ export function useUnsavedGuard(dirty: boolean, options?: UnsavedGuardOptions) {
     return () => {
       cancelled = true
     }
-  }, [blocker])
+  }, [blocker, router])
 
   useEffect(() => {
     if (!dirty) return

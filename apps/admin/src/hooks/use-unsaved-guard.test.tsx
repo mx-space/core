@@ -134,6 +134,27 @@ describe('useUnsavedGuard', () => {
     expect(router.state.location.pathname).toBe('/setting/user')
   })
 
+  it('settles quietly when the save itself navigated away', async () => {
+    const rejections: unknown[] = []
+    const onRejection = (reason: unknown) => rejections.push(reason)
+    process.on('unhandledRejection', onRejection)
+    const router = mount()
+    state.onSave = vi.fn(async () => {
+      state.markSaved!()
+      await router.navigate('/setting/user?saved=1')
+      return true
+    })
+    act(() => root.render(createElement(RouterProvider, { router })))
+    await act(() => router.navigate('/setting/user'))
+    await flush()
+    clickButton('保存并继续')
+    await flush()
+    await flush()
+    process.off('unhandledRejection', onRejection)
+    expect(rejections).toEqual([])
+    expect(router.state.location.pathname).toBe('/setting/user')
+  })
+
   it('stays when the save fails', async () => {
     state.onSave = vi.fn().mockResolvedValue(false)
     const router = mount()
