@@ -93,8 +93,8 @@ describe('FileReferenceService', () => {
       'post',
       'post-1',
     )
-    expect(repository.activateUrl).toHaveBeenCalledWith(
-      'https://cdn.example.com/archive.zip',
+    expect(repository.activateByUrls).toHaveBeenCalledWith(
+      ['https://cdn.example.com/archive.zip'],
       'post',
       'post-1',
     )

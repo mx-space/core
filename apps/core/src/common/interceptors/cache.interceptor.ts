@@ -60,8 +60,10 @@ export class HttpCacheInterceptor implements NestInterceptor {
     const handler = context.getHandler()
 
     // Raw handlers own the socket, headers and response lifetime. Only opt in
-    // when the handler explicitly declares @CacheKey or @CacheTTL, and even
-    // then restrict caching strictly to string/Buffer payloads.
+    // when the handler explicitly declares a managed @CacheKey (such as RSS or
+    // Sitemap, which have matching cache-invalidation hooks), and restrict
+    // caching strictly to string/Buffer payloads so visibility-sensitive raw
+    // routes (e.g. /render/markdown/:id) never serve stale private HTML.
     const isRawResponse = Boolean(
       this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
         handler,
@@ -73,7 +75,7 @@ export class HttpCacheInterceptor implements NestInterceptor {
       handler,
     )
     const metaTTL = this.reflector.get(META.HTTP_CACHE_TTL_METADATA, handler)
-    if (isRawResponse && !metaCacheKey && !metaTTL) {
+    if (isRawResponse && !metaCacheKey) {
       return next.handle()
     }
 

@@ -317,7 +317,38 @@ describe('HttpCacheInterceptor entitlement-keyed caching', () => {
     expect(reply.headers['cache-control']).toContain('private')
   })
 
-  it('caches string responses on @RawResponse handlers that explicitly declare @CacheTTL (INV-10b)', async () => {
+  it('does not cache @RawResponse handlers that only declare @CacheTTL without an explicit @CacheKey', async () => {
+    class RenderController {
+      @HTTPDecorators.RawResponse
+      @CacheTTL(3600)
+      renderArticle() {}
+    }
+
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(
+      baseRequest({ url: '/render/markdown/123' }),
+      reply,
+    )
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      RenderController.prototype.renderArticle,
+    )
+    vi.spyOn(context, 'getClass').mockReturnValue(RenderController)
+
+    const result = await firstValueFrom(
+      (await interceptor.intercept(
+        context,
+        createHandler('<html>article</html>'),
+      )) as any,
+    )
+
+    expect(result).toBe('<html>article</html>')
+    expect(cacheManager.get).not.toHaveBeenCalled()
+    expect(cacheManager.set).not.toHaveBeenCalled()
+  })
+
+  it('caches string responses on @RawResponse handlers that explicitly declare @CacheKey (INV-10b)', async () => {
     class CachedRawController {
       @HTTPDecorators.RawResponse
       @CacheKey('rss-xml')

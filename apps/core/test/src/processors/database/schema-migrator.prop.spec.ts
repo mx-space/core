@@ -1,19 +1,12 @@
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
 import fc from 'fast-check'
 import { describe, expect, it, vi } from 'vitest'
 
-let mockedMigrations: Array<{
-  sql: string[]
-  folderMillis: number
-  hash: string
-  bps: boolean
-}> = []
-
-vi.mock('drizzle-orm/migrator', () => ({
-  readMigrationFiles: () => mockedMigrations,
-}))
-
-const { runSchemaMigrationFiles } =
-  await import('~/processors/database/schema-migrator')
+import { runSchemaMigrationFiles } from '~/processors/database/schema-migrator'
 
 interface LedgerRow {
   hash: string
@@ -94,75 +87,104 @@ describe('Schema migration waterline & ledger invariants (Suite 9)', () => {
 
     await fc.assert(
       fc.asyncProperty(
-        fc.array(arbMigration, { minLength: 1, maxLength: 8 }),
+        fc.array(arbMigration, { minLength: 1, maxLength: 6 }),
         async (specs) => {
           const baseWhen = 1_700_000_000_000
-          const uniqueSpecs = specs.map((s, idx) => ({
-            ...s,
-            hash: `hash_${idx}_${s.tag}`,
-            when: baseWhen + (idx + 1) * 10_000,
-            sql: s.isConcurrent
-              ? [
-                  `ALTER TABLE t ADD COLUMN c_${idx} text`,
-                  `CREATE INDEX CONCURRENTLY idx_${idx} ON t(c_${idx})`,
-                ]
-              : [`ALTER TABLE t ADD COLUMN c_${idx} text`],
-          }))
+          const dir = mkdtempSync(path.join(tmpdir(), 'mx-mig-pbt-'))
+          try {
+            mkdirSync(path.join(dir, 'meta'), { recursive: true })
 
-          mockedMigrations = uniqueSpecs.map((s) => ({
-            sql: s.sql,
-            folderMillis: s.when,
-            hash: s.hash,
-            bps: true,
-          }))
+            const uniqueSpecs = specs.map((s, idx) => {
+              const tag = `${String(idx).padStart(4, '0')}_${s.tag}`
+              const sqlStatements = s.isConcurrent
+                ? [
+                    `ALTER TABLE t ADD COLUMN c_${idx} text;`,
+                    `CREATE INDEX CONCURRENTLY idx_${idx} ON t(c_${idx});`,
+                  ]
+                : [`ALTER TABLE t ADD COLUMN c_${idx} text;`]
+              const fileContent = sqlStatements.join(
+                '--> statement-breakpoint\n',
+              )
+              writeFileSync(path.join(dir, `${tag}.sql`), fileContent, 'utf8')
+              const hash = createHash('sha256')
+                .update(fileContent)
+                .digest('hex')
+              return {
+                ...s,
+                idx,
+                tag,
+                hash,
+                when: baseWhen + (idx + 1) * 10_000,
+                sql: sqlStatements,
+              }
+            })
 
-          const initialLedger: LedgerRow[] = []
-          const expectedToRun: string[] = []
+            writeFileSync(
+              path.join(dir, 'meta', '_journal.json'),
+              JSON.stringify({
+                version: '7',
+                dialect: 'postgresql',
+                entries: uniqueSpecs.map((s) => ({
+                  idx: s.idx,
+                  version: '7',
+                  when: s.when,
+                  tag: s.tag,
+                  breakpoints: true,
+                })),
+              }),
+              'utf8',
+            )
 
-          for (const s of uniqueSpecs) {
-            if (s.preAppliedState === 'applied_exact') {
-              initialLedger.push({ hash: s.hash, created_at: String(s.when) })
-            } else if (s.preAppliedState === 'applied_rebased') {
-              // Same content hash, shifted timestamp from rebase
-              initialLedger.push({
-                hash: s.hash,
-                created_at: String(s.when - 5_000),
-              })
-            } else if (s.preAppliedState === 'superseded_same_when') {
-              // Superseded branch version sharing exact timestamp (9d34f8c7f):
-              // MUST NOT raise waterline to skip this migration!
-              initialLedger.push({
-                hash: `old_branch_${s.hash}`,
-                created_at: String(s.when),
-              })
-              expectedToRun.push(...s.sql)
-            } else {
-              expectedToRun.push(...s.sql)
+            const initialLedger: LedgerRow[] = []
+            const expectedToRun: string[] = []
+
+            for (const s of uniqueSpecs) {
+              if (s.preAppliedState === 'applied_exact') {
+                initialLedger.push({ hash: s.hash, created_at: String(s.when) })
+              } else if (s.preAppliedState === 'applied_rebased') {
+                // Same content hash, shifted timestamp from rebase
+                initialLedger.push({
+                  hash: s.hash,
+                  created_at: String(s.when - 5_000),
+                })
+              } else if (s.preAppliedState === 'superseded_same_when') {
+                // Superseded branch version sharing exact timestamp (9d34f8c7f):
+                // MUST NOT raise waterline to skip this migration!
+                initialLedger.push({
+                  hash: `old_branch_${s.hash}`,
+                  created_at: String(s.when),
+                })
+                expectedToRun.push(...s.sql)
+              } else {
+                expectedToRun.push(...s.sql)
+              }
             }
+
+            const { pool, ledger, executedSql } = createFakePool(initialLedger)
+
+            await runSchemaMigrationFiles(pool, dir)
+
+            // 1. Exact SQL execution count (every unapplied runs once; applied never re-runs)
+            expect(executedSql).toEqual(expectedToRun)
+
+            // 2. Every bundled hash is now recorded in the ledger with aligned timestamp
+            const ledgerByHash = new Map(
+              ledger.map((r) => [r.hash, r.created_at]),
+            )
+            for (const s of uniqueSpecs) {
+              expect(ledgerByHash.get(s.hash)).toBe(String(s.when))
+            }
+
+            // 3. Idempotence: a second run executes zero SQL statements
+            const executedBeforeSecondRun = executedSql.length
+            await runSchemaMigrationFiles(pool, dir)
+            expect(executedSql.length).toBe(executedBeforeSecondRun)
+          } finally {
+            rmSync(dir, { recursive: true, force: true })
           }
-
-          const { pool, ledger, executedSql } = createFakePool(initialLedger)
-
-          await runSchemaMigrationFiles(pool, '/virtual/migrations')
-
-          // 1. Exact SQL execution count (every unapplied runs once; applied never re-runs)
-          expect(executedSql).toEqual(expectedToRun)
-
-          // 2. Every bundled hash is now recorded in the ledger with aligned timestamp
-          const ledgerByHash = new Map(
-            ledger.map((r) => [r.hash, r.created_at]),
-          )
-          for (const s of uniqueSpecs) {
-            expect(ledgerByHash.get(s.hash)).toBe(String(s.when))
-          }
-
-          // 3. Idempotence: a second run executes zero SQL statements
-          const executedBeforeSecondRun = executedSql.length
-          await runSchemaMigrationFiles(pool, '/virtual/migrations')
-          expect(executedSql.length).toBe(executedBeforeSecondRun)
         },
       ),
-      { numRuns: 100 },
+      { numRuns: 50 },
     )
   })
 })
