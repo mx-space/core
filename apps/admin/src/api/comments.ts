@@ -97,17 +97,21 @@ export function updateCommentState(id: string, state: number) {
   })
 }
 
+export interface CommentListScope {
+  author?: string
+  refId?: string
+  refType?: CommentRefType
+  search?: string
+  tab: CommentTab
+}
+
+export interface SelectAllScope extends CommentListScope {
+  all: true
+}
+
 export function batchUpdateCommentState(
   options:
-    | {
-        all: true
-        currentState?: number
-        refId?: string
-        refType?: CommentRefType
-        search?: string
-        state: number
-      }
-    | { ids: string[]; state: number },
+    (SelectAllScope & { state: number }) | { ids: string[]; state: number },
 ) {
   return patchJson<void, typeof options>('/comments/batch/state', options)
 }
@@ -117,15 +121,7 @@ export function deleteComment(id: string) {
 }
 
 export function batchDeleteComments(
-  options:
-    | {
-        all: true
-        refId?: string
-        refType?: CommentRefType
-        search?: string
-        state?: number
-      }
-    | { ids: string[] },
+  options: SelectAllScope | { ids: string[] },
 ) {
   return deleteJson<void, typeof options>('/comments/batch', options)
 }

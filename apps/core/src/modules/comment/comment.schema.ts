@@ -274,6 +274,8 @@ export const BatchCommentStateSchema = z
       .int()
       .refine((val) => [0, 1, 2].includes(val))
       .optional(),
+    tab: CommentTabSchema.optional(),
+    author: z.string().trim().min(1).optional(),
     refType: z.enum(CollectionRefTypes).optional(),
     refId: z.string().trim().min(1).optional(),
     search: z.string().trim().min(1).optional(),
@@ -296,6 +298,8 @@ export const BatchCommentDeleteSchema = z
       .int()
       .refine((val) => [0, 1, 2].includes(val))
       .optional(),
+    tab: CommentTabSchema.optional(),
+    author: z.string().trim().min(1).optional(),
     refType: z.enum(CollectionRefTypes).optional(),
     refId: z.string().trim().min(1).optional(),
     search: z.string().trim().min(1).optional(),

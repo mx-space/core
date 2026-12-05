@@ -68,6 +68,7 @@ export function CommentsRouteViewContent() {
   const [searchParams] = useSearchParams()
 
   const {
+    author,
     comments,
     commentsQuery,
     page,
@@ -113,11 +114,8 @@ export function CommentsRouteViewContent() {
       selectionClearRef.current?.()
       navigate(buildListUrl())
     },
-    refId,
-    refType,
-    search,
+    scope: { author, refId, refType, search, tab },
     selectAllMode,
-    state: legacyState,
   })
 
   const tabCounts = useCommentTabCounts({ refId, refType })

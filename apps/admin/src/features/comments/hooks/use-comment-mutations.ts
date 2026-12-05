@@ -4,9 +4,8 @@ import { toast } from 'sonner'
 
 import {
   batchDeleteComments,
+  type CommentListScope,
   batchUpdateCommentState,
-  type CommentListState,
-  type CommentRefType,
   deleteComment,
   replyComment,
   updateCommentState,
@@ -17,16 +16,14 @@ import { CommentState } from '~/models/comment'
 import { adminQueryKeys } from '~/query/keys'
 
 import { commentsQueryKey } from '../constants'
+import { buildSelectAllScope } from '../utils/batch-scope'
 
 interface UseCommentMutationsOptions {
   getSelectedTargets: () => CommentModel[]
   onAfterBatchSuccess?: () => void
   onAfterDeleteSuccess?: () => void
-  refId?: string
-  refType?: CommentRefType
-  search?: string
+  scope: CommentListScope
   selectAllMode: boolean
-  state: CommentListState
 }
 
 export function useCommentMutations(options: UseCommentMutationsOptions) {
@@ -83,12 +80,7 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     mutationFn: (nextState: CommentState) => {
       if (options.selectAllMode) {
         return batchUpdateCommentState({
-          all: true,
-          currentState:
-            typeof options.state === 'number' ? options.state : undefined,
-          refId: options.refId,
-          refType: options.refType,
-          search: options.search,
+          ...buildSelectAllScope(options.scope),
           state: nextState,
         })
       }
@@ -108,13 +100,7 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
   const batchDeleteMutation = useMutation({
     mutationFn: () => {
       if (options.selectAllMode) {
-        return batchDeleteComments({
-          all: true,
-          refId: options.refId,
-          refType: options.refType,
-          search: options.search,
-          state: typeof options.state === 'number' ? options.state : undefined,
-        })
+        return batchDeleteComments(buildSelectAllScope(options.scope))
       }
 
       return batchDeleteComments({
