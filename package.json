@@ -12,17 +12,17 @@
   },
   "author": "Innei <https://innei.in>",
   "scripts": {
-    "check:ai-translation-hash": "pnpm -C apps/core exec tsx scripts/check-ai-translation-hash.ts",
     "check:controller-response-envelope": "pnpm -C apps/core exec tsx ../../scripts/check-controller-response-envelope.ts",
     "check:validate-false-paired": "pnpm -C apps/core exec tsx ../../scripts/check-validate-false-paired-with-check.ts",
     "format": "prettier --write \"apps/**/*.ts\"",
-    "lexical-live": "pnpm -C apps/core exec node scripts/lexical-translation-live.mjs",
     "prepare": "simple-git-hooks",
     "build": "pnpm -C \"apps/core\" run build",
     "dev": "pnpm -C \"apps/core\" run dev",
     "bundle": "pnpm -C \"apps/core\" run bundle",
     "e2e": "pnpm -C \"packages/e2e\" run test",
     "test": "pnpm -C \"apps/core\" run test",
+    "test:unit": "pnpm -C \"apps/core\" run test:unit",
+    "test:pbt": "pnpm -C \"apps/core\" run test:pbt && pnpm -C \"packages/webhook\" exec vitest run test/handler.prop.spec.ts",
     "lint": "pnpm -C \"apps/core\" run lint",
     "typecheck": "pnpm check:controller-response-envelope && pnpm check:validate-false-paired && pnpm -C \"apps/core\" run typecheck",
     "publish:core": "cd apps/core && npm run publish",
@@ -41,7 +41,6 @@
     "oxlint": "1.96.0",
     "prettier": "3.10.1",
     "prettier-package-json": "2.8.0",
-    "prettier-plugin-ember-template-tag": "2.1.8",
     "railway": "^3.19.1",
     "redis-memory-server": "0.17.2",
     "rimraf": "6.1.4",
@@ -50,14 +49,6 @@
     "tsconfig-paths": "4.2.0",
     "tsrs": "7.1.0-beta.tsrs6",
     "vite-tsconfig-paths": "6.1.1"
-  },
-  "resolutions": {
-    "get-pixels@^3>request": "./external/request",
-    "pino": "./external/pino",
-    "semver": "7.8.6",
-    "undici": "^8.14.0",
-    "whatwg-url": "17.1.2",
-    "zod": "4.6.7"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"
