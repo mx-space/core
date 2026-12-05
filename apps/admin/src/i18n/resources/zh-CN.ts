@@ -612,6 +612,8 @@ export const zhCN = {
   'common.add': '新增',
   'common.back': '返回',
   'common.cancel': '取消',
+  'common.typeToConfirm': '输入 {text} 以确认',
+  'common.undo': '撤销',
   'common.close': '关闭',
   'common.confirm': '确认',
   'common.confirmDelete': '确认删除',

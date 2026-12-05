@@ -634,6 +634,8 @@ export const enUS = {
   'common.add': 'Add',
   'common.back': 'Back',
   'common.cancel': 'Cancel',
+  'common.typeToConfirm': 'Type {text} to confirm',
+  'common.undo': 'Undo',
   'common.close': 'Close',
   'common.confirm': 'Confirm',
   'common.confirmDelete': 'Confirm delete',

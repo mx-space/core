@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 
 import { useI18n } from '~/i18n'
 import { ModalFooter, ModalTitle } from '~/ui/feedback/modal'
@@ -12,6 +13,7 @@ export interface ConfirmDialogOptions {
   confirmText?: ReactNode
   cancelText?: ReactNode
   destructive?: boolean
+  requireText?: string
 }
 
 interface ConfirmDialogProps extends ConfirmDialogOptions {}
@@ -21,6 +23,9 @@ function ConfirmDialog(props: ConfirmDialogProps) {
   const { t } = useI18n()
   const confirmText = props.confirmText ?? t('common.confirm')
   const cancelText = props.cancelText ?? t('common.cancel')
+  const [typed, setTyped] = useState('')
+  const blocked =
+    props.requireText != null && typed.trim() !== props.requireText
 
   return (
     <div className="flex w-full flex-col">
@@ -34,6 +39,19 @@ function ConfirmDialog(props: ConfirmDialogProps) {
           {props.description}
         </div>
       ) : null}
+      {props.requireText == null ? null : (
+        <label className="flex flex-col gap-1.5 px-6 pb-4 text-sm text-fg-muted">
+          <span>{t('common.typeToConfirm', { text: props.requireText })}</span>
+          <input
+            autoComplete="off"
+            className="h-8 rounded-sm border border-border-strong bg-surface-card px-2.5 font-mono text-sm text-fg outline-hidden focus-visible:border-accent"
+            data-confirm-input=""
+            onChange={(event) => setTyped(event.target.value)}
+            spellCheck={false}
+            value={typed}
+          />
+        </label>
+      )}
       <ModalFooter>
         <Button
           autoFocus
@@ -47,6 +65,7 @@ function ConfirmDialog(props: ConfirmDialogProps) {
             props.destructive &&
               'bg-danger text-surface-card hover:bg-danger/90',
           )}
+          disabled={blocked}
           onClick={() => modal.close(true)}
         >
           {confirmText}
