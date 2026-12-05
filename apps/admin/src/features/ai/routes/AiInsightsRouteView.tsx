@@ -14,7 +14,10 @@ import {
 
 import { ArticleGroupedRouteView } from '../components/article-grouped/ArticleGroupedRouteView'
 import { InsightsEditBody } from '../components/article-grouped/InsightsEditBody'
-import type { ArticleGroupedConfig } from '../components/article-grouped/types'
+import type {
+  ArticleGroupedConfig,
+  ItemAction,
+} from '../components/article-grouped/types'
 
 export function AiInsightsRouteView() {
   const config = useMemo<ArticleGroupedConfig<AIInsights>>(
@@ -61,15 +64,7 @@ export function AiInsightsRouteView() {
       },
 
       extraItemActions: (item) => {
-        const list: Array<{
-          id: string
-          labelKey:
-            | 'ai.insights.translateLabel'
-            | 'ai.action.retranslate'
-            | 'ai.action.regenerate'
-          icon: typeof Languages
-          run: (target: AIInsights) => Promise<unknown>
-        }> = [
+        const list: ItemAction<AIInsights>[] = [
           {
             id: 'translate',
             labelKey: 'ai.insights.translateLabel',
@@ -88,6 +83,7 @@ export function AiInsightsRouteView() {
             id: 'retranslate',
             labelKey: 'ai.action.retranslate',
             icon: Languages,
+            overwrites: true,
             run: (target) =>
               createInsightsTranslationTask({
                 refId: target.refId,
@@ -99,6 +95,7 @@ export function AiInsightsRouteView() {
             id: 'regenerate',
             labelKey: 'ai.action.regenerate',
             icon: Plus,
+            overwrites: true,
             run: (target) =>
               createInsightsTask({ force: true, refId: target.refId }),
           })

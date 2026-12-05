@@ -106,6 +106,7 @@ export function AiTranslationRouteView() {
           id: 'retranslate',
           labelKey: 'ai.action.retranslate',
           icon: Languages,
+          overwrites: true,
           run: () =>
             createTranslationTask({
               force: true,

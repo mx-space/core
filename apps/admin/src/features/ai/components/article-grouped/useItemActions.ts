@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react'
 import { useI18n } from '~/i18n'
 import type { ListAction } from '~/ui/list-actions'
 
+import { confirmItemAction } from '../../utils/confirm-overwrite'
 import type { ArticleGroupedConfig } from './types'
 
 interface UseItemActionsOptions<TItem> {
@@ -64,7 +65,13 @@ export function useItemActions<TItem>(
           icon: action.icon,
           key: action.id,
           label: t(action.labelKey),
-          run: () => onExtraAction(item, action.run),
+          run: async () => {
+            const confirmed = await confirmItemAction(t, action, {
+              kind: t(config.kindKey),
+              lang: config.getLang(item),
+            })
+            if (confirmed) onExtraAction(item, action.run)
+          },
         }),
       ),
       {

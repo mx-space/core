@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { toast } from 'sonner'
 
 import type { ArticleInfo } from '~/api/ai'
@@ -11,14 +11,18 @@ import { confirmDialog } from '~/ui/feedback/confirm'
 import { ContentLayout, ContentLayoutSlot } from '~/ui/layout/content-layout'
 
 import { useAiDefaultLangs } from '../../hooks/use-ai-default-langs'
-import { usePendingAiTasks } from '../../hooks/use-pending-ai-tasks'
 import { getErrorMessage } from '../../utils/ai'
+import {
+  confirmOverwrite,
+  existingLangsOverwritten,
+} from '../../utils/confirm-overwrite'
 import { useArticleGroupedRouteContext } from './article-grouped-route-context'
 import { ArticleDetailEmptyState } from './ArticleDetailEmptyState'
 import { ArticleDetailPane } from './ArticleDetailPane'
 import { ArticleEditPanel } from './ArticleEditPanel'
 import { presentGeneratePrompt } from './GeneratePromptModal'
 import { PendingTaskCards } from './PendingTaskCards'
+import { useArticleGeneration } from './useArticleGeneration'
 import { useItemActions } from './useItemActions'
 
 const EDIT_SPLIT_MIN_WIDTH = 800
@@ -31,9 +35,12 @@ export function ArticleGroupedDetailRoute<TItem>() {
   const { config } = ctx
   const defaultLangs = useAiDefaultLangs(config.generate.defaultLangsOptionKey)
 
-  const navigate = useNavigate()
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
-  const pendingTasks = usePendingAiTasks({ onSettled: ctx.invalidate })
+  const generation = useArticleGeneration({
+    invalidate: ctx.invalidate,
+    refId: id,
+    runTask: config.generate.runTask,
+  })
 
   const detailQuery = useQuery({
     enabled: Boolean(id),
@@ -99,28 +106,6 @@ export function ArticleGroupedDetailRoute<TItem>() {
     },
   })
 
-  const generateMutation = useMutation({
-    mutationFn: (input: { refId: string; langs?: string[]; force?: boolean }) =>
-      config.generate.runTask(input),
-    onError: (error: unknown) =>
-      toast.error(getErrorMessage(error, t('ai.toast.taskCreateFailed'))),
-    onSuccess: (result) => {
-      if (result.taskId) pendingTasks.track(result.taskId)
-      toast.success(
-        result.created ? t('ai.toast.taskCreated') : t('ai.toast.taskExists'),
-        result.taskId
-          ? {
-              action: {
-                label: t('ai.pending.viewTask'),
-                onClick: () =>
-                  navigate(`/tasks/${encodeURIComponent(result.taskId)}`),
-              },
-            }
-          : undefined,
-      )
-    },
-  })
-
   const extraActionMutation = useMutation({
     mutationFn: async (input: {
       item: TItem
@@ -152,7 +137,20 @@ export function ArticleGroupedDetailRoute<TItem>() {
       title: t(config.generate.labelKey),
     })
     if (!result) return
-    await generateMutation.mutateAsync({
+    const overwritten = existingLangsOverwritten({
+      existingLangs: [...new Set(detailItems.map(config.getLang))],
+      force: result.force,
+      requestedLangs: result.langs,
+    })
+    if (overwritten.length > 0) {
+      const confirmed = await confirmOverwrite(t, {
+        confirmText: t(config.generate.labelKey),
+        kind: t(config.kindKey),
+        lang: overwritten.join(', '),
+      })
+      if (!confirmed) return
+    }
+    await generation.generate({
       force: result.force,
       langs: result.langs,
       refId: id,
@@ -206,8 +204,8 @@ export function ArticleGroupedDetailRoute<TItem>() {
         rowActionsFor={rowActionsFor}
         pendingSlot={
           <PendingTaskCards
-            onDismiss={pendingTasks.dismiss}
-            tasks={pendingTasks.pending}
+            onDismiss={generation.dismiss}
+            tasks={generation.pending}
           />
         }
         onEdit={(item) => setEditingItemId(config.getId(item))}

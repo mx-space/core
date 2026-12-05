@@ -16,7 +16,7 @@ export interface ItemAction<TItem> {
   icon?: LucideIcon
   destructive?: boolean
   run: (item: TItem) => Promise<unknown>
-  confirm?: { messageKey: TranslationKey }
+  overwrites?: boolean
 }
 
 export interface GroupedPage<TItem> {

@@ -88,6 +88,7 @@ export function AiTtsRouteView() {
           id: 'regenerate',
           labelKey: 'ai.action.regenerate',
           icon: RefreshCw,
+          overwrites: true,
           run: () => createTtsTask(buildTtsRegeneratePayload(item)),
         },
       ],

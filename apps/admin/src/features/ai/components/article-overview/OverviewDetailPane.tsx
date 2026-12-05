@@ -12,6 +12,7 @@ import { EmptyState } from '~/ui/patterns/EmptyState'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 
+import { confirmOverwrite } from '../../utils/confirm-overwrite'
 import { getRefTypeMeta } from '../article-grouped/refTypeMeta'
 import { ActiveTaskList } from './ActiveTaskList'
 import { AddLanguageControl } from './AddLanguageControl'
@@ -128,8 +129,13 @@ export function OverviewDetailPane(props: {
   const addColumn = (lang: string) =>
     setExtraColumns((prev) => (prev.includes(lang) ? prev : [...prev, lang]))
 
-  const handleRegenerate = (row: AssetRow) => {
-    dispatchGeneration(row.capability, [row.lang], true)
+  const handleRegenerate = async (row: AssetRow) => {
+    const confirmed = await confirmOverwrite(t, {
+      confirmText: t('ai.overview.action.regenerate'),
+      kind: t(`ai.${row.capability}.kind`),
+      lang: row.lang,
+    })
+    if (confirmed) dispatchGeneration(row.capability, [row.lang], true)
   }
 
   const handleDelete = async (row: AssetRow) => {
@@ -253,7 +259,7 @@ export function OverviewDetailPane(props: {
             <AssetSection
               highlightId={highlightId}
               onDelete={(row) => void handleDelete(row)}
-              onRegenerate={handleRegenerate}
+              onRegenerate={(row) => void handleRegenerate(row)}
               refId={props.refId}
               registerRow={(id, node) => {
                 if (node) rowNodes.current.set(id, node)

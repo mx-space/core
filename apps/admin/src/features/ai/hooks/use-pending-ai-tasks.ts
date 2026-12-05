@@ -13,18 +13,27 @@ export interface PendingAiTask {
 export interface PendingAiTasks {
   dismiss: (taskId: string) => void
   pending: PendingAiTask[]
-  track: (taskId: string) => void
+  track: (taskId: string, scope?: string) => void
 }
 
 const succeeded = new Set([AITaskStatus.Completed, AITaskStatus.PartialFailed])
 const failed = new Set([AITaskStatus.Failed, AITaskStatus.Cancelled])
 
+interface TrackedTask {
+  scope: string | undefined
+  taskId: string
+}
+
 export function usePendingAiTasks(options: {
   fetchTask?: (taskId: string) => Promise<AITask>
   intervalMs?: number
   onSettled: () => unknown
+  scope?: string
 }): PendingAiTasks {
-  const [taskIds, setTaskIds] = useState<string[]>([])
+  const [tracked, setTracked] = useState<TrackedTask[]>([])
+  const taskIds = tracked.map((entry) => entry.taskId)
+  const scopeRef = useRef(options.scope)
+  scopeRef.current = options.scope
   const settledRef = useRef(new Set<string>())
   const onSettledRef = useRef(options.onSettled)
   onSettledRef.current = options.onSettled
@@ -58,22 +67,30 @@ export function usePendingAiTasks(options: {
       done.push(taskId)
     })
     if (done.length === 0) return
-    setTaskIds((current) => current.filter((id) => !done.includes(id)))
+    setTracked((current) =>
+      current.filter((entry) => !done.includes(entry.taskId)),
+    )
     void onSettledRef.current()
   }, [statuses])
 
-  const track = useCallback((taskId: string) => {
-    settledRef.current.delete(taskId)
-    setTaskIds((current) =>
-      current.includes(taskId) ? current : [...current, taskId],
-    )
-  }, [])
+  const track = useCallback(
+    (taskId: string, scope: string | undefined = scopeRef.current) => {
+      settledRef.current.delete(taskId)
+      setTracked((current) =>
+        current.some((entry) => entry.taskId === taskId)
+          ? current
+          : [...current, { scope, taskId }],
+      )
+    },
+    [],
+  )
 
   const dismiss = useCallback((taskId: string) => {
-    setTaskIds((current) => current.filter((id) => id !== taskId))
+    setTracked((current) => current.filter((entry) => entry.taskId !== taskId))
   }, [])
 
-  const pending = taskIds.flatMap<PendingAiTask>((taskId, index) => {
+  const pending = tracked.flatMap<PendingAiTask>(({ scope, taskId }, index) => {
+    if (scope !== options.scope) return []
     const data = queries[index]?.data
     if (data && succeeded.has(data.status)) return []
     if (data && failed.has(data.status))

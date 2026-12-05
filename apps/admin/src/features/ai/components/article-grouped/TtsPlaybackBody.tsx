@@ -8,6 +8,7 @@ import { useI18n } from '~/i18n'
 import { Button } from '~/ui/primitives/button'
 
 import { getErrorMessage } from '../../utils/ai'
+import { confirmItemAction } from '../../utils/confirm-overwrite'
 import { useArticleGroupedRouteContext } from './article-grouped-route-context'
 import { GenerationMetricsMeta } from './GenerationMetricsMeta'
 import type { EditDrawerBodyProps, ItemAction } from './types'
@@ -20,6 +21,14 @@ export function TtsPlaybackBody(props: EditDrawerBodyProps<AITtsRow>) {
   const itemActions = ctx.config.extraItemActions?.(item) ?? []
   const regenerateAction = itemActions.find((a) => a.id === 'regenerate')
   const resumeAction = itemActions.find((a) => a.id === 'resume')
+
+  const runAction = async (action: ItemAction<AITtsRow>) => {
+    const confirmed = await confirmItemAction(t, action, {
+      kind: t(ctx.config.kindKey),
+      lang: item.lang,
+    })
+    if (confirmed) actionMutation.mutate(action)
+  }
 
   const actionMutation = useMutation({
     mutationFn: async (action: ItemAction<AITtsRow>) => action.run(item),
@@ -55,7 +64,7 @@ export function TtsPlaybackBody(props: EditDrawerBodyProps<AITtsRow>) {
             <Button
               className="shrink-0"
               disabled={actionMutation.isPending}
-              onClick={() => actionMutation.mutate(resumeAction)}
+              onClick={() => void runAction(resumeAction)}
               type="button"
               variant="secondary"
             >
@@ -70,7 +79,7 @@ export function TtsPlaybackBody(props: EditDrawerBodyProps<AITtsRow>) {
         <TtsSegmentPlayer
           onRegenerate={
             regenerateAction
-              ? () => actionMutation.mutate(regenerateAction)
+              ? () => void runAction(regenerateAction)
               : undefined
           }
           regenerateSubmitting={actionMutation.isPending}
