@@ -6,7 +6,6 @@ import {
   History,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
 
 import type { BackupFile } from '~/api/backups'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
@@ -29,8 +28,6 @@ export function BackupDetail(props: {
   onRollback: () => void
 }) {
   const { t } = useI18n()
-  const [deleteConfirming, setDeleteConfirming] = useState(false)
-  const [rollbackConfirming, setRollbackConfirming] = useState(false)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -65,41 +62,21 @@ export function BackupDetail(props: {
           </Button>
           <Button
             className="h-8 px-2"
-            onClick={() => {
-              if (rollbackConfirming) {
-                props.onRollback()
-                setRollbackConfirming(false)
-              } else {
-                setRollbackConfirming(true)
-              }
-            }}
-            onMouseLeave={() => setRollbackConfirming(false)}
+            onClick={props.onRollback}
             type="button"
             variant="subtle"
           >
             <History aria-hidden="true" className="size-3.5" />
-            {rollbackConfirming
-              ? t('backup.detail.confirmRollback')
-              : t('backup.detail.rollback')}
+            {t('backup.detail.rollback')}
           </Button>
           <Button
-            className="h-8 px-2 text-red-600 dark:text-red-400"
-            onClick={() => {
-              if (deleteConfirming) {
-                props.onDelete()
-                setDeleteConfirming(false)
-              } else {
-                setDeleteConfirming(true)
-              }
-            }}
-            onMouseLeave={() => setDeleteConfirming(false)}
+            className="h-8 px-2 text-danger"
+            onClick={props.onDelete}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
-            {deleteConfirming
-              ? t('backup.detail.confirmDelete')
-              : t('common.delete')}
+            {t('common.delete')}
           </Button>
         </div>
       </div>
@@ -146,39 +123,15 @@ export function BackupDetail(props: {
               <ActionRow
                 description={t('backup.actions.row.rollbackDescription')}
                 icon={History}
-                label={
-                  rollbackConfirming
-                    ? t('backup.actions.row.rollbackLabelConfirm')
-                    : t('backup.actions.row.rollbackLabel')
-                }
-                onClick={() => {
-                  if (rollbackConfirming) {
-                    props.onRollback()
-                    setRollbackConfirming(false)
-                  } else {
-                    setRollbackConfirming(true)
-                  }
-                }}
-                onMouseLeave={() => setRollbackConfirming(false)}
+                label={t('backup.actions.row.rollbackLabel')}
+                onClick={props.onRollback}
                 tone="amber"
               />
               <ActionRow
                 description={t('backup.actions.row.deleteDescription')}
                 icon={Trash2}
-                label={
-                  deleteConfirming
-                    ? t('backup.actions.row.deleteLabelConfirm')
-                    : t('backup.actions.row.deleteLabel')
-                }
-                onClick={() => {
-                  if (deleteConfirming) {
-                    props.onDelete()
-                    setDeleteConfirming(false)
-                  } else {
-                    setDeleteConfirming(true)
-                  }
-                }}
-                onMouseLeave={() => setDeleteConfirming(false)}
+                label={t('backup.actions.row.deleteLabel')}
+                onClick={props.onDelete}
                 tone="red"
               />
             </div>

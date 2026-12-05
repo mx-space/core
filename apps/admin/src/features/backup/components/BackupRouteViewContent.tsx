@@ -16,6 +16,7 @@ import {
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Button } from '~/ui/primitives/button'
@@ -24,6 +25,8 @@ import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
 
 import { saveBackupBlob } from '../utils/backup-file'
+import type { RollbackOutcome } from '../utils/rollback-flow'
+import { runRollback } from '../utils/rollback-flow'
 import { BackupRouteContext } from './backup-route-context'
 import { BackupDetailEmptyState } from './BackupDetailEmptyState'
 import {
@@ -33,6 +36,7 @@ import {
 import { BackupListEmptyState } from './BackupListEmptyState'
 import { BackupListItem } from './BackupListItem'
 import { BackupListSkeleton } from './BackupListSkeleton'
+import { presentRollbackConfirm } from './RollbackConfirmDialog'
 
 export function BackupRouteViewContent() {
   const { t } = useI18n()
@@ -108,19 +112,6 @@ export function BackupRouteViewContent() {
     },
   })
 
-  const rollbackMutation = useMutation({
-    mutationFn: rollbackBackup,
-    onError: () => {
-      toast.error(t('backup.toast.rollbackFailed'))
-    },
-    onSuccess: () => {
-      toast.success(t('backup.toast.rollbackSuccess'))
-      setTimeout(() => {
-        location.reload()
-      }, 1000)
-    },
-  })
-
   const downloadMutation = useMutation({
     mutationFn: async (filename: string) => ({
       blob: await downloadBackup(filename),
@@ -191,17 +182,54 @@ export function BackupRouteViewContent() {
     )
   }
 
-  const handleRollback = useCallback(
-    (item: BackupFile) => {
-      if (item.encrypted) {
-        void presentRestoreBackupKey(async (decryptionKey) => {
-          await rollbackBackup({ filename: item.filename, decryptionKey })
-          toast.success(t('backup.toast.rollbackSuccess'))
-          setTimeout(() => location.reload(), 1000)
-        })
-      } else rollbackMutation.mutate({ filename: item.filename })
+  const announceRollback = useCallback(
+    async (outcome: RollbackOutcome) => {
+      if (outcome === 'backup-failed') {
+        toast.error(t('backup.toast.safetyBackupFailed'))
+        return
+      }
+      if (outcome === 'rollback-failed') {
+        toast.error(t('backup.toast.rollbackFailed'))
+        return
+      }
+      await queryClient.invalidateQueries({
+        queryKey: adminQueryKeys.backups.root,
+      })
+      toast.success(t('backup.toast.rollbackSuccess'), {
+        action: {
+          label: t('backup.toast.reload'),
+          onClick: () => location.reload(),
+        },
+        duration: Number.POSITIVE_INFINITY,
+      })
     },
-    [rollbackMutation, t],
+    [queryClient, t],
+  )
+
+  const handleRollback = useCallback(
+    async (item: BackupFile) => {
+      const choice = await presentRollbackConfirm(item.filename)
+      if (!choice) return
+      const execute = (decryptionKey?: string) =>
+        runRollback({
+          backupFirst: choice.backupFirst,
+          createBackup,
+          rollback: () =>
+            rollbackBackup({ filename: item.filename, decryptionKey }),
+        })
+      if (!item.encrypted) {
+        await announceRollback(await execute())
+        return
+      }
+      void presentRestoreBackupKey(async (decryptionKey) => {
+        const outcome = await execute(decryptionKey)
+        if (outcome === 'rollback-failed') {
+          throw new Error(t('backup.key.restoreFailed'))
+        }
+        await announceRollback(outcome)
+      })
+    },
+    [announceRollback, t],
   )
 
   const handleUploadChange = async (file: File | undefined) => {
@@ -219,11 +247,19 @@ export function BackupRouteViewContent() {
   const ctxValue = useMemo(
     () => ({
       onBack: closeDetail,
-      onDelete: (item: BackupFile) => deleteMutation.mutate(item.filename),
+      onDelete: async (item: BackupFile) => {
+        const ok = await confirmDialog({
+          confirmText: t('common.delete'),
+          description: item.filename,
+          destructive: true,
+          title: t('backup.confirm.deleteTitle'),
+        })
+        if (ok) deleteMutation.mutate(item.filename)
+      },
       onDownload: (item: BackupFile) => downloadMutation.mutate(item.filename),
       onRollback: handleRollback,
     }),
-    [closeDetail, deleteMutation, downloadMutation, handleRollback],
+    [closeDetail, deleteMutation, downloadMutation, handleRollback, t],
   )
 
   return (

@@ -555,22 +555,27 @@ export const enUS = {
   'backup.actions.createNow': 'Create backup',
   'backup.actions.row.deleteDescription': 'Permanently delete this backup file',
   'backup.actions.row.deleteLabel': 'Delete backup',
-  'backup.actions.row.deleteLabelConfirm': 'Confirm delete backup',
   'backup.actions.row.downloadDescription': 'Download backup file locally',
   'backup.actions.row.downloadLabel': 'Download backup',
   'backup.actions.row.rollbackDescription':
     'Restore data from this backup; current data will be overwritten',
   'backup.actions.row.rollbackLabel': 'Rollback to this backup',
-  'backup.actions.row.rollbackLabelConfirm': 'Confirm rollback to this backup',
   'backup.actions.uploadRestore': 'Upload & restore',
   'backup.detail.actionsTitle': 'Actions',
-  'backup.detail.confirmDelete': 'Confirm delete',
-  'backup.detail.confirmRollback': 'Confirm rollback',
   'backup.detail.createdAt': 'Created at',
   'backup.detail.download': 'Download',
   'backup.detail.rollback': 'Rollback',
   'backup.detail.size': 'File size',
   'backup.detail.title': 'Backup details',
+  'backup.rollback.title': 'Roll back to this backup?',
+  'backup.rollback.description':
+    'All site data is replaced by this backup. Posts, comments and settings created after it are lost.',
+  'backup.rollback.backupFirst': 'Back up the current data before rolling back',
+  'backup.rollback.confirm': 'Roll back',
+  'backup.confirm.deleteTitle': 'Delete this backup?',
+  'backup.toast.safetyBackupFailed':
+    'The safety backup failed; rollback was aborted',
+  'backup.toast.reload': 'Reload',
   'backup.detailEmpty.description': 'Pick one from the left list to view',
   'backup.detailEmpty.title': 'Choose a backup',
   'backup.list.countLabel': '{count} backups',
@@ -590,7 +595,8 @@ export const enUS = {
   'backup.toast.downloadFailed': 'Download failed',
   'backup.toast.downloadSuccess': 'Download completed',
   'backup.toast.rollbackFailed': 'Rollback failed',
-  'backup.toast.rollbackSuccess': 'Rollback succeeded; reloading...',
+  'backup.toast.rollbackSuccess':
+    'Rollback finished. Reload to see the restored data',
   'backup.toast.uploadFailed': 'Upload & restore failed',
   'backup.toast.uploadSuccess': 'Restored; reloading...',
 
@@ -2479,6 +2485,10 @@ export const enUS = {
   'settings.maintenance.clear': 'Clear',
   'settings.maintenance.dataCache.label': 'Data cache',
   'settings.maintenance.dataCache.value': 'Redis',
+  'settings.maintenance.dataCache.confirmTitle': 'Clear the Redis data cache?',
+  'settings.maintenance.dataCache.confirmDescription':
+    'Every cache key is deleted and rebuilt on demand; pages are slower for a short while.',
+  'settings.maintenance.dataCache.confirm': 'Clear',
   'settings.maintenance.searchIndex.description':
     'Rebuild the full-text index on demand; force mode clears and reindexes everything.',
   'settings.maintenance.searchIndex.force': 'Force full rebuild',

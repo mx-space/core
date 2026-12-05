@@ -6,6 +6,7 @@ import { cleanCache, cleanRedis } from '~/api/aggregate'
 import { rebuildSearchIndex } from '~/api/search-index'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 
 import { formatSearchIndexStats, getErrorMessage } from '../../utils/settings'
 import { SettingsSection } from '../SettingsPrimitives'
@@ -80,7 +81,18 @@ export function MaintenanceSettings() {
           disabled={cleanRedisMutation.isPending}
           icon={BrushCleaning}
           label={t('settings.maintenance.dataCache.label')}
-          onClick={() => cleanRedisMutation.mutate()}
+          onClick={async () => {
+            const ok = await confirmDialog({
+              confirmText: t('settings.maintenance.dataCache.confirm'),
+              description: t(
+                'settings.maintenance.dataCache.confirmDescription',
+              ),
+              destructive: true,
+              requireText: 'redis',
+              title: t('settings.maintenance.dataCache.confirmTitle'),
+            })
+            if (ok) cleanRedisMutation.mutate()
+          }}
           value={t('settings.maintenance.dataCache.value')}
         />
         <SearchIndexRebuildCard
