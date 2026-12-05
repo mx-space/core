@@ -39,6 +39,7 @@ export function PublishConfirmationDialog(props: {
     aiResources: PublishAiResourceRequest[]
     rememberAiResources: boolean
   }) => void
+  onFixIssue?: () => void
   onReviewDiff?: () => void
   otherBranchCount: number
   open: boolean
@@ -108,17 +109,26 @@ export function PublishConfirmationDialog(props: {
       />
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {props.validationError ? (
-          <div className="mb-4 flex gap-2 rounded-lg border border-red-500/25 bg-red-500/8 p-3 text-sm text-red-700 dark:text-red-300">
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft p-3 text-sm text-danger">
             <AlertCircle
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0"
             />
-            <span>{props.validationError}</span>
+            <span className="min-w-0 flex-1">{props.validationError}</span>
+            {props.onFixIssue ? (
+              <button
+                className="shrink-0 font-medium underline underline-offset-2"
+                onClick={props.onFixIssue}
+                type="button"
+              >
+                {t('write.publish.fixField')}
+              </button>
+            ) : null}
           </div>
         ) : null}
 
         {props.diverged ? (
-          <div className="mb-4 flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="mb-4 flex gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
             <AlertCircle
               aria-hidden="true"
               className="mt-0.5 size-4 shrink-0"

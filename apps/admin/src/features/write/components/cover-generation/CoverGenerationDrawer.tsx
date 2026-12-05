@@ -74,12 +74,12 @@ export function CoverGenerationDrawer(props: CoverGenerationDrawerProps) {
                 : t('write.coverGeneration.viewEditPrompt')}
             </Button>
             {!props.canDraftPrompt ? (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-warning">
                 {t('write.coverGeneration.needTitleHint')}
               </p>
             ) : null}
             {props.writerProviderMissing ? (
-              <p className="text-xs leading-5 text-amber-600 dark:text-amber-400">
+              <p className="text-xs leading-5 text-warning">
                 {t('write.coverGeneration.writerProviderMissingHint')}{' '}
                 <Link
                   className="underline underline-offset-2 hover:text-fg"

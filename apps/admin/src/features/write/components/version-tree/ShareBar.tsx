@@ -97,8 +97,8 @@ export function ShareBar(props: {
         <span
           className={
             following
-              ? 'shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300'
-              : 'shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400'
+              ? 'shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success'
+              : 'shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning'
           }
         >
           {following

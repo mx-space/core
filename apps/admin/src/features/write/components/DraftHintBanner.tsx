@@ -38,13 +38,11 @@ const variantConfig: Record<
   },
   recovery: {
     icon: AlertCircle,
-    cardClass:
-      'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900/40',
-    iconClass: 'text-amber-600 dark:text-amber-400',
-    messageClass: 'text-amber-900 dark:text-amber-100',
+    cardClass: 'bg-warning-soft border-warning/30',
+    iconClass: 'text-warning',
+    messageClass: 'text-warning',
     actionVariant: 'primary',
-    dismissClass:
-      'text-amber-700/70 hover:bg-amber-100 hover:text-amber-900 dark:text-amber-300/70 dark:hover:bg-amber-900/40 dark:hover:text-amber-200',
+    dismissClass: 'text-warning/70 hover:bg-warning/15 hover:text-warning',
   },
   'remote-update': {
     icon: CloudDownload,
@@ -106,7 +104,7 @@ export function DraftHintBanner(props: DraftHintBannerProps) {
         ) : null}
         {props.onDelete ? (
           <Button
-            className="h-7 px-2.5 text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+            className="h-7 px-2.5 text-xs text-danger hover:text-danger/80"
             onClick={props.onDelete}
             type="button"
             variant="ghost"

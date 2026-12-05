@@ -14,10 +14,10 @@ export type RailTone =
   'conflict' | 'current' | 'draft' | 'online' | 'published' | 'revision'
 
 const DOT_CLASS: Record<RailTone, string> = {
-  conflict: 'size-2.5 rounded-full bg-amber-500 ring-[3px] ring-amber-500/20',
+  conflict: 'size-2.5 rounded-full bg-warning ring-[3px] ring-warning/20',
   current: 'size-2.5 rounded-full bg-accent ring-[3px] ring-accent/25',
   draft: 'size-2.5 rounded-full border-2 border-accent bg-background',
-  online: 'size-3 rounded-full bg-emerald-500 ring-[3px] ring-emerald-500/25',
+  online: 'size-3 rounded-full bg-success ring-[3px] ring-success/25',
   published: 'size-2.5 rounded-full bg-fg-subtle',
   revision: 'size-2 rounded-full border-2 border-border-strong bg-background',
 }

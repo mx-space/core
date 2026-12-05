@@ -33,8 +33,8 @@ export function ChangeSummary(props: {
         <span
           className={
             summary.charDelta > 0
-              ? 'shrink-0 font-medium tabular-nums text-emerald-700 dark:text-emerald-400'
-              : 'shrink-0 font-medium tabular-nums text-red-700 dark:text-red-400'
+              ? 'shrink-0 font-medium tabular-nums text-success'
+              : 'shrink-0 font-medium tabular-nums text-danger'
           }
         >
           {t(

@@ -37,9 +37,7 @@ export function ComposerAttachmentChip({
           preview &&
           !failed &&
           'w-12 justify-center p-0',
-        failed
-          ? 'border-red-300 dark:border-red-900/60'
-          : 'border-border-strong',
+        failed ? 'border-danger/30' : 'border-border-strong',
       )}
       data-attachment=""
       title={item.error ?? item.name}
@@ -63,7 +61,7 @@ export function ComposerAttachmentChip({
             <span
               className={cn(
                 'tabular-nums',
-                failed ? 'text-red-600 dark:text-red-400' : 'text-fg-subtle',
+                failed ? 'text-danger' : 'text-fg-subtle',
               )}
             >
               {sub}

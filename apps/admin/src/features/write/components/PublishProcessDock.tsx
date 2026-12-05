@@ -143,8 +143,8 @@ export function PublishProcessDock() {
           aria-label={t('write.publishProcess.open')}
           className={cn(
             'flex h-10 max-w-[min(24rem,calc(100vw-2rem))] items-center gap-2 rounded-lg border border-border bg-surface-overlay px-3 text-sm shadow-lg hover:bg-surface-card focus-visible:ring-[3px] focus-visible:ring-accent/20',
-            phase === 'failed' && 'border-red-500/40',
-            phase === 'partial' && 'border-amber-500/40',
+            phase === 'failed' && 'border-danger/40',
+            phase === 'partial' && 'border-warning/40',
           )}
         >
           <CurrentIcon
@@ -152,9 +152,9 @@ export function PublishProcessDock() {
             className={cn(
               'size-4 shrink-0',
               isActiveTask(current) && 'animate-spin text-accent',
-              phase === 'completed' && 'text-emerald-500',
-              phase === 'failed' && 'text-red-500',
-              phase === 'partial' && 'text-amber-500',
+              phase === 'completed' && 'text-success',
+              phase === 'failed' && 'text-danger',
+              phase === 'partial' && 'text-warning',
             )}
           />
           <span aria-live="polite" className="min-w-0 truncate">
@@ -270,7 +270,7 @@ function ProcessDetail(props: { onDismiss: () => void; task: PublishTask }) {
         <div className="flex shrink-0 items-center gap-1">
           {active && !task.result?.articleCommitted ? (
             <Button
-              className="h-7 px-2 text-xs text-red-600 hover:bg-red-500/10 dark:text-red-400"
+              className="h-7 px-2 text-xs text-danger hover:bg-danger/10"
               onClick={() => void terminate()}
               variant="ghost"
             >
@@ -306,8 +306,8 @@ function ProcessDetail(props: { onDismiss: () => void; task: PublishTask }) {
           <div
             className={cn(
               'h-full rounded-full bg-accent transition-[width] duration-300',
-              phase === 'failed' && 'bg-red-500',
-              phase === 'partial' && 'bg-amber-500',
+              phase === 'failed' && 'bg-danger',
+              phase === 'partial' && 'bg-warning',
             )}
             style={{ width: `${progress}%` }}
           />
@@ -337,12 +337,10 @@ function ProcessDetail(props: { onDismiss: () => void; task: PublishTask }) {
         </p>
       ) : null}
       {task.error ? (
-        <p className="mt-2 text-xs break-words text-red-600 dark:text-red-400">
-          {task.error}
-        </p>
+        <p className="mt-2 text-xs break-words text-danger">{task.error}</p>
       ) : null}
       {task.result?.newerDraftChanges ? (
-        <div className="mt-2 rounded-md border border-amber-500/25 bg-amber-500/8 px-2.5 py-2 text-xs leading-5 text-amber-800 dark:text-amber-300">
+        <div className="mt-2 rounded-md border border-warning/25 bg-warning/8 px-2.5 py-2 text-xs leading-5 text-warning">
           {t(
             phase === 'completed' || phase === 'partial'
               ? 'write.publishProcess.newerDraftRemains'

@@ -48,7 +48,7 @@ export function ProcessTrace(props: ProcessTraceProps) {
     )
   if (summary.failed > 0)
     parts.push(
-      <span className="text-red-600 dark:text-red-400" key="failed">
+      <span className="text-danger" key="failed">
         {t('write.agent.process.failed', { count: summary.failed })}
       </span>,
     )
@@ -215,17 +215,14 @@ function ToolStep({ item }: { item: ToolCallGroupItem }) {
             <Check aria-hidden="true" className="size-3.5" />
           ) : null}
           {failed ? (
-            <X
-              aria-hidden="true"
-              className="size-3.5 text-red-600 dark:text-red-400"
-            />
+            <X aria-hidden="true" className="size-3.5 text-danger" />
           ) : null}
         </StepIcon>
         <span className="shrink-0 font-mono text-fg">{item.toolName}</span>
         <span
           className={cn(
             'min-w-0 flex-1 truncate',
-            failed ? 'text-red-600 dark:text-red-400' : 'text-fg-subtle',
+            failed ? 'text-danger' : 'text-fg-subtle',
           )}
         >
           {item.description}
@@ -267,7 +264,7 @@ function DetailBlock(props: { label: string; text: string; tone?: 'error' }) {
         className={cn(
           'm-0 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-xs px-2.5 py-2 font-mono text-sm leading-relaxed',
           props.tone === 'error'
-            ? 'bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400'
+            ? 'bg-danger-soft text-danger'
             : 'bg-surface-inset text-fg-muted',
         )}
       >

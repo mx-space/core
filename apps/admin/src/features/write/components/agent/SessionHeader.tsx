@@ -96,7 +96,7 @@ export function SessionHeader(props: SessionHeaderProps) {
     return (
       <div className="flex h-11 shrink-0 items-center border-b border-border px-4">
         <button
-          className="flex flex-1 items-center gap-1.5 text-left text-sm text-red-600 dark:text-red-400"
+          className="flex flex-1 items-center gap-1.5 text-left text-sm text-danger"
           onClick={onRetryLoad}
           type="button"
         >
@@ -194,7 +194,7 @@ export function SessionHeader(props: SessionHeaderProps) {
         </button>
         {activeSessionId ? (
           <button
-            className="flex size-7 items-center justify-center rounded-sm text-fg-muted transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30 dark:hover:text-red-500"
+            className="flex size-7 items-center justify-center rounded-sm text-fg-muted transition-colors hover:bg-danger-soft hover:text-danger"
             onClick={handleDelete}
             title={t('write.agent.session.deleteTitle')}
             type="button"

@@ -114,9 +114,9 @@ function OnlineCard(props: {
   const { format, t } = useI18n()
 
   return (
-    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.035] px-3 py-2">
+    <div className="rounded-lg border border-success/30 bg-success/[0.035] px-3 py-2">
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+        <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
           {t('write.versionTree.currentOnline')}
         </span>
         <Button

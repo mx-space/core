@@ -14,12 +14,12 @@ export function DraftConflictBanner(props: DraftConflictBannerProps) {
 
   return (
     <div
-      className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-950 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-100"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-danger"
       role="alert"
     >
       <AlertTriangle
         aria-hidden="true"
-        className="size-4 shrink-0 text-red-600 dark:text-red-400"
+        className="size-4 shrink-0 text-danger"
       />
       <span className="min-w-64 flex-1 text-sm">
         {t('write.conflict.message', {

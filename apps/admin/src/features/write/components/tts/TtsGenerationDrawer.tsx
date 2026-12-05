@@ -158,7 +158,7 @@ function RunStatusPanel(props: {
       className={cn(
         'space-y-2 rounded-md border p-3 text-xs',
         props.runStatus === 'failed'
-          ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-950 dark:bg-red-950/40 dark:text-red-300'
+          ? 'border-danger/30 bg-danger-soft text-danger'
           : 'border-border bg-surface-inset text-fg-muted',
       )}
     >

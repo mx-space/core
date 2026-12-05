@@ -44,7 +44,7 @@ export function DraftRecoveryReview(props: {
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <Button
-            className="text-red-600 hover:text-red-700 dark:text-red-400"
+            className="text-danger hover:text-danger/80"
             onClick={props.onDelete}
             type="button"
             variant="ghost"

@@ -72,7 +72,7 @@ function PendingControls(props: {
       />
       {selected === CUSTOM ? (
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           inputMode="numeric"
           min={0}
           type="number"

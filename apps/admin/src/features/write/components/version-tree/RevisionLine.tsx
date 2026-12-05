@@ -13,7 +13,7 @@ export function ShareMark() {
 
   return (
     <span
-      className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+      className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-xs bg-success/10 text-success"
       title={t('write.share.linkedHere')}
     >
       <Link2 aria-label={t('write.share.linkedHere')} className="size-3" />
@@ -40,7 +40,7 @@ export function DraftLine(props: {
       {diverged ? (
         <span
           aria-hidden="true"
-          className="my-1.5 w-0.5 shrink-0 self-stretch rounded-full bg-amber-500"
+          className="my-1.5 w-0.5 shrink-0 self-stretch rounded-full bg-warning"
         />
       ) : null}
       {props.shared ? <ShareMark /> : null}
@@ -50,7 +50,7 @@ export function DraftLine(props: {
         type="button"
       >
         {diverged ? (
-          <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+          <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
             {t('write.branch.relation.diverged')}
           </span>
         ) : null}

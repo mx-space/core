@@ -25,7 +25,6 @@ import {
   Pencil,
   RefreshCw,
   Search,
-  Send,
   SlidersHorizontal,
   Sparkles,
   WandSparkles,
@@ -48,6 +47,7 @@ import {
   useState,
 } from 'react'
 import {
+  Link,
   useBeforeUnload,
   useBlocker,
   useNavigate,
@@ -131,6 +131,14 @@ import {
 } from '~/features/write/components/publish-ai-choices'
 import { PublishConfirmationDialog } from '~/features/write/components/PublishConfirmationDialog'
 import { openPublishProcessDock } from '~/features/write/components/PublishProcessDock'
+import type {
+  WriteIssue,
+  WriteIssueField,
+} from '~/features/write/utils/publish-label'
+import {
+  getPublishButtonState,
+  isMetaPanelField,
+} from '~/features/write/utils/publish-label'
 import { SkillPicker } from '~/features/write/components/SkillPicker'
 import { TimelinePanel } from '~/features/write/components/TimelinePanel'
 import { TtsGenerationEntry } from '~/features/write/components/tts/TtsGenerationEntry'
@@ -382,7 +390,7 @@ interface KindConfig {
   description: string
   icon: LucideIcon
   listPath: string
-  title: string
+  sectionTitle: string
 }
 
 function getKindConfig(kind: WriteKind): KindConfig {
@@ -391,7 +399,7 @@ function getKindConfig(kind: WriteKind): KindConfig {
       description: translate('write.kindDescription.note'),
       icon: BookOpen,
       listPath: '/notes',
-      title: translate('write.header.titleNote'),
+      sectionTitle: translate('routes.notes.title'),
     }
   }
   if (kind === 'page') {
@@ -399,14 +407,14 @@ function getKindConfig(kind: WriteKind): KindConfig {
       description: translate('write.kindDescription.page'),
       icon: FileIcon,
       listPath: '/pages',
-      title: translate('write.header.titlePage'),
+      sectionTitle: translate('routes.pages.title'),
     }
   }
   return {
     description: translate('write.kindDescription.post'),
     icon: FileText,
     listPath: '/posts',
-    title: translate('write.header.titlePost'),
+    sectionTitle: translate('routes.posts.title'),
   }
 }
 
@@ -1551,12 +1559,6 @@ function WritePage(props: { kind: WriteKind }) {
     : isPublished
       ? 'online-update'
       : 'republish'
-  const publishActionKey: TranslationKey =
-    publishOperation === 'online-update'
-      ? 'write.publishProcess.updateOnline'
-      : publishOperation === 'republish'
-        ? 'write.publishProcess.republish'
-        : 'write.header.publish'
   useBeforeUnload(
     (event) => {
       if (!draftSession.hasUnsavedChanges()) return
@@ -1936,7 +1938,7 @@ function WritePage(props: { kind: WriteKind }) {
     },
   })
 
-  const validationError = useMemo(
+  const validationIssue = useMemo(
     () => validateState(props.kind, state, categories, isEditing),
     [categories, isEditing, props.kind, state],
   )
@@ -2397,12 +2399,20 @@ function WritePage(props: { kind: WriteKind }) {
   const subtitleNode: ReactNode =
     props.kind === 'page' ? (
       <input
-        className="outline-hidden mt-1 w-full border-0 bg-transparent px-0 text-base text-neutral-500 placeholder:text-neutral-300 dark:text-neutral-400 dark:placeholder:text-neutral-700"
+        className="outline-hidden mt-1 w-full border-0 bg-transparent px-0 text-base text-fg-subtle placeholder:text-fg-subtle/60"
         onChange={(event) => updateField('subtitle', event.target.value)}
         placeholder={t('write.editor.subtitlePlaceholder')}
         value={state.subtitle}
       />
     ) : null
+
+  const publishButton = getPublishButtonState({
+    canSubmit: canSubmitPublication,
+    conflictResolving: draftConflictResolving,
+    loading: detailLoading,
+    operation: publishOperation,
+    saving: saveMutation.isPending || draftMutation.isPending,
+  })
 
   return (
     <form className="flex h-full min-h-0 flex-col" onSubmit={onSubmit}>
@@ -2416,7 +2426,7 @@ function WritePage(props: { kind: WriteKind }) {
       >
         <div
           className={cn(
-            'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+            'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
             APP_SHELL_HEADER_HEIGHT_CLASS,
           )}
         >
@@ -2425,16 +2435,24 @@ function WritePage(props: { kind: WriteKind }) {
               label={t('write.header.backToList')}
               to={config.listPath}
             />
-            <h2 className="inline-flex min-w-0 items-center gap-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-              <Icon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">
-                {props.kind === 'page'
-                  ? isEditing
-                    ? t('write.header.editPage')
-                    : t('write.header.newPage')
-                  : config.title}
+            <h1 className="flex min-w-0 items-center gap-1.5 text-base font-semibold text-fg">
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-fg-muted"
+              />
+              <Link
+                className="shrink-0 text-fg-muted hover:text-fg"
+                to={config.listPath}
+              >
+                {config.sectionTitle}
+              </Link>
+              <span aria-hidden="true" className="text-fg-subtle">
+                /
               </span>
-            </h2>
+              <span className="truncate">
+                {state.title.trim() || t('write.header.untitled')}
+              </span>
+            </h1>
             <DraftStatusTag
               className="hidden md:inline-flex"
               draft={latestDraft}
@@ -2486,24 +2504,21 @@ function WritePage(props: { kind: WriteKind }) {
               >
                 <SlidersHorizontal aria-hidden="true" className="size-4" />
               </WriteHeaderIconButton>
-              <WriteHeaderIconButton
-                disabled={
-                  saveMutation.isPending ||
-                  draftMutation.isPending ||
-                  detailLoading ||
-                  draftConflictResolving ||
-                  !canSubmitPublication
+              <Button
+                className="h-8 px-3"
+                disabled={publishButton.disabled}
+                title={
+                  publishButton.reasonKey
+                    ? t(publishButton.reasonKey)
+                    : t(publishButton.labelKey)
                 }
-                title={t(publishActionKey)}
                 type="submit"
-                variant="primary"
               >
                 {saveMutation.isPending ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                ) : (
-                  <Send aria-hidden="true" className="size-4" />
-                )}
-              </WriteHeaderIconButton>
+                ) : null}
+                {t(publishButton.labelKey)}
+              </Button>
             </div>
           ) : (
             <div className="flex shrink-0 items-center gap-1.5">
@@ -2548,24 +2563,21 @@ function WritePage(props: { kind: WriteKind }) {
               >
                 <SlidersHorizontal aria-hidden="true" className="size-4" />
               </WriteHeaderIconButton>
-              <WriteHeaderIconButton
-                disabled={
-                  saveMutation.isPending ||
-                  draftMutation.isPending ||
-                  detailLoading ||
-                  draftConflictResolving ||
-                  !canSubmitPublication
+              <Button
+                className="h-8 px-3"
+                disabled={publishButton.disabled}
+                title={
+                  publishButton.reasonKey
+                    ? t(publishButton.reasonKey)
+                    : t(publishButton.labelKey)
                 }
-                title={t(publishActionKey)}
                 type="submit"
-                variant="primary"
               >
                 {saveMutation.isPending ? (
                   <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                ) : (
-                  <Send aria-hidden="true" className="size-4" />
-                )}
-              </WriteHeaderIconButton>
+                ) : null}
+                {t(publishButton.labelKey)}
+              </Button>
             </div>
           )}
         </div>
@@ -2646,26 +2658,28 @@ function WritePage(props: { kind: WriteKind }) {
                     status={metaStatus.status}
                     statusText={metaStatus.text}
                   />
-                  <EditorTitleArea
-                    autoFocus={!isEditing}
-                    copyPageUrl={
-                      props.kind === 'page' ? copyPageUrl : undefined
-                    }
-                    displayPath={slugDisplayPath}
-                    onSlugChange={(value) => updateField('slug', value)}
-                    onTitleChange={(value) => updateField('title', value)}
-                    placeholder={titlePlaceholder}
-                    required={props.kind !== 'note'}
-                    showSlugPill={props.kind !== 'note'}
-                    slug={state.slug}
-                    slugPlaceholder={
-                      props.kind === 'page' ? 'slug' : 'slug-of-this-post'
-                    }
-                    slugPrefix={slugPathPrefix}
-                    subtitle={subtitleNode}
-                    title={state.title}
-                  />
-                  <hr className="my-4 border-0 border-t border-neutral-100 dark:border-neutral-900" />
+                  <div className="contents" data-write-field="title">
+                    <EditorTitleArea
+                      autoFocus={!isEditing}
+                      copyPageUrl={
+                        props.kind === 'page' ? copyPageUrl : undefined
+                      }
+                      displayPath={slugDisplayPath}
+                      onSlugChange={(value) => updateField('slug', value)}
+                      onTitleChange={(value) => updateField('title', value)}
+                      placeholder={titlePlaceholder}
+                      required={props.kind !== 'note'}
+                      showSlugPill={props.kind !== 'note'}
+                      slug={state.slug}
+                      slugPlaceholder={
+                        props.kind === 'page' ? 'slug' : 'slug-of-this-post'
+                      }
+                      slugPrefix={slugPathPrefix}
+                      subtitle={subtitleNode}
+                      title={state.title}
+                    />
+                  </div>
+                  <hr className="my-4 border-0 border-t border-border" />
                 </div>
 
                 <div
@@ -2935,7 +2949,18 @@ function WritePage(props: { kind: WriteKind }) {
             ? formatRelativeTime(latestDraftCandidate.updatedAt)
             : undefined
         }
-        validationError={validationError}
+        onFixIssue={
+          validationIssue
+            ? () => {
+                setPublishConfirmOpen(false)
+                focusWriteField(validationIssue.field, () => {
+                  if (isMetaPanelField(validationIssue.field))
+                    setAsidePanel('meta')
+                })
+              }
+            : undefined
+        }
+        validationError={validationIssue?.message ?? null}
       />
       {draftConflict ? (
         <DraftConflictDialog
@@ -2989,7 +3014,7 @@ function MarkdownMigrationDialog(props: {
       <Scroll className="min-h-0 flex-1">
         <div className="space-y-4 p-4">
           {props.issues.length === 0 ? (
-            <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+            <div className="rounded-md border border-success/30 bg-success-soft p-3 text-sm text-success">
               {t('write.migration.dialog.ready')}
             </div>
           ) : (
@@ -3028,13 +3053,13 @@ function MarkdownMigrationDialog(props: {
                               {issue.message}
                             </p>
                           </div>
-                          <code className="shrink-0 text-[11px] text-fg-subtle">
+                          <code className="shrink-0 text-xs text-fg-subtle">
                             {t('write.migration.dialog.line', {
                               line: issue.range.start.line,
                             })}
                           </code>
                         </div>
-                        <div className="mt-2 text-[11px] text-fg-subtle">
+                        <div className="mt-2 text-xs text-fg-subtle">
                           {issue.code}
                         </div>
                       </button>
@@ -3122,8 +3147,8 @@ function ContentSettingsPanel(props: {
         <PanelBlock title={t('write.section.draft.title')}>
           <div className="space-y-3 text-sm">
             {props.availableDraft ? (
-              <div className="border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-950">
-                <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+              <div className="border border-border bg-surface-card p-3">
+                <div className="flex items-center gap-2 text-xs text-fg-subtle">
                   <History aria-hidden="true" className="size-4" />
                   <span>
                     {t('write.section.draft.versionLine', {
@@ -3134,7 +3159,7 @@ function ContentSettingsPanel(props: {
                     })}
                   </span>
                 </div>
-                <p className="mt-2 line-clamp-2 text-neutral-800 dark:text-neutral-200">
+                <p className="mt-2 line-clamp-2 text-fg">
                   {props.availableDraft.headRevision.title ||
                     t('write.section.draft.untitled')}
                 </p>
@@ -3148,7 +3173,7 @@ function ContentSettingsPanel(props: {
                 </Button>
               </div>
             ) : (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-fg-subtle">
                 {t('write.section.draft.empty')}
               </p>
             )}
@@ -3172,7 +3197,7 @@ function ContentSettingsPanel(props: {
               )}
             </Button>
             {props.draftMutationData ? (
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+              <p className="text-xs text-fg-subtle">
                 {t('write.section.draft.lastSaved', {
                   time: formatDateTime(props.draftMutationData.updatedAt),
                 })}
@@ -3182,13 +3207,15 @@ function ContentSettingsPanel(props: {
         </PanelBlock>
 
         <PanelBlock title={t('write.section.path.title')}>
-          <TextInput
-            controlClassName="h-9 font-mono focus:border-neutral-400"
-            label="Slug"
-            onChange={(value) => props.updateField('slug', value)}
-            required={props.kind !== 'note'}
-            value={props.state.slug}
-          />
+          <div className="contents" data-write-field="slug">
+            <TextInput
+              controlClassName="h-9 font-mono focus:border-border-strong"
+              label="Slug"
+              onChange={(value) => props.updateField('slug', value)}
+              required={props.kind !== 'note'}
+              value={props.state.slug}
+            />
+          </div>
           <Button
             className="w-full"
             disabled={props.writerGeneratePending}
@@ -3205,9 +3232,7 @@ function ContentSettingsPanel(props: {
               ? t('write.slugGenerate.haveTitle')
               : t('write.slugGenerate.noTitle')}
           </Button>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            {props.publicPath}
-          </p>
+          <p className="text-xs text-fg-subtle">{props.publicPath}</p>
         </PanelBlock>
 
         {props.postFields}
@@ -3292,7 +3317,7 @@ function WriteHeaderIconButton(props: {
       {props.badge && props.badge > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-background"
+          className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold leading-none text-white ring-2 ring-background"
         >
           {props.badge > 99 ? '99+' : props.badge}
         </span>
@@ -3409,12 +3434,12 @@ function EditorMetaStrip(props: {
   const { t } = useI18n()
   const dotClass =
     props.status === 'conflict'
-      ? 'bg-red-500'
+      ? 'bg-danger'
       : props.status === 'dirty'
-        ? 'bg-amber-500'
+        ? 'bg-warning'
         : props.status === 'saved' || props.status === 'published'
-          ? 'bg-emerald-500'
-          : 'bg-neutral-300 dark:bg-neutral-600'
+          ? 'bg-success'
+          : 'bg-fg-subtle'
   const formatLabel = (() => {
     switch (props.formatAction.type) {
       case 'empty-switch': {
@@ -3459,7 +3484,7 @@ function EditorMetaStrip(props: {
 
   return (
     <div className="group mb-3 flex min-h-7 items-center justify-between opacity-60 transition-opacity duration-200 hover:opacity-100">
-      <div className="flex min-w-0 items-center gap-2 overflow-hidden text-xs text-neutral-500 dark:text-neutral-400">
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden text-xs text-fg-subtle">
         <span
           aria-hidden="true"
           className={cn(
@@ -3473,7 +3498,7 @@ function EditorMetaStrip(props: {
             aria-label={t('write.versionTree.triggerWithCount', {
               count: props.branchCount,
             })}
-            className="focus-visible:outline-hidden inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap border-l border-neutral-200 pl-2 text-neutral-500 transition-colors hover:text-neutral-800 focus-visible:ring-1 focus-visible:ring-neutral-400 dark:border-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100"
+            className="focus-visible:outline-hidden inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap border-l border-border pl-2 text-fg-subtle transition-colors hover:text-fg focus-visible:ring-1 focus-visible:ring-accent/40"
             onClick={props.onOpenVersionTree}
             title={t('write.versionTree.triggerWithCount', {
               count: props.branchCount,
@@ -3495,10 +3520,10 @@ function EditorMetaStrip(props: {
           className={cn(
             'focus-visible:outline-hidden inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs transition-colors focus-visible:ring-1 disabled:opacity-70',
             migrationHighlighted
-              ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 focus-visible:ring-amber-400 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70'
-              : 'border-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:ring-neutral-400 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-200',
+              ? 'border-warning/30 bg-warning-soft text-warning hover:bg-warning/15 focus-visible:ring-warning'
+              : 'border-transparent text-fg-subtle hover:bg-surface-inset hover:text-fg-muted focus-visible:ring-accent/40',
             props.formatAction.type === 'migration-blocked' &&
-              'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70',
+              'border-danger/30 bg-danger-soft text-danger hover:bg-danger/15',
           )}
           disabled={formatActionDisabled}
           onClick={props.onFormatAction}
@@ -3518,7 +3543,7 @@ function EditorMetaStrip(props: {
         {props.aiButtonVisible ? (
           <button
             aria-label={t('write.pill.aiGenerate')}
-            className="focus-visible:outline-hidden inline-flex size-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:ring-1 focus-visible:ring-neutral-400 disabled:pointer-events-none disabled:opacity-50 dark:text-neutral-500 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
+            className="focus-visible:outline-hidden inline-flex size-7 items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg-muted focus-visible:ring-1 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50"
             disabled={props.aiButtonPending}
             onClick={props.onAiGenerate}
             title={t('write.pill.aiGenerate')}
@@ -3555,7 +3580,7 @@ function EditorTitleArea(props: {
     <div className="group">
       <input
         autoFocus={props.autoFocus}
-        className="outline-hidden w-full border-0 bg-transparent px-0 py-0 text-3xl font-semibold tracking-tight text-neutral-950 placeholder:font-medium placeholder:text-neutral-300 dark:text-neutral-50 dark:placeholder:text-neutral-700"
+        className="outline-hidden w-full border-0 bg-transparent px-0 py-0 text-3xl font-semibold tracking-tight text-fg placeholder:font-medium placeholder:text-fg-subtle/60"
         onChange={(event) => props.onTitleChange(event.target.value)}
         placeholder={props.placeholder}
         required={props.required}
@@ -3680,24 +3705,26 @@ function PostFields(props: {
   return (
     <>
       <PanelBlock title={t('write.postFields.section.category')}>
-        <Field label={t('write.postFields.category')} required>
-          <SelectField
-            aria-label={t('write.postFields.category')}
-            onValueChange={(categoryId) =>
-              props.updateField('categoryId', categoryId)
-            }
-            options={props.categories.map((category) => ({
-              label: category.name,
-              value: category.id,
-            }))}
-            value={props.state.categoryId}
-          />
-        </Field>
+        <div className="contents" data-write-field="category">
+          <Field label={t('write.postFields.category')} required>
+            <SelectField
+              aria-label={t('write.postFields.category')}
+              onValueChange={(categoryId) =>
+                props.updateField('categoryId', categoryId)
+              }
+              options={props.categories.map((category) => ({
+                label: category.name,
+                value: category.id,
+              }))}
+              value={props.state.categoryId}
+            />
+          </Field>
+        </div>
       </PanelBlock>
 
       <PanelBlock title={t('write.postFields.section.meta')}>
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           list="write-post-tags"
           label={t('write.postFields.allTags')}
           onChange={(value) => props.updateField('tags', value)}
@@ -3721,8 +3748,8 @@ function PostFields(props: {
                   className={cn(
                     'rounded border px-2 py-1 text-xs transition-colors',
                     selected
-                      ? 'border-neutral-950 bg-neutral-950 text-white dark:border-neutral-50 dark:bg-neutral-50 dark:text-neutral-950'
-                      : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900',
+                      ? 'border-fg bg-fg text-background'
+                      : 'border-border bg-surface-card text-fg-muted hover:bg-surface-inset',
                   )}
                   key={tag.name}
                   onClick={() => toggleTag(tag.name)}
@@ -3736,7 +3763,7 @@ function PostFields(props: {
           </div>
         ) : null}
         <TextArea
-          controlClassName="min-h-24 focus:border-neutral-400"
+          controlClassName="min-h-24 focus:border-border-strong"
           label={t('write.postFields.summary')}
           onChange={(value) => props.updateField('summary', value)}
           value={props.state.summary}
@@ -3753,7 +3780,7 @@ function PostFields(props: {
         />
         {props.state.pin ? (
           <TextInput
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             inputMode="numeric"
             label={t('write.postFields.pinOrder')}
             onChange={(value) => props.updateField('pinOrder', value)}
@@ -3797,13 +3824,13 @@ function PostFields(props: {
                   const label = post ? post.title : `${id.slice(0, 8)}…`
                   return (
                     <span
-                      className="inline-flex max-w-full items-center gap-1 rounded-sm border border-neutral-200 bg-neutral-50 py-1 pl-2 pr-1 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+                      className="inline-flex max-w-full items-center gap-1 rounded-sm border border-border bg-surface-inset py-1 pl-2 pr-1 text-xs text-fg-muted"
                       key={id}
                     >
                       <span className="truncate">{label}</span>
                       <button
                         aria-label={t('write.postFields.related.removeAria')}
-                        className="inline-flex size-4 shrink-0 items-center justify-center rounded text-neutral-400 transition-colors hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+                        className="inline-flex size-4 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-border-strong hover:text-fg-muted"
                         onClick={() => toggleRelatedPost(id)}
                         type="button"
                       >
@@ -3816,12 +3843,12 @@ function PostFields(props: {
             ) : null}
           </>
         ) : (
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-fg-subtle">
             {t('write.postFields.related.empty')}
           </p>
         )}
         <TextInput
-          controlClassName="h-9 font-mono focus:border-neutral-400"
+          controlClassName="h-9 font-mono focus:border-border-strong"
           label={t('write.postFields.related.idLabel')}
           onChange={(value) => props.updateField('relatedId', value)}
           placeholder={t('write.postFields.related.idPlaceholder')}
@@ -3842,8 +3869,8 @@ function MetadataPill(props: {
       className={cn(
         'rounded border px-2 py-1 text-xs transition-colors',
         props.active
-          ? 'border-neutral-950 bg-neutral-950 text-white dark:border-neutral-50 dark:bg-neutral-50 dark:text-neutral-950'
-          : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900',
+          ? 'border-fg bg-fg text-background'
+          : 'border-border bg-surface-card text-fg-muted hover:bg-surface-inset',
       )}
       onClick={props.onClick}
       type="button"
@@ -3900,7 +3927,7 @@ function NoteFields(props: {
           />
         </Field>
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           list="write-note-moods"
           label={t('write.noteFields.mood')}
           onChange={(value) => props.updateField('mood', value)}
@@ -3926,7 +3953,7 @@ function NoteFields(props: {
           ))}
         </div>
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           list="write-note-weathers"
           label={t('write.noteFields.weather')}
           onChange={(value) => props.updateField('weather', value)}
@@ -3960,7 +3987,7 @@ function NoteFields(props: {
 
       <PanelBlock title={t('write.noteFields.section.publicLocation')}>
         <DateTimePicker
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           label={t('write.field.publicAt')}
           min={toDatetimeLocalValue(new Date())}
           onChange={(value) => props.updateField('publicAt', value)}
@@ -3975,7 +4002,7 @@ function NoteFields(props: {
             [t('write.field.publicAtPreset.month'), { months: 1 }],
           ].map(([label, offset]) => (
             <button
-              className="h-8 rounded border border-neutral-200 bg-white px-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-900"
+              className="h-8 rounded border border-border bg-surface-card px-2 text-xs text-fg-muted transition-colors hover:bg-surface-inset"
               key={label as string}
               onClick={() =>
                 props.updateField(
@@ -3992,7 +4019,7 @@ function NoteFields(props: {
           ))}
         </div>
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           label={t('write.location.field.label')}
           onChange={(value) => props.updateField('location', value)}
           value={props.state.location}
@@ -4022,14 +4049,14 @@ function NoteFields(props: {
         </div>
         <div className="grid grid-cols-2 gap-2">
           <TextInput
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             inputMode="decimal"
             label={t('write.location.coordinates.lat')}
             onChange={(value) => props.updateField('coordinatesLat', value)}
             value={props.state.coordinatesLat}
           />
           <TextInput
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             inputMode="decimal"
             label={t('write.location.coordinates.lng')}
             onChange={(value) => props.updateField('coordinatesLng', value)}
@@ -4058,7 +4085,7 @@ function NoteFields(props: {
         {props.state.passwordProtected ? (
           <TextInput
             autoComplete="new-password"
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             label={t('write.field.password')}
             onChange={(value) => props.updateField('password', value)}
             placeholder={t('write.field.passwordPlaceholder')}
@@ -4227,7 +4254,7 @@ function LocationSearchDialog(props: {
       <div className="grid gap-3 p-4">
         <TextInput
           autoFocus
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           label={t('write.location.dialog.searchLabel')}
           onChange={setKeyword}
           placeholder={
@@ -4238,31 +4265,29 @@ function LocationSearchDialog(props: {
         <Scroll className="max-h-72" viewportClassName="max-h-72">
           <div className="grid gap-1 pr-1">
             {loading ? (
-              <div className="flex h-24 items-center justify-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="flex h-24 items-center justify-center gap-2 text-sm text-fg-subtle">
                 <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                 {t('write.location.dialog.searching')}
               </div>
             ) : options.length > 0 ? (
               options.map((option) => (
                 <button
-                  className="grid gap-1 rounded px-3 py-2 text-left transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900"
+                  className="grid gap-1 rounded px-3 py-2 text-left transition-colors hover:bg-surface-inset"
                   key={option.id}
                   onClick={() =>
                     props.onSelect(option.label, option.coordinates)
                   }
                   type="button"
                 >
-                  <span className="text-sm text-neutral-900 dark:text-neutral-100">
-                    {option.label}
-                  </span>
-                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  <span className="text-sm text-fg">{option.label}</span>
+                  <span className="text-xs text-fg-subtle">
                     {option.coordinates.longitude.toFixed(6)},{' '}
                     {option.coordinates.latitude.toFixed(6)}
                   </span>
                 </button>
               ))
             ) : (
-              <div className="flex h-24 items-center justify-center text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="flex h-24 items-center justify-center text-sm text-fg-subtle">
                 {keyword.trim()
                   ? t('write.location.dialog.searchEmpty')
                   : t('write.location.dialog.searchHint')}
@@ -4290,7 +4315,7 @@ function PageFields(props: {
       title={t('write.page.section.options.title')}
     >
       <TextInput
-        controlClassName="h-9 focus:border-neutral-400"
+        controlClassName="h-9 focus:border-border-strong"
         inputMode="numeric"
         label={t('write.pageFields.orderLabel')}
         min="0"
@@ -4299,7 +4324,7 @@ function PageFields(props: {
         type="number"
         value={props.state.order}
       />
-      <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+      <p className="text-xs leading-5 text-fg-subtle">
         {t('write.pageFields.orderHint')}
       </p>
     </PanelBlock>
@@ -4328,7 +4353,7 @@ function MediaAndMetaFields(props: {
         title={t('write.section.image.title')}
       >
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           label={t('write.section.image.coverLabel')}
           list="page-cover-image-options"
           onChange={(value) =>
@@ -4348,7 +4373,7 @@ function MediaAndMetaFields(props: {
           </datalist>
         ) : null}
         {cover ? (
-          <div className="overflow-hidden border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900/60">
+          <div className="overflow-hidden border border-border bg-surface-inset">
             <img
               alt={t('write.section.image.coverAlt')}
               className="max-h-48 w-full object-contain"
@@ -4373,13 +4398,13 @@ function MediaAndMetaFields(props: {
         <TtsGenerationEntry refId={props.refId} />
         {images.length > 0 ? (
           <div className="space-y-2">
-            <div className="text-xs text-neutral-500 dark:text-neutral-400">
+            <div className="text-xs text-fg-subtle">
               {t('write.section.image.imageCount', { count: images.length })}
             </div>
             <div className="grid gap-1.5">
               {images.slice(0, 6).map((image) => (
                 <div
-                  className="truncate border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-300"
+                  className="truncate border border-border bg-surface-inset px-2 py-1.5 text-xs text-fg-muted"
                   key={image.src}
                   title={image.src}
                 >
@@ -4387,7 +4412,7 @@ function MediaAndMetaFields(props: {
                 </div>
               ))}
               {images.length > 6 ? (
-                <div className="text-xs text-neutral-400 dark:text-neutral-500">
+                <div className="text-xs text-fg-subtle">
                   {t('write.section.image.moreCount', {
                     count: images.length - 6,
                   })}
@@ -4396,7 +4421,7 @@ function MediaAndMetaFields(props: {
             </div>
           </div>
         ) : (
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs text-fg-subtle">
             {t('write.section.image.candidateHint')}
           </p>
         )}
@@ -4485,7 +4510,7 @@ function MetaJsonField(props: {
   return (
     <div className="space-y-2">
       <TextArea
-        controlClassName="min-h-32 font-mono text-xs leading-5 focus:border-neutral-400"
+        controlClassName="min-h-32 font-mono text-xs leading-5 focus:border-border-strong"
         label="Meta JSON"
         onBlur={apply}
         onChange={setValue}
@@ -4496,9 +4521,7 @@ function MetaJsonField(props: {
         <p
           className={cn(
             'min-w-0 text-xs',
-            error
-              ? 'text-red-600 dark:text-red-400'
-              : 'text-neutral-500 dark:text-neutral-400',
+            error ? 'text-danger' : 'text-fg-subtle',
           )}
         >
           {error || t('write.meta.json.emptyHint')}
@@ -4554,7 +4577,7 @@ function PageParseMarkdownDialog(props: {
       <ModalHeader title={t('write.parseMd.dialogTitle')} />
       <div className="min-h-0 flex-1 p-4">
         <TextArea
-          controlClassName="h-full min-h-0 resize-none rounded border-neutral-200 font-mono text-xs leading-5 focus:border-neutral-400 dark:border-neutral-800"
+          controlClassName="h-full min-h-0 resize-none rounded border-border font-mono text-xs leading-5 focus:border-border-strong"
           onChange={setValue}
           placeholder={t('write.parseMd.placeholder')}
           value={value}
@@ -4597,7 +4620,7 @@ function PageLexicalDebugDialog(props: {
     <Drawer
       footer={
         <>
-          <p className="min-w-0 flex-1 truncate text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="min-w-0 flex-1 truncate text-xs text-fg-subtle">
             {t('write.section.lexicalDebug.footer')}
           </p>
           <Button onClick={copyContent} type="button" variant="subtle">
@@ -4612,7 +4635,7 @@ function PageLexicalDebugDialog(props: {
       widthClassName="w-[min(92vw,38rem)]"
     >
       <Scroll className="min-h-0 flex-1" innerClassName="p-4">
-        <pre className="min-h-full whitespace-pre-wrap break-words border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs leading-5 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-200">
+        <pre className="min-h-full whitespace-pre-wrap break-words border border-border bg-surface-inset p-3 font-mono text-xs leading-5 text-fg">
           {formattedContent}
         </pre>
       </Scroll>
@@ -4836,14 +4859,14 @@ function PanelBlock(props: {
   const Icon = props.icon
 
   return (
-    <section className="border-b border-neutral-200 pb-5 last:border-b-0 dark:border-neutral-800">
+    <section className="border-b border-border pb-5 last:border-b-0">
       <div className="mb-3 grid gap-1">
-        <h3 className="inline-flex items-center gap-2 text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">
+        <h3 className="inline-flex items-center gap-2 text-xs font-medium uppercase text-fg-subtle">
           {Icon ? <Icon aria-hidden="true" className="size-3.5" /> : null}
           <span>{props.title}</span>
         </h3>
         {props.description ? (
-          <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+          <p className="text-xs leading-5 text-fg-subtle">
             {props.description}
           </p>
         ) : null}
@@ -4860,9 +4883,9 @@ function Field(props: {
 }) {
   return (
     <label className="grid gap-1.5">
-      <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+      <span className="text-xs font-medium text-fg-subtle">
         {props.label}
-        {props.required ? <span className="ml-0.5 text-red-500">*</span> : null}
+        {props.required ? <span className="ml-0.5 text-danger">*</span> : null}
       </span>
       {props.children}
     </label>
@@ -4874,12 +4897,12 @@ function WriteSkeleton(props: { kind: WriteKind }) {
     return (
       <div className="flex min-h-0 flex-1 flex-col bg-background">
         <div className="mx-auto w-full max-w-[60rem] shrink-0 px-3 pb-2 pt-6">
-          <div className="h-14 w-full animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
-          <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" />
-          <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" />
+          <div className="h-14 w-full animate-pulse rounded-lg bg-surface-inset" />
+          <div className="mt-3 h-4 w-1/2 animate-pulse rounded bg-surface-inset" />
+          <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-surface-inset" />
         </div>
         <div className="mx-auto mt-6 h-[34rem] w-full max-w-[60rem] px-3">
-          <div className="h-full animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" />
+          <div className="h-full animate-pulse rounded bg-surface-inset" />
         </div>
       </div>
     )
@@ -4888,13 +4911,13 @@ function WriteSkeleton(props: { kind: WriteKind }) {
   return (
     <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="space-y-4">
-        <div className="h-11 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" />
-        <div className="h-[34rem] animate-pulse rounded bg-neutral-100 dark:bg-neutral-900" />
+        <div className="h-11 animate-pulse rounded bg-surface-inset" />
+        <div className="h-[34rem] animate-pulse rounded bg-surface-inset" />
       </div>
       <div className="space-y-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div
-            className="h-28 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900"
+            className="h-28 animate-pulse rounded bg-surface-inset"
             key={index}
           />
         ))}
@@ -5641,13 +5664,8 @@ function RichWriteSurface(props: {
 
 function RichEditorFallback(props: { className?: string }) {
   return (
-    <div
-      className={cn(
-        'min-h-136 bg-white px-4 py-3 dark:bg-neutral-950',
-        props.className,
-      )}
-    >
-      <div className="h-32 animate-pulse bg-neutral-100 dark:bg-neutral-900" />
+    <div className={cn('min-h-136 bg-surface-card px-4 py-3', props.className)}>
+      <div className="h-32 animate-pulse bg-surface-inset" />
     </div>
   )
 }
@@ -5725,26 +5743,45 @@ function validateState(
   state: WriteFormState,
   categories: CategoryEntity[],
   isEditing: boolean,
-) {
+): WriteIssue | null {
   if (kind !== 'note' && !state.title.trim())
-    return translate('write.validation.titleRequired')
+    return {
+      field: 'title',
+      message: translate('write.validation.titleRequired'),
+    }
   const hasBody =
     state.contentFormat === 'lexical'
       ? state.text.trim().length > 0 || state.content.trim().length > 0
       : state.text.trim().length > 0
-  if (!hasBody) return translate('write.validation.textRequired')
+  if (!hasBody)
+    return {
+      field: 'text',
+      message: translate('write.validation.textRequired'),
+    }
   if (kind !== 'note' && !state.slug.trim())
-    return translate('write.validation.slugRequired')
+    return {
+      field: 'slug',
+      message: translate('write.validation.slugRequired'),
+    }
   if (kind === 'post' && !state.categoryId) {
     return categories.length > 0
-      ? translate('write.validation.selectCategory')
-      : translate('write.validation.createCategoryFirst')
+      ? {
+          field: 'category',
+          message: translate('write.validation.selectCategory'),
+        }
+      : {
+          field: 'category',
+          message: translate('write.validation.createCategoryFirst'),
+        }
   }
   if (kind === 'page' && state.order && Number.isNaN(Number(state.order))) {
-    return translate('write.validation.sortNumber')
+    return { field: 'order', message: translate('write.validation.sortNumber') }
   }
   if (kind === 'post' && state.pin && Number.isNaN(Number(state.pinOrder))) {
-    return translate('write.validation.pinOrderNumber')
+    return {
+      field: 'pinOrder',
+      message: translate('write.validation.pinOrderNumber'),
+    }
   }
   if (
     kind === 'note' &&
@@ -5752,10 +5789,24 @@ function validateState(
     !isEditing &&
     !state.password.trim()
   ) {
-    return translate('write.validation.passwordRequired')
+    return {
+      field: 'password',
+      message: translate('write.validation.passwordRequired'),
+    }
   }
 
   return null
+}
+
+function focusWriteField(field: WriteIssueField, reveal: () => void) {
+  reveal()
+  window.setTimeout(() => {
+    const root = document.querySelector(`[data-write-field="${field}"]`)
+    const target =
+      root?.querySelector<HTMLElement>('input, textarea, button') ??
+      (root as HTMLElement | null)
+    target?.focus()
+  }, 60)
 }
 
 function resolveWriteTitle(kind: WriteKind, state: WriteFormState) {

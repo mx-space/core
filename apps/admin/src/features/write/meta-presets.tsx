@@ -215,17 +215,17 @@ export function MetaPresetSection(props: MetaPresetSectionProps) {
 
   return (
     <div className="grid gap-3">
-      <div className="flex w-full items-center gap-2 rounded border border-neutral-200 pr-2 dark:border-neutral-800">
+      <div className="flex w-full items-center gap-2 rounded border border-border pr-2">
         <button
           aria-expanded={expanded}
-          className="flex flex-1 items-center justify-between rounded-l px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-900"
+          className="flex flex-1 items-center justify-between rounded-l px-3 py-2 text-left text-sm text-fg-muted transition-colors hover:bg-surface-inset"
           onClick={() => setExpanded((v) => !v)}
           type="button"
         >
           <span>
             {t('write.meta.section.title')}
             {itemCount > 0 ? (
-              <span className="ml-2 text-xs text-neutral-400">
+              <span className="ml-2 text-xs text-fg-subtle">
                 {t('write.meta.section.itemCount', { count: itemCount })}
               </span>
             ) : null}
@@ -233,7 +233,7 @@ export function MetaPresetSection(props: MetaPresetSectionProps) {
           <ChevronDown
             aria-hidden="true"
             className={cn(
-              'size-4 text-neutral-400 transition-transform',
+              'size-4 text-fg-subtle transition-transform',
               expanded && 'rotate-180',
             )}
           />
@@ -249,8 +249,8 @@ export function MetaPresetSection(props: MetaPresetSectionProps) {
       </div>
 
       {expanded ? (
-        <div className="rounded border border-neutral-200 p-3 dark:border-neutral-800">
-          <div className="mb-3 inline-flex gap-1 rounded-sm border border-neutral-200 bg-neutral-50 p-0.5 text-xs dark:border-neutral-800 dark:bg-neutral-900/60">
+        <div className="rounded border border-border p-3">
+          <div className="mb-3 inline-flex gap-1 rounded-sm border border-border bg-surface-inset p-0.5 text-xs">
             {(
               [
                 ['preset', t('write.meta.tab.preset')],
@@ -261,8 +261,8 @@ export function MetaPresetSection(props: MetaPresetSectionProps) {
                 className={cn(
                   'rounded-xs px-3 py-1 transition-colors',
                   activeTab === key
-                    ? 'shadow-xs bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100'
-                    : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200',
+                    ? 'shadow-xs bg-surface-card text-fg'
+                    : 'text-fg-subtle hover:text-fg-muted',
                 )}
                 key={key}
                 onClick={() => setActiveTab(key)}
@@ -315,17 +315,14 @@ function PresetFieldList(props: {
     return (
       <div className="space-y-2 py-1">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            className="h-8 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900"
-            key={i}
-          />
+          <div className="h-8 animate-pulse rounded bg-surface-inset" key={i} />
         ))}
       </div>
     )
   }
   if (props.presets.length === 0) {
     return (
-      <p className="py-3 text-center text-xs text-neutral-400">
+      <p className="py-3 text-center text-xs text-fg-subtle">
         {t('write.meta.preset.empty')}
       </p>
     )
@@ -369,11 +366,9 @@ function PresetFieldRenderer(props: {
 function FieldLabel(props: { description?: string; label: string }) {
   return (
     <div className="grid gap-0.5">
-      <span className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
-        {props.label}
-      </span>
+      <span className="text-xs font-medium text-fg-muted">{props.label}</span>
       {props.description ? (
-        <span className="text-xs text-neutral-400">{props.description}</span>
+        <span className="text-xs text-fg-subtle">{props.description}</span>
       ) : null}
     </div>
   )
@@ -465,7 +460,7 @@ function LanguageInput(props: {
         <Combobox.Control>
           <Combobox.Input
             aria-label={props.label}
-            className={cn(invalid && 'border-red-500')}
+            className={cn(invalid && 'border-danger')}
             onBlur={() => {
               const raw = draft.trim()
               if (!raw) return
@@ -502,7 +497,7 @@ function LanguageInput(props: {
         </Combobox.Content>
       </Combobox>
       {invalid ? (
-        <span className="text-xs text-red-600 dark:text-red-400">
+        <span className="text-xs text-danger">
           {t('write.meta.language.invalid')}
         </span>
       ) : null}
@@ -521,7 +516,7 @@ function FieldControl(props: {
     case 'url': {
       return (
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           onChange={onChange}
           placeholder={
             field.placeholder || (field.type === 'url' ? 'https://...' : '')
@@ -533,7 +528,7 @@ function FieldControl(props: {
     case 'textarea': {
       return (
         <TextArea
-          controlClassName="min-h-20 focus:border-neutral-400"
+          controlClassName="min-h-20 focus:border-border-strong"
           onChange={onChange}
           placeholder={field.placeholder}
           value={typeof value === 'string' ? value : ''}
@@ -543,7 +538,7 @@ function FieldControl(props: {
     case 'number': {
       return (
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           inputMode="decimal"
           onChange={(v) => onChange(v === '' ? undefined : Number(v))}
           placeholder={field.placeholder}
@@ -615,7 +610,7 @@ function FieldControl(props: {
     default: {
       return (
         <TextInput
-          controlClassName="h-9 focus:border-neutral-400"
+          controlClassName="h-9 focus:border-border-strong"
           onChange={onChange}
           placeholder={field.placeholder}
           value={typeof value === 'string' ? value : ''}
@@ -659,7 +654,7 @@ function ObjectFieldRenderer(props: {
         onCheckedChange={toggle}
       />
       {isEnabled && props.field.children ? (
-        <div className="ml-3 grid gap-3 border-l-2 border-neutral-200 pl-3 dark:border-neutral-800">
+        <div className="ml-3 grid gap-3 border-l-2 border-border pl-3">
           {props.field.children.map((child) => (
             <ChildFieldRenderer
               child={child}
@@ -685,7 +680,7 @@ function ChildFieldRenderer(props: {
       case 'textarea': {
         return (
           <TextArea
-            controlClassName="min-h-16 focus:border-neutral-400"
+            controlClassName="min-h-16 focus:border-border-strong"
             onChange={onChange}
             placeholder={child.placeholder}
             value={typeof value === 'string' ? value : ''}
@@ -695,7 +690,7 @@ function ChildFieldRenderer(props: {
       case 'number': {
         return (
           <TextInput
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             inputMode="decimal"
             onChange={(v) => onChange(v === '' ? undefined : Number(v))}
             placeholder={child.placeholder}
@@ -735,7 +730,7 @@ function ChildFieldRenderer(props: {
       default: {
         return (
           <TextInput
-            controlClassName="h-9 focus:border-neutral-400"
+            controlClassName="h-9 focus:border-border-strong"
             onChange={onChange}
             placeholder={child.placeholder}
             value={typeof value === 'string' ? value : ''}
@@ -747,9 +742,7 @@ function ChildFieldRenderer(props: {
 
   return (
     <div className="grid gap-1">
-      <span className="text-xs text-neutral-500 dark:text-neutral-400">
-        {child.label}
-      </span>
+      <span className="text-xs text-fg-subtle">{child.label}</span>
       {control()}
     </div>
   )
@@ -826,7 +819,7 @@ function MultiSelectField(props: {
         <div className="flex flex-wrap gap-1.5">
           {customs.map((val) => (
             <span
-              className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+              className="inline-flex items-center gap-1 rounded bg-surface-inset px-1.5 py-0.5 text-xs text-fg-muted"
               key={val}
             >
               {val}
@@ -834,7 +827,7 @@ function MultiSelectField(props: {
                 aria-label={t('write.meta.multiSelect.removeAria', {
                   value: val,
                 })}
-                className="rounded p-0.5 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                className="rounded p-0.5 transition-colors hover:bg-border-strong"
                 onClick={() => removeCustom(val)}
                 type="button"
               >
@@ -847,7 +840,7 @@ function MultiSelectField(props: {
       {props.allowCustom ? (
         <div className="flex gap-2">
           <TextInput
-            controlClassName="h-8 focus:border-neutral-400"
+            controlClassName="h-8 focus:border-border-strong"
             onChange={setCustomInput}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -902,7 +895,7 @@ function TagsInput(props: {
         <div className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <span
-              className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+              className="inline-flex items-center gap-1 rounded bg-surface-inset px-1.5 py-0.5 text-xs text-fg-muted"
               key={tag}
             >
               {tag}
@@ -910,7 +903,7 @@ function TagsInput(props: {
                 aria-label={t('write.meta.multiSelect.removeAria', {
                   value: tag,
                 })}
-                className="rounded p-0.5 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                className="rounded p-0.5 transition-colors hover:bg-border-strong"
                 onClick={() => remove(tag)}
                 type="button"
               >
@@ -922,7 +915,7 @@ function TagsInput(props: {
       ) : null}
       <div className="flex gap-2">
         <TextInput
-          controlClassName="h-8 focus:border-neutral-400"
+          controlClassName="h-8 focus:border-border-strong"
           onChange={setInput}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
@@ -985,27 +978,27 @@ function KeyValuePairList(props: {
     <div className="grid gap-3">
       <div className="grid gap-2">
         {pairs.length === 0 ? (
-          <p className="py-2 text-center text-xs text-neutral-400">
+          <p className="py-2 text-center text-xs text-fg-subtle">
             {t('write.meta.kvList.empty')}
           </p>
         ) : (
           pairs.map((pair) => (
             <div className="flex items-center gap-2" key={pair.id}>
               <TextInput
-                controlClassName="h-8 focus:border-neutral-400"
+                controlClassName="h-8 focus:border-border-strong"
                 onChange={(value) => updatePair(pair.id, { key: value })}
                 placeholder={t('write.meta.kvList.keyPlaceholder')}
                 value={pair.key}
               />
               <TextInput
-                controlClassName="h-8 focus:border-neutral-400"
+                controlClassName="h-8 focus:border-border-strong"
                 onChange={(value) => updatePair(pair.id, { value })}
                 placeholder={t('write.meta.kvList.valuePlaceholder')}
                 value={pair.value}
               />
               <button
                 aria-label={t('write.meta.kvList.deleteFieldAria')}
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg-muted"
                 onClick={() => removePair(pair.id)}
                 type="button"
               >
@@ -1021,10 +1014,10 @@ function KeyValuePairList(props: {
       </div>
 
       {hasMeta ? (
-        <div className="rounded border border-neutral-200 dark:border-neutral-800">
+        <div className="rounded border border-border">
           <button
             aria-expanded={props.previewOpen}
-            className="flex w-full items-center justify-between px-3 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-900"
+            className="flex w-full items-center justify-between px-3 py-2 text-xs text-fg-muted transition-colors hover:bg-surface-inset"
             onClick={props.onTogglePreview}
             type="button"
           >
@@ -1032,14 +1025,14 @@ function KeyValuePairList(props: {
             <ChevronDown
               aria-hidden="true"
               className={cn(
-                'size-4 text-neutral-400 transition-transform',
+                'size-4 text-fg-subtle transition-transform',
                 props.previewOpen && 'rotate-180',
               )}
             />
           </button>
           {props.previewOpen ? (
             <Scroll className="max-h-48" viewportClassName="max-h-48">
-              <pre className="overflow-auto px-3 pb-3 font-mono text-xs leading-5 text-neutral-700 dark:text-neutral-300">
+              <pre className="overflow-auto px-3 pb-3 font-mono text-xs leading-5 text-fg-muted">
                 {JSON.stringify(props.meta, null, 2)}
               </pre>
             </Scroll>

@@ -164,7 +164,7 @@ export function RemoteCarets(props: {
               style={{ backgroundColor: peer.color }}
             />
             <span
-              className="absolute bottom-full left-0 mb-0.5 whitespace-nowrap rounded-sm px-1 py-px text-[10px] font-medium leading-tight text-white"
+              className="absolute bottom-full left-0 mb-0.5 whitespace-nowrap rounded-sm px-1 py-px text-xs font-medium leading-tight text-white"
               data-remote-caret={peer.key}
               style={{ backgroundColor: peer.color }}
             >

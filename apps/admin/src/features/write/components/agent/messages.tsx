@@ -84,10 +84,7 @@ export function AgentMessageItem(props: AgentMessageItemProps) {
           {bubble.success ? (
             <Check aria-hidden="true" className="size-3.5" />
           ) : (
-            <X
-              aria-hidden="true"
-              className="size-3.5 text-red-600 dark:text-red-400"
-            />
+            <X aria-hidden="true" className="size-3.5 text-danger" />
           )}
           {bubble.summary}
         </div>
@@ -189,7 +186,7 @@ export function AgentMessageItem(props: AgentMessageItemProps) {
 
     case 'error': {
       return (
-        <div className="flex items-start gap-2 rounded-sm bg-red-50 px-2.5 py-2 text-sm leading-relaxed text-red-700 dark:bg-red-950/25 dark:text-red-400">
+        <div className="flex items-start gap-2 rounded-sm bg-danger-soft px-2.5 py-2 text-sm leading-relaxed text-danger">
           <CircleAlert
             aria-hidden="true"
             className="mt-0.5 size-3.5 shrink-0"
