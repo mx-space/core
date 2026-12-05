@@ -182,6 +182,10 @@ import {
   ContentLayoutSlot,
 } from '~/ui/layout/content-layout'
 import { HeaderBackButton } from '~/ui/layout/header-back-button'
+import {
+  MarkdownEditor,
+  type MarkdownEditorHandle,
+} from '~/ui/editor/MarkdownEditor'
 import { Popover } from '~/ui/overlay/popover'
 import { Button } from '~/ui/primitives/button'
 import { DateTimePicker } from '~/ui/primitives/datetime-picker'
@@ -191,8 +195,6 @@ import { FormSwitch } from '~/ui/primitives/switch'
 import { TextArea, TextInput } from '~/ui/primitives/text-field'
 import { cn } from '~/utils/cn'
 import { getDayOfYear } from '~/utils/time'
-import { CodeMirrorEditor, ImageDropZone } from '~/vendor/codemirror'
-import { getEditorView } from '~/vendor/codemirror/editor-store'
 import {
   bundledAgentSkillSystemMessages,
   bundledLoadSkillTool,
@@ -1173,6 +1175,7 @@ function WritePage(props: { kind: WriteKind }) {
   const [migrationDiagnosticsOpen, setMigrationDiagnosticsOpen] =
     useState(false)
   const reconstructedMigrationKeyRef = useRef<string | null>(null)
+  const markdownEditorRef = useRef<MarkdownEditorHandle | null>(null)
   const draftRefType = draftRefTypeByKind[props.kind]
 
   useCollectionListQuery(categoriesCollection, {
@@ -2142,11 +2145,7 @@ function WritePage(props: { kind: WriteKind }) {
     if (issue.member !== 'source' || state.contentFormat !== 'markdown') return
     setMigrationDiagnosticsOpen(false)
     window.requestAnimationFrame(() => {
-      const view = getEditorView()
-      if (!view) return
-      const anchor = Math.min(issue.range.start.offset, view.state.doc.length)
-      view.dispatch({ selection: { anchor } })
-      view.focus()
+      markdownEditorRef.current?.focusAt(issue.range.start.offset)
     })
   }
 
@@ -2697,16 +2696,15 @@ function WritePage(props: { kind: WriteKind }) {
                           }
                         />
                       ) : (
-                        <>
-                          <CodeMirrorEditor
-                            autoFocus={isEditing}
-                            className="min-h-136 rounded-none border-0 bg-transparent px-0 py-6 phone:py-3"
-                            onChange={(value) => updateField('text', value)}
-                            style={{ minHeight: '34rem' }}
-                            text={state.text}
-                          />
-                          <ImageDropZone />
-                        </>
+                        <MarkdownEditor
+                          autoFocus={isEditing}
+                          className="min-h-136 rounded-none border-0 bg-transparent px-0 py-6 phone:py-3"
+                          enableImageUpload
+                          onChange={(value) => updateField('text', value)}
+                          ref={markdownEditorRef}
+                          style={{ minHeight: '34rem' }}
+                          text={state.text}
+                        />
                       )}
                     </div>
                   </div>

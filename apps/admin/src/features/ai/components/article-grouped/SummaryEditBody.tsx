@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import type { AISummary } from '~/api/ai'
 import { useI18n } from '~/i18n'
+import { MarkdownEditor } from '~/ui/editor/MarkdownEditor'
 import { Button } from '~/ui/primitives/button'
-import { CodeMirrorEditor } from '~/vendor/codemirror'
 
 import { formatDateString } from '../../utils/ai'
 import { GenerationMetricsMeta } from './GenerationMetricsMeta'
@@ -56,11 +56,10 @@ export function SummaryEditBody(props: EditDrawerBodyProps<AISummary>) {
             {t('ai.summary.editLabel.content')}
           </p>
           <div className="rounded border border-border">
-            <CodeMirrorEditor
+            <MarkdownEditor
               autoFocus
               embedded
               onChange={setSummary}
-              renderMode="plain"
               text={summary}
             />
           </div>
