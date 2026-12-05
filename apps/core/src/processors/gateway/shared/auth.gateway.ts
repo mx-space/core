@@ -38,6 +38,10 @@ export const createAuthGateway = (options: AuthGatewayOptions) => {
     protected isAuthenticated(conn: WsConnection) {
       return this.authenticated.has(conn)
     }
+
+    protected override canDeliver(conn: WsConnection) {
+      return this.isAuthenticated(conn)
+    }
     tokenSocketIdMap = new Map<string, Set<string>>()
     private readonly socketIdTokenMap = new Map<string, string>()
 
@@ -61,6 +65,7 @@ export const createAuthGateway = (options: AuthGatewayOptions) => {
       this.authenticated.delete(conn)
       this.sendTo(conn, BusinessEvents.AUTH_FAILED, 'Authentication failed')
       conn.ws.close(AUTH_FAILED_CLOSE_CODE, 'auth failed')
+      void this.releaseConnection(conn)
     }
 
     async handleConnection(ws: WebSocket, request: IncomingMessage) {

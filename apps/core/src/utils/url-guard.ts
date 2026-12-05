@@ -30,7 +30,7 @@ export function parseAndValidateUrl(raw: string): URL {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new UnsafeUrlError(`Disallowed protocol: ${url.protocol}`)
   }
-  const host = url.hostname.toLowerCase()
+  const host = url.hostname.toLowerCase().replace(/\.+$/, '')
   if (!host) throw new UnsafeUrlError('Empty hostname')
   if (isDev) return url
   if (BLOCKED_HOSTNAMES.has(host)) {

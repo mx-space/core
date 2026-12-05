@@ -70,5 +70,5 @@ export const zEntityId = z
 
 export const zEntityIdOrInt = z.union([
   zEntityId,
-  z.coerce.number().int().positive(),
+  z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 ])

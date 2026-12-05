@@ -205,7 +205,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
       if (!errResponse) {
         return
       }
-      this.webhookRepository.updateEvent(webhookEvent.id, {
+      await this.webhookRepository.updateEvent(webhookEvent.id, {
         response: {
           headers: Object.fromEntries(errResponse.headers.entries()),
           data: errResponse._data ?? error.data,

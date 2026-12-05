@@ -1,15 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import {
-  and,
-  desc,
-  eq,
-  gt,
-  ilike,
-  inArray,
-  lt,
-  type SQL,
-  sql,
-} from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, type SQL, sql } from 'drizzle-orm'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
 import { recentlies } from '~/database/schema'
@@ -226,12 +216,14 @@ export class RecentlyRepository extends BaseRepository {
       if (pivot) {
         filters.push(
           after
-            ? sql`(${recentlies.createdAt} > ${pivot.createdAt} or (${recentlies.createdAt} = ${pivot.createdAt} and ${recentlies.id} > ${pivot.id}))`
-            : sql`(${recentlies.createdAt} < ${pivot.createdAt} or (${recentlies.createdAt} = ${pivot.createdAt} and ${recentlies.id} < ${pivot.id}))`,
+            ? sql`(${recentlies.createdAt} > ${pivot.createdAt} or (${recentlies.createdAt} = ${pivot.createdAt} and ${recentlies.id}::bigint > ${pivot.id}::bigint))`
+            : sql`(${recentlies.createdAt} < ${pivot.createdAt} or (${recentlies.createdAt} = ${pivot.createdAt} and ${recentlies.id}::bigint < ${pivot.id}::bigint))`,
         )
       } else {
         filters.push(
-          after ? gt(recentlies.id, cursorId) : lt(recentlies.id, cursorId),
+          after
+            ? sql`${recentlies.id}::bigint > ${cursorId}::bigint`
+            : sql`${recentlies.id}::bigint < ${cursorId}::bigint`,
         )
       }
     }
@@ -239,9 +231,14 @@ export class RecentlyRepository extends BaseRepository {
       .select()
       .from(recentlies)
       .where(filters.length > 0 ? and(...filters) : undefined)
-      .orderBy(desc(recentlies.createdAt), desc(recentlies.id))
+      .orderBy(
+        ...(after
+          ? [asc(recentlies.createdAt), sql`${recentlies.id}::bigint asc`]
+          : [desc(recentlies.createdAt), sql`${recentlies.id}::bigint desc`]),
+      )
       .limit(Math.max(1, size))
-    return rows.map(mapRow)
+    const ordered = after ? rows.reverse() : rows
+    return ordered.map(mapRow)
   }
 
   async findArchiveBuckets(): Promise<

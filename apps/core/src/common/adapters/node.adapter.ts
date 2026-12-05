@@ -25,6 +25,9 @@ const DEFAULT_BODY_LIMIT = 1024 * 1024
 export function resolveTrustProxy() {
   const raw = process.env.TRUST_PROXY?.trim()
   if (!raw) return (_address: string, hop: number) => hop < 1
+  const lower = raw.toLowerCase()
+  if (lower === 'true') return true
+  if (lower === 'false') return false
   if (/^\d+$/.test(raw)) {
     const hops = Number.parseInt(raw, 10)
     return (_address: string, hop: number) => hop < hops
@@ -144,18 +147,16 @@ class HttpNodeAdapter extends NodeAdapter {
             next(error)
           }
         }
-        if (
-          options?.mediaTypes &&
-          (!mediaType || !options.mediaTypes.includes(mediaType))
-        ) {
-          return fail(
-            new UnsupportedMediaTypeException('Unsupported Media Type'),
-          )
-        }
         const hasBody =
           Number(request.headers['content-length']) > 0 ||
           request.headers['transfer-encoding'] !== undefined
-        if (
+        if (options?.mediaTypes) {
+          if (!mediaType || !options.mediaTypes.includes(mediaType)) {
+            return fail(
+              new UnsupportedMediaTypeException('Unsupported Media Type'),
+            )
+          }
+        } else if (
           (!mediaType && hasBody) ||
           (mediaType &&
             ![

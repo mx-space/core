@@ -63,7 +63,11 @@ export const CategoryAndSlugSchema = z.object({
   category: z.string(),
   slug: z.preprocess((val) => {
     if (typeof val === 'string') {
-      return decodeURI(val)
+      try {
+        return decodeURI(val)
+      } catch {
+        return val
+      }
     }
     return val
   }, z.string()),

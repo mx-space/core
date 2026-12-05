@@ -1,8 +1,10 @@
+import { CacheKey, CacheTTL } from '@nestjs/cache-manager'
 import type { CallHandler, ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { firstValueFrom, of } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { RequestContext } from '~/common/contexts/request.context'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
 
 vi.mock('~/global/env.global', async (importOriginal) => {
@@ -313,5 +315,69 @@ describe('HttpCacheInterceptor entitlement-keyed caching', () => {
     expect(cacheManager.get).not.toHaveBeenCalled()
     expect(cacheManager.set).not.toHaveBeenCalled()
     expect(reply.headers['cache-control']).toContain('private')
+  })
+
+  it('caches string responses on @RawResponse handlers that explicitly declare @CacheTTL (INV-10b)', async () => {
+    class CachedRawController {
+      @HTTPDecorators.RawResponse
+      @CacheKey('rss-xml')
+      @CacheTTL(3600)
+      serve() {}
+    }
+
+    const store = new Map<string, unknown>()
+    const { interceptor, cacheManager } = createInterceptor(store)
+    const reply = createReply()
+    const context = createContext(baseRequest({ url: '/feed' }), reply)
+    vi.spyOn(context, 'getHandler').mockReturnValue(
+      CachedRawController.prototype.serve,
+    )
+
+    const first = await firstValueFrom(
+      (await interceptor.intercept(
+        context,
+        createHandler('<rss>fresh</rss>'),
+      )) as any,
+    )
+    expect(first).toBe('<rss>fresh</rss>')
+    expect(cacheManager.set).toHaveBeenCalledWith(
+      'rss-xml',
+      '<rss>fresh</rss>',
+      3_600_000,
+    )
+
+    const secondHandler = vi.fn(() => of('<rss>should-not-run</rss>'))
+    const second = await firstValueFrom(
+      (await interceptor.intercept(context, { handle: secondHandler })) as any,
+    )
+    expect(second).toBe('<rss>fresh</rss>')
+    expect(secondHandler).not.toHaveBeenCalled()
+  })
+
+  it('partitions cache keys by RequestContext language even without withQuery (INV-10a)', async () => {
+    const store = new Map<string, unknown>()
+    const { interceptor } = createInterceptor(store)
+
+    const runWithLang = async (lang: string, payload: unknown) => {
+      const req = baseRequest({ url: '/posts/123' })
+      const ctx = new RequestContext(req as any, createReply() as any)
+      ctx.lang = lang
+      return RequestContext.run(ctx, async () =>
+        firstValueFrom(
+          (await interceptor.intercept(
+            createContext(req, createReply()),
+            createHandler(payload),
+          )) as any,
+        ),
+      )
+    }
+
+    const ja = await runWithLang('ja', { data: { title: '日本語' } })
+    const en = await runWithLang('en', { data: { title: 'English' } })
+
+    expect(ja).toEqual({ data: { title: '日本語' } })
+    expect(en).toEqual({ data: { title: 'English' } })
+    expect(store.has('mx-api-cache:/posts/123#ja')).toBe(true)
+    expect(store.has('mx-api-cache:/posts/123#en')).toBe(true)
   })
 })

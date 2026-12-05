@@ -47,7 +47,7 @@ export class AiAgentController {
 
   @Get('/conversations/:id')
   @Auth()
-  @BypassCaseTransform(['data.bubbles[]', 'data.reviewState', 'data.anchors'])
+  @BypassCaseTransform(['bubbles[]', 'reviewState', 'anchors'])
   getConversation(@Param({ schema: EntityIdSchema }) params: EntityIdDto) {
     return this.conversationService.getDetail(params.id)
   }

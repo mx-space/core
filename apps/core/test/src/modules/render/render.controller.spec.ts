@@ -113,4 +113,29 @@ describe('RenderEjsController.renderArticle', () => {
       asOwner: true,
     })
   })
+
+  it('rejects future-dated secret notes for unauthenticated visitors (INV-06)', async () => {
+    const { controller, markdownService } = createController()
+    const secretNote = {
+      id: 'note-1',
+      nid: 42,
+      title: 'Future Secret Note',
+      isPublished: true,
+      password: null,
+      publicAt: new Date(Date.now() + 86_400_000),
+      text: 'top secret diary entry',
+      createdAt: new Date(),
+    }
+    markdownService.renderArticle.mockResolvedValueOnce({
+      html: '<p>top secret diary entry</p>',
+      document: secretNote as any,
+      type: CollectionRefTypes.Note,
+    })
+
+    await expect(
+      runWithAdminAccess(false, () =>
+        controller.renderArticle({ id: 'note-1' } as any, undefined as any),
+      ),
+    ).rejects.toThrow()
+  })
 })

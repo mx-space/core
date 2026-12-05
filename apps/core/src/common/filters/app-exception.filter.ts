@@ -18,6 +18,14 @@ import { getIp } from '~/utils/ip.util'
 
 let processHooksRegistered = false
 
+function safeDecodeURI(value: string): string {
+  try {
+    return decodeURI(value)
+  } catch {
+    return value
+  }
+}
+
 @Catch()
 export class AppExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(AppExceptionFilter.name)
@@ -61,13 +69,14 @@ export class AppExceptionFilter implements ExceptionFilter {
   }
 
   private async handleThrottle(ip: string | undefined, url: string) {
-    this.logger.warn(`IP: ${ip} suspected attack at path: ${decodeURI(url)}`)
+    const decodedUrl = safeDecodeURI(url)
+    this.logger.warn(`IP: ${ip} suspected attack at path: ${decodedUrl}`)
     if (!this.configService || !this.barkService) return
     const { enableThrottleGuard } = await this.configService.get('barkOptions')
     if (enableThrottleGuard) {
       this.barkService.throttlePush({
         title: 'Suspected attack',
-        body: `IP: ${ip} Path: ${decodeURI(url)}`,
+        body: `IP: ${ip} Path: ${decodedUrl}`,
       })
     }
   }
@@ -95,7 +104,7 @@ export class AppExceptionFilter implements ExceptionFilter {
         this.logServerError(exception)
       } else {
         this.logger.warn(
-          `IP: ${ip} error (${status}) ${exception.message} at path: ${decodeURI(url)}`,
+          `IP: ${ip} error (${status}) ${exception.message} at path: ${safeDecodeURI(url)}`,
         )
       }
 
@@ -136,7 +145,7 @@ export class AppExceptionFilter implements ExceptionFilter {
         this.logServerError(exception)
       } else {
         this.logger.warn(
-          `IP: ${ip} Error: (${status}) ${message} Path: ${decodeURI(url)}`,
+          `IP: ${ip} Error: (${status}) ${message} Path: ${safeDecodeURI(url)}`,
         )
       }
 

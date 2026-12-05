@@ -4,6 +4,7 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc.js'
 
 import { CacheKeys, RedisKeys } from '~/constants/cache.constant'
+import { CollectionRefTypes } from '~/constants/db.constant'
 import { EventBusEvents } from '~/constants/event-bus.constant'
 import {
   CATEGORY_SERVICE_TOKEN,
@@ -11,10 +12,7 @@ import {
 } from '~/constants/injection.constant'
 import { WebEventsGateway } from '~/processors/gateway/web/events.gateway'
 import { UrlBuilderService } from '~/processors/helper/helper.url-builder.service'
-import {
-  getPublicContent,
-  getPublicText,
-} from '~/processors/helper/lexical-truncate.util'
+import { getPublicPreview } from '~/processors/helper/lexical-truncate.util'
 import { RedisService } from '~/processors/redis/redis.service'
 import { getRedisKey } from '~/utils/redis.util'
 import { getShortDate } from '~/utils/time.util'
@@ -121,8 +119,7 @@ export class AggregateService {
     ])
     const publicPosts = posts?.map((post) => ({
       ...post,
-      text: getPublicText(post),
-      content: getPublicContent(post),
+      ...getPublicPreview(post),
     }))
     if (combined) {
       return [
@@ -232,6 +229,11 @@ export class AggregateService {
         images: item.images ?? [],
         contentFormat: item.contentFormat,
         content: item.content ?? undefined,
+        type:
+          item.type === 'post'
+            ? CollectionRefTypes.Post
+            : CollectionRefTypes.Note,
+        categoryName: item.category?.name,
       })),
     }
   }

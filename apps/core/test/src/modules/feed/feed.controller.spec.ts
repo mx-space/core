@@ -51,4 +51,53 @@ describe('FeedController.rss', () => {
     expect(xml).not.toContain('full premium body')
     expect(xml).not.toContain('full premium content')
   })
+
+  it('renders preloaded note items without calling renderArticle, omits literal false, and escapes XML (INV-07)', async () => {
+    const noteItem = {
+      id: 'note-1',
+      title: 'A & B <Test>',
+      link: 'https://example.com/notes/1',
+      created: new Date('2026-01-01T00:00:00Z'),
+      text: 'Hello **world**',
+      contentFormat: ContentFormat.Markdown,
+      images: [],
+      type: 'Note',
+    }
+    const aggregateService = {
+      buildRssStructure: vi.fn().mockResolvedValue({
+        author: 'A & B',
+        description: 'desc',
+        url: 'https://example.com',
+        data: [noteItem],
+      }),
+    }
+    const configs = {
+      get: vi.fn(async () => ({
+        title: 'Blog & <Notes>',
+        description: 'desc',
+      })),
+    }
+    const ownerService = { getOwner: vi.fn().mockResolvedValue({ avatar: '' }) }
+    const markdownService = {
+      renderArticle: vi.fn(),
+      renderMarkdownContent: vi.fn(() => '<p>Hello <strong>world</strong></p>'),
+    }
+
+    const controller = new FeedController(
+      aggregateService as any,
+      configs as any,
+      ownerService as any,
+      markdownService as any,
+    )
+
+    const xml = await controller.rss()
+
+    expect(markdownService.renderArticle).not.toHaveBeenCalled()
+    expect(markdownService.renderMarkdownContent).toHaveBeenCalledWith(
+      'Hello **world**',
+    )
+    expect(xml).not.toContain('\nfalse\n')
+    expect(xml).toContain('<title>Blog &amp; &lt;Notes&gt;</title>')
+    expect(xml).toContain('<copyright>© A &amp; B </copyright>')
+  })
 })
