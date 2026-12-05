@@ -107,8 +107,8 @@ export const enUS = {
   'ai.overview.costTokens': 'Tokens',
   'ai.overview.costTotal': 'Total spend',
   'ai.overview.detailEmptyDescription':
-    'Pick an article on the left to see its AI assets.',
-  'ai.overview.detailEmptyTitle': 'No article selected',
+    'Each article’s summaries, insights, translations and narration, with one click to fill the gaps.',
+  'ai.overview.detailEmptyTitle': 'AI assets',
   'ai.overview.detailTitle': 'AI overview',
   'ai.overview.generatingCount': '{count} generating',
   'ai.overview.fillGaps': 'Fill {count} gaps',
@@ -185,8 +185,8 @@ export const enUS = {
   'ai.insights.editLabel.preview': 'Preview',
   'ai.insights.editTitle': 'Edit insights',
   'ai.insights.emptyDescription':
-    'Select an article from the left to view AI insights',
-  'ai.insights.emptyTitle': 'Select an article',
+    'View, edit and regenerate an article’s insights here.',
+  'ai.insights.emptyTitle': 'AI insights',
   'ai.insights.generateLabel': 'Generate insights',
   'ai.insights.kind': 'insights',
   'ai.insights.listSectionTitle': 'Insights list',
@@ -206,8 +206,8 @@ export const enUS = {
   'ai.summary.editLabel.preview': 'Preview',
   'ai.summary.editTitle': 'Edit summary',
   'ai.summary.emptyDescription':
-    'Select an article from the left to view AI summary',
-  'ai.summary.emptyTitle': 'Select an article',
+    'View, edit and regenerate an article’s summaries here.',
+  'ai.summary.emptyTitle': 'AI summaries',
   'ai.summary.generateLabel': 'Generate summary',
   'ai.summary.kind': 'summary',
   'ai.summary.listSectionTitle': 'Summary list',
@@ -367,8 +367,8 @@ export const enUS = {
   'ai.translation.editLabel.title': 'Title',
   'ai.translation.editTitle': 'Edit translation',
   'ai.translation.emptyDescription':
-    'Select an article from the left to view AI translations',
-  'ai.translation.emptyTitle': 'Select an article',
+    'View, edit and regenerate an article’s translations here.',
+  'ai.translation.emptyTitle': 'AI translations',
   'ai.translation.generateLabel': 'Generate translation',
   'ai.translation.entriesEmpty': 'No glossary entries yet.',
   'ai.translation.kind': 'translation',
@@ -378,9 +378,8 @@ export const enUS = {
   'ai.translation.title': 'Translation entries',
   'ai.tts.charCountLabel': 'Characters',
   'ai.tts.detailSectionTitle': 'Narration detail',
-  'ai.tts.emptyDescription':
-    'Select an article from the list to view its AI narration',
-  'ai.tts.emptyTitle': 'Select an article',
+  'ai.tts.emptyDescription': 'Play and regenerate an article’s narration here.',
+  'ai.tts.emptyTitle': 'AI narration',
   'ai.tts.generateLabel': 'Generate narration',
   'ai.tts.incompleteNotice':
     'Narration incomplete — continue generating the missing segments',
