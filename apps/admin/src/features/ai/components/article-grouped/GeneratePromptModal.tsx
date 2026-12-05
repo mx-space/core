@@ -75,12 +75,12 @@ function GeneratePromptModal(props: GeneratePromptModalProps) {
               </div>
             ) : null}
             {hasInvalid ? (
-              <span className="text-xs text-red-500">
+              <span className="text-xs text-danger">
                 {t('ai.generate.langsInvalid', { langs: invalid.join(', ') })}
               </span>
             ) : null}
             {tooMany ? (
-              <span className="text-xs text-red-500">
+              <span className="text-xs text-danger">
                 {t('ai.generate.langsTooMany', { max: MAX_LANGS })}
               </span>
             ) : null}

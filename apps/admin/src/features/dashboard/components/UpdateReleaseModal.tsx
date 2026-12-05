@@ -36,17 +36,17 @@ function UpdateReleaseModal(props: UpdateReleaseModalProps) {
       />
       <Scroll className="min-h-0 flex-1" innerClassName="p-4">
         {releaseQuery.isLoading ? (
-          <div className="py-10 text-center text-sm text-neutral-500">
+          <div className="py-10 text-center text-sm text-fg-subtle">
             {t('dashboard.release.loading')}
           </div>
         ) : details ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+                <h3 className="text-lg font-semibold text-fg">
                   {details.name || details.tagName}
                 </h3>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
                   <Badge size="sm" variant="outline">
                     {details.tagName}
                   </Badge>
@@ -72,13 +72,13 @@ function UpdateReleaseModal(props: UpdateReleaseModalProps) {
                 text={details.body}
               />
             ) : (
-              <div className="py-8 text-center text-sm text-neutral-500">
+              <div className="py-8 text-center text-sm text-fg-subtle">
                 {t('dashboard.release.empty')}
               </div>
             )}
           </div>
         ) : (
-          <div className="py-10 text-center text-sm text-neutral-500">
+          <div className="py-10 text-center text-sm text-fg-subtle">
             {t('dashboard.release.error')}
           </div>
         )}

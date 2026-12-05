@@ -6,7 +6,7 @@ export const metadata = defineMetadata({
   titleKey: 'routes.aiTts.title',
   descriptionKey: 'routes.aiTts.description',
   icon: AudioLines,
-  order: 5,
+  hidden: true,
 })
 
 export { AiTtsRouteView as default } from '~/features/ai/routes/AiTtsRouteView'

@@ -23,12 +23,12 @@ export function DeskStatBand(props: {
   }> = [
     {
       labelKey: 'dashboard.desk.stats.todayVisitors',
-      to: '/insights',
+      to: '/analyze',
       value: stat?.todayIpAccessCount ?? 0,
     },
     {
       labelKey: 'dashboard.desk.stats.uv',
-      to: '/insights',
+      to: '/analyze',
       value: stat?.uv ?? 0,
     },
     {
@@ -51,7 +51,7 @@ export function DeskStatBand(props: {
     },
     {
       labelKey: 'dashboard.desk.stats.reads',
-      to: '/insights',
+      to: '/analyze?tab=content',
       value: totalReads ?? 0,
     },
   ]

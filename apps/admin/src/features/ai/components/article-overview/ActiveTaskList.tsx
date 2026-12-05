@@ -68,7 +68,7 @@ export function ActiveTaskList(props: {
                 value={task.progress}
               />
             ) : (
-              <p className="mt-1 flex items-start gap-1.5 text-xs text-red-600 dark:text-red-400">
+              <p className="mt-1 flex items-start gap-1.5 text-xs text-danger">
                 <AlertTriangle
                   aria-hidden="true"
                   className="mt-0.5 size-3 shrink-0"

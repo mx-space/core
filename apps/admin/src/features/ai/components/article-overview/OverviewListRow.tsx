@@ -8,8 +8,8 @@ import { CAPABILITY_META } from './capability-meta'
 import { capabilityDotState } from './coverage-cells'
 
 const STATE_CLASS = {
-  full: 'text-emerald-600 dark:text-emerald-400',
-  partial: 'text-amber-500',
+  full: 'text-success',
+  partial: 'text-warning',
   none: 'text-fg-subtle/30',
 } as const
 
@@ -27,7 +27,9 @@ export function OverviewListRow(props: {
       className={cn(
         'flex w-full flex-col gap-1.5 border-b border-border px-3 py-2.5 text-left transition-colors',
         'focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-accent/15',
-        props.selected ? 'bg-accent-soft' : 'hover:bg-surface-inset',
+        props.selected
+          ? 'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset',
       )}
       onClick={props.onSelect}
       type="button"

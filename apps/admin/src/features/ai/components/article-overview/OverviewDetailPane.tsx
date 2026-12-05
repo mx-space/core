@@ -20,7 +20,7 @@ import { buildAssetRows, firstAnchorIds } from './asset-rows'
 import { AssetSection } from './AssetSection'
 import { CostSummarySection } from './CostSummarySection'
 import type { CellState } from './coverage-cells'
-import { isTaskLive } from './coverage-cells'
+import { collectGaps, isTaskLive } from './coverage-cells'
 import { CoverageMatrix } from './CoverageMatrix'
 import { OverviewSection } from './OverviewSection'
 import { useOverviewActions } from './useOverviewActions'
@@ -72,6 +72,10 @@ export function OverviewDetailPane(props: {
   // bridge the gap before the queue registers a task and could outlive every
   // condition meant to retire it, leaving a spinner that never stopped.
   const activeTasks = detail?.activeTasks ?? []
+  const gaps = detail
+    ? collectGaps(detail.coverage, activeTasks)
+    : { count: 0, groups: [] }
+  const liveCount = activeTasks.filter(isTaskLive).length
 
   useEffect(() => {
     setPollUntil(0)
@@ -115,6 +119,12 @@ export function OverviewDetailPane(props: {
     actions.generate(capability, langs, detail, force)
   }
 
+  const fillGaps = () => {
+    for (const group of gaps.groups) {
+      dispatchGeneration(group.capability, group.langs, false)
+    }
+  }
+
   const addColumn = (lang: string) =>
     setExtraColumns((prev) => (prev.includes(lang) ? prev : [...prev, lang]))
 
@@ -146,9 +156,14 @@ export function OverviewDetailPane(props: {
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
         </button>
-        <h2 className="truncate text-sm font-medium text-fg">
+        <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-fg">
           {t('ai.overview.detailTitle')}
         </h2>
+        {gaps.count > 0 ? (
+          <Button className="h-8 shrink-0" onClick={fillGaps} type="button">
+            {t('ai.overview.fillGaps', { count: gaps.count })}
+          </Button>
+        ) : null}
       </div>
 
       {query.isLoading ? (
@@ -196,6 +211,12 @@ export function OverviewDetailPane(props: {
             action={<AddLanguageControl labelled onAdd={addColumn} />}
             title={t('ai.overview.matrixTitle')}
           >
+            {liveCount > 0 ? (
+              <p className="mb-2 flex items-center gap-1.5 text-xs text-info">
+                <Loader2 aria-hidden="true" className="size-3 animate-spin" />
+                {t('ai.overview.generatingCount', { count: liveCount })}
+              </p>
+            ) : null}
             <CoverageMatrix
               activeKey={activeCell}
               activeTasks={activeTasks}

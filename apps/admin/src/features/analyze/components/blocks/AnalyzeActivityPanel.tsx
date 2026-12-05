@@ -94,7 +94,7 @@ export function AnalyzeActivityPanel() {
       )}
 
       {activityPagination && activityPagination.totalPages > 1 ? (
-        <div className="flex items-center justify-end border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+        <div className="flex items-center justify-end border-t border-border px-4 py-3">
           <CompactPagination
             onPageChange={setActivityPage}
             onPageSizeChange={() => undefined}

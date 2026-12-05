@@ -14,37 +14,6 @@ export function EmptyDashboardBlock() {
   )
 }
 
-export function LiveCard(props: {
-  icon: LucideIcon
-  label: string
-  live?: boolean
-  value: number | string
-}) {
-  const Icon = props.icon
-
-  return (
-    <div className="bg-surface-card p-4">
-      <div className="flex items-center gap-4">
-        <div className="relative">
-          {props.live ? (
-            <span className="absolute -right-1 -top-1 flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-green-500" />
-            </span>
-          ) : null}
-          <Icon className="size-5 text-fg-subtle" />
-        </div>
-        <div>
-          <div className="text-xl font-semibold tabular-nums text-fg">
-            {formatNumber(props.value)}
-          </div>
-          <div className="text-sm text-fg-muted">{props.label}</div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export function StatCell(props: {
   icon: LucideIcon
   label: string

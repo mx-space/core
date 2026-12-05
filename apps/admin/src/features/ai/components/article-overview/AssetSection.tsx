@@ -1,8 +1,12 @@
 import { ExternalLink, RotateCw, Trash2 } from 'lucide-react'
-import { Link } from 'react-router'
+import { useMemo } from 'react'
+import { useNavigate } from 'react-router'
 
 import type { AiOverviewCapability } from '~/api/ai-overview'
 import { useI18n } from '~/i18n'
+import type { ListAction } from '~/ui/list-actions'
+import { buildMenuItemsFromActions, RowActions } from '~/ui/list-actions'
+import { ContextMenuTrigger } from '~/ui/overlay/context-menu'
 import { cn } from '~/utils/cn'
 
 import type { AssetRow } from './asset-rows'
@@ -26,6 +30,39 @@ interface AssetSectionProps {
 
 export function AssetSection(props: AssetSectionProps) {
   const { t } = useI18n()
+  const navigate = useNavigate()
+  const { onDelete, onRegenerate, refId } = props
+
+  const actions = useMemo<ListAction<AssetRow>[]>(
+    () => [
+      {
+        icon: ExternalLink,
+        key: 'open',
+        label: t('ai.overview.action.open'),
+        run: ([row]) => {
+          if (row) navigate(`/ai/${ROUTE_SEGMENT[row.capability]}/${refId}`)
+        },
+      },
+      {
+        icon: RotateCw,
+        key: 'regenerate',
+        label: t('ai.overview.action.regenerate'),
+        run: ([row]) => {
+          if (row) onRegenerate(row)
+        },
+      },
+      {
+        danger: true,
+        icon: Trash2,
+        key: 'delete',
+        label: t('ai.overview.action.delete'),
+        run: ([row]) => {
+          if (row) onDelete(row)
+        },
+      },
+    ],
+    [navigate, onDelete, onRegenerate, refId, t],
+  )
 
   if (!props.rows.length) {
     return (
@@ -41,84 +78,45 @@ export function AssetSection(props: AssetSectionProps) {
         const meta = CAPABILITY_META[row.capability]
         const CapabilityIcon = meta.icon
         return (
-          <li
-            className={cn(
-              'flex items-center gap-2 px-3 py-2 transition-colors',
-              props.highlightId === row.id && 'bg-accent-soft',
-            )}
+          <ContextMenuTrigger
+            items={() => buildMenuItemsFromActions(actions, row)}
             key={row.id}
-            ref={(node) => props.registerRow(row.id, node)}
           >
-            <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-inset px-2 py-0.5 text-xs text-fg-muted"
-              title={t(meta.labelKey)}
+            <li
+              className={cn(
+                'group flex items-center gap-2 px-3 py-2 transition-colors hover:bg-surface-inset data-popup-open:bg-surface-inset',
+                props.highlightId === row.id && 'bg-accent-soft',
+              )}
+              ref={(node) => props.registerRow(row.id, node)}
             >
-              <CapabilityIcon aria-hidden="true" className="size-3" />
-              {t(meta.labelKey)}
-            </span>
-            <span className="shrink-0 rounded-full bg-surface-inset px-2 py-0.5 text-xs text-fg-muted">
-              {row.lang}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">
-              {row.preview}
-            </span>
-            {row.stale ? (
-              <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">
-                {t('ai.overview.asset.stale')}
+              <span
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface-inset px-2 py-0.5 text-xs text-fg-muted"
+                title={t(meta.labelKey)}
+              >
+                <CapabilityIcon aria-hidden="true" className="size-3" />
+                {t(meta.labelKey)}
               </span>
-            ) : null}
-            {row.metrics?.costTotalUsd ? (
-              <span className="shrink-0 tabular-nums text-xs text-fg-subtle">
-                ${row.metrics.costTotalUsd.toFixed(4)}
+              <span className="shrink-0 rounded-full bg-surface-inset px-2 py-0.5 text-xs text-fg-muted">
+                {row.lang}
               </span>
-            ) : null}
-            <div className="flex shrink-0 items-center gap-0.5">
-              <Link
-                aria-label={t('ai.overview.action.open')}
-                className="inline-flex size-7 items-center justify-center rounded-xs text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg"
-                to={`/ai/${ROUTE_SEGMENT[row.capability]}/${props.refId}`}
-              >
-                <ExternalLink aria-hidden="true" className="size-3.5" />
-              </Link>
-              <IconButton
-                label={t('ai.overview.action.regenerate')}
-                onClick={() => props.onRegenerate(row)}
-              >
-                <RotateCw aria-hidden="true" className="size-3.5" />
-              </IconButton>
-              <IconButton
-                destructive
-                label={t('ai.overview.action.delete')}
-                onClick={() => props.onDelete(row)}
-              >
-                <Trash2 aria-hidden="true" className="size-3.5" />
-              </IconButton>
-            </div>
-          </li>
+              <span className="min-w-0 flex-1 truncate text-xs text-fg-muted">
+                {row.preview}
+              </span>
+              {row.stale ? (
+                <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning">
+                  {t('ai.overview.asset.stale')}
+                </span>
+              ) : null}
+              {row.metrics?.costTotalUsd ? (
+                <span className="shrink-0 tabular-nums text-xs text-fg-subtle">
+                  ${row.metrics.costTotalUsd.toFixed(4)}
+                </span>
+              ) : null}
+              <RowActions actions={actions} target={row} />
+            </li>
+          </ContextMenuTrigger>
         )
       })}
     </ul>
-  )
-}
-
-function IconButton(props: {
-  label: string
-  onClick: () => void
-  destructive?: boolean
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      aria-label={props.label}
-      className={cn(
-        'inline-flex size-7 items-center justify-center rounded-xs text-fg-subtle transition-colors hover:bg-surface-inset',
-        props.destructive ? 'hover:text-red-600' : 'hover:text-fg',
-        'focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-accent/15',
-      )}
-      onClick={props.onClick}
-      type="button"
-    >
-      {props.children}
-    </button>
   )
 }

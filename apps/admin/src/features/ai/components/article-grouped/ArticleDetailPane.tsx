@@ -7,7 +7,6 @@ import { useI18n } from '~/i18n'
 import { FocusScope } from '~/ui/focus-scope'
 import type { ListAction } from '~/ui/list-actions'
 import { useListKeyboard } from '~/ui/list-actions'
-import type { ContextMenuItem } from '~/ui/overlay/context-menu'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -24,11 +23,10 @@ interface ArticleDetailPaneProps<TItem> {
   onBack: () => void
   onGenerate: () => void
   onEdit: (item: TItem) => void
-  onDelete: (item: TItem) => void
   /** Fires on keyboard focus traversal (j/k/arrow). Use to sync external state (e.g. open-drawer target). */
   onItemFocus?: (item: TItem) => void
   keyboardActions: ReadonlyArray<ListAction<TItem>>
-  buildMenu: (item: TItem) => ContextMenuItem[]
+  rowActionsFor: (item: TItem) => ListAction<TItem>[]
   pendingSlot?: ReactNode
 }
 
@@ -91,7 +89,7 @@ export function ArticleDetailPane<TItem>(props: ArticleDetailPaneProps<TItem>) {
       <Scroll className="flex-1" innerClassName="p-4">
         {editPath ? (
           <Link
-            className="inline-flex max-w-full items-center gap-2 transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+            className="inline-flex max-w-full items-center gap-2 transition-colors hover:text-accent"
             to={editPath}
           >
             {articleTitleNode}
@@ -133,13 +131,12 @@ export function ArticleDetailPane<TItem>(props: ArticleDetailPaneProps<TItem>) {
               const id = props.config.getId(item)
               return (
                 <ItemRow<TItem>
-                  buildMenu={props.buildMenu}
+                  actions={props.rowActionsFor(item)}
                   createdAt={props.config.getCreatedAt(item)}
                   id={id}
                   item={item}
                   key={id}
                   lang={props.config.getLang(item)}
-                  onDelete={() => props.onDelete(item)}
                   onSelect={(mode) => {
                     if (mode === 'toggle') selection.toggle(id)
                     else if (mode === 'range') selection.selectRange(id)

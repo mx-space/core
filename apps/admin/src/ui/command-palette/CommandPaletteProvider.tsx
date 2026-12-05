@@ -1,5 +1,12 @@
 import type { PropsWithChildren } from 'react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useNavigate } from 'react-router'
 import { bindPageShortcuts } from '~/ui/focus-scope/bind-page-shortcuts'
 import { appRoutes } from 'virtual:admin-routes'
@@ -9,12 +16,19 @@ import { useI18n } from '~/i18n'
 import type { CommandPaletteItem } from './CommandPalette'
 import { CommandPalette } from './CommandPalette'
 
+const OpenCommandPaletteContext = createContext<() => void>(() => {})
+
+export function useOpenCommandPalette() {
+  return use(OpenCommandPaletteContext)
+}
+
 export function CommandPaletteProvider({ children }: PropsWithChildren) {
   const navigate = useNavigate()
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
   const close = useCallback(() => setOpen(false), [])
+  const show = useCallback(() => setOpen(true), [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -46,9 +60,9 @@ export function CommandPaletteProvider({ children }: PropsWithChildren) {
   }, [navigate, t])
 
   return (
-    <>
+    <OpenCommandPaletteContext value={show}>
       {children}
       <CommandPalette items={items} onClose={close} open={open} />
-    </>
+    </OpenCommandPaletteContext>
   )
 }

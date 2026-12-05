@@ -43,26 +43,22 @@ export function IpInfoButton(props: { ip: string }) {
       onMouseLeave={() => setOpen(false)}
     >
       <button
-        className="inline-flex h-7 items-center gap-1.5 rounded border border-neutral-200 bg-neutral-50 px-2 font-mono text-xs text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-white dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-700 dark:hover:bg-neutral-950"
+        className="inline-flex h-7 items-center gap-1.5 rounded border border-border bg-surface-inset px-2 font-mono text-xs text-fg-muted transition-colors hover:border-border-strong hover:bg-surface-card"
         type="button"
       >
-        <Globe2 aria-hidden="true" className="size-3.5 text-neutral-400" />
+        <Globe2 aria-hidden="true" className="size-3.5 text-fg-subtle" />
         {props.ip}
       </button>
       {open ? (
-        <span className="absolute left-0 top-full z-20 mt-2 w-72 rounded border border-neutral-200 bg-white p-3 text-left text-xs shadow-lg dark:border-neutral-800 dark:bg-neutral-950">
+        <span className="absolute left-0 top-full z-20 mt-2 w-72 rounded border border-border bg-surface-card p-3 text-left text-xs shadow-lg">
           {loading ? (
-            <span className="text-neutral-500 dark:text-neutral-400">
-              {t('analyze.ip.loading')}
-            </span>
+            <span className="text-fg-subtle">{t('analyze.ip.loading')}</span>
           ) : error ? (
-            <span className="text-red-500">{error}</span>
+            <span className="text-danger">{error}</span>
           ) : info ? (
             <IpInfoContent info={info} />
           ) : (
-            <span className="text-neutral-500 dark:text-neutral-400">
-              {t('analyze.ip.empty')}
-            </span>
+            <span className="text-fg-subtle">{t('analyze.ip.empty')}</span>
           )}
         </span>
       ) : null}
@@ -81,7 +77,7 @@ function IpInfoContent(props: { info: IPInfo }) {
     .join(' - ')
 
   return (
-    <div className="grid gap-2 text-neutral-600 dark:text-neutral-300">
+    <div className="grid gap-2 text-fg-muted">
       <InfoLine label="IP">{props.info.ip}</InfoLine>
       <InfoLine label={t('analyze.ip.field.city')}>{city || 'N/A'}</InfoLine>
       <InfoLine label="ISP">{props.info.ispDomain || 'N/A'}</InfoLine>
@@ -100,9 +96,7 @@ function IpInfoContent(props: { info: IPInfo }) {
 function InfoLine(props: { children: ReactNode; label: string }) {
   return (
     <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2">
-      <span className="text-neutral-400 dark:text-neutral-500">
-        {props.label}
-      </span>
+      <span className="text-fg-subtle">{props.label}</span>
       <span className="min-w-0 break-words">{props.children}</span>
     </div>
   )

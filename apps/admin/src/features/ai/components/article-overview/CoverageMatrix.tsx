@@ -29,12 +29,12 @@ import {
 const QUICK_LANGS = ['zh-CN', 'zh-TW', 'en-US', 'ja-JP']
 
 const CELL_CLASS: Record<CellState, string> = {
-  has: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25',
+  has: 'bg-success-soft text-success hover:bg-success/20',
   gap: 'border border-dashed border-border-strong text-fg-subtle hover:bg-surface-inset hover:text-fg',
   addable:
     'text-fg-subtle/35 hover:bg-surface-inset hover:text-fg focus-visible:text-fg',
   pending: 'bg-accent-soft text-accent',
-  failed: 'bg-red-500/12 text-red-600 hover:bg-red-500/20 dark:text-red-400',
+  failed: 'bg-danger-soft text-danger hover:bg-danger/20',
   source: 'text-fg-subtle',
   na: 'text-fg-subtle/40',
 }

@@ -16,7 +16,7 @@ export function ActivityList(props: {
   type: ActivityType
 }) {
   return (
-    <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+    <div className="divide-y divide-border">
       {props.items.map((item) =>
         props.type === ActivityType.ReadDuration ? (
           <ReadDurationActivityRow
@@ -45,7 +45,7 @@ function LikeActivityRow(props: { item: ActivityItem }) {
     <article className="flex items-center gap-3 px-4 py-2.5">
       <Heart
         aria-label={t('analyze.activity.like')}
-        className="size-3.5 shrink-0 text-red-500"
+        className="size-3.5 shrink-0 text-danger"
       />
       <div className="min-w-0 flex-1">
         <ReferenceButton id={refId} title={title} />
@@ -79,7 +79,7 @@ function ReadDurationActivityRow(props: {
     <article className="flex items-center gap-3 px-4 py-2.5">
       <Timer
         aria-label={t('analyze.activity.read')}
-        className="size-3.5 shrink-0 text-blue-500"
+        className="size-3.5 shrink-0 text-info"
       />
       <div className="min-w-0 flex-1">
         <ReferenceButton id={props.refObject?.id} title={title} />

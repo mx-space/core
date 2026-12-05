@@ -112,3 +112,22 @@ export function capabilityDotState(
   if (covered === 0) return 'none'
   return covered === cell.expected.length ? 'full' : 'partial'
 }
+
+export function collectGaps(
+  coverage: ArticleCoverage,
+  activeTasks: ActiveGeneration[],
+): {
+  count: number
+  groups: { capability: AiOverviewCapability; langs: string[] }[]
+} {
+  const groups = AI_OVERVIEW_CAPABILITIES.map((capability) => ({
+    capability,
+    langs: coverage[capability].expected.filter(
+      (lang) => resolveCell(coverage, capability, lang, activeTasks) === 'gap',
+    ),
+  })).filter((group) => group.langs.length > 0)
+  return {
+    count: groups.reduce((sum, group) => sum + group.langs.length, 0),
+    groups,
+  }
+}

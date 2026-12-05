@@ -13,10 +13,8 @@ export function ReferenceButton(props: { id?: string; title: string }) {
   return (
     <button
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 truncate text-left text-sm text-neutral-800 dark:text-neutral-100',
-        props.id
-          ? 'hover:text-[var(--color-primary)]'
-          : 'cursor-default text-neutral-400 dark:text-neutral-500',
+        'inline-flex max-w-full items-center gap-1.5 truncate text-left text-sm text-fg',
+        props.id ? 'hover:text-accent' : 'cursor-default text-fg-subtle',
       )}
       disabled={!props.id}
       onClick={() => {
@@ -26,13 +24,13 @@ export function ReferenceButton(props: { id?: string; title: string }) {
     >
       <BookOpen
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-neutral-400"
+        className="size-3.5 shrink-0 text-fg-subtle"
       />
       <span className="truncate">{props.title}</span>
       {props.id ? (
         <ExternalLink
           aria-hidden="true"
-          className="size-3 shrink-0 text-neutral-400"
+          className="size-3 shrink-0 text-fg-subtle"
         />
       ) : null}
     </button>

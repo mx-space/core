@@ -10,7 +10,7 @@ export function ReadingRankList(props: { items: ReadingRankItem[] }) {
   const max = Math.max(...props.items.map((item) => item.count), 1)
 
   return (
-    <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+    <div className="divide-y divide-border">
       {props.items.map((item, index) => (
         <div
           className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
@@ -20,8 +20,8 @@ export function ReadingRankList(props: { items: ReadingRankItem[] }) {
             className={cn(
               'flex size-7 items-center justify-center rounded-full text-xs font-semibold',
               index < 3
-                ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400'
-                : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400',
+                ? 'bg-warning-soft text-warning'
+                : 'bg-surface-inset text-fg-subtle',
             )}
           >
             {index + 1}
@@ -31,14 +31,14 @@ export function ReadingRankList(props: { items: ReadingRankItem[] }) {
               id={item.ref?.id}
               title={item.ref?.title ?? t('analyze.deletedPost')}
             />
-            <div className="mt-2 h-1.5 overflow-hidden rounded bg-neutral-100 dark:bg-neutral-900">
+            <div className="mt-2 h-1.5 overflow-hidden rounded bg-surface-inset">
               <div
-                className="h-full rounded bg-[var(--color-primary)]"
+                className="h-full rounded bg-accent"
                 style={{ width: `${Math.max((item.count / max) * 100, 3)}%` }}
               />
             </div>
           </div>
-          <span className="text-sm tabular-nums text-neutral-600 dark:text-neutral-300">
+          <span className="text-sm tabular-nums text-fg-muted">
             {formatNumber(item.count)}
           </span>
         </div>

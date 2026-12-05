@@ -7,11 +7,12 @@ import {
   Monitor,
   Moon,
   PanelLeftClose,
+  Search,
   Settings,
   Sun,
 } from 'lucide-react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import type { SidebarNode, SidebarSection } from 'virtual:admin-routes'
 import { shellRoutes, sidebarTree } from 'virtual:admin-routes'
@@ -27,6 +28,13 @@ import { SUPPORTED_LOCALES } from '~/i18n/resources'
 import type { Locale, TranslationKey } from '~/i18n/types'
 import type { ThemeMode } from '~/theme'
 import { useThemeMode } from '~/theme'
+import { useOpenCommandPalette } from '~/ui/command-palette'
+import {
+  findActiveSectionKey,
+  getSectionKey,
+  isSectionOpen,
+  toggleSection,
+} from '~/ui/layout/sidebar-accordion'
 import { useSidebarExpandStore } from '~/ui/layout/sidebar-expand-store'
 import {
   collectActiveParentPaths,
@@ -119,6 +127,26 @@ export function SidebarBody(props: { onCollapseSidebar?: () => void }) {
   const expandedPaths = useSidebarExpandStore((s) => s.expanded)
   const ensureExpanded = useSidebarExpandStore((s) => s.ensureExpanded)
   const toggleExpandedPath = useSidebarExpandStore((s) => s.toggle)
+  const openCommandPalette = useOpenCommandPalette()
+  const navRef = useRef<HTMLElement>(null)
+  const activeSectionKey = findActiveSectionKey(
+    visibleSidebarNavigation,
+    isNodeActive,
+  )
+  const [openSectionKey, setOpenSectionKey] = useState(activeSectionKey)
+
+  useEffect(() => {
+    setOpenSectionKey(activeSectionKey)
+  }, [activeSectionKey])
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      navRef.current
+        ?.querySelector('[aria-current="page"]')
+        ?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [location.pathname, openSectionKey])
 
   useEffect(() => {
     const activeNodePaths = visibleSidebarNavigation
@@ -324,36 +352,70 @@ export function SidebarBody(props: { onCollapseSidebar?: () => void }) {
         </div>
       </div>
 
+      <div className="shrink-0 px-2 pb-1">
+        <button
+          className="flex h-8 w-full items-center gap-2 rounded-md border border-border bg-surface-card px-2.5 text-sm text-fg-subtle transition-colors hover:border-border-strong hover:text-fg-muted"
+          onClick={openCommandPalette}
+          type="button"
+        >
+          <Search aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-left">
+            {t('commandPalette.hint')}
+          </span>
+          <kbd className="shrink-0 font-sans text-xs text-fg-subtle">⌘K</kbd>
+        </button>
+      </div>
+
       <nav
         className="min-h-0 flex-1"
         aria-label={t('common.primaryNavigation')}
+        ref={navRef}
       >
         <Scroll className="h-full" innerClassName="flex flex-col gap-2 py-2">
-          {visibleSidebarNavigation.map((section, sectionIndex) => (
-            <div
-              className="grid gap-0.5 px-2"
-              key={section.titleKey ?? `section-${sectionIndex}`}
-            >
-              {section.titleKey ? (
-                <div className="px-3 pb-0 text-xs font-medium uppercase text-fg-subtle">
-                  {t(section.titleKey)}
-                </div>
-              ) : null}
-              {section.items.map((node) => (
-                <SidebarNavItem
-                  active={isNodeActive(node)}
-                  depth={0}
-                  isExpanded={(path) => expandedPaths.has(path)}
-                  isRouteActive={isRouteActive}
-                  isNodeActive={isNodeActive}
-                  key={node.route.path}
-                  node={node}
-                  onExpandedChange={toggleExpandedPath}
-                  t={t}
-                />
-              ))}
-            </div>
-          ))}
+          {visibleSidebarNavigation.map((section, sectionIndex) => {
+            const sectionKey = getSectionKey(section, sectionIndex)
+            const open = isSectionOpen(section, sectionIndex, openSectionKey)
+            return (
+              <div className="grid gap-0.5 px-2" key={sectionKey}>
+                {section.titleKey ? (
+                  <button
+                    aria-expanded={open}
+                    className="flex items-center justify-between rounded-sm px-3 py-0.5 text-xs font-medium uppercase text-fg-subtle transition-colors hover:text-fg-muted"
+                    onClick={() =>
+                      setOpenSectionKey((current) =>
+                        toggleSection(current, sectionKey),
+                      )
+                    }
+                    type="button"
+                  >
+                    {t(section.titleKey)}
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn(
+                        'size-3 transition-transform',
+                        !open && '-rotate-90',
+                      )}
+                    />
+                  </button>
+                ) : null}
+                {open
+                  ? section.items.map((node) => (
+                      <SidebarNavItem
+                        active={isNodeActive(node)}
+                        depth={0}
+                        isExpanded={(path) => expandedPaths.has(path)}
+                        isRouteActive={isRouteActive}
+                        isNodeActive={isNodeActive}
+                        key={node.route.path}
+                        node={node}
+                        onExpandedChange={toggleExpandedPath}
+                        t={t}
+                      />
+                    ))
+                  : null}
+              </div>
+            )
+          })}
         </Scroll>
       </nav>
 
@@ -362,8 +424,8 @@ export function SidebarBody(props: { onCollapseSidebar?: () => void }) {
           className={cn(
             'flex items-center gap-1.5 border-t px-3 py-1.5 text-xs transition-colors',
             window.injectData.PAGE_PROXY
-              ? 'border-red-200 bg-red-50 text-red-900 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-100 dark:hover:bg-red-950/50'
-              : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 dark:hover:bg-amber-950/50',
+              ? 'border-danger/30 bg-danger-soft text-danger hover:bg-danger/15'
+              : 'border-warning/30 bg-warning-soft text-warning hover:bg-warning/15',
           )}
           title={`Endpoint: ${API_URL || '-'}\nGateway: ${GATEWAY_URL || '-'}${
             window.injectData.PAGE_PROXY ? '\nLocal dev mode' : ''

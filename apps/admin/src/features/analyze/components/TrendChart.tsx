@@ -18,7 +18,7 @@ const chartConfig = {
   },
   ip: {
     label: 'IP',
-    color: 'var(--color-primary)',
+    color: 'var(--color-accent)',
   },
 } satisfies ChartConfig
 

@@ -9,6 +9,7 @@ import type {
 
 import {
   capabilityDotState,
+  collectGaps,
   coverageColumns,
   findGenerationFailure,
   isCellActionable,
@@ -222,5 +223,35 @@ describe('capabilityDotState', () => {
   it('treats an inapplicable capability by presence, not expectation', () => {
     const value = coverage({ summary: cell([], ['en'], false) })
     expect(capabilityDotState(value, 'summary')).toBe('none')
+  })
+})
+
+describe('collectGaps', () => {
+  it('groups every expected but missing language by capability', () => {
+    const gaps = collectGaps(
+      coverage({
+        insights: cell(['zh'], ['zh']),
+        summary: cell(['zh'], ['zh', 'en', 'ja']),
+        translation: cell([], ['en', 'zh']),
+      }),
+      [],
+    )
+    expect(gaps.groups).toEqual([
+      { capability: 'summary', langs: ['en', 'ja'] },
+      { capability: 'translation', langs: ['en'] },
+    ])
+    expect(gaps.count).toBe(3)
+  })
+
+  it('skips languages already being generated and inapplicable capabilities', () => {
+    const gaps = collectGaps(
+      coverage({
+        summary: cell([], ['en', 'ja']),
+        tts: cell([], ['zh'], false),
+      }),
+      [activeTask('summary', ['en'])],
+    )
+    expect(gaps.groups).toEqual([{ capability: 'summary', langs: ['ja'] }])
+    expect(gaps.count).toBe(1)
   })
 })

@@ -35,7 +35,7 @@ export function TtsPlaybackBody(props: EditDrawerBodyProps<AITtsRow>) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
         <div className="flex items-center gap-2 text-xs">
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+          <span className="rounded-full bg-info-soft px-2 py-0.5 font-medium text-info">
             {item.lang.toUpperCase()}
           </span>
           <span className="text-fg-muted">
@@ -48,8 +48,8 @@ export function TtsPlaybackBody(props: EditDrawerBodyProps<AITtsRow>) {
         </p>
 
         {resumeAction ? (
-          <div className="flex items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-950 dark:bg-amber-950/30">
-            <p className="text-xs text-amber-700 dark:text-amber-300">
+          <div className="flex items-center justify-between gap-3 rounded-md border border-warning/30 bg-warning-soft px-3 py-2">
+            <p className="text-xs text-warning">
               {t('ai.tts.incompleteNotice')}
             </p>
             <Button

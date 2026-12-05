@@ -21,6 +21,7 @@ const redirects: RedirectEntry[] = [
   { from: '/extra-features/subscribe', to: '/subscribe' },
   { from: '/ai', to: '/ai/overview' },
   { from: '/ai/tasks', to: '/tasks' },
+  { from: '/insights', to: '/analyze?tab=content' },
   { from: '/ai/tasks/:id', element: LegacyTaskDetailRedirect },
   { from: '/maintenance/cron/history', to: '/tasks?scope=cron' },
   { from: '/maintenance/cron/history/:id', element: LegacyTaskDetailRedirect },

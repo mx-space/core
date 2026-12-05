@@ -85,7 +85,7 @@ export function AnalyzeActions(props: {
         {t('analyze.action.refresh')}
       </Button>
       <Button
-        className="border-red-200 text-xs text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+        className="border-danger/30 text-xs text-danger hover:bg-danger-soft"
         disabled={deleteMutation.isPending}
         onClick={() => void confirmClear()}
         type="button"

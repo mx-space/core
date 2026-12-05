@@ -59,7 +59,7 @@ function DashboardUpgradeModal() {
       <ModalHeader
         actions={
           running ? (
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-fg-subtle">
               {t('dashboard.update.running')}
             </span>
           ) : null
@@ -67,11 +67,11 @@ function DashboardUpgradeModal() {
         title={t('dashboard.update.outputTitle')}
       />
       <Scroll
-        className="min-h-0 flex-1 bg-neutral-950"
+        className="min-h-0 flex-1 bg-black"
         innerClassName="p-4"
         ref={outputRef}
       >
-        <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-5 text-neutral-100">
+        <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-5 text-white/90">
           {output || t('dashboard.update.connecting')}
         </pre>
       </Scroll>

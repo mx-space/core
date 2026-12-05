@@ -28,8 +28,7 @@ export function ArticleListRow(props: ArticleListRowProps) {
         'group block cursor-default border-b border-border px-4 py-3 last:border-b-0',
         'hover:bg-surface-inset',
         'data-popup-open:bg-surface-inset',
-        'data-selected:bg-accent-soft data-selected:text-fg',
-        'data-selected:hover:bg-accent-soft',
+        'data-selected:bg-surface-inset data-selected:text-fg data-selected:shadow-[inset_2px_0_0_var(--color-accent)]',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
       )}
       dataId={props.article.id}

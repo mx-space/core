@@ -8,6 +8,8 @@ import type { ArticleInfo } from '~/api/ai'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
+
+import { AiAssetHeader } from '../AiAssetHeader'
 import type { HeaderAction } from '~/ui/layout/page-layout'
 import { AppPage } from '~/ui/layout/page-layout'
 
@@ -130,6 +132,7 @@ export function ArticleGroupedRouteView<TItem>(
         }
       >
         <MasterDetailShell
+          header={<AiAssetHeader actions={headerActions} />}
           emptyDetail={
             <ArticleDetailEmptyState
               description={t(config.detailEmptyDescriptionKey)}
@@ -138,7 +141,6 @@ export function ArticleGroupedRouteView<TItem>(
           }
           list={
             <ArticleListPane<TItem>
-              actions={headerActions}
               config={config}
               groups={groups}
               hasNextPage={Boolean(listQuery.hasNextPage)}

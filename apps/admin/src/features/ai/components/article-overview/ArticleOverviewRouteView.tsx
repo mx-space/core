@@ -9,7 +9,8 @@ import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
+
+import { AiAssetHeader } from '../AiAssetHeader'
 import { AppPage, HeaderActions } from '~/ui/layout/page-layout'
 import { Scroll } from '~/ui/primitives/scroll'
 import { SegmentedControl } from '~/ui/primitives/segmented-control'
@@ -106,6 +107,24 @@ export function ArticleOverviewRouteView() {
   return (
     <AppPage>
       <MasterDetailShell
+        header={
+          <AiAssetHeader
+            actions={[
+              {
+                kind: 'button',
+                iconOnly: true,
+                icon: RefreshCw,
+                label: t('common.refresh'),
+                onClick: () => {
+                  void queryClient.invalidateQueries({
+                    queryKey: adminQueryKeys.ai.overviewRoot,
+                  })
+                },
+                disabled: listQuery.isFetching,
+              },
+            ]}
+          />
+        }
         emptyDetail={
           <ArticleDetailEmptyState
             description={t('ai.overview.detailEmptyDescription')}
@@ -117,29 +136,12 @@ export function ArticleOverviewRouteView() {
             className="outline-hidden flex h-full min-h-0 flex-col"
             id="ai-overview-articles"
           >
-            <div className="flex h-12 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
-              <MobileHeaderAffordance />
+            <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
               <BorderlessSearchInput
                 ariaLabel={t('ai.overview.searchPlaceholder')}
                 onChange={setInputSearch}
                 placeholder={t('ai.overview.searchPlaceholder')}
                 value={inputSearch}
-              />
-              <HeaderActions
-                actions={[
-                  {
-                    kind: 'button',
-                    iconOnly: true,
-                    icon: RefreshCw,
-                    label: t('common.refresh'),
-                    onClick: () => {
-                      void queryClient.invalidateQueries({
-                        queryKey: adminQueryKeys.ai.overviewRoot,
-                      })
-                    },
-                    disabled: listQuery.isFetching,
-                  },
-                ]}
               />
             </div>
 

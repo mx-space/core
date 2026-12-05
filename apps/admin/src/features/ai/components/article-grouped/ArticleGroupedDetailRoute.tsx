@@ -159,7 +159,7 @@ export function ArticleGroupedDetailRoute<TItem>() {
     })
   }
 
-  const { keyboardActions, buildMenu } = useItemActions<TItem>({
+  const { keyboardActions, rowActionsFor } = useItemActions<TItem>({
     config,
     onEdit: (item) => setEditingItemId(config.getId(item)),
     onDelete: (item) => void confirmAndDelete(item),
@@ -198,19 +198,18 @@ export function ArticleGroupedDetailRoute<TItem>() {
     >
       <ArticleDetailPane<TItem>
         article={detailArticle}
-        buildMenu={buildMenu}
         config={config}
         isLoading={detailQuery.isLoading}
         items={detailItems}
         keyboardActions={keyboardActions}
         onBack={ctx.onBack}
+        rowActionsFor={rowActionsFor}
         pendingSlot={
           <PendingTaskCards
             onDismiss={pendingTasks.dismiss}
             tasks={pendingTasks.pending}
           />
         }
-        onDelete={(item) => void confirmAndDelete(item)}
         onEdit={(item) => setEditingItemId(config.getId(item))}
         onGenerate={() => void handleGenerate()}
         onItemFocus={(item) => {

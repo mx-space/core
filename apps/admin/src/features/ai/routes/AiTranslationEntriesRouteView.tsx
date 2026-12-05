@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpenText, Loader2, RefreshCw, Sparkles } from 'lucide-react'
+import { BookOpenText, Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 
@@ -11,7 +11,6 @@ import {
   updateTranslationEntry,
 } from '~/api/ai'
 import { useUrlListState } from '~/features/_shared/hooks/use-url-list-state'
-import { Code, SmallBadge } from '~/features/tasks/components/TaskPrimitives'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { CompactPagination } from '~/ui/data/compact-pagination'
@@ -19,17 +18,20 @@ import { confirmDialog } from '~/ui/feedback/confirm'
 import { fieldsDialog } from '~/ui/feedback/fields-dialog'
 import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
+import type { ListAction } from '~/ui/list-actions'
+import { EmptyState } from '~/ui/patterns/EmptyState'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { SelectField } from '~/ui/primitives/select'
 import { TextInput } from '~/ui/primitives/text-field'
-import { cn } from '~/utils/cn'
 
 import {
   GroupedResourceSkeleton,
   ResourceEmpty,
   ResourceError,
 } from '../components/GroupedResourceStates'
+import { TranslationEntriesTable } from '../components/TranslationEntriesTable'
 import { translationEntryKeyPathOptions } from '../constants'
 import { getErrorMessage } from '../utils/ai'
 
@@ -171,6 +173,28 @@ export function AiTranslationEntriesRouteView() {
     if (ok) deleteMutation.mutate(entry.id)
   }
 
+  const rowActions: ListAction<TranslationEntry>[] = [
+    {
+      available: () => !updateMutation.isPending,
+      icon: Pencil,
+      key: 'edit',
+      label: t('ai.action.edit'),
+      run: ([entry]) => {
+        if (entry) void editEntry(entry)
+      },
+    },
+    {
+      available: () => !deleteMutation.isPending,
+      danger: true,
+      icon: Trash2,
+      key: 'delete',
+      label: t('ai.action.delete'),
+      run: ([entry]) => {
+        if (entry) void confirmAndDelete(entry)
+      },
+    },
+  ]
+
   const keyPathOptions = [
     { label: t('ai.filter.allKeyPath'), value: '' },
     ...translationEntryKeyPathOptions.map((option) => ({
@@ -179,35 +203,36 @@ export function AiTranslationEntriesRouteView() {
     })),
   ]
 
+  const wholeEmpty = query.isSuccess && total === 0 && !keyPath && !lang.trim()
+
   return (
     <FocusScope
       className="outline-hidden flex h-full min-h-0 flex-col bg-background"
       id={FOCUS_SCOPE_ID}
     >
       <PageHeader
-        actions={
-          <Button
-            className="text-xs"
-            disabled={generateMutation.isPending}
-            onClick={() => generateMutation.mutate()}
-            type="button"
-            variant="primary"
-          >
-            {generateMutation.isPending ? (
-              <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
-            ) : (
-              <Sparkles aria-hidden="true" className="size-3.5" />
-            )}
-            {t('ai.action.generateEntries')}
-          </Button>
-        }
-        count={t('ai.translation.entryCountSuffix', { count: total })}
-        icon={<BookOpenText aria-hidden="true" className="size-4" />}
-        title={t('routes.aiTranslationEntries.title')}
+        actions={[
+          {
+            disabled: generateMutation.isPending,
+            icon: Sparkles,
+            kind: 'button',
+            label: t('ai.action.generateEntries'),
+            onClick: () => generateMutation.mutate(),
+          },
+          {
+            disabled: query.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('common.refresh'),
+            onClick: () => void query.refetch(),
+          },
+        ]}
+        count={query.isSuccess ? total : undefined}
       />
 
-      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-border bg-surface-inset px-4">
-        <div className="flex shrink-0 items-center gap-1.5">
+      {wholeEmpty ? null : (
+        <PageTabRow>
           <SelectField
             aria-label={t('ai.filter.keyPathAria')}
             onValueChange={(value) => {
@@ -218,106 +243,55 @@ export function AiTranslationEntriesRouteView() {
               }))
             }}
             options={keyPathOptions}
-            triggerClassName="w-36 !h-7 !border-transparent !bg-transparent text-xs hover:!bg-surface-inset"
+            triggerClassName="w-40"
             value={keyPath}
           />
           <TextInput
-            controlClassName="h-7 w-24 !border-transparent !bg-transparent text-xs hover:!bg-surface-inset"
+            aria-label={t('ai.filter.langPlaceholder')}
+            className="w-28"
+            controlClassName="h-8"
             onChange={(value) => {
               setUrlState((current) => ({ ...current, lang: value, page: 1 }))
             }}
             placeholder={t('ai.filter.langPlaceholder')}
             value={lang}
           />
-        </div>
-        <span className="ml-auto h-3.5 w-px shrink-0 bg-border" />
-        <button
-          aria-label={t('common.refresh')}
-          className="outline-hidden inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-fg-muted transition-colors hover:bg-surface-inset hover:text-fg focus-visible:ring-2 focus-visible:ring-[var(--color-primary-shallow)] disabled:pointer-events-none disabled:opacity-50"
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-          type="button"
-        >
-          <RefreshCw
-            aria-hidden="true"
-            className={cn('size-3.5', query.isFetching && 'animate-spin')}
-          />
-        </button>
-      </div>
+        </PageTabRow>
+      )}
 
-      <Scroll className="min-h-0 flex-1" orientation="both">
-        {query.isLoading && entries.length === 0 ? (
-          <GroupedResourceSkeleton />
-        ) : query.isError ? (
-          <ResourceError onRetry={() => void query.refetch()} />
-        ) : entries.length === 0 ? (
-          <ResourceEmpty label={t('ai.tab.entries')} />
-        ) : (
-          <table className="w-full min-w-[860px] text-sm">
-            <thead className="border-b border-border text-left text-xs uppercase text-fg-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">
-                  {t('ai.translation.column.path')}
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  {t('ai.translation.column.lang')}
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  {t('ai.translation.column.source')}
-                </th>
-                <th className="px-4 py-3 font-medium">
-                  {t('ai.translation.column.translated')}
-                </th>
-                <th className="px-4 py-3 text-right font-medium">
-                  {t('ai.translation.column.actions')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {entries.map((entry) => (
-                <tr key={entry.id}>
-                  <td className="px-4 py-3 align-top">
-                    <Code>{entry.keyPath}</Code>
-                  </td>
-                  <td className="px-4 py-3 align-top">
-                    <SmallBadge tone="info">{entry.lang}</SmallBadge>
-                  </td>
-                  <td className="max-w-xs px-4 py-3 align-top text-fg">
-                    {entry.sourceText}
-                  </td>
-                  <td className="max-w-md px-4 py-3 align-top text-fg">
-                    {entry.translatedText || '-'}
-                  </td>
-                  <td className="px-4 py-3 align-top">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        disabled={updateMutation.isPending}
-                        onClick={() => void editEntry(entry)}
-                        type="button"
-                        variant="subtle"
-                      >
-                        {t('ai.action.edit')}
-                      </Button>
-                      <Button
-                        className="border-red-200 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
-                        disabled={deleteMutation.isPending}
-                        onClick={() => void confirmAndDelete(entry)}
-                        type="button"
-                        variant="subtle"
-                      >
-                        {t('ai.action.delete')}
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Scroll>
+      {wholeEmpty ? (
+        <div className="flex min-h-0 flex-1 items-center justify-center px-6">
+          <EmptyState
+            action={
+              <Button
+                disabled={generateMutation.isPending}
+                onClick={() => generateMutation.mutate()}
+                type="button"
+                variant="secondary"
+              >
+                {t('ai.action.generateEntries')}
+              </Button>
+            }
+            icon={BookOpenText}
+            title={t('ai.translation.entriesEmpty')}
+          />
+        </div>
+      ) : (
+        <Scroll className="min-h-0 flex-1" orientation="both">
+          {query.isLoading && entries.length === 0 ? (
+            <GroupedResourceSkeleton />
+          ) : query.isError ? (
+            <ResourceError onRetry={() => void query.refetch()} />
+          ) : entries.length === 0 ? (
+            <ResourceEmpty label={t('ai.tab.entries')} />
+          ) : (
+            <TranslationEntriesTable actions={rowActions} entries={entries} />
+          )}
+        </Scroll>
+      )}
 
       {pageCount > 1 ? (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-2">
           <span className="text-xs tabular-nums text-fg-muted">
             {t('ai.page.pageIndex', { page })}
           </span>
