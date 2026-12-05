@@ -628,6 +628,20 @@ export class FileReferenceRepository extends BaseRepository {
     }
   }
 
+  async findByIdWithUsage(
+    id: EntityId | string,
+  ): Promise<(FileReferenceRow & { inUse: boolean }) | null> {
+    const [found] = await this.db
+      .select({
+        row: fileReferences,
+        inUse: sql<boolean>`not (${this.unusedWhere()})`,
+      })
+      .from(fileReferences)
+      .where(eq(fileReferences.id, parseEntityId(id)))
+      .limit(1)
+    return found ? { ...mapRow(found.row), inUse: found.inUse } : null
+  }
+
   async countOrphans(): Promise<number> {
     const [{ count }] = await this.db
       .select({ count: sql<number>`count(*)::int` })

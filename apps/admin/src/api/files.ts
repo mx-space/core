@@ -210,6 +210,10 @@ export function deleteRemoteFile(id: string) {
   return deleteJson<void>(`/files/remote/${encodeURIComponent(id)}`)
 }
 
+export function getFileReference<T>(id: string) {
+  return getJson<T>(`/files/references/${encodeURIComponent(id)}`)
+}
+
 export function getOrphanFiles(page = 1, size = 24) {
   return getJson<OrphanListResponse>('/files/orphans/list', { page, size })
 }

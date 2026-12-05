@@ -3,12 +3,14 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 
 import type { CommentUploadFile, CommentUploadStatus } from '~/api/files'
+import { getFileReference } from '~/api/files'
 import { findInListCache } from '~/api/list-cache'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n'
 import { relativeTimeFromNow } from '~/utils/time'
 
 import { filesQueryKey } from '../constants'
+import { useFileDetail } from '../hooks/use-file-detail'
 import { adaptCommentUpload } from '../utils/adapters'
 import { formatBytes } from '../utils/format'
 import { useCommentImagesRouteContext } from './comment-images-route-context'
@@ -33,15 +35,22 @@ export function CommentImageDetailRoute() {
   const queryClient = useQueryClient()
   const ctx = useCommentImagesRouteContext()
 
-  const raw = useMemo(() => {
+  const cached = useMemo(() => {
     if (!id) return undefined
     return findInListCache<CommentUploadFile>(queryClient, LIST_PREFIX, id, {
       extractItems: extractCommentUploads,
     })
   }, [id, queryClient])
+  const { item: raw, loading } = useFileDetail({
+    cached,
+    id,
+    queryFn: () => getFileReference<CommentUploadFile>(id!),
+    queryKey: [...filesQueryKey, 'reference', id],
+  })
 
   useDocumentTitle(raw?.fileName)
 
+  if (loading) return null
   if (!id || !raw) return <FileDetailEmpty />
 
   const item = adaptCommentUpload(raw, t, ctx.statusLabels)

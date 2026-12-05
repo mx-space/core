@@ -146,6 +146,28 @@ export class FileController {
     await this.fileReferenceService.deleteRemoteFile(id)
   }
 
+  @Get('/references/:id')
+  @Auth()
+  async getFileReference(@Param('id') id: string) {
+    const file = await this.fileReferenceService.getReferenceDetail(id)
+    return {
+      id: file.id,
+      fileName: file.fileName,
+      fileUrl: file.fileUrl,
+      objectKey: file.s3ObjectKey,
+      status: file.status,
+      inUse: file.inUse,
+      uploadedBy: file.uploadedBy,
+      readerId: file.readerId,
+      mimeType: file.mimeType,
+      byteSize: file.byteSize,
+      refType: file.refType,
+      refId: file.refId,
+      detachedAt: file.detachedAt,
+      createdAt: file.createdAt,
+    }
+  }
+
   @Get('/orphans/count')
   @Auth()
   async getOrphanFilesCount() {

@@ -203,4 +203,34 @@ describe('Remote file references (real PG)', () => {
     }
     expect(deleteObject).not.toHaveBeenCalled()
   })
+
+  it('reads one reference with whether it is in use', async () => {
+    await insertReference({
+      id: '101',
+      createdAt: '2026-10-01T00:00:00.000Z',
+      s3ObjectKey: 'posts/used.png',
+    })
+    await db.insert(schema.fileUsages).values({
+      id: '201',
+      fileReferenceId: '101',
+      sourceType: 'post',
+      sourceId: '301',
+      sourceField: 'content',
+    })
+
+    const detail = await service.getReferenceDetail('101')
+
+    expect(detail).toMatchObject({
+      id: '101',
+      fileName: '101.png',
+      inUse: true,
+      s3ObjectKey: 'posts/used.png',
+    })
+  })
+
+  it('reports a missing reference as file not found', async () => {
+    await expect(service.getReferenceDetail('999')).rejects.toMatchObject({
+      code: AppErrorCode.FILE_NOT_FOUND,
+    })
+  })
 })

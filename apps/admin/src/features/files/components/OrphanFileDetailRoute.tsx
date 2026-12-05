@@ -3,12 +3,14 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 
 import type { OrphanFile } from '~/api/files'
+import { getFileReference } from '~/api/files'
 import { findInListCache } from '~/api/list-cache'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n'
 import { relativeTimeFromNow } from '~/utils/time'
 
 import { filesQueryKey } from '../constants'
+import { useFileDetail } from '../hooks/use-file-detail'
 import { adaptOrphanFile } from '../utils/adapters'
 import { formatBytes } from '../utils/format'
 import { isImageByName } from '../utils/isImageMime'
@@ -33,15 +35,22 @@ export function OrphanFileDetailRoute() {
   const ctx = useOrphanFilesRouteContext()
 
   // The list cache is read imperatively; listUpdatedAt re-reads it after a refetch.
-  const raw = useMemo(() => {
+  const cached = useMemo(() => {
     if (!id) return undefined
     return findInListCache<OrphanFile>(queryClient, LIST_PREFIX, id, {
       extractItems: extractOrphans,
     })
   }, [id, queryClient, ctx.listUpdatedAt])
+  const { item: raw, loading } = useFileDetail({
+    cached,
+    id,
+    queryFn: () => getFileReference<OrphanFile>(id!),
+    queryKey: [...filesQueryKey, 'reference', id],
+  })
 
   useDocumentTitle(raw?.fileName)
 
+  if (loading) return null
   if (!id || !raw) return <FileDetailEmpty />
 
   const item = adaptOrphanFile(raw, t)

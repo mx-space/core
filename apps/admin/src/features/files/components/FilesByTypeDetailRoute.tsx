@@ -3,12 +3,14 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 
 import type { FileItem } from '~/api/files'
+import { getFilesByType } from '~/api/files'
 import { findInListCache } from '~/api/list-cache'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n'
 import { relativeTimeFromNow } from '~/utils/time'
 
 import { filesQueryKey } from '../constants'
+import { useFileDetail } from '../hooks/use-file-detail'
 import { adaptFileItem } from '../utils/adapters'
 import { formatBytes } from '../utils/format'
 import { mimeFromName } from '../utils/isImageMime'
@@ -31,7 +33,7 @@ export function FilesByTypeDetailRoute() {
   const queryClient = useQueryClient()
   const ctx = useFilesByTypeRouteContext()
 
-  const raw = useMemo(() => {
+  const cached = useMemo(() => {
     if (!id) return undefined
     return findInListCache<FileItem>(
       queryClient,
@@ -40,9 +42,17 @@ export function FilesByTypeDetailRoute() {
       { idField: 'name', extractItems: extractFiles },
     )
   }, [ctx.fileType, id, queryClient])
+  const { item: raw, loading } = useFileDetail({
+    cached,
+    id,
+    queryFn: async () =>
+      (await getFilesByType(ctx.fileType)).find((file) => file.name === id),
+    queryKey: [...filesQueryKey, 'local-detail', ctx.fileType, id],
+  })
 
   useDocumentTitle(raw?.name ?? id)
 
+  if (loading) return null
   if (!id || !raw) return <FileDetailEmpty />
 
   const item = adaptFileItem(raw)

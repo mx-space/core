@@ -641,6 +641,14 @@ export class FileReferenceService {
     return this.fileReferenceRepository.findById(id)
   }
 
+  async getReferenceDetail(id: string) {
+    const file = await this.fileReferenceRepository.findByIdWithUsage(id)
+    if (!file) {
+      throw createAppException(AppErrorCode.FILE_NOT_FOUND, { name: id })
+    }
+    return file
+  }
+
   async batchDeleteOrphans(options: { ids?: string[]; all?: boolean }) {
     const s3Uploader = await this.buildS3Uploader()
 
