@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail, MailX, RefreshCw, Users } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import {
@@ -19,7 +19,8 @@ import { Scroll } from '~/ui/primitives/scroll'
 import { FormSwitch } from '~/ui/primitives/switch'
 
 import { pageSize, subscribeQueryKey } from '../constants'
-import { buildUnsubscribeRequest } from '../utils/delete-scope'
+import { useSubscriberSelection } from '../hooks/use-subscriber-selection'
+import { buildDeleteConfirm } from '../utils/delete-confirm'
 import { StatCard } from './StatCard'
 import { SubscribeEmptyState } from './SubscribeEmptyState'
 import { SubscriberRow } from './SubscriberRow'
@@ -57,8 +58,6 @@ export function SubscribeRouteViewContent() {
   const [listState, setListState] = useUrlListState(urlStateOptions)
   const { page, search: appliedSearch } = listState
   const [searchQuery, setSearchQuery] = useState(appliedSearch)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
-  const [allMatching, setAllMatching] = useState(false)
   const setPage = (next: number | ((current: number) => number)) =>
     setListState((current) => ({
       ...current,
@@ -75,14 +74,6 @@ export function SubscribeRouteViewContent() {
     return () => window.clearTimeout(timer)
   }, [searchQuery, setListState])
 
-  const previousSearchRef = useRef(appliedSearch)
-  useEffect(() => {
-    if (previousSearchRef.current === appliedSearch) return
-    previousSearchRef.current = appliedSearch
-    setSelectedIds(new Set())
-    setAllMatching(false)
-  }, [appliedSearch])
-
   const statusQuery = useQuery({
     queryFn: getSubscribeStatus,
     queryKey: adminQueryKeys.subscribe.status(),
@@ -98,22 +89,26 @@ export function SubscribeRouteViewContent() {
     }),
   })
 
+  const overallQuery = useQuery({
+    enabled: Boolean(appliedSearch),
+    queryFn: () => getSubscribers({ page: 1, size: 1 }),
+    queryKey: adminQueryKeys.subscribe.list({ page: 1, search: '', size: 1 }),
+  })
+
   const subscribers = listQuery.data?.data ?? []
   const pagination = listQuery.data?.pagination
   const totalCount = pagination?.total ?? 0
+  const overallTotal = appliedSearch
+    ? overallQuery.data?.pagination.total
+    : pagination?.total
   const subscribeEnabled = Boolean(statusQuery.data?.enable)
 
-  const isAllSelected =
-    subscribers.length > 0 &&
-    subscribers.every((subscriber) => selectedIds.has(subscriber.id))
-  const selectedCount = allMatching ? totalCount : selectedIds.size
-  const canSelectAllMatching =
-    isAllSelected && !allMatching && totalCount > subscribers.length
-
-  const clearSelection = () => {
-    setSelectedIds(new Set())
-    setAllMatching(false)
-  }
+  const selection = useSubscriberSelection({
+    matchingCount: totalCount,
+    pageSubscribers: subscribers,
+    search: appliedSearch,
+  })
+  const { selectedCount } = selection
 
   const invalidateSubscribe = async () => {
     await queryClient.invalidateQueries({ queryKey: subscribeQueryKey })
@@ -134,7 +129,7 @@ export function SubscribeRouteViewContent() {
     mutationFn: unsubscribeBatch,
     onSuccess: async (result) => {
       toast.success(t('subscribe.toast.delete', { count: result.deletedCount }))
-      clearSelection()
+      selection.clear()
       await invalidateSubscribe()
     },
     onError: () => {
@@ -142,45 +137,17 @@ export function SubscribeRouteViewContent() {
     },
   })
 
-  const toggleSelect = (id: string, checked: boolean) => {
-    setAllMatching(false)
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (checked) next.add(id)
-      else next.delete(id)
-      return next
-    })
-  }
-
-  const toggleSelectAll = () => {
-    setAllMatching(false)
-    setSelectedIds(() =>
-      isAllSelected
-        ? new Set()
-        : new Set(subscribers.map((subscriber) => subscriber.id)),
-    )
-  }
-
   const deleteSelected = async () => {
-    const request = buildUnsubscribeRequest({
-      allMatching,
-      emails: subscribers
-        .filter((subscriber) => selectedIds.has(subscriber.id))
-        .map((subscriber) => subscriber.email),
-      search: appliedSearch,
-    })
+    const request = selection.buildRequest()
     if (!request) return
-    const ok = await confirmDialog({
-      confirmText: t('subscribe.list.batchDelete'),
-      description: appliedSearch
-        ? t('subscribe.confirm.deleteMatchingDescription', {
-            count: selectedCount,
-            search: appliedSearch,
-          })
-        : t('subscribe.confirm.deleteDescription', { count: selectedCount }),
-      destructive: true,
-      title: t('subscribe.confirm.deleteTitle', { count: selectedCount }),
-    })
+    const ok = await confirmDialog(
+      buildDeleteConfirm(t, {
+        allMatching: selection.allMatching,
+        count: selectedCount,
+        overallTotal,
+        search: appliedSearch,
+      }),
+    )
     if (ok) deleteMutation.mutate(request)
   }
 
@@ -217,7 +184,7 @@ export function SubscribeRouteViewContent() {
         <StatCard
           icon={Users}
           label={t('subscribe.stat.total')}
-          value={totalCount}
+          value={overallTotal ?? '—'}
         />
         <StatCard
           icon={subscribeEnabled ? Mail : MailX}
@@ -242,14 +209,14 @@ export function SubscribeRouteViewContent() {
 
       <SubscribeTabRow
         appliedSearch={appliedSearch}
-        canSelectAllMatching={canSelectAllMatching}
+        canSelectAllMatching={selection.canSelectAllMatching}
         deletePending={deleteMutation.isPending}
-        isAllSelected={isAllSelected}
-        onClearSelection={clearSelection}
+        isAllSelected={selection.isAllSelected}
+        onClearSelection={selection.clear}
         onDeleteSelected={() => void deleteSelected()}
         onSearchChange={setSearchQuery}
-        onSelectAllMatching={() => setAllMatching(true)}
-        onToggleSelectAll={toggleSelectAll}
+        onSelectAllMatching={selection.selectAllMatching}
+        onToggleSelectAll={selection.toggleAll}
         search={searchQuery}
         selectedCount={selectedCount}
         totalCount={totalCount}
@@ -265,8 +232,8 @@ export function SubscribeRouteViewContent() {
             <SubscriberRow
               key={subscriber.id}
               onDelete={() => void deleteOne(subscriber.email)}
-              onSelect={(checked) => toggleSelect(subscriber.id, checked)}
-              selected={allMatching || selectedIds.has(subscriber.id)}
+              onSelect={(checked) => selection.toggle(subscriber, checked)}
+              selected={selection.isSelected(subscriber)}
               subscriber={subscriber}
             />
           ))
