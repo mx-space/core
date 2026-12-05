@@ -45,17 +45,17 @@ export function ReaderMembershipBlock(props: {
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
         {t('readers.membership.section.title')}
       </h3>
 
-      <div className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
+      <div className="rounded-md border border-border p-3">
         <div className="flex items-center justify-between gap-2">
           <StatusPill tone={MEMBERSHIP_STATUS_TONE[status]}>
             {t(MEMBERSHIP_STATUS_LABEL_KEY[status])}
           </StatusPill>
           {membership ? (
-            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="text-xs text-fg-subtle">
               {t(MEMBERSHIP_PLAN_LABEL_KEY[membership.plan])} ·{' '}
               {providerLabel(membership.provider)}
             </span>
@@ -63,7 +63,7 @@ export function ReaderMembershipBlock(props: {
         </div>
 
         {membership ? (
-          <div className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="mt-2 text-xs text-fg-subtle">
             {t('readers.membership.periodEnd', {
               date: parseDate(
                 membership.currentPeriodEnd,
@@ -91,7 +91,7 @@ export function ReaderMembershipBlock(props: {
           ) : null}
           {isManual ? (
             <Button
-              className="h-8 border-red-200 px-3 text-red-600 hover:bg-red-50 disabled:hover:bg-transparent dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+              className="h-8 border-danger px-3 text-danger hover:bg-danger-soft disabled:hover:bg-transparent"
               disabled={mutations.revokeMembership.isPending}
               onClick={handleRevoke}
               type="button"
@@ -101,7 +101,7 @@ export function ReaderMembershipBlock(props: {
             </Button>
           ) : null}
           {liveProviderManaged ? (
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-fg-subtle">
               {t('readers.membership.providerManagedHint')}
             </p>
           ) : null}

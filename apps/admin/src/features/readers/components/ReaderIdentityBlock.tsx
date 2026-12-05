@@ -9,10 +9,8 @@ import { useI18n } from '~/i18n'
 function KeyValueRow(props: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
-      <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
-        {props.label}
-      </span>
-      <span className="min-w-0 truncate text-right text-sm text-neutral-800 dark:text-neutral-200">
+      <span className="shrink-0 text-xs text-fg-subtle">{props.label}</span>
+      <span className="min-w-0 truncate text-right text-sm text-fg">
         {props.children}
       </span>
     </div>
@@ -35,57 +33,57 @@ export function ReaderIdentityBlock(props: { reader: ReaderModel }) {
     }
   }
 
-  const dash = <span className="text-neutral-400">—</span>
+  const dash = <span className="text-fg-subtle">—</span>
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
         {t('readers.detail.section.identity')}
       </h3>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-          <div className="text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-md border border-border p-3">
+          <div className="text-xs text-fg-subtle">
             {t('readers.detail.field.id')}
           </div>
           <div className="mt-1 flex items-center gap-2">
-            <code className="min-w-0 truncate text-sm text-neutral-800 dark:text-neutral-200">
+            <code className="min-w-0 truncate text-sm text-fg">
               {reader.id}
             </code>
             <button
               aria-label={t('readers.detail.copyId')}
-              className="shrink-0 text-neutral-400 transition-colors hover:text-neutral-700 dark:hover:text-neutral-200"
+              className="shrink-0 text-fg-subtle transition-colors hover:text-fg"
               onClick={copyId}
               title={t('readers.detail.copyId')}
               type="button"
             >
               {copied ? (
-                <Check aria-hidden="true" className="size-4 text-emerald-500" />
+                <Check aria-hidden="true" className="size-4 text-success" />
               ) : (
                 <Copy aria-hidden="true" className="size-4" />
               )}
             </button>
           </div>
         </div>
-        <div className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-          <div className="text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-md border border-border p-3">
+          <div className="text-xs text-fg-subtle">
             {t('readers.detail.field.username')}
           </div>
-          <div className="mt-1 truncate text-sm text-neutral-800 dark:text-neutral-200">
+          <div className="mt-1 truncate text-sm text-fg">
             {reader.username || dash}
           </div>
         </div>
-        <div className="rounded-md border border-neutral-200 p-3 sm:col-span-2 dark:border-neutral-800">
-          <div className="text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-md border border-border p-3 sm:col-span-2">
+          <div className="text-xs text-fg-subtle">
             {t('readers.detail.field.displayName')}
           </div>
-          <div className="mt-1 truncate text-sm text-neutral-800 dark:text-neutral-200">
+          <div className="mt-1 truncate text-sm text-fg">
             {reader.displayUsername || reader.name || dash}
           </div>
         </div>
       </div>
 
-      <div className="divide-y divide-neutral-200 rounded-md border border-neutral-200 px-3 dark:divide-neutral-800 dark:border-neutral-800">
+      <div className="divide-y divide-border rounded-md border border-border px-3">
         <KeyValueRow label={t('readers.detail.field.email')}>
           {reader.email || dash}
         </KeyValueRow>

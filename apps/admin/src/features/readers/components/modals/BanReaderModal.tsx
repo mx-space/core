@@ -23,7 +23,7 @@ function BanReaderModal(props: BanReaderModalProps) {
         title={t('readers.ban.title')}
       />
       <div className="grid gap-4 px-5 py-4">
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-fg-muted">
           {t('readers.ban.desc', {
             name: props.reader.name ?? props.reader.handle ?? props.reader.id,
           })}
@@ -48,7 +48,7 @@ function BanReaderModal(props: BanReaderModalProps) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:text-white dark:hover:bg-red-600"
+          className="bg-danger text-white hover:bg-danger/90"
           onClick={() => modal.close(reason.trim())}
           type="button"
         >

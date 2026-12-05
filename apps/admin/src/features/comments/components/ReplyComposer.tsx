@@ -267,7 +267,7 @@ export function ReplyComposer(props: ReplyComposerProps) {
           ) : (
             <Send aria-hidden="true" className="size-3.5" />
           )}
-          <span className="text-[12px]">{t('comments.reply.submit')}</span>
+          <span className="text-xs">{t('comments.reply.submit')}</span>
         </Button>
       </div>
 

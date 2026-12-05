@@ -48,7 +48,7 @@ export function GithubSponsorsSource(props: {
 
   return (
     <>
-      <div className="flex items-center justify-between px-5 py-2 text-xs text-neutral-500">
+      <div className="flex items-center justify-between px-5 py-2 text-xs text-fg-subtle">
         <span>{t('readers.sponsors.import.github.hint')}</span>
         <Button
           aria-label={t('readers.sponsors.import.refresh')}

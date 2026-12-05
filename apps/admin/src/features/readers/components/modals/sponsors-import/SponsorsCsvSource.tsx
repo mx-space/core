@@ -65,7 +65,7 @@ export function SponsorsCsvSource(props: {
           <Button onClick={copyPrompt} type="button" variant="subtle">
             {t('readers.sponsors.import.csv.copyPrompt')}
           </Button>
-          <span className="flex-1 truncate text-xs text-neutral-500">
+          <span className="flex-1 truncate text-xs text-fg-subtle">
             {t('readers.sponsors.import.csv.hint')}
           </span>
           <Button

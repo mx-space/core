@@ -14,13 +14,14 @@ import type {
 import { cn } from '~/utils/cn'
 
 import { formatCommentDate, getDeviceInfo } from '../utils/comments'
+import type { CommentWithReader } from '../types/comments'
 import { countryFlag } from '../utils/country-flag'
+import { CommentReaderBlock } from './CommentReaderBlock'
 
 interface MetaSidebarProps {
   comment: CommentModel
   activity: CommentAuthorActivity | undefined
   activityLoading?: boolean
-  /** Override the "View all N" navigation; default routes to /comments?author=. */
   onViewAllAuthor?: (authorKey: string) => void
 }
 
@@ -87,7 +88,7 @@ function DisclosureGroup(props: {
       <Collapsible.Trigger
         className={cn(
           'group flex w-full items-center gap-2 py-2 text-left',
-          'text-[11px] font-medium uppercase tracking-wide text-fg-subtle',
+          'text-xs font-medium uppercase tracking-wide text-fg-subtle',
           'hover:text-fg',
         )}
       >
@@ -100,7 +101,7 @@ function DisclosureGroup(props: {
           <span className="ml-1 text-fg-muted normal-case">{props.suffix}</span>
         ) : null}
       </Collapsible.Trigger>
-      <Collapsible.Panel className="overflow-hidden text-[13px] text-fg">
+      <Collapsible.Panel className="overflow-hidden text-sm text-fg">
         <div className="pb-3">{props.children}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
@@ -110,11 +111,10 @@ function DisclosureGroup(props: {
 function IdentityBlock(props: { comment: CommentModel }) {
   const { t } = useI18n()
   const { comment } = props
+  const readerId = (comment as CommentWithReader).readerId
 
-  if (!comment.mail && !comment.url && !comment.id) {
-    return (
-      <p className="text-[13px] text-fg-muted">{t('comments.anonymous')}</p>
-    )
+  if (!comment.mail && !comment.url && !comment.id && !readerId) {
+    return <p className="text-sm text-fg-muted">{t('comments.anonymous')}</p>
   }
 
   return (
@@ -132,7 +132,7 @@ function IdentityBlock(props: { comment: CommentModel }) {
       {comment.url ? (
         <li>
           <a
-            className="block min-w-0 truncate text-[12px] text-fg-muted hover:text-fg hover:underline"
+            className="block min-w-0 truncate text-xs text-fg-muted hover:text-fg hover:underline"
             href={comment.url}
             rel="noreferrer"
             target="_blank"
@@ -144,6 +144,11 @@ function IdentityBlock(props: { comment: CommentModel }) {
       <li>
         <CopyableId id={comment.id} />
       </li>
+      {readerId ? (
+        <li>
+          <CommentReaderBlock readerId={readerId} />
+        </li>
+      ) : null}
     </ul>
   )
 }
@@ -157,7 +162,7 @@ function CopyableId(props: { id: string }) {
   return (
     <button
       aria-label={t('common.copy')}
-      className="block w-full min-w-0 truncate text-left font-mono text-[11px] text-fg-muted hover:text-fg"
+      className="block w-full min-w-0 truncate text-left font-mono text-xs text-fg-muted hover:text-fg"
       onClick={handleCopy}
       type="button"
     >
@@ -194,7 +199,7 @@ function OriginBlock(props: { comment: CommentModel }) {
       </li>
       <li>
         <span
-          className="block min-w-0 truncate text-[12px] text-fg-muted"
+          className="block min-w-0 truncate text-xs text-fg-muted"
           title={comment.agent}
         >
           {device.label}
@@ -217,7 +222,7 @@ function ActivityBlock(props: {
   }
 
   if (!props.activity) {
-    return <p className="text-[13px] text-fg-muted">{t('common.noData')}</p>
+    return <p className="text-sm text-fg-muted">{t('common.noData')}</p>
   }
 
   const { totalCount, items } = props.activity
@@ -234,14 +239,14 @@ function ActivityBlock(props: {
           />
         ))}
         {visible.length === 0 ? (
-          <li className="text-[13px] text-fg-muted">
+          <li className="text-sm text-fg-muted">
             {t('comments.sidebar.activityEmpty')}
           </li>
         ) : null}
       </ul>
       {totalCount > visible.length && props.onViewAll ? (
         <button
-          className="inline-flex items-center gap-1 text-[11px] text-accent hover:underline"
+          className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
           onClick={props.onViewAll}
           type="button"
         >
@@ -267,7 +272,7 @@ function ActivityRow(props: {
     >
       <span
         className={cn(
-          'block min-w-0 truncate text-[12px]',
+          'block min-w-0 truncate text-xs',
           props.current ? 'text-fg' : 'text-fg-muted',
         )}
       >
@@ -291,16 +296,16 @@ function ThreatDisclosure(props: {
 
   const chipTone =
     level === 'trusted'
-      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+      ? 'bg-success-soft text-success'
       : level === 'risk'
-        ? 'bg-red-500/10 text-red-700 dark:text-red-400'
+        ? 'bg-danger-soft text-danger'
         : 'bg-surface-inset text-fg-muted'
 
   const dotTone =
     level === 'trusted'
-      ? 'bg-emerald-500'
+      ? 'bg-success'
       : level === 'risk'
-        ? 'bg-red-500'
+        ? 'bg-danger'
         : 'bg-fg-subtle'
 
   const summaryLabel = level
@@ -312,7 +317,7 @@ function ThreatDisclosure(props: {
       <Collapsible.Trigger
         className={cn(
           'group flex w-full items-center gap-2 py-2 text-left',
-          'text-[11px] font-medium uppercase tracking-wide text-fg-subtle',
+          'text-xs font-medium uppercase tracking-wide text-fg-subtle',
           'hover:text-fg',
         )}
       >
@@ -323,7 +328,7 @@ function ThreatDisclosure(props: {
         <span className="flex-1 truncate">{props.title}</span>
         <span
           className={cn(
-            'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium normal-case',
+            'inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium normal-case',
             chipTone,
           )}
         >
@@ -335,7 +340,7 @@ function ThreatDisclosure(props: {
         </span>
       </Collapsible.Trigger>
       <Collapsible.Panel className="overflow-hidden">
-        <div className="pb-3 text-[12px] text-fg-muted">
+        <div className="pb-3 text-xs text-fg-muted">
           {props.loading && !props.activity ? (
             <SkeletonLines lines={1} />
           ) : props.activity?.threatReason ? (

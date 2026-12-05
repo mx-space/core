@@ -18,6 +18,28 @@ export interface CommentActionHandlers {
   deleteMany: (comments: CommentModel[]) => Promise<void> | void
 }
 
+const ROW_ACTION_KEYS = new Set(['mark-read', 'mark-junk', 'delete'])
+
+export function buildCommentRowActions(
+  actions: ReadonlyArray<ListAction<CommentModel>>,
+): ReadonlyArray<ListAction<CommentModel>> {
+  return actions
+    .filter((action) => ROW_ACTION_KEYS.has(action.key))
+    .map((action) => {
+      if (action.key === 'mark-read')
+        return {
+          ...action,
+          available: ([target]) => target?.state !== CommentState.Read,
+        }
+      if (action.key === 'mark-junk')
+        return {
+          ...action,
+          available: ([target]) => target?.state !== CommentState.Junk,
+        }
+      return action
+    })
+}
+
 type TranslateFn = (key: TranslationKey, values?: TranslationValues) => string
 
 /**

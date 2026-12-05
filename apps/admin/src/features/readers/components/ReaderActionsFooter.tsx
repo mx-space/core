@@ -56,7 +56,7 @@ export function ReaderActionsFooter(props: {
   const handleUnban = () => mutations.unbanReader.mutate(reader.id)
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
       <Button
         className="h-9 px-3"
         disabled={transferDisabled || mutations.transferOwner.isPending}
@@ -96,7 +96,7 @@ export function ReaderActionsFooter(props: {
         </Button>
       ) : (
         <Button
-          className="h-9 border-red-200 px-3 text-red-600 hover:bg-red-50 disabled:hover:bg-transparent dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="h-9 border-danger px-3 text-danger hover:bg-danger-soft disabled:hover:bg-transparent"
           disabled={Boolean(banDisabledReason) || mutations.banReader.isPending}
           onClick={handleBan}
           title={banDisabledReason}

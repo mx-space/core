@@ -11,19 +11,17 @@ function ActivityRow(props: { label: string; value: string | null }) {
 
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
-      <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
-        {props.label}
-      </span>
+      <span className="shrink-0 text-xs text-fg-subtle">{props.label}</span>
       {props.value ? (
         <time
-          className="min-w-0 truncate text-right text-sm text-neutral-800 dark:text-neutral-200"
+          className="min-w-0 truncate text-right text-sm text-fg"
           dateTime={props.value}
           title={absolute}
         >
           {relativeTimeFromNow(props.value)}
         </time>
       ) : (
-        <span className="text-right text-sm text-neutral-400">
+        <span className="text-right text-sm text-fg-subtle">
           {t('readers.row.lastLoginNever')}
         </span>
       )}
@@ -43,10 +41,10 @@ export function ReaderActivityBlock(props: { reader: ReaderModel }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-subtle">
         {t('readers.detail.section.activity')}
       </h3>
-      <div className="divide-y divide-neutral-200 rounded-md border border-neutral-200 px-3 dark:divide-neutral-800 dark:border-neutral-800">
+      <div className="divide-y divide-border rounded-md border border-border px-3">
         {rows.map((row) => (
           <ActivityRow
             key={row.labelKey}

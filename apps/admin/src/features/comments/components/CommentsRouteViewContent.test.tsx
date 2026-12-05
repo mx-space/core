@@ -36,8 +36,17 @@ vi.mock('~/api/comments', () => ({
 }))
 
 vi.mock('~/ui/layout/master-detail-shell', () => ({
-  MasterDetailShell: (props: { list: React.ReactNode }) =>
-    createElement('div', { 'data-testid': 'shell' }, props.list),
+  MasterDetailShell: (props: {
+    empty?: React.ReactNode
+    header?: React.ReactNode
+    list: React.ReactNode
+  }) =>
+    createElement(
+      'div',
+      { 'data-testid': 'shell' },
+      props.header,
+      props.empty ?? props.list,
+    ),
 }))
 
 vi.mock('~/ui/layout/mobile-header-affordance', () => ({

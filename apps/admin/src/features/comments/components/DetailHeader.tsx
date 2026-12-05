@@ -139,10 +139,7 @@ function ActionButton(props: {
 }) {
   return (
     <Button
-      className={cn(
-        'h-8 gap-1.5 px-2',
-        props.danger && 'text-red-600 dark:text-red-400',
-      )}
+      className={cn('h-8 gap-1.5 px-2', props.danger && 'text-danger')}
       disabled={props.disabled}
       onClick={props.onClick}
       title={

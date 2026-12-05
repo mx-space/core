@@ -25,7 +25,7 @@ export function ReaderDetailHeader(props: {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+        'flex shrink-0 items-center gap-3 border-b border-border px-4',
         APP_SHELL_HEADER_HEIGHT_CLASS,
       )}
     >
@@ -43,7 +43,7 @@ export function ReaderDetailHeader(props: {
       <img
         alt=""
         className={cn(
-          'size-8 shrink-0 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-700',
+          'size-8 shrink-0 rounded-full object-cover ring-1 ring-border',
           banned && 'grayscale',
         )}
         src={reader.image || avatarFallback(reader)}
@@ -51,12 +51,12 @@ export function ReaderDetailHeader(props: {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <h2 className="truncate text-base font-semibold leading-tight text-neutral-950 dark:text-neutral-50">
+          <h2 className="truncate text-base font-semibold leading-tight text-fg">
             {displayName}
           </h2>
           {reader.role === 'owner' ? (
             <span
-              className="flex size-5 items-center justify-center rounded-full bg-amber-500/10 text-amber-500"
+              className="flex size-5 items-center justify-center rounded-full bg-warning-soft text-warning"
               title={t('readers.role.owner')}
             >
               <Crown aria-hidden="true" className="size-3" />
@@ -69,7 +69,7 @@ export function ReaderDetailHeader(props: {
             </Badge>
           ) : null}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-fg-subtle">
           {reader.handle ? (
             <span className="truncate">@{reader.handle}</span>
           ) : null}
@@ -79,9 +79,7 @@ export function ReaderDetailHeader(props: {
           <span
             className={cn(
               'inline-flex items-center gap-1',
-              reader.emailVerified
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-neutral-400 dark:text-neutral-500',
+              reader.emailVerified ? 'text-success' : 'text-fg-subtle',
             )}
           >
             <BadgeCheck aria-hidden="true" className="size-3" />

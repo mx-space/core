@@ -8,9 +8,7 @@ export function SubscribeTags(props: { subscribe: number }) {
 
   if (tags.length === 0) {
     return (
-      <span className="text-xs text-neutral-400">
-        {t('subscribe.tags.none')}
-      </span>
+      <span className="text-xs text-fg-subtle">{t('subscribe.tags.none')}</span>
     )
   }
 

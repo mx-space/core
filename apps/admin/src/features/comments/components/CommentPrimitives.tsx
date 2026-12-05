@@ -24,7 +24,7 @@ export function Avatar(props: { comment: CommentModel; size: 'lg' | 'sm' }) {
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-neutral-100 font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300',
+        'flex shrink-0 items-center justify-center rounded-full bg-surface-inset font-medium text-fg-subtle',
         sizeClass,
       )}
     >
@@ -48,7 +48,7 @@ export function OwnerReplyAvatar(props: {
   }
 
   return (
-    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300">
+    <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-inset text-xs font-medium text-fg-subtle">
       {props.name.slice(0, 1).toUpperCase()}
     </div>
   )
@@ -57,12 +57,8 @@ export function OwnerReplyAvatar(props: {
 export function MetaItem(props: { children: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-        {props.label}
-      </dt>
-      <dd className="mt-1 min-w-0 text-neutral-900 dark:text-neutral-100">
-        {props.children}
-      </dd>
+      <dt className="text-xs font-medium text-fg-subtle">{props.label}</dt>
+      <dd className="mt-1 min-w-0 text-fg">{props.children}</dd>
     </div>
   )
 }
@@ -71,13 +67,8 @@ export function CommentEmptyState() {
   const { t } = useI18n()
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <Inbox
-        aria-hidden="true"
-        className="mb-4 size-10 text-neutral-300 dark:text-neutral-700"
-      />
-      <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        {t('comments.empty')}
-      </p>
+      <Inbox aria-hidden="true" className="mb-4 size-10 text-fg-subtle" />
+      <p className="text-sm text-fg-subtle">{t('comments.empty')}</p>
     </div>
   )
 }

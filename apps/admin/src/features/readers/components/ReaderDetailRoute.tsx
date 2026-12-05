@@ -49,12 +49,10 @@ export function ReaderDetailRoute() {
       undefined,
   )
 
-  if (!id) return <ReaderDetailEmpty />
-
   const reader = detailQuery.data
-  if (!reader) {
-    if (detailQuery.isLoading) return <ReaderDetailEmpty />
-    return <ReaderDetailEmpty />
+  if (!id || !reader) {
+    if (detailQuery.isLoading) return null
+    return <ReaderDetailEmpty onBack={ctx.onBack} />
   }
 
   return (

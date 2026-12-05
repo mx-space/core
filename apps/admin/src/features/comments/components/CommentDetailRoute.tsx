@@ -36,7 +36,10 @@ export function CommentDetailRoute() {
   useDocumentTitle(current?.author)
   useDwellMarkRead(current, ctx.markReadQuietly)
 
-  if (!id || !current) return <CommentDetailEmpty />
+  if (!id || !current) {
+    if (threadQuery.isLoading) return null
+    return <CommentDetailEmpty onBack={ctx.onBack} />
+  }
 
   return (
     <CommentDetail

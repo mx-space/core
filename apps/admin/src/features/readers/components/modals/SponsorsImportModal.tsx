@@ -76,7 +76,7 @@ function SponsorsImportModal() {
 
     return (
       <>
-        <div className="flex items-center gap-3 border-y border-neutral-200 px-5 py-3 dark:border-neutral-800">
+        <div className="flex items-center gap-3 border-y border-border px-5 py-3">
           <Checkbox
             checked={allChecked}
             disabled={registered.length === 0}
@@ -88,7 +88,7 @@ function SponsorsImportModal() {
             }
           />
           <div className="ml-auto flex items-center gap-2 text-sm">
-            <span className="text-neutral-500">
+            <span className="text-fg-subtle">
               {t('readers.sponsors.import.defaultMonths')}
             </span>
             <TextInput
@@ -106,13 +106,13 @@ function SponsorsImportModal() {
         </div>
         <div className="max-h-[50vh] overflow-y-auto py-1">
           {state.error ? (
-            <p className="px-5 py-6 text-center text-sm text-red-500">
+            <p className="px-5 py-6 text-center text-sm text-danger">
               {state.error}
             </p>
           ) : state.loading ? (
-            <p className="px-5 py-6 text-center text-sm text-neutral-500">…</p>
+            <p className="px-5 py-6 text-center text-sm text-fg-subtle">…</p>
           ) : state.entries.length === 0 ? (
-            <p className="px-5 py-6 text-center text-sm text-neutral-500">
+            <p className="px-5 py-6 text-center text-sm text-fg-subtle">
               {state.emptyText}
             </p>
           ) : (

@@ -114,6 +114,19 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     },
   })
 
+  const markAllReadMutation = useMutation({
+    mutationFn: (scope: Pick<CommentListScope, 'refId' | 'refType'>) =>
+      batchUpdateCommentState({
+        ...buildSelectAllScope({ ...scope, tab: 'unread' }),
+        state: CommentState.Read,
+      }),
+    onSuccess: async () => {
+      toast.success(t('comments.toast.updated'))
+      options.onAfterBatchSuccess?.()
+      await invalidateComments()
+    },
+  })
+
   const replyMutation = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) =>
       replyComment(id, text),
@@ -128,6 +141,7 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     batchStateMutation,
     deleteMutation,
     invalidateComments,
+    markAllReadMutation,
     markReadOnOpenMutation,
     replyMutation,
     stateMutation,

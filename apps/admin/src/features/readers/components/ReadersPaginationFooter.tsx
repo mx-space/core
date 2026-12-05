@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+import { useI18n } from '~/i18n'
 import type { Pager } from '~/models/base'
 import { cn } from '~/utils/cn'
 
@@ -10,17 +11,18 @@ interface ReadersPaginationFooterProps {
 }
 
 const navButtonClass =
-  'inline-flex size-7 items-center justify-center rounded text-neutral-600 transition-colors hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-neutral-800'
+  'inline-flex size-7 items-center justify-center rounded text-fg-muted transition-colors hover:bg-surface-inset disabled:pointer-events-none disabled:opacity-40'
 
 export function ReadersPaginationFooter(props: ReadersPaginationFooterProps) {
+  const { t } = useI18n()
   const { page, pagination } = props
   const totalPages = Math.max(1, pagination.totalPages)
   if (totalPages <= 1) return null
 
   return (
-    <div className="flex shrink-0 items-center justify-between border-t border-neutral-200 px-4 py-2.5 dark:border-neutral-800">
+    <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-2.5">
       <button
-        aria-label="Previous page"
+        aria-label={t('common.pagination.previousPage')}
         className={navButtonClass}
         disabled={page <= 1}
         onClick={() => props.onPageChange(page - 1)}
@@ -28,15 +30,11 @@ export function ReadersPaginationFooter(props: ReadersPaginationFooterProps) {
       >
         <ChevronLeft aria-hidden="true" className="size-4" />
       </button>
-      <span
-        className={cn(
-          'text-xs tabular-nums text-neutral-500 dark:text-neutral-400',
-        )}
-      >
+      <span className={cn('text-xs tabular-nums text-fg-subtle')}>
         {page} / {totalPages}
       </span>
       <button
-        aria-label="Next page"
+        aria-label={t('common.pagination.nextPage')}
         className={navButtonClass}
         disabled={page >= totalPages}
         onClick={() => props.onPageChange(page + 1)}

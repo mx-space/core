@@ -18,26 +18,22 @@ export const subscribeBits: Array<{
 }> = [
   {
     bit: SubscribePostCreateBit,
-    className:
-      'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400',
+    className: 'bg-info-soft text-info',
     labelKey: 'subscribe.bit.post',
   },
   {
     bit: SubscribeNoteCreateBit,
-    className:
-      'bg-green-50 text-green-600 dark:bg-green-950/50 dark:text-green-400',
+    className: 'bg-success-soft text-success',
     labelKey: 'subscribe.bit.note',
   },
   {
     bit: SubscribeRecentCreateBit,
-    className:
-      'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400',
+    className: 'bg-warning-soft text-warning',
     labelKey: 'subscribe.bit.recent',
   },
   {
     bit: SubscribeSayCreateBit,
-    className:
-      'bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400',
+    className: 'bg-accent-soft text-accent',
     labelKey: 'subscribe.bit.say',
   },
 ]

@@ -6,6 +6,7 @@ import { Scroll } from '~/ui/primitives/scroll'
 import type { useReaderMutations } from '../hooks/useReaderMutations'
 import { ReaderActionsFooter } from './ReaderActionsFooter'
 import { ReaderActivityBlock } from './ReaderActivityBlock'
+import { ReaderCommentsBlock } from './ReaderCommentsBlock'
 import { ReaderDetailHeader } from './ReaderDetailHeader'
 import { ReaderIdentityBlock } from './ReaderIdentityBlock'
 import { ReaderMembershipBlock } from './ReaderMembershipBlock'
@@ -29,7 +30,7 @@ export function ReadersDetailPane(props: {
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center py-2">
             <Loader2
               aria-hidden="true"
-              className="size-4 animate-spin text-neutral-400"
+              className="size-4 animate-spin text-fg-subtle"
             />
           </div>
         ) : null}
@@ -42,6 +43,7 @@ export function ReadersDetailPane(props: {
           <ReaderIdentityBlock reader={reader} />
           <ReaderMembershipBlock mutations={mutations} reader={reader} />
           <ReaderActivityBlock reader={reader} />
+          <ReaderCommentsBlock reader={reader} />
         </Scroll>
       </div>
 

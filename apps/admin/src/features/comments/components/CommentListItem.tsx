@@ -1,20 +1,21 @@
-import { CheckCheck, ShieldAlert, Trash2 } from 'lucide-react'
-
 import type { CommentListState } from '~/api/comments'
 import { useI18n } from '~/i18n'
 import type { CommentModel } from '~/models/comment'
 import { CommentState } from '~/models/comment'
 import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
-import { ListRow } from '~/ui/list-actions'
-import type { ContextMenuItem } from '~/ui/overlay/context-menu'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { Badge } from '~/ui/primitives/badge'
 import { Checkbox } from '~/ui/primitives/checkbox'
 import { cn } from '~/utils/cn'
 
+import type { CommentDensity } from '../types/comments'
 import { formatCommentDate, getDeviceInfo } from '../utils/comments'
 import { countryFlag } from '../utils/country-flag'
 import { Avatar } from './CommentPrimitives'
-import type { CommentDensity } from './TopBar'
 
 const FALLBACK_FLAG = '🏳️'
 
@@ -29,8 +30,6 @@ export interface CommentListItemProps {
   densityMode?: CommentDensity
   isDetailTarget: boolean
   onCheck: (id: string, checked: boolean) => void
-  onMarkJunk: (id: string) => void
-  onMarkRead: (id: string) => void
   onSelect: (mode: ListRowSelectMode) => void
   onSourceFilter?: (comment: CommentModel) => void
   ownerName?: string
@@ -117,44 +116,18 @@ export function CommentListItem(props: CommentListItemProps) {
   const flagGlyph = countryFlag(props.comment.countryCode)
   const showFlagFallback = flagGlyph === FALLBACK_FLAG
 
-  const menuItems = (): ContextMenuItem[] => {
-    const items: ContextMenuItem[] = []
-    if (props.currentFilter !== CommentState.Read) {
-      items.push({
-        icon: CheckCheck,
-        key: 'mark-read',
-        label: t('comments.action.markRead'),
-        onClick: () => props.onMarkRead(props.comment.id),
-      })
-    }
-    if (props.currentFilter !== CommentState.Junk) {
-      items.push({
-        icon: ShieldAlert,
-        key: 'mark-junk',
-        label: t('comments.action.markJunk'),
-        onClick: () => props.onMarkJunk(props.comment.id),
-      })
-    }
-    if (items.length > 0) items.push({ key: 'sep-1', type: 'divider' })
-    items.push({
-      danger: true,
-      icon: Trash2,
-      key: 'delete',
-      label: t('common.delete'),
-      onClick: () =>
-        props.actions.find((a) => a.key === 'delete')?.run([props.comment]),
-    })
-    return items
-  }
+  const menuItems = () =>
+    buildMenuItemsFromActions(props.actions, props.comment)
 
   return (
     <ListRow
       as="article"
       ariaCurrent={props.isDetailTarget}
       className={cn(
-        'group relative grid cursor-default grid-cols-[auto_auto_minmax(0,1fr)] gap-3 border-b border-border px-4 py-3 pl-6 last:border-b-0',
+        'group relative grid cursor-default grid-cols-[auto_auto_minmax(0,1fr)_auto] gap-3 border-b border-border px-4 py-3 pl-6 last:border-b-0',
         'hover:bg-surface-inset',
         'data-popup-open:bg-surface-inset',
+        props.isDetailTarget && 'bg-surface-inset',
         'data-selected:bg-accent-soft data-selected:text-fg',
         'data-selected:hover:bg-accent-soft',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
@@ -177,6 +150,12 @@ export function CommentListItem(props: CommentListItemProps) {
       role="row"
       selected={props.selected}
     >
+      {props.isDetailTarget ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-accent"
+        />
+      ) : null}
       {isUnread ? (
         <span
           aria-hidden="true"
@@ -346,6 +325,11 @@ export function CommentListItem(props: CommentListItemProps) {
           ) : null}
         </div>
       </div>
+      <RowActions
+        actions={props.actions}
+        className="-mr-2 self-start"
+        target={props.comment}
+      />
     </ListRow>
   )
 }

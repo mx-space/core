@@ -10,7 +10,7 @@ export function Avatar(props: { avatar: string; name: string }) {
     return (
       <img
         alt=""
-        className="size-9 shrink-0 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-800"
+        className="size-9 shrink-0 rounded-full object-cover ring-1 ring-border"
         onError={() => setFailed(true)}
         src={props.avatar}
       />
@@ -18,7 +18,7 @@ export function Avatar(props: { avatar: string; name: string }) {
   }
 
   return (
-    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300">
+    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-inset text-sm font-medium text-fg-subtle">
       {(props.name || '?').slice(0, 1).toUpperCase()}
     </div>
   )
@@ -31,27 +31,27 @@ export function FriendsSkeletonRows() {
         <tr className="animate-pulse" key={index}>
           <td className="px-4 py-3">
             <div className="flex items-center gap-3">
-              <div className="size-9 rounded-full bg-neutral-200 dark:bg-neutral-700" />
-              <div className="h-4 w-24 rounded bg-neutral-200 dark:bg-neutral-700" />
+              <div className="size-9 rounded-full bg-surface-inset" />
+              <div className="h-4 w-24 rounded bg-surface-inset" />
             </div>
           </td>
           <td className="px-4 py-3">
-            <div className="h-4 w-40 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-40 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
-            <div className="h-4 w-48 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-48 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
-            <div className="h-4 w-12 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-12 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
-            <div className="h-4 w-28 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-28 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
-            <div className="h-4 w-24 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="h-4 w-24 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
-            <div className="ml-auto h-8 w-28 rounded bg-neutral-100 dark:bg-neutral-800" />
+            <div className="ml-auto h-8 w-28 rounded bg-surface-inset" />
           </td>
         </tr>
       ))}
@@ -64,10 +64,10 @@ export function FriendsEmptyRow() {
   return (
     <tr>
       <td className="px-4 py-14 text-center" colSpan={7}>
-        <div className="flex flex-col items-center text-sm text-neutral-500 dark:text-neutral-400">
+        <div className="flex flex-col items-center text-sm text-fg-subtle">
           <UserRound
             aria-hidden="true"
-            className="mb-3 size-10 text-neutral-300 dark:text-neutral-700"
+            className="mb-3 size-10 text-fg-subtle"
           />
           {t('friends.empty')}
         </div>

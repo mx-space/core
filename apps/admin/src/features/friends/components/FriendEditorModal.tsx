@@ -101,7 +101,7 @@ function FriendEditorModal(props: FriendEditorModalProps) {
           value={description}
         />
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="font-medium text-fg-muted">
             {t('friends.editor.field.type')}
           </span>
           <SelectField
@@ -122,7 +122,7 @@ function FriendEditorModal(props: FriendEditorModalProps) {
         </label>
         {isEdit ? (
           <label className="grid gap-1.5 text-sm">
-            <span className="font-medium text-neutral-700 dark:text-neutral-300">
+            <span className="font-medium text-fg-muted">
               {t('friends.editor.field.state')}
             </span>
             <SelectField
@@ -138,7 +138,7 @@ function FriendEditorModal(props: FriendEditorModalProps) {
             />
           </label>
         ) : null}
-        {error ? <span className="text-xs text-red-500">{error}</span> : null}
+        {error ? <span className="text-xs text-danger">{error}</span> : null}
       </div>
 
       <ModalFooter>

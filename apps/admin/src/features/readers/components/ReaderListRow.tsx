@@ -3,8 +3,12 @@ import { Crown } from 'lucide-react'
 import type { ReaderModel } from '~/api/readers'
 import { useI18n } from '~/i18n'
 import { StatusPill } from '~/ui/data/StatusPill'
-import type { ListRowSelectMode } from '~/ui/list-actions'
-import { ListRow } from '~/ui/list-actions'
+import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { cn } from '~/utils/cn'
 import { relativeTimeFromNow } from '~/utils/time'
 
@@ -17,6 +21,7 @@ import {
 } from '../utils/membership-status'
 
 interface ReaderListRowProps {
+  actions: ReadonlyArray<ListAction<ReaderModel>>
   reader: ReaderModel
   selected: boolean
   onSelect: (mode: ListRowSelectMode) => void
@@ -41,11 +46,11 @@ export function ReaderListRow(props: ReaderListRowProps) {
       className={cn(
         'group relative flex cursor-default items-center gap-3 border-b border-border px-4 py-3 last:border-b-0',
         'hover:bg-surface-inset',
-        'data-selected:bg-accent-soft data-selected:text-fg',
-        'data-selected:hover:bg-accent-soft',
+        'data-selected:bg-surface-inset data-selected:text-fg',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
       )}
       dataId={reader.id}
+      menuItems={() => buildMenuItemsFromActions(props.actions, reader)}
       onSelect={props.onSelect}
       role="option"
       selected={props.selected}
@@ -60,7 +65,7 @@ export function ReaderListRow(props: ReaderListRowProps) {
       <img
         alt=""
         className={cn(
-          'size-10 shrink-0 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-700',
+          'size-10 shrink-0 rounded-full object-cover ring-1 ring-border',
           banned && 'grayscale',
         )}
         src={reader.image || avatarFallback(reader)}
@@ -72,7 +77,7 @@ export function ReaderListRow(props: ReaderListRowProps) {
           </span>
           {reader.role === 'owner' ? (
             <span
-              className="flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-500"
+              className="flex size-4 shrink-0 items-center justify-center rounded-full bg-warning-soft text-warning"
               title={t('readers.role.owner')}
             >
               <Crown aria-hidden="true" className="size-2.5" />
@@ -125,6 +130,7 @@ export function ReaderListRow(props: ReaderListRowProps) {
           </span>
         </div>
       </div>
+      <RowActions actions={props.actions} target={reader} />
     </ListRow>
   )
 }

@@ -75,7 +75,7 @@ export function SelectionBar(props: SelectionBarProps) {
           {t('comments.action.bulkMarkJunk')}
         </Button>
         <Button
-          className="h-8 px-2 text-red-600 dark:text-red-400"
+          className="h-8 px-2 text-danger"
           data-testid="comments-bulk-delete"
           onClick={props.onDelete}
           type="button"

@@ -47,10 +47,10 @@ export function SponsorEntryRow(props: {
           {entry.badge ? (
             <span
               className={cn(
-                'shrink-0 rounded-sm px-1.5 py-0.5 text-[10px]',
+                'shrink-0 rounded-sm px-1.5 py-0.5 text-xs',
                 entry.badge === 'active'
-                  ? 'bg-green-500/10 text-green-600 dark:text-green-400'
-                  : 'bg-neutral-500/10 text-neutral-500',
+                  ? 'bg-success-soft text-success'
+                  : 'bg-surface-inset text-fg-subtle',
               )}
             >
               {t(
@@ -61,7 +61,7 @@ export function SponsorEntryRow(props: {
             </span>
           ) : null}
         </div>
-        <div className="truncate text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="truncate text-xs text-fg-subtle">
           {entry.subtitle ?? '—'}
           {' · '}
           {reader
@@ -83,7 +83,7 @@ export function SponsorEntryRow(props: {
             type="number"
             value={props.months}
           />
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-fg-subtle">
             {t('readers.sponsors.import.months')}
           </span>
         </div>

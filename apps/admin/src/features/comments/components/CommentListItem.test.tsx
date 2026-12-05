@@ -7,8 +7,8 @@ import { I18nProvider } from '~/i18n'
 import type { CommentModel } from '~/models/comment'
 import { CommentState } from '~/models/comment'
 
+import type { CommentDensity } from '../types/comments'
 import { CommentListItem, type CommentListItemProps } from './CommentListItem'
-import type { CommentDensity } from './TopBar'
 
 interface Harness {
   container: HTMLDivElement
@@ -62,8 +62,6 @@ function makeProps(
     densityMode: 'rich',
     isDetailTarget: false,
     onCheck: vi.fn(),
-    onMarkJunk: vi.fn(),
-    onMarkRead: vi.fn(),
     onSelect: vi.fn(),
     onSourceFilter: vi.fn(),
     selected: false,

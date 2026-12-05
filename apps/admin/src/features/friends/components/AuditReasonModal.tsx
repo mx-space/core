@@ -13,13 +13,14 @@ import { SelectField } from '~/ui/primitives/select'
 import { TextArea } from '~/ui/primitives/text-field'
 
 interface AuditReasonModalProps {
+  initialState?: LinkState
   link: LinkModel
 }
 
 function AuditReasonModal(props: AuditReasonModalProps) {
   const { t } = useI18n()
   const modal = useModal<boolean>()
-  const [state, setState] = useState(LinkState.Pass)
+  const [state, setState] = useState(props.initialState ?? LinkState.Pass)
   const [reason, setReason] = useState('')
 
   const mutation = useMutation({
@@ -35,7 +36,7 @@ function AuditReasonModal(props: AuditReasonModalProps) {
       <ModalHeader title={t('friends.audit.dialogTitle')} />
       <div className="grid gap-4 px-5 py-4">
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="font-medium text-fg-muted">
             {t('friends.audit.state')}
           </span>
           <SelectField
@@ -84,15 +85,13 @@ function AuditReasonModal(props: AuditReasonModalProps) {
   )
 }
 
-/**
- * Open the audit-reason modal. Resolves true on submit success.
- */
 export async function presentAuditReason(
   link: LinkModel,
+  initialState?: LinkState,
 ): Promise<boolean | undefined> {
   const handle = present<AuditReasonModalProps, boolean>(
     AuditReasonModal,
-    { link },
+    { initialState, link },
     {
       modalProps: { popupStyle: { width: 'min(92vw, 30rem)' } },
     },
