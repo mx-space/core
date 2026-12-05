@@ -244,7 +244,7 @@ importers:
     devDependencies:
       '@ianvs/prettier-plugin-sort-imports':
         specifier: 4.7.1
-        version: 4.7.1(content-tag@4.3.0)(prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)
+        version: 4.7.1(content-tag@4.3.0)(prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.2)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)
       '@lobehub/oxlint-config':
         specifier: 4.0.1
         version: 4.0.1(oxlint@1.96.0)
@@ -264,8 +264,8 @@ importers:
         specifier: 1.96.0
         version: 1.96.0
       prettier:
-        specifier: 3.10.1
-        version: 3.10.1
+        specifier: 3.10.2
+        version: 3.10.2
       prettier-package-json:
         specifier: 2.8.0
         version: 2.8.0
@@ -951,10 +951,10 @@ importers:
     devDependencies:
       '@nestjs/cli':
         specifier: 12.0.15
-        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@10.2.2))(@swc/core@1.16.22)(@types/node@26.6.11)(prettier@3.10.1)
+        version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@10.2.2))(@swc/core@1.16.22)(@types/node@26.6.11)(prettier@3.10.2)
       '@nestjs/schematics':
         specifier: 12.0.17
-        version: 12.0.17(chokidar@5.0.0)(prettier@3.10.1)(typescript@6.0.3)
+        version: 12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@6.0.3)
       '@nestjs/testing':
         specifier: 12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/core@12.6.3)
@@ -9141,8 +9141,8 @@ packages:
     peerDependencies:
       prettier: '>= 3.0.0'
 
-  prettier@3.10.1:
-    resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -12770,17 +12770,17 @@ snapshots:
 
   '@hexagon/base64@1.1.28': {}
 
-  '@ianvs/prettier-plugin-sort-imports@4.7.1(content-tag@4.3.0)(prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)':
+  '@ianvs/prettier-plugin-sort-imports@4.7.1(content-tag@4.3.0)(prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.2)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)':
     dependencies:
       '@babel/generator': 7.29.15
       '@babel/parser': 7.29.15
       '@babel/traverse': 7.29.15(supports-color@10.2.2)
       '@babel/types': 7.29.15
-      prettier: 3.10.1
+      prettier: 3.10.2
       semver: 7.8.6
     optionalDependencies:
       content-tag: 4.3.0
-      prettier-plugin-ember-template-tag: 2.1.8(prettier@3.10.1)(supports-color@10.2.2)
+      prettier-plugin-ember-template-tag: 2.1.8(prettier@3.10.2)(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -13658,13 +13658,13 @@ snapshots:
       keyv: 5.6.0
       rxjs: 7.8.2
 
-  '@nestjs/cli@12.0.15(@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@10.2.2))(@swc/core@1.16.22)(@types/node@26.6.11)(prettier@3.10.1)':
+  '@nestjs/cli@12.0.15(@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@10.2.2))(@swc/core@1.16.22)(@types/node@26.6.11)(prettier@3.10.2)':
     dependencies:
       '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics-cli': 22.2.7(@types/node@26.6.11)(chokidar@5.0.0)
       '@inquirer/prompts': 8.7.5(@types/node@26.6.11)
-      '@nestjs/schematics': 12.0.17(chokidar@5.0.0)(prettier@3.10.1)(typescript@6.0.3)
+      '@nestjs/schematics': 12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@6.0.3)
       ansis: 4.5.0
       chokidar: 5.0.0
       cli-table3: 0.6.5
@@ -13758,7 +13758,7 @@ snapshots:
       '@nestjs/core': 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@10.2.2))(@nestjs/websockets@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       cron: 4.4.0
 
-  '@nestjs/schematics@12.0.17(chokidar@5.0.0)(prettier@3.10.1)(typescript@6.0.3)':
+  '@nestjs/schematics@12.0.17(chokidar@5.0.0)(prettier@3.10.2)(typescript@6.0.3)':
     dependencies:
       '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
@@ -13767,7 +13767,7 @@ snapshots:
       pluralize: 8.0.0
       typescript: 6.0.3
     optionalDependencies:
-      prettier: 3.10.1
+      prettier: 3.10.2
     transitivePeerDependencies:
       - chokidar
 
@@ -18921,16 +18921,16 @@ snapshots:
       sort-object-keys: 1.1.3
       sort-order: 1.1.2
 
-  prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.1)(supports-color@10.2.2):
+  prettier-plugin-ember-template-tag@2.1.8(prettier@3.10.2)(supports-color@10.2.2):
     dependencies:
       '@babel/traverse': 7.29.15(supports-color@10.2.2)
       content-tag: 4.3.0
-      prettier: 3.10.1
+      prettier: 3.10.2
     transitivePeerDependencies:
       - supports-color
     optional: true
 
-  prettier@3.10.1: {}
+  prettier@3.10.2: {}
 
   process-nextick-args@2.0.1: {}
 
