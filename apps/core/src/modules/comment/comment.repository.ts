@@ -614,6 +614,35 @@ export class CommentRepository extends BaseRepository {
     return Number(row?.count ?? 0)
   }
 
+  /**
+   * Single-pass visible comment counts (root + total + unread) via SQL FILTER,
+   * replacing 4 separate table scans on `AggregateService.getCounts()`.
+   */
+  async countVisibleSummary(): Promise<{
+    rootVisible: number
+    allVisible: number
+    unreadVisible: number
+  }> {
+    const [row] = await this.db
+      .select({
+        rootVisible: sql<number>`count(*) filter (where ${comments.parentCommentId} is null)::int`,
+        allVisible: sql<number>`count(*)::int`,
+        unreadVisible: sql<number>`count(*) filter (where ${comments.state} = ${CommentState.Unread})::int`,
+      })
+      .from(comments)
+      .where(
+        and(
+          eq(comments.isDeleted, false),
+          inArray(comments.state, [CommentState.Read, CommentState.Unread]),
+        ),
+      )
+    return {
+      rootVisible: Number(row?.rootVisible ?? 0),
+      allVisible: Number(row?.allVisible ?? 0),
+      unreadVisible: Number(row?.unreadVisible ?? 0),
+    }
+  }
+
   async aggregateDailyActivity(options: {
     from: Date
     to: Date

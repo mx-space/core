@@ -351,6 +351,13 @@
       "when": 1794100000000,
       "tag": "0049_file_reference_asset",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794200000000,
+      "tag": "0050_perf_indexes",
+      "breakpoints": true
     }
   ]
 }

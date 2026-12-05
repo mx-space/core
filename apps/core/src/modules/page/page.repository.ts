@@ -189,4 +189,19 @@ export class PageRepository extends BaseRepository {
       .where(inArray(pages.id, bigInts))
     return rows.map(mapRow)
   }
+
+  async findTitlesByIds(
+    ids: Array<EntityId | string>,
+  ): Promise<Array<{ id: EntityId; title: string }>> {
+    if (ids.length === 0) return []
+    const bigInts = ids.map((id) => parseEntityId(id))
+    const rows = await this.db
+      .select({ id: pages.id, title: pages.title })
+      .from(pages)
+      .where(inArray(pages.id, bigInts))
+    return rows.map((row) => ({
+      id: toEntityId(row.id) as EntityId,
+      title: row.title,
+    }))
+  }
 }

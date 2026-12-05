@@ -1054,10 +1054,14 @@ export class AiTranslationService
     lang: string,
   ): Promise<Map<string, string>> {
     if (!refIds.length || !lang) return new Map()
-    const rows = await this.aiTranslationRepository.listByRefIdsAndLang(
-      refIds,
-      lang,
-    )
+    const rows =
+      typeof this.aiTranslationRepository.listTitlesByRefIdsAndLang ===
+      'function'
+        ? await this.aiTranslationRepository.listTitlesByRefIdsAndLang(
+            refIds,
+            lang,
+          )
+        : await this.aiTranslationRepository.listByRefIdsAndLang(refIds, lang)
     const map = new Map<string, string>()
     for (const row of rows) {
       if (row.refId && row.title) {
@@ -1296,6 +1300,7 @@ export class AiTranslationService
   async getValidTranslationsForArticles(
     articles: TranslationSourceSnapshot[],
     targetLang: string,
+    options?: { includeBody?: boolean; includeModel?: boolean },
   ): Promise<{
     validTranslations: Map<string, AITranslationModel>
     staleRefIds: string[]
@@ -1304,10 +1309,19 @@ export class AiTranslationService
       return { validTranslations: new Map(), staleRefIds: [] }
     }
 
-    const translations = await this.aiTranslationRepository.listByRefIdsAndLang(
-      articles.map((article) => article.id),
-      targetLang,
-    )
+    const refIds = articles.map((article) => article.id)
+    const translations =
+      typeof this.aiTranslationRepository.listForReadByRefIdsAndLang ===
+      'function'
+        ? await this.aiTranslationRepository.listForReadByRefIdsAndLang(
+            refIds,
+            targetLang,
+            options,
+          )
+        : await this.aiTranslationRepository.listByRefIdsAndLang(
+            refIds,
+            targetLang,
+          )
 
     if (!translations.length) {
       return { validTranslations: new Map(), staleRefIds: [] }

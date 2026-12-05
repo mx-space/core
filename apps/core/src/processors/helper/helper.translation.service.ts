@@ -382,11 +382,21 @@ export class TranslationService {
     }
 
     try {
+      const includeBody =
+        translationFieldList.includes('text') ||
+        translationFieldList.includes('content')
+      const includeModel = translationFieldList.includes('translationMeta')
       const { validTranslations: translationMap } =
-        await this.aiTranslationService.getValidTranslationsForArticles(
-          articles,
-          normalizedTarget,
-        )
+        includeBody && includeModel
+          ? await this.aiTranslationService.getValidTranslationsForArticles(
+              articles,
+              normalizedTarget,
+            )
+          : await this.aiTranslationService.getValidTranslationsForArticles(
+              articles,
+              normalizedTarget,
+              { includeBody, includeModel },
+            )
 
       return new Map(
         articles.map((article): [string, TranslationResultPick<Fields>] => {

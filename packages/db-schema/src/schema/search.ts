@@ -54,5 +54,8 @@ export const searchDocuments = pgTable(
       table.publicAt,
     ),
     index('search_documents_lang_idx').on(table.lang),
+    index('search_documents_terms_gin_idx')
+      .using('gin', table.terms)
+      .concurrently(),
   ],
 )

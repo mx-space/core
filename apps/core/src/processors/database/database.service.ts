@@ -159,7 +159,19 @@ export class DatabaseService {
   public async getRefArticleMap(
     refIds: string[],
   ): Promise<Record<string, RefArticleInfo>> {
-    const { posts, notes, pages } = await this.findGlobalByIds(refIds)
+    const validIds = refIds.filter(isEntityIdString)
+    if (validIds.length === 0) return {}
+    const [posts, notes, pages] = await Promise.all([
+      typeof this.postRepository.findTitlesByIds === 'function'
+        ? this.postRepository.findTitlesByIds(validIds)
+        : this.postRepository.findManyByIds(validIds),
+      typeof this.noteRepository.findTitlesByIds === 'function'
+        ? this.noteRepository.findTitlesByIds(validIds)
+        : this.noteRepository.findManyByIds(validIds),
+      typeof this.pageRepository.findTitlesByIds === 'function'
+        ? this.pageRepository.findTitlesByIds(validIds)
+        : this.pageRepository.findManyByIds(validIds),
+    ])
     return buildRefArticleMap({ posts, notes, pages })
   }
 
