@@ -8,11 +8,11 @@ import {
   Trash2,
   Webhook,
 } from 'lucide-react'
-import { useState } from 'react'
 
 import type { WebhookModel } from '~/api/webhooks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Badge } from '~/ui/primitives/badge'
 import { Button } from '~/ui/primitives/button'
@@ -31,7 +31,6 @@ export function WebhookDetail(props: {
   webhook: WebhookModel
 }) {
   const { t } = useI18n()
-  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const targetUrl = props.webhook.payloadUrl || props.webhook.url
 
   return (
@@ -71,23 +70,23 @@ export function WebhookDetail(props: {
             {t('webhooks.detail.edit')}
           </Button>
           <Button
-            className="h-8 px-2 text-red-600 dark:text-red-400"
-            onClick={() => {
-              if (isConfirmingDelete) {
-                props.onDelete()
-                setIsConfirmingDelete(false)
-              } else {
-                setIsConfirmingDelete(true)
-              }
+            className="h-8 px-2 text-danger"
+            onClick={async () => {
+              const ok = await confirmDialog({
+                confirmText: t('webhooks.detail.delete'),
+                description: t('webhooks.detail.deleteDescription', {
+                  url: targetUrl,
+                }),
+                destructive: true,
+                title: t('webhooks.detail.deleteTitle'),
+              })
+              if (ok) props.onDelete()
             }}
-            onMouseLeave={() => setIsConfirmingDelete(false)}
             type="button"
             variant="subtle"
           >
             <Trash2 aria-hidden="true" className="size-3.5" />
-            {isConfirmingDelete
-              ? t('webhooks.detail.confirm')
-              : t('webhooks.detail.delete')}
+            {t('webhooks.detail.delete')}
           </Button>
         </div>
       </div>

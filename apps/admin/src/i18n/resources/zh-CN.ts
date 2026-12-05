@@ -3519,8 +3519,10 @@ export const zhCN = {
 
   'webhooks.add': '添加',
   'webhooks.detail.backAria': '返回 Webhook 列表',
-  'webhooks.detail.confirm': '确认',
   'webhooks.detail.delete': '删除',
+  'webhooks.detail.deleteTitle': '删除此 Webhook？',
+  'webhooks.detail.deleteDescription':
+    '{url} 将不再收到推送，投递记录一并删除。',
   'webhooks.detail.disabled': '已禁用',
   'webhooks.detail.edit': '编辑',
   'webhooks.detail.enabled': '已启用',
@@ -3574,6 +3576,13 @@ export const zhCN = {
   'webhooks.toast.deleteFailed': 'Webhook 删除失败',
   'webhooks.toast.deleted': 'Webhook 已删除',
   'webhooks.toast.redispatchFailed': '重新推送失败',
+  'webhooks.toast.cleared': '已清空投递记录',
+  'webhooks.toast.clearFailed': '清空失败',
+  'webhooks.dispatch.clear': '清空记录',
+  'webhooks.dispatch.clearTitle': '清空投递记录？',
+  'webhooks.dispatch.clearDescription':
+    '将删除全部 {count} 条投递记录，无法恢复。',
+  'webhooks.dispatch.clearConfirm': '清空',
   'webhooks.toast.redispatched': '已重新推送',
   'webhooks.toast.testFailed': '测试请求发送失败',
   'webhooks.toast.tested': '测试请求已发送',

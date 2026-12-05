@@ -2,10 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
-import { getWebhookDispatches, redispatchWebhook } from '~/api/webhooks'
+import {
+  clearWebhookDispatches,
+  getWebhookDispatches,
+  redispatchWebhook,
+} from '~/api/webhooks'
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -38,8 +43,7 @@ export function WebhookDispatches(props: { webhookId: string }) {
   }, [props.webhookId])
 
   const redispatchMutation = useMutation({
-    mutationFn: (eventId: string) =>
-      redispatchWebhook(props.webhookId, eventId),
+    mutationFn: (eventId: string) => redispatchWebhook(eventId),
     onSuccess: async () => {
       toast.success(t('webhooks.toast.redispatched'))
       await queryClient.invalidateQueries({
@@ -50,6 +54,33 @@ export function WebhookDispatches(props: { webhookId: string }) {
       toast.error(t('webhooks.toast.redispatchFailed'))
     },
   })
+
+  const clearMutation = useMutation({
+    mutationFn: () => clearWebhookDispatches(props.webhookId),
+    onSuccess: async () => {
+      toast.success(t('webhooks.toast.cleared'))
+      setPage(1)
+      setExpandedId(null)
+      await queryClient.invalidateQueries({
+        queryKey: adminQueryKeys.webhooks.dispatchesRoot(props.webhookId),
+      })
+    },
+    onError: () => {
+      toast.error(t('webhooks.toast.clearFailed'))
+    },
+  })
+
+  const requestClear = async () => {
+    const ok = await confirmDialog({
+      confirmText: t('webhooks.dispatch.clearConfirm'),
+      description: t('webhooks.dispatch.clearDescription', {
+        count: pagination?.total ?? 0,
+      }),
+      destructive: true,
+      title: t('webhooks.dispatch.clearTitle'),
+    })
+    if (ok) clearMutation.mutate()
+  }
 
   const dispatches = dispatchesQuery.data?.data ?? []
   const pagination = dispatchesQuery.data?.pagination
@@ -65,11 +96,24 @@ export function WebhookDispatches(props: { webhookId: string }) {
         <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
           {t('webhooks.dispatch.title')}
         </h2>
-        {pagination ? (
-          <span className="text-xs text-neutral-400">
-            {t('webhooks.dispatch.totalSuffix', { count: pagination.total })}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {pagination ? (
+            <span className="text-xs text-fg-subtle tabular-nums">
+              {t('webhooks.dispatch.totalSuffix', { count: pagination.total })}
+            </span>
+          ) : null}
+          {pagination && pagination.total > 0 ? (
+            <Button
+              className="h-8 px-2 text-danger"
+              disabled={clearMutation.isPending}
+              onClick={() => void requestClear()}
+              type="button"
+              variant="subtle"
+            >
+              {t('webhooks.dispatch.clear')}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <Scroll className="flex-1">

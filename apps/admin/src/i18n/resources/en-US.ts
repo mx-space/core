@@ -3701,8 +3701,10 @@ export const enUS = {
 
   'webhooks.add': 'Add',
   'webhooks.detail.backAria': 'Back to webhook list',
-  'webhooks.detail.confirm': 'Confirm',
   'webhooks.detail.delete': 'Delete',
+  'webhooks.detail.deleteTitle': 'Delete this webhook?',
+  'webhooks.detail.deleteDescription':
+    '{url} will stop receiving events, and its delivery records are deleted too.',
   'webhooks.detail.disabled': 'Disabled',
   'webhooks.detail.edit': 'Edit',
   'webhooks.detail.enabled': 'Enabled',
@@ -3760,6 +3762,13 @@ export const enUS = {
   'webhooks.toast.deleteFailed': 'Failed to delete webhook',
   'webhooks.toast.deleted': 'Webhook deleted',
   'webhooks.toast.redispatchFailed': 'Redispatch failed',
+  'webhooks.toast.cleared': 'Delivery records cleared',
+  'webhooks.toast.clearFailed': 'Clear failed',
+  'webhooks.dispatch.clear': 'Clear records',
+  'webhooks.dispatch.clearTitle': 'Clear delivery records?',
+  'webhooks.dispatch.clearDescription':
+    'All {count} delivery records will be deleted. This cannot be undone.',
+  'webhooks.dispatch.clearConfirm': 'Clear',
   'webhooks.toast.redispatched': 'Redispatched',
   'webhooks.toast.testFailed': 'Test request failed',
   'webhooks.toast.tested': 'Test request sent',
