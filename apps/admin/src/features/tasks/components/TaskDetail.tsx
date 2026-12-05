@@ -31,6 +31,7 @@ import {
   StatusBadge,
 } from './TaskPrimitives'
 import { shouldMountTaskStreamPanel, TaskStreamPanel } from './TaskStreamPanel'
+import { TaskTargetLink } from './TaskTargetLink'
 import { TaskTimeline } from './TaskTimeline'
 
 export function TaskDetail(props: {
@@ -184,6 +185,8 @@ export function TaskDetail(props: {
             {task.error}
           </div>
         ) : null}
+
+        <TaskTargetLink task={task} />
 
         <TaskTimeline task={task} />
 

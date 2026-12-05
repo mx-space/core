@@ -78,6 +78,14 @@ export function invalidateEnrichment(
   )
 }
 
+export function getEnrichmentIdByKey(key: {
+  externalId: string
+  locale?: string
+  provider: string
+}) {
+  return getJson<{ id: string }>('/enrichment/admin/by-key', key)
+}
+
 export function getEnrichmentById(id: string) {
   return getJson<EnrichmentRowDetail>(`/enrichment/admin/by-id/${encodeId(id)}`)
 }

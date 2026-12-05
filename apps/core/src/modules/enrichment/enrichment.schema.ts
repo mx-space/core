@@ -16,6 +16,13 @@ export type EnrichmentSearchQueryDto = z.infer<
   typeof EnrichmentSearchQuerySchema
 >
 
+export const AdminByKeyQuerySchema = z.object({
+  provider: z.string().min(1),
+  externalId: z.string().min(1),
+  locale: z.string().max(8).optional(),
+})
+export type AdminByKeyQueryDto = z.infer<typeof AdminByKeyQuerySchema>
+
 export const AdminListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   size: z.coerce.number().int().min(1).max(100).default(20),

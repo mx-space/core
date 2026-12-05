@@ -1,93 +1,16 @@
 import { Loader2 } from 'lucide-react'
 
 import type { AITask } from '~/api/tasks'
-import { AITaskStatus } from '~/api/tasks'
 import { useI18n } from '~/i18n'
 import { cn } from '~/utils/cn'
 
-import { formatAbsoluteTimestamp, getEffectiveStatus } from '../utils/tasks'
-
-interface Stage {
-  key: 'created' | 'started' | 'running' | 'completed'
-  labelKey:
-    | 'tasks.timeline.completed'
-    | 'tasks.timeline.created'
-    | 'tasks.timeline.running'
-    | 'tasks.timeline.started'
-  timestamp?: number
-  state: 'done' | 'active' | 'pending'
-  duration?: string
-}
-
-function formatDuration(ms: number) {
-  if (ms < 1000) return `${ms}ms`
-  const s = Math.round(ms / 1000)
-  if (s < 60) return `${s}s`
-  const m = Math.floor(s / 60)
-  const remS = s % 60
-  if (m < 60) return remS ? `${m}m${remS}s` : `${m}m`
-  const h = Math.floor(m / 60)
-  return `${h}h${m % 60}m`
-}
-
-function relativeDuration(from?: number, to?: number) {
-  if (!from || !to) return undefined
-  const diff = to - from
-  if (diff <= 0) return undefined
-  return `+${formatDuration(diff)}`
-}
+import type { TimelineStage } from '../utils/task-timeline'
+import { buildTimeline } from '../utils/task-timeline'
+import { formatAbsoluteTimestamp } from '../utils/tasks'
 
 export function TaskTimeline(props: { task: AITask }) {
   const { t } = useI18n()
-  const task = props.task
-  const effective = getEffectiveStatus(task)
-  const now = Date.now()
-
-  const isFinal =
-    task.status === AITaskStatus.Completed ||
-    task.status === AITaskStatus.Failed ||
-    task.status === AITaskStatus.PartialFailed ||
-    task.status === AITaskStatus.Cancelled
-
-  const running =
-    effective === AITaskStatus.Running && task.startedAt && !isFinal
-
-  const stages: Stage[] = [
-    {
-      key: 'created',
-      labelKey: 'tasks.timeline.created',
-      timestamp: task.createdAt,
-      state: 'done',
-    },
-    {
-      key: 'started',
-      labelKey: 'tasks.timeline.started',
-      timestamp: task.startedAt,
-      state: task.startedAt ? 'done' : 'pending',
-      duration: relativeDuration(task.createdAt, task.startedAt),
-    },
-  ]
-
-  if (running) {
-    stages.push({
-      key: 'running',
-      labelKey: 'tasks.timeline.running',
-      timestamp: undefined,
-      state: 'active',
-      duration: relativeDuration(task.startedAt, now),
-    })
-  }
-
-  stages.push({
-    key: 'completed',
-    labelKey: 'tasks.timeline.completed',
-    timestamp: task.completedAt,
-    state: task.completedAt ? 'done' : 'pending',
-    duration: relativeDuration(
-      task.startedAt ?? task.createdAt,
-      task.completedAt,
-    ),
-  })
+  const stages = buildTimeline(props.task, Date.now())
 
   return (
     <section className="mb-6">
@@ -98,7 +21,7 @@ export function TaskTimeline(props: { task: AITask }) {
         {stages.map((stage, index) => (
           <li className="flex items-stretch gap-3 text-sm" key={stage.key}>
             <div className="flex flex-col items-center pt-1">
-              <StageMarker state={stage.state} />
+              <StageMarker state={stage.state} tone={stage.tone} />
               {index < stages.length - 1 ? (
                 <span className="mt-1 w-px flex-1 bg-border" />
               ) : null}
@@ -137,13 +60,20 @@ export function TaskTimeline(props: { task: AITask }) {
   )
 }
 
-function StageMarker(props: { state: Stage['state'] }) {
+const toneClass: Record<TimelineStage['tone'], string> = {
+  danger: 'border-danger bg-danger',
+  muted: 'border-fg-subtle bg-fg-subtle',
+  success: 'border-success bg-success',
+  warning: 'border-warning bg-warning',
+}
+
+function StageMarker(props: {
+  state: TimelineStage['state']
+  tone: TimelineStage['tone']
+}) {
   if (props.state === 'active') {
     return (
-      <Loader2
-        aria-hidden="true"
-        className="size-3 animate-spin text-blue-500"
-      />
+      <Loader2 aria-hidden="true" className="size-3 animate-spin text-info" />
     )
   }
   return (
@@ -152,7 +82,7 @@ function StageMarker(props: { state: Stage['state'] }) {
       className={cn(
         'size-2.5 rounded-full border',
         props.state === 'done'
-          ? 'border-emerald-500 bg-emerald-500'
+          ? toneClass[props.tone]
           : 'border-border-strong bg-surface-card',
       )}
     />

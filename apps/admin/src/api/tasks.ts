@@ -12,6 +12,7 @@ export enum AITaskType {
   InsightsTranslation = 'ai:insights:translation',
   ImageGeneration = 'ai:image:generation',
   Tts = 'ai:tts',
+  EnrichmentRefresh = 'enrichment:refresh',
 }
 
 export enum AITaskStatus {

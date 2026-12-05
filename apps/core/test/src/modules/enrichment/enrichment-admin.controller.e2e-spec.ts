@@ -56,6 +56,7 @@ const configState: ConfigState = {
 
 const enrichmentRepositoryMock = {
   findById: vi.fn(),
+  findByProviderAndExternalId: vi.fn(),
   clearCapture: vi.fn(async () => undefined),
 }
 
@@ -196,6 +197,10 @@ describe('EnrichmentController admin endpoints (e2e)', () => {
       body?: unknown
     }> = [
       { method: 'GET', url: 'enrichment/admin/by-id/row-1' },
+      {
+        method: 'GET',
+        url: 'enrichment/admin/by-key?provider=tmdb&externalId=movie:1',
+      },
       { method: 'GET', url: 'enrichment/admin/captures' },
       { method: 'GET', url: 'enrichment/admin/captures/quota' },
       { method: 'GET', url: 'enrichment/search/tmdb?query=Dune' },
@@ -241,6 +246,34 @@ describe('EnrichmentController admin endpoints (e2e)', () => {
       undefined,
       6,
     )
+  })
+
+  test('GET admin/by-key resolves provider and external id to the row id', async () => {
+    enrichmentRepositoryMock.findByProviderAndExternalId.mockResolvedValueOnce(
+      baseRow,
+    )
+    const res = await proxy.app.inject({
+      method: 'GET',
+      url: `${apiRoutePrefix}/enrichment/admin/by-key?provider=open-graph&externalId=og:example&locale=en`,
+      headers: authPassHeader,
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.json().data).toEqual({ id: 'row-1' })
+    expect(
+      enrichmentRepositoryMock.findByProviderAndExternalId,
+    ).toHaveBeenCalledWith('open-graph', 'og:example', 'en')
+  })
+
+  test('GET admin/by-key 404 when no row matches', async () => {
+    enrichmentRepositoryMock.findByProviderAndExternalId.mockResolvedValueOnce(
+      null,
+    )
+    const res = await proxy.app.inject({
+      method: 'GET',
+      url: `${apiRoutePrefix}/enrichment/admin/by-key?provider=tmdb&externalId=movie:1`,
+      headers: authPassHeader,
+    })
+    expect(res.statusCode).toBe(404)
   })
 
   test('GET admin/by-id/:id returns row with capture', async () => {

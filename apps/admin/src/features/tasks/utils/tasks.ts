@@ -80,6 +80,12 @@ export function getTaskSummary(task: AITask, t: Translator) {
     )
   }
 
+  if (task.type === AITaskType.EnrichmentRefresh) {
+    const url = payload.url
+    if (typeof url === 'string' && url) return url
+    return [payload.provider, payload.externalId].filter(Boolean).join(':')
+  }
+
   const refId = task.payload.refId
   if (typeof refId === 'string' && refId) return refId
   return task.type

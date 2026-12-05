@@ -30,6 +30,7 @@ export const taskTypeLabelKeys: Record<AITaskType, TranslationKey> = {
   [AITaskType.InsightsTranslation]: 'tasks.taskType.insightsTranslation',
   [AITaskType.ImageGeneration]: 'tasks.taskType.imageGeneration',
   [AITaskType.Tts]: 'tasks.taskType.tts',
+  [AITaskType.EnrichmentRefresh]: 'tasks.taskType.enrichmentRefresh',
 }
 
 export const taskStatusLabelKeys: Record<AITaskStatus, TranslationKey> = {

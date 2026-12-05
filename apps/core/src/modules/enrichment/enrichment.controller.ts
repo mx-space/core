@@ -25,7 +25,9 @@ import { EnrichmentRepository } from './enrichment.repository'
 import {
   type AdminCaptureListQueryDto,
   AdminCaptureListQuerySchema,
+  type AdminByKeyQueryDto,
   type AdminListQueryDto,
+  AdminByKeyQuerySchema,
   AdminListQuerySchema,
   type AdminProbeBodyDto,
   AdminProbeBodySchema,
@@ -202,6 +204,23 @@ export class EnrichmentController {
   @Auth()
   providers(): Promise<ProviderMeta[]> {
     return this.enrichmentService.getProviders()
+  }
+
+  @Get('admin/by-key')
+  @Auth()
+  async byKey(
+    @Query({ schema: AdminByKeyQuerySchema }) query: AdminByKeyQueryDto,
+  ) {
+    const row = await this.enrichmentRepository.findByProviderAndExternalId(
+      query.provider,
+      query.externalId,
+      query.locale ?? '',
+    )
+    if (!row)
+      throw createAppException(AppErrorCode.ENRICHMENT_NOT_FOUND, {
+        id: `${query.provider}:${query.externalId}`,
+      })
+    return { id: row.id }
   }
 
   @Get('admin/by-id/:id')
