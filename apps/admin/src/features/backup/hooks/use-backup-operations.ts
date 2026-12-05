@@ -7,21 +7,15 @@ import {
   createBackup,
   deleteBackup,
   downloadBackup,
-  rollbackBackup,
   uploadAndRestoreBackup,
 } from '~/api/backups'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { confirmDialog } from '~/ui/feedback/confirm'
 
-import {
-  presentBackupRestore,
-  presentRestoreBackupKey,
-} from '../components/BackupKeyModals'
-import { presentRollbackConfirm } from '../components/RollbackConfirmDialog'
+import { presentBackupRestore } from '../components/BackupKeyModals'
 import { saveBackupBlob } from '../utils/backup-file'
-import type { RollbackOutcome } from '../utils/rollback-flow'
-import { runRollback } from '../utils/rollback-flow'
+import { useBackupRollback } from './use-backup-rollback'
 
 export function useBackupOperations(options: {
   onCreated: (filename: string) => void
@@ -133,53 +127,7 @@ export function useBackupOperations(options: {
     },
   })
 
-  const announceRollback = useCallback(
-    async (outcome: RollbackOutcome) => {
-      if (outcome === 'backup-failed') {
-        toast.error(t('backup.toast.safetyBackupFailed'))
-        return
-      }
-      if (outcome === 'rollback-failed') {
-        toast.error(t('backup.toast.rollbackFailed'))
-        return
-      }
-      await invalidate()
-      toast.success(t('backup.toast.rollbackSuccess'), {
-        action: {
-          label: t('backup.toast.reload'),
-          onClick: () => location.reload(),
-        },
-        duration: Number.POSITIVE_INFINITY,
-      })
-    },
-    [invalidate, t],
-  )
-
-  const rollback = useCallback(
-    async (item: BackupFile) => {
-      const choice = await presentRollbackConfirm(item.filename)
-      if (!choice) return
-      const execute = (decryptionKey?: string) =>
-        runRollback({
-          backupFirst: choice.backupFirst,
-          createBackup,
-          rollback: () =>
-            rollbackBackup({ filename: item.filename, decryptionKey }),
-        })
-      if (!item.encrypted) {
-        await announceRollback(await execute())
-        return
-      }
-      void presentRestoreBackupKey(async (decryptionKey) => {
-        const outcome = await execute(decryptionKey)
-        if (outcome === 'rollback-failed') {
-          throw new Error(t('backup.key.restoreFailed'))
-        }
-        await announceRollback(outcome)
-      })
-    },
-    [announceRollback, t],
-  )
+  const { rollback, rollingBack } = useBackupRollback(invalidate)
 
   const remove = async (item: BackupFile) => {
     const ok = await confirmDialog({
@@ -221,5 +169,6 @@ export function useBackupOperations(options: {
     restoreFromFile,
     restoring: uploadMutation.isPending,
     rollback,
+    rollingBack,
   }
 }

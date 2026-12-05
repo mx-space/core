@@ -19,3 +19,27 @@ export async function runRollback(input: {
   }
   return 'done'
 }
+
+export type RollbackStage = 'backup' | 'rollback'
+
+export function createRollbackAttempt(input: {
+  backupFirst: boolean
+  createBackup: () => Promise<unknown>
+  rollback: (decryptionKey?: string) => Promise<unknown>
+  onStage: (stage: RollbackStage) => void
+}) {
+  let backedUp = false
+  return (decryptionKey?: string) =>
+    runRollback({
+      backupFirst: input.backupFirst && !backedUp,
+      createBackup: async () => {
+        input.onStage('backup')
+        await input.createBackup()
+        backedUp = true
+      },
+      rollback: () => {
+        input.onStage('rollback')
+        return input.rollback(decryptionKey)
+      },
+    })
+}

@@ -75,7 +75,7 @@ export function BackupRouteViewContent() {
       if (detailFilename && filenames.includes(detailFilename)) closeDetail()
     },
   })
-  const { download, remove, rollback } = operations
+  const { download, remove, rollback, rollingBack } = operations
 
   const actions = useMemo<ListAction<BackupFile>[]>(
     () => [
@@ -88,7 +88,9 @@ export function BackupRouteViewContent() {
       {
         icon: History,
         key: 'rollback',
-        label: t('backup.detail.rollback'),
+        label: t(
+          rollingBack ? 'backup.detail.rollingBack' : 'backup.detail.rollback',
+        ),
         run: ([item]) => rollback(item),
       },
       {
@@ -99,7 +101,7 @@ export function BackupRouteViewContent() {
         run: ([item]) => remove(item),
       },
     ],
-    [download, remove, rollback, t],
+    [download, remove, rollback, rollingBack, t],
   )
 
   const toggleSelect = (filename: string, checked: boolean) => {
