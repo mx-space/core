@@ -64,6 +64,8 @@ vi.mock('../../../../src/utils/shell.util', async () => {
       } else if (command.startsWith('pg_restore ')) {
         const database = await readFile(command.match(/'([^']+)'$/)![1], 'utf8')
         await writeFile(command.match(/--file '([^']+)'/)![1], database)
+      } else if (command.includes('FROM pg_settings')) {
+        return { stdout: 'statement_timeout\n', stderr: '', exitCode: 0 }
       } else if (command.startsWith('psql ')) {
         const files = [...command.matchAll(/--file '([^']+)'/g)].map(
           (match) => match[1],

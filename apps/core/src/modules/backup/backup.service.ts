@@ -38,6 +38,7 @@ import {
   decryptBackup,
   encryptBackup,
 } from './backup-crypto'
+import { stripUnsupportedSettings } from './pg-restore-sql'
 
 const excludeTables = [
   'analyzes',
@@ -160,6 +161,27 @@ export class BackupService {
         }
       }
       await writeFile(target, boundedContent())
+    }
+  }
+
+  private async dropUnsupportedSettings(...sqlPaths: string[]) {
+    const { stdout } = await $throw(
+      `psql --no-psqlrc --tuples-only --no-align --dbname "$PGDATABASE" --command 'SELECT name FROM pg_settings'`,
+      { env: this.pgEnvironment() },
+    )
+    const supported = new Set(
+      stdout
+        .split('\n')
+        .map((name) => name.trim().toLowerCase())
+        .filter(Boolean),
+    )
+    for (const sqlPath of sqlPaths) {
+      const removed = await stripUnsupportedSettings(sqlPath, supported)
+      if (removed.length > 0) {
+        this.logger.warn(
+          `Dropped settings unknown to the target PostgreSQL server from ${path.basename(sqlPath)}: ${[...new Set(removed)].join(', ')}`,
+        )
+      }
     }
   }
 
@@ -432,6 +454,7 @@ export class BackupService {
           `pg_dump --schema-only --clean --if-exists --no-owner --no-acl --dbname "$PGDATABASE" ${excludeTables.map((table) => `--table=public.${table}`).join(' ')} -f ${this.shellQuote(runtimeSchema)}`,
           { env: this.pgEnvironment() },
         )
+        await this.dropUnsupportedSettings(restoreSql, runtimeSchema)
         await writeFile(
           prepareSql,
           `DROP TABLE IF EXISTS ${excludeTables.map((table) => `public."${table}"`).join(', ')} CASCADE;`,
