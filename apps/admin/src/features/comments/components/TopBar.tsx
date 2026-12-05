@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
+import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Popover } from '~/ui/overlay/popover'
 import { ExpandableSearch } from '~/ui/patterns/ExpandableSearch'
 import type { TabListItem } from '~/ui/patterns/TabList'
@@ -46,6 +47,9 @@ export function TopBar<K extends string = string>(props: TopBarProps<K>) {
       )}
       data-testid="comments-topbar"
     >
+      <div className="flex shrink-0 items-center">
+        <MobileHeaderAffordance />
+      </div>
       <AnimatePresence initial={false} mode="popLayout">
         {!searchOpen ? (
           <motion.div

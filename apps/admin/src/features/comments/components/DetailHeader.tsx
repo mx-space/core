@@ -1,9 +1,17 @@
-import { CheckCheck, ChevronRight, ShieldAlert, Trash2 } from 'lucide-react'
+import {
+  Check,
+  CheckCheck,
+  ChevronRight,
+  Mail,
+  ShieldAlert,
+  Trash2,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useI18n } from '~/i18n'
 import type { CommentModel } from '~/models/comment'
+import { CommentState } from '~/models/comment'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { Button } from '~/ui/primitives/button'
 import { cn } from '~/utils/cn'
@@ -14,6 +22,7 @@ interface DetailHeaderProps {
   comment: CommentModel
   onBack: () => void
   onMarkRead: () => void
+  onMarkUnread: () => void
   onMarkJunk: () => void
   onDelete: () => void
   canMarkRead: boolean
@@ -26,6 +35,10 @@ export function DetailHeader(props: DetailHeaderProps) {
   const { t } = useI18n()
   const refLink = getReferenceLink(props.comment)
   const refTitle = props.comment.ref?.title
+  const heldForReview =
+    props.comment.moderationStatus === 'pending' ||
+    props.comment.moderationStatus === 'manual'
+  const isRead = props.comment.state === CommentState.Read
 
   return (
     <div
@@ -75,13 +88,28 @@ export function DetailHeader(props: DetailHeaderProps) {
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         {props.infoToggle}
-        <ActionButton
-          disabled={!props.canMarkRead}
-          icon={<CheckCheck aria-hidden="true" className="size-3.5" />}
-          label={t('comments.action.markRead')}
-          onClick={props.onMarkRead}
-          shortcut="⌥E"
-        />
+        {heldForReview ? (
+          <ActionButton
+            icon={<Check aria-hidden="true" className="size-3.5" />}
+            label={t('comments.action.approve')}
+            onClick={props.onMarkRead}
+            shortcut="⌥E"
+          />
+        ) : isRead ? (
+          <ActionButton
+            icon={<Mail aria-hidden="true" className="size-3.5" />}
+            label={t('comments.action.markUnread')}
+            onClick={props.onMarkUnread}
+          />
+        ) : (
+          <ActionButton
+            disabled={!props.canMarkRead}
+            icon={<CheckCheck aria-hidden="true" className="size-3.5" />}
+            label={t('comments.action.markRead')}
+            onClick={props.onMarkRead}
+            shortcut="⌥E"
+          />
+        )}
         <ActionButton
           disabled={!props.canMarkJunk}
           icon={<ShieldAlert aria-hidden="true" className="size-3.5" />}
@@ -104,7 +132,7 @@ export function DetailHeader(props: DetailHeaderProps) {
 function ActionButton(props: {
   icon: ReactNode
   label: string
-  shortcut: string
+  shortcut?: string
   onClick: () => void
   disabled?: boolean
   danger?: boolean
@@ -117,7 +145,9 @@ function ActionButton(props: {
       )}
       disabled={props.disabled}
       onClick={props.onClick}
-      title={`${props.label} (${props.shortcut})`}
+      title={
+        props.shortcut ? `${props.label} (${props.shortcut})` : props.label
+      }
       type="button"
       variant="subtle"
     >

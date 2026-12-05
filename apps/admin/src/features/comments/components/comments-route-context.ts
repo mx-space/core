@@ -10,6 +10,7 @@ export interface CommentsRouteContextValue {
   onDelete: (comment: CommentModel) => void
   onReply: (id: string, text: string) => Promise<CommentModel>
   onStateChange: (id: string, state: CommentState) => void
+  markReadQuietly: (id: string) => void
   /**
    * Register a callback that focuses the reply composer. The list route uses
    * this to wire the `r` keyboard shortcut without coupling the orchestrator

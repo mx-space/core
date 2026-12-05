@@ -133,6 +133,9 @@ export function CommentDetail(props: CommentDetailProps) {
         onMarkRead={() =>
           props.onStateChange(props.comment.id, CommentState.Read)
         }
+        onMarkUnread={() =>
+          props.onStateChange(props.comment.id, CommentState.Unread)
+        }
       />
 
       <div className="flex min-h-0 flex-1">

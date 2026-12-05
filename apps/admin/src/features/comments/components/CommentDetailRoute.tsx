@@ -8,6 +8,7 @@ import type { CommentModel } from '~/models/comment'
 import { adminQueryKeys } from '~/query/keys'
 
 import { useAuthorActivity } from '../hooks/use-author-activity'
+import { useDwellMarkRead } from '../hooks/use-dwell-mark-read'
 import { CommentDetail } from './CommentDetail'
 import { CommentDetailEmpty } from './CommentDetailEmpty'
 import { useCommentsRouteContext } from './comments-route-context'
@@ -33,6 +34,7 @@ export function CommentDetailRoute() {
   })
 
   useDocumentTitle(current?.author)
+  useDwellMarkRead(current, ctx.markReadQuietly)
 
   if (!id || !current) return <CommentDetailEmpty />
 

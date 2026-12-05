@@ -42,6 +42,7 @@ import { useCommentTabCounts } from '../hooks/use-comment-tab-counts'
 import { useCommentsList } from '../hooks/use-comments-list'
 import { tabToLegacyState } from '../utils/comments'
 import { buildCommentActions } from './buildCommentActions'
+import { AuthorFilterChip } from './AuthorFilterChip'
 import { CommentDetailEmpty } from './CommentDetailEmpty'
 import { CommentListItem } from './CommentListItem'
 import { CommentsRouteContext } from './comments-route-context'
@@ -122,19 +123,10 @@ export function CommentsRouteViewContent() {
 
   const openComment = useCallback(
     (comment: CommentModel, options?: NavigateOptions) => {
-      // Mark as read when opening — only fires for genuinely unread rows so
-      // we don't spam the server when navigating among already-read items.
-      if (
-        comment.state === CommentState.Unread &&
-        comment.moderationStatus !== 'pending' &&
-        comment.moderationStatus !== 'manual'
-      ) {
-        markReadOnOpenMutation.mutate(comment.id)
-      }
       const qs = searchParams.toString()
       navigate(`/comments/${comment.id}${qs ? `?${qs}` : ''}`, options)
     },
-    [markReadOnOpenMutation, navigate, searchParams],
+    [navigate, searchParams],
   )
 
   // The list snapshot can change between an action firing and resolving (e.g.
@@ -459,12 +451,14 @@ export function CommentsRouteViewContent() {
         replyMutation.mutateAsync({ id, text }),
       onStateChange: (id: string, nextState: CommentState) =>
         stateMutation.mutate({ id, nextState }),
+      markReadQuietly: (id: string) => markReadOnOpenMutation.mutate(id),
       registerComposerFocus: (handler: (() => void) | null) => {
         composerFocusRef.current = handler
       },
       replyPending: replyMutation.isPending,
     }),
     [
+      markReadOnOpenMutation,
       closeDetail,
       confirmDeleteComments,
       legacyState,
@@ -524,6 +518,13 @@ export function CommentsRouteViewContent() {
                 tabs={tabs}
               />
 
+              {author ? (
+                <AuthorFilterChip
+                  author={author}
+                  onClear={() => setFilters({ author: undefined })}
+                />
+              ) : null}
+
               {hasSelection ? (
                 <SelectionBar
                   canMarkJunk={tab !== 'junk'}
@@ -551,9 +552,10 @@ export function CommentsRouteViewContent() {
             {comments.length === 0 && !commentsQuery.isLoading ? (
               <div className="flex flex-1 items-center justify-center p-6">
                 <CommentRouteEmptyState
-                  hasFilters={Boolean(refId || refType || search)}
+                  hasFilters={Boolean(author || refId || refType || search)}
                   onClearFilters={() =>
                     setFilters({
+                      author: undefined,
                       refId: undefined,
                       refType: undefined,
                       search: undefined,
