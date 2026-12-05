@@ -162,6 +162,9 @@ export class PostRepository extends BaseRepository {
       ? {
           ...postColumns,
           text: sql<string | null>`left(${posts.text}, ${params.truncateText})`,
+          content: sql<
+            string | null
+          >`case when ${posts.isPremium} then ${posts.content} else null end`,
         }
       : postColumns
     const [rows, [{ count }]] = await Promise.all([

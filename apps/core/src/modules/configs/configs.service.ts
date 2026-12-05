@@ -4,7 +4,9 @@ import { Injectable, Logger } from '@nestjs/common'
 import { cloneDeep, merge, mergeWith } from 'es-toolkit/compat'
 import type { z, ZodError } from 'zod'
 
+import { ENCRYPT } from '~/app.config'
 import { AppErrorCode, createAppException } from '~/common/errors'
+import { isTest } from '~/global/env.global'
 import { BusinessEvents, EventScope } from '~/constants/business-event.constant'
 import { RedisKeys } from '~/constants/cache.constant'
 import { EventBusEvents } from '~/constants/event-bus.constant'
@@ -71,6 +73,18 @@ function normalizeS3StorageOptionNulls<T extends object>(value: T): T {
  * 3. Decryption happens at the point of consumption in Node — i.e. uniformly
  *    inside `getConfig`.
  */
+const LOCAL_CONFIG_CACHE_TTL_MS = 1000
+
+interface ConfigMemoEntry {
+  rawJson: string
+  encryptKey: string
+  fetchedAt: number
+  stored: IConfig
+  decrypted?: IConfig
+  decryptedSections: Partial<Record<keyof IConfig, unknown>>
+  sanitized?: IConfig
+}
+
 @Injectable()
 export class ConfigsService implements OnModuleInit {
   private readonly logger = new Logger(ConfigsService.name)
@@ -78,6 +92,7 @@ export class ConfigsService implements OnModuleInit {
   private stagedConfig?: IConfig
   private configInitd = false
   private configInitPromise?: Promise<void>
+  private configMemo?: ConfigMemoEntry
 
   constructor(
     private readonly optionsRepository: OptionsRepository,
@@ -105,11 +120,16 @@ export class ConfigsService implements OnModuleInit {
       this.stagedConfig = encrypted
       return
     }
+    const rawJson = JSON.stringify(encrypted)
     const redis = await this.getRedisClient()
-    await redis.set(
-      getRedisKey(RedisKeys.ConfigCache),
-      JSON.stringify(encrypted),
-    )
+    await redis.set(getRedisKey(RedisKeys.ConfigCache), rawJson)
+    this.configMemo = {
+      rawJson,
+      encryptKey: ENCRYPT.key,
+      fetchedAt: Date.now(),
+      stored: encrypted,
+      decryptedSections: {},
+    }
   }
 
   private async ensureConfigInitialized(force = false) {
@@ -175,8 +195,74 @@ export class ConfigsService implements OnModuleInit {
       throw createAppException(AppErrorCode.CONFIG_NOT_FOUND, {
         id: key as string,
       })
-    const config = await this.getStoredConfig()
-    return decryptObject(config[key], key)
+    const memo = await this.getStoredConfigMemo()
+    if (!memo) {
+      const config = await this.getStoredConfig()
+      return decryptObject(config[key], key)
+    }
+    let section = memo.decryptedSections[key] as IConfig[T] | undefined
+    if (section === undefined) {
+      section = decryptObject(cloneDeep(memo.stored[key]), key)
+      memo.decryptedSections[key] = section
+    }
+    return cloneDeep(section)
+  }
+
+  private async getStoredConfigMemo(
+    errorRetryCount = 3,
+  ): Promise<ConfigMemoEntry | null> {
+    await this.ensureConfigInitialized()
+    if (this.stageCache && this.stagedConfig) {
+      return null
+    }
+
+    const now = Date.now()
+    if (
+      !isTest &&
+      this.configMemo &&
+      this.configMemo.encryptKey === ENCRYPT.key &&
+      now - this.configMemo.fetchedAt < LOCAL_CONFIG_CACHE_TTL_MS
+    ) {
+      return this.configMemo
+    }
+
+    const redis = await this.getRedisClient()
+    const configCache = await redis.get(getRedisKey(RedisKeys.ConfigCache))
+
+    if (configCache) {
+      if (
+        this.configMemo &&
+        this.configMemo.rawJson === configCache &&
+        this.configMemo.encryptKey === ENCRYPT.key
+      ) {
+        this.configMemo.fetchedAt = now
+        return this.configMemo
+      }
+      try {
+        const configValue = loadCurrentConfig(JSON.parse(configCache))
+        this.configMemo = {
+          rawJson: configCache,
+          encryptKey: ENCRYPT.key,
+          fetchedAt: now,
+          stored: configValue,
+          decryptedSections: {},
+        }
+        return this.configMemo
+      } catch (error) {
+        this.configMemo = undefined
+        await this.ensureConfigInitialized(true)
+        if (errorRetryCount > 0) {
+          return await this.getStoredConfigMemo(errorRetryCount - 1)
+        }
+        this.logger.error('Failed to load config')
+        throw error
+      }
+    } else {
+      this.configMemo = undefined
+      await this.ensureConfigInitialized(true)
+
+      return await this.getStoredConfigMemo()
+    }
   }
 
   // Single entry point for config reads
@@ -185,37 +271,34 @@ export class ConfigsService implements OnModuleInit {
     if (this.stageCache && this.stagedConfig)
       return cloneDeep(this.stagedConfig)
 
-    const redis = await this.getRedisClient()
-    const configCache = await redis.get(getRedisKey(RedisKeys.ConfigCache))
-
-    if (configCache) {
-      try {
-        const configValue = loadCurrentConfig(JSON.parse(configCache))
-        return configValue
-      } catch (error) {
-        await this.ensureConfigInitialized(true)
-        if (errorRetryCount > 0) {
-          return await this.getStoredConfig(errorRetryCount - 1)
-        }
-        this.logger.error('Failed to load config')
-        throw error
-      }
-    } else {
-      await this.ensureConfigInitialized(true)
-
-      return await this.getStoredConfig()
-    }
+    const memo = await this.getStoredConfigMemo(errorRetryCount)
+    if (!memo) return cloneDeep(this.stagedConfig!)
+    return cloneDeep(memo.stored)
   }
 
   public async getConfig(): Promise<Readonly<IConfig>> {
-    return decryptObject(await this.getStoredConfig())
+    const memo = await this.getStoredConfigMemo()
+    if (!memo) {
+      return decryptObject(await this.getStoredConfig())
+    }
+    if (!memo.decrypted) {
+      memo.decrypted = decryptObject(cloneDeep(memo.stored))
+    }
+    return cloneDeep(memo.decrypted)
   }
 
   /**
    * Get config with encrypted fields removed (for API response)
    */
   public async getConfigForResponse(): Promise<Readonly<IConfig>> {
-    return sanitizeConfigForResponse(await this.getStoredConfig())
+    const memo = await this.getStoredConfigMemo()
+    if (!memo) {
+      return sanitizeConfigForResponse(await this.getStoredConfig())
+    }
+    if (!memo.sanitized) {
+      memo.sanitized = sanitizeConfigForResponse(cloneDeep(memo.stored))
+    }
+    return cloneDeep(memo.sanitized)
   }
 
   /**

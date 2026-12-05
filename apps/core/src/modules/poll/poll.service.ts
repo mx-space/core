@@ -58,7 +58,8 @@ export class PollService {
     const tallies: Record<string, number> = {}
     for (const doc of tallyDocs) tallies[doc.optionId] = doc.count
     const closed = definition ? isPollClosed(definition) : false
-    const canVote = !!definition && !closed && !vote && definition.options.length > 0
+    const canVote =
+      !!definition && !closed && !vote && definition.options.length > 0
 
     return {
       tallies,
@@ -76,6 +77,54 @@ export class PollService {
     voterFingerprint: string,
   ): Promise<Record<string, PollState>> {
     const out: Record<string, PollState> = {}
+    if (pollIds.length === 0) return out
+    if (pollIds.length === 1) {
+      out[pollIds[0]] = await this.getState(pollIds[0], voterFingerprint)
+      return out
+    }
+
+    if (
+      typeof this.pollDefinitionRepository.findByPollIds === 'function' &&
+      typeof this.pollVoteRepository.tallyMany === 'function' &&
+      typeof this.pollVoteRepository.findByPollsAndFingerprint === 'function' &&
+      typeof this.pollVoteRepository.countForPolls === 'function'
+    ) {
+      const [definitions, talliesByPoll, votesByPoll, countsByPoll] =
+        await Promise.all([
+          this.pollDefinitionRepository.findByPollIds(pollIds),
+          this.pollVoteRepository.tallyMany(pollIds),
+          this.pollVoteRepository.findByPollsAndFingerprint(
+            pollIds,
+            voterFingerprint,
+          ),
+          this.pollVoteRepository.countForPolls(pollIds),
+        ])
+
+      for (const pollId of pollIds) {
+        const definition = definitions.get(pollId) ?? null
+        const tallyDocs = talliesByPoll.get(pollId) ?? []
+        const vote = votesByPoll.get(pollId) ?? null
+        const totalVotes = countsByPoll.get(pollId) ?? 0
+
+        const tallies: Record<string, number> = {}
+        for (const doc of tallyDocs) tallies[doc.optionId] = doc.count
+        const closed = definition ? isPollClosed(definition) : false
+        const canVote =
+          !!definition && !closed && !vote && definition.options.length > 0
+
+        out[pollId] = {
+          tallies,
+          totalVotes,
+          userVote: vote?.optionIds,
+          status: definition ? 'ready' : 'error',
+          closed,
+          canVote,
+          ...(!definition ? { errorMessage: 'Poll not found' } : {}),
+        }
+      }
+      return out
+    }
+
     await Promise.all(
       pollIds.map(async (pollId) => {
         out[pollId] = await this.getState(pollId, voterFingerprint)
@@ -133,7 +182,9 @@ export class PollService {
       return 'Multiple options not allowed'
     }
 
-    const allowedOptions = new Set(definition.options.map((option) => option.id))
+    const allowedOptions = new Set(
+      definition.options.map((option) => option.id),
+    )
     if (optionIds.some((optionId) => !allowedOptions.has(optionId))) {
       return 'Invalid option'
     }

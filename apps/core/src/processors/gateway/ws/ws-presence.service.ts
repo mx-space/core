@@ -259,27 +259,44 @@ export class WsPresenceService implements OnModuleInit, OnModuleDestroy {
       }
 
       const rooms = await this.redis.smembers(this.roomsKey(ns))
-      for (const room of rooms) {
-        const members = await this.redis.hgetall(this.roomKey(ns, room))
-        const deadMembers = Object.entries(members)
-          .filter(([id, owner]) => owner === this.nodeId && !live.has(id))
-          .map(([id]) => id)
-        if (deadMembers.length === 0) continue
+      if (rooms.length > 0) {
+        const roomMemberMaps = await Promise.all(
+          rooms.map((room) => this.redis.hgetall(this.roomKey(ns, room))),
+        )
+        await Promise.all(
+          rooms.map(async (room, idx) => {
+            const members = roomMemberMaps[idx]
+            const deadMembers = Object.entries(members)
+              .filter(([id, owner]) => owner === this.nodeId && !live.has(id))
+              .map(([id]) => id)
+            if (deadMembers.length === 0) return
 
-        await this.pruneRoomIfEmpty(ns, room, deadMembers)
+            await this.pruneRoomIfEmpty(ns, room, deadMembers)
+          }),
+        )
       }
 
-      for (const [room, memberIds] of Object.entries(liveRooms)) {
-        const members = await this.redis.hgetall(this.roomKey(ns, room))
-        const missing = memberIds.filter(
-          (id) => live.has(id) && !(id in members),
+      const liveRoomEntries = Object.entries(liveRooms)
+      if (liveRoomEntries.length > 0) {
+        const liveRoomMaps = await Promise.all(
+          liveRoomEntries.map(([room]) =>
+            this.redis.hgetall(this.roomKey(ns, room)),
+          ),
         )
-        if (missing.length === 0) continue
-        await this.redis.hset(
-          this.roomKey(ns, room),
-          Object.fromEntries(missing.map((id) => [id, this.nodeId])),
+        await Promise.all(
+          liveRoomEntries.map(async ([room, memberIds], idx) => {
+            const members = liveRoomMaps[idx]
+            const missing = memberIds.filter(
+              (id) => live.has(id) && !(id in members),
+            )
+            if (missing.length === 0) return
+            await this.redis.hset(
+              this.roomKey(ns, room),
+              Object.fromEntries(missing.map((id) => [id, this.nodeId])),
+            )
+            await this.redis.sadd(this.roomsKey(ns), room)
+          }),
         )
-        await this.redis.sadd(this.roomsKey(ns), room)
       }
     }
   }
@@ -297,14 +314,21 @@ export class WsPresenceService implements OnModuleInit, OnModuleDestroy {
       }
 
       const rooms = await this.redis.smembers(this.roomsKey(ns))
-      for (const room of rooms) {
-        const members = await this.redis.hgetall(this.roomKey(ns, room))
-        const deadMembers = Object.entries(members)
-          .filter(([, owner]) => owner === deadNodeId)
-          .map(([id]) => id)
-        if (deadMembers.length === 0) continue
+      if (rooms.length > 0) {
+        const roomMemberMaps = await Promise.all(
+          rooms.map((room) => this.redis.hgetall(this.roomKey(ns, room))),
+        )
+        await Promise.all(
+          rooms.map(async (room, idx) => {
+            const members = roomMemberMaps[idx]
+            const deadMembers = Object.entries(members)
+              .filter(([, owner]) => owner === deadNodeId)
+              .map(([id]) => id)
+            if (deadMembers.length === 0) return
 
-        await this.pruneRoomIfEmpty(ns, room, deadMembers)
+            await this.pruneRoomIfEmpty(ns, room, deadMembers)
+          }),
+        )
       }
     }
 
