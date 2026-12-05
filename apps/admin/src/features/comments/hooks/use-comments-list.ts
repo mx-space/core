@@ -8,6 +8,8 @@ import type { CommentTab } from '~/models/comment'
 import { adminQueryKeys } from '~/query/keys'
 
 import { commentsPageSize } from '../constants'
+import { usePendingCommentStates } from './pending-comment-states'
+import { applyPendingCommentStates } from '../utils/pending-comment-state'
 import {
   legacyStateToTab,
   normalizeCommentRefType,
@@ -91,12 +93,28 @@ export function useCommentsList() {
     }),
   })
 
+  const pendingStates = usePendingCommentStates()
+  const response = commentsQuery.data
+  const comments = useMemo(
+    () =>
+      applyPendingCommentStates(response?.data ?? [], pendingStates, state.tab),
+    [pendingStates, response, state.tab],
+  )
+  const pagination = useMemo(() => {
+    const pager = response?.pagination
+    if (!pager || !response) return pager
+    const hidden = response.data.length - comments.length
+    return hidden > 0
+      ? { ...pager, total: Math.max(0, pager.total - hidden) }
+      : pager
+  }, [comments.length, response])
+
   return {
     author: state.author,
-    comments: commentsQuery.data?.data ?? [],
+    comments,
     commentsQuery,
     page: state.page,
-    pagination: commentsQuery.data?.pagination,
+    pagination,
     refId: state.refId,
     refType: state.refType,
     search: state.search,

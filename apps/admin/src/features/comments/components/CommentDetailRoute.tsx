@@ -7,8 +7,10 @@ import { useDocumentTitle } from '~/hooks/use-document-title'
 import type { CommentModel } from '~/models/comment'
 import { adminQueryKeys } from '~/query/keys'
 
+import { usePendingCommentStates } from '../hooks/pending-comment-states'
 import { useAuthorActivity } from '../hooks/use-author-activity'
 import { useDwellMarkRead } from '../hooks/use-dwell-mark-read'
+import { withPendingState } from '../utils/pending-comment-state'
 import { CommentDetail } from './CommentDetail'
 import { CommentDetailEmpty } from './CommentDetailEmpty'
 import { useCommentsRouteContext } from './comments-route-context'
@@ -26,7 +28,9 @@ export function CommentDetailRoute() {
     queryFn: () => getCommentThread(id!),
     queryKey: id ? adminQueryKeys.comments.thread(id) : [],
   })
-  const current = threadQuery.data?.current ?? comment
+  const pendingStates = usePendingCommentStates()
+  const cached = threadQuery.data?.current ?? comment
+  const current = cached && withPendingState(cached, pendingStates)
 
   const activityQuery = useAuthorActivity({
     ip: current?.ip,

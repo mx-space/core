@@ -15,6 +15,7 @@ import { Scroll } from '~/ui/primitives/scroll'
 import { commentsPageSize } from '../constants'
 import { useCommentMutations } from '../hooks/use-comment-mutations'
 import { useCommentRouteShortcuts } from '../hooks/use-comment-route-shortcuts'
+import { useCommentStateActions } from '../hooks/use-comment-state-actions'
 import { useCommentTabCounts } from '../hooks/use-comment-tab-counts'
 import { useCommentsList } from '../hooks/use-comments-list'
 import { useRegisterCommentShortcuts } from '../hooks/use-register-comment-shortcuts'
@@ -80,12 +81,10 @@ export function CommentsRouteViewContent() {
 
   const {
     batchDeleteMutation,
-    batchStateMutation,
     deleteMutation,
     markAllReadMutation,
     markReadOnOpenMutation,
     replyMutation,
-    stateMutation,
   } = useCommentMutations({
     getSelectedTargets: () => selectedTargetsRef.current,
     onAfterBatchSuccess: () => selectionClearRef.current?.(),
@@ -142,6 +141,10 @@ export function CommentsRouteViewContent() {
     [batchDeleteMutation, deleteMutation, t],
   )
 
+  const markStateRef = useRef<(id: string, state: CommentState) => void>(
+    () => {},
+  )
+
   const actions = useMemo(
     () =>
       buildCommentActions(
@@ -149,21 +152,12 @@ export function CommentsRouteViewContent() {
           closeDetail,
           deleteMany: confirmDeleteComments,
           getNextOf,
-          markState: async (id, nextState) => {
-            await stateMutation.mutateAsync({ id, nextState })
-          },
+          markState: (id, nextState) => markStateRef.current(id, nextState),
           open: openComment,
         },
         t,
       ),
-    [
-      closeDetail,
-      confirmDeleteComments,
-      getNextOf,
-      openComment,
-      stateMutation,
-      t,
-    ],
+    [closeDetail, confirmDeleteComments, getNextOf, openComment, t],
   )
   const rowActions = useMemo(() => buildCommentRowActions(actions), [actions])
 
@@ -176,7 +170,7 @@ export function CommentsRouteViewContent() {
       const comment = comments.find((c) => c.id === id)
       if (comment) openComment(comment, { replace: true })
     },
-    resetOn: [tab, page],
+    resetOn: [tab, page, author, refId, refType, search],
     scopeId: FOCUS_SCOPE_ID,
   })
   selectionClearRef.current = selection.clear
@@ -219,6 +213,17 @@ export function CommentsRouteViewContent() {
   const hasSelection = selectedCount > 0
   const totalAvailable = pagination?.total ?? 0
   const unreadCount = tabCounts.counts?.unread ?? 0
+
+  const stateActions = useCommentStateActions({
+    comments,
+    listKey: searchParams.toString(),
+    scope: { author, refId, refType, search, tab },
+    selectAllMode,
+    selectedCount,
+    selection,
+    setSelectAllMode,
+  })
+  markStateRef.current = stateActions.markOne
 
   const confirmBatchDelete = () => {
     if (!hasSelection) return
@@ -272,7 +277,7 @@ export function CommentsRouteViewContent() {
       onReply: (id: string, text: string) =>
         replyMutation.mutateAsync({ id, text }),
       onStateChange: (id: string, nextState: CommentState) =>
-        stateMutation.mutate({ id, nextState }),
+        markStateRef.current(id, nextState),
       markReadQuietly: (id: string) => markReadOnOpenMutation.mutate(id),
       registerComposerFocus: (handler: (() => void) | null) => {
         composerFocusRef.current = handler
@@ -285,7 +290,6 @@ export function CommentsRouteViewContent() {
       confirmDeleteComments,
       legacyState,
       replyMutation,
-      stateMutation,
     ],
   )
 
@@ -363,7 +367,7 @@ export function CommentsRouteViewContent() {
                 {author ? (
                   <AuthorFilterChip
                     author={author}
-                    onClear={() => setFilters({ author: undefined })}
+                    onClear={() => changeFilters({ author: undefined })}
                   />
                 ) : null}
 
@@ -375,10 +379,10 @@ export function CommentsRouteViewContent() {
                     onClear={() => selection.clear()}
                     onDelete={confirmBatchDelete}
                     onMarkJunk={() =>
-                      batchStateMutation.mutate(CommentState.Junk)
+                      stateActions.markSelection(CommentState.Junk)
                     }
                     onMarkRead={() =>
-                      batchStateMutation.mutate(CommentState.Read)
+                      stateActions.markSelection(CommentState.Read)
                     }
                     onSelectAllAcrossPages={
                       pagination && pagination.totalPages > 1
@@ -398,7 +402,7 @@ export function CommentsRouteViewContent() {
                   hasFilters={hasFilters}
                   onAction={() => handleTabSelect('all')}
                   onClearFilters={() =>
-                    setFilters({
+                    changeFilters({
                       author: undefined,
                       refId: undefined,
                       refType: undefined,

@@ -34,15 +34,6 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     await queryClient.invalidateQueries({ queryKey: commentsQueryKey })
   }, [queryClient])
 
-  const stateMutation = useMutation({
-    mutationFn: ({ id, nextState }: { id: string; nextState: CommentState }) =>
-      updateCommentState(id, nextState),
-    onSuccess: async () => {
-      toast.success(t('comments.toast.updated'))
-      await invalidateComments()
-    },
-  })
-
   // Marking read on open must not disturb the list the user is scanning:
   // patch the cached rows in place instead of invalidating, so the row stays
   // visible in the unread tab until the next natural refetch. No toast.
@@ -72,27 +63,6 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
     onSuccess: async () => {
       toast.success(t('comments.toast.deleted'))
       options.onAfterDeleteSuccess?.()
-      await invalidateComments()
-    },
-  })
-
-  const batchStateMutation = useMutation({
-    mutationFn: (nextState: CommentState) => {
-      if (options.selectAllMode) {
-        return batchUpdateCommentState({
-          ...buildSelectAllScope(options.scope),
-          state: nextState,
-        })
-      }
-
-      return batchUpdateCommentState({
-        ids: options.getSelectedTargets().map((comment) => comment.id),
-        state: nextState,
-      })
-    },
-    onSuccess: async () => {
-      toast.success(t('comments.toast.updated'))
-      options.onAfterBatchSuccess?.()
       await invalidateComments()
     },
   })
@@ -138,12 +108,10 @@ export function useCommentMutations(options: UseCommentMutationsOptions) {
 
   return {
     batchDeleteMutation,
-    batchStateMutation,
     deleteMutation,
     invalidateComments,
     markAllReadMutation,
     markReadOnOpenMutation,
     replyMutation,
-    stateMutation,
   }
 }
