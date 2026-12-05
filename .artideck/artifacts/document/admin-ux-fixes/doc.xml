@@ -1,0 +1,672 @@
+<doc>
+  <h1 id="FmSWcsXo">Admin UX 修复方案</h1>
+  <p id="TPocmm7H">按 2026-12-05 审查所得 223 条发现，修 admin 的页头、操作摆放、确认、保存、反馈与导航，并补齐 DSv2 缺的状态色。设计系统不重建，只修用法。</p>
+  <p id="uGaJRgax">审查与修复方向的画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" />。总览页有 10 类共性问题与 29 条高危；「修复方向」页有 21 块定稿画板。</p>
+  <h2 id="Ec_KXKn-">为何做</h2>
+  <p id="C17xamua">admin 由多次迭代拼成，同一问题各页解法不同：页头有三套组件和约 40 处手写；「新建」有五种措辞；删除确认有三种机制；设置页有四种保存方式。部分不一致已成缺陷：批量删除所及超出眼前所见，未保存改动离页即失，Webhook 两个按钮调用不存在的路由。站长每天在此写作、审评论、配置，这些问题直接造成误删、丢改动与找不到入口。</p>
+  <h2 id="4pZlHCWr">目标</h2>
+  <ul id="9_zFV7Ak">
+    <li>每个页面一个通栏页头，形态一致；主从页的页头横跨列表与详情。</li>
+    <li>同类操作同一位置、同一措辞、同一确认强度。</li>
+    <li>批量与全局操作的范围等于界面所示，并在确认里写出条数与条件。</li>
+    <li>任何有未保存改动的编辑面，离开前都被拦截。</li>
+    <li>耗时操作给出原地进度与落点，结果无需手动刷新。</li>
+    <li>侧栏信息架构与页面标题同源，AI 资产只有一个入口。</li>
+    <li>颜色类改用语义 token，状态色有 token。</li>
+  </ul>
+  <h2 id="Aw2eamu_">非目标</h2>
+  <ul id="bOpx1qO5">
+    <li>不换视觉方向：沿用 DSv2 的暖石中性面与蓝色 accent，不改字体与字号阶。</li>
+    <li>不重写编辑器内核与 haklex 节点。</li>
+    <li>不做 Storybook 或组件画廊（项目无 Storybook）。</li>
+    <li>不改登录与初始化流程（已单独定为固定浅色）。</li>
+  </ul>
+  <h2 id="XzeZNAQG">反目标</h2>
+  <ul id="g-aGa7pS">
+    <li>不得为统一而新增第四套页头；旧组件迁完即删。</li>
+    <li>不得用 <code>window.confirm</code>、<code>window.prompt</code> 或「再点一次」按钮做确认。</li>
+    <li>不得让批量请求丢掉当前任何过滤条件。</li>
+  </ul>
+  <h2 id="665yzc9W">约束</h2>
+  <ul id="R34-gdpG">
+    <li>已定（<ref artboard="admin-page-layout" to="1g5jLVB6l5SbtgRZ0nZMe" group="q1" />，选 D）：保留主从布局，加通栏页头。本方案在此之上统一。</li>
+    <li>Token 唯一来源为 <code>apps/admin/src/styles/tokens.css</code>，含 <code>@theme</code>、<code>.dark</code>、<code>.auth-light</code> 三块，新增 token 须三块都写。</li>
+    <li>遵守 <code>apps/admin/AGENTS.md</code>：灰阶只用 <code>neutral</code>；禁任意字号 <code>text-[11px]</code>；类型检查与 lint 只跑改动文件。</li>
+    <li>单文件不过 500 行，组件不过 300 行；零注释为默认。</li>
+    <li>路由为 <code>createHashRouter</code>（data router），可用 <code>useBlocker</code>。</li>
+    <li>页面由 <code>apps/admin/src/views</code> 文件路由生成，标题与图标来自各页 <code>meta</code>。</li>
+    <li>新增文案全部走 i18n key。</li>
+  </ul>
+  <h2 id="4HYmr5Q_">视觉方向</h2>
+  <table id="DvNA2loy">
+    <tr>
+      <th>
+        <p>维度</p>
+      </th>
+      <th>
+        <p>内容</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>产品</p>
+      </td>
+      <td>
+        <p>单一站长的博客控制台：写作、审评论、看数据、配置站点。桌面为主，手机只做查看与审评论。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>性格</p>
+      </td>
+      <td>
+        <p>安静、密、可信。界面让位于内容，危险操作显得慎重。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>世界</p>
+      </td>
+      <td>
+        <p>写字台与账簿：暖石色中性面（<code>#faf9f7</code> 页面、白色卡片），一抹蓝作为唯一 accent。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>重点时刻</p>
+      </td>
+      <td>
+        <p>编辑器，与 AI 资产覆盖矩阵。别处保持朴素。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>标记</p>
+      </td>
+      <td>
+        <p>不设。</p>
+      </td>
+    </tr>
+  </table>
+  <p id="cIsIW-2z">已接受的视觉取值：页头高 56px，标题 16px/600，计数 13px 弱色；标签行高 44px；主从列表宽 320px；控件高 32px（<code>h-8</code>），表格内紧凑行 28px（<code>h-7</code>）；圆角按尺寸 6/8/10/12；选中行为 inset 底色加 2px accent 左线。</p>
+  <h2 id="sSopIrdg">决定</h2>
+  <h3 id="nD37xkNg">1 页头：一个通栏 PageHeader</h3>
+  <p id="2SzO3AHa">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g1" />。</p>
+  <ul id="n-0JJjTE">
+    <li>页头一行固定为：图标 · 标题 · 计数 · 留白 · 次操作图标（刷新、搜索、筛选、⋯）· 至多一个主按钮。tab、筛选、搜索框放在页头下的标签行，不进页头。</li>
+    <li>主从页把页头交给 <code>MasterDetailShell</code> 的 <code>header</code> 插槽（<code>ui/layout/master-detail-shell.tsx</code>，现仅任务页用），页头横跨列表与详情。</li>
+    <li>标题与图标由 route meta 提供，侧栏与页头同源，消除「博文/文章」「说说/一言」「计划任务/任务定义」等不一致。</li>
+    <li>页头内置手机端菜单按钮（<code>MobileHeaderAffordance</code>），不再由各页手挂；评论页手机无法离开的缺陷随之消失。</li>
+    <li>迁完后删 <code>PageHeaderBar</code>、设置详情自带的页头与各处手写 h2 页头。设置详情正文不再重复标题。</li>
+    <li>没有新建动作的页面（评论、分析、订阅）页头可无主按钮；评论的主按钮为「全部标为已读」。</li>
+  </ul>
+  <h3 id="njEsnnJF">2 空详情：用概览填</h3>
+  <p id="zJia1xcN">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g2" />。</p>
+  <ul id="JGgidx2r">
+    <li>主从页未选中时，详情栏显示该页概览（计数、分布、近期），沿用草稿页已有做法。没有可概览数据的页面，显示一句说明与一个次按钮，不写「请从左侧选择」。</li>
+    <li>整页数据为空时不分主从，正文居中一个空态：图标、一句说明、一个次按钮；页头主按钮仍在。<code>MasterDetailShell</code> 增加整体为空的模式。</li>
+  </ul>
+  <h3 id="SqPA5HEm">3 新建入口：只在页头</h3>
+  <p id="E6nI9NL7">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g3" />。</p>
+  <ul id="JVrjLB8i">
+    <li>删侧栏「写博文」「写手记」「写页面」子项。分类成为博文页标签行的「分类」tab，专栏成为手记页的「专栏」tab。</li>
+    <li>主按钮措辞统一为「新建 + 名词」：新建文章、新建手记、新建页面、新建分类、新建 Webhook 等，一律 primary 样式。</li>
+    <li>编辑器：侧栏高亮父项（博文），页头为「← 博文 / 标题」面包屑，右侧依次为保存状态、历史、设置、「预览」与文字主按钮。主按钮按状态写「发布」「更新线上」「重新发布」。不可用时禁用，并用 tooltip 写出原因（例如「无改动」）。</li>
+    <li>发布前缺必填字段时，在发布弹窗中列出字段，每项可点击跳到对应输入框。</li>
+  </ul>
+  <h3 id="KGX4j-NB">4 行操作：悬停显高频，⋯ 常显（已选 A）</h3>
+  <p id="ImgG2BK6">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g4" />，选 <ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-4a" />。</p>
+  <ul id="kfHvSd7R">
+    <li>新组件 <code>RowActions</code>：行右侧常显 ⋯；鼠标所在行另显至多两个高频图标（博文为编辑、在站点打开）。触屏上 ⋯ 常显，问题自然解决。</li>
+    <li>⋯ 菜单与右键菜单共用同一份动作定义。删除只在菜单最后一项，红色，以分隔线隔开。</li>
+    <li>行内不再常显带框按钮或红色删除。刷新只在页头。</li>
+    <li>说说、速记、页面、专栏内手记、草稿、专栏一并迁到 <code>RowActions</code>。</li>
+  </ul>
+  <h3 id="AoVRPM3j">5 确认分级</h3>
+  <p id="J-Kpnvlq">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g5" />。</p>
+  <table id="QiVzNKa-">
+    <tr>
+      <th>
+        <p>级</p>
+      </th>
+      <th>
+        <p>何时</p>
+      </th>
+      <th>
+        <p>做法</p>
+      </th>
+      <th>
+        <p>例</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>可逆</p>
+      </td>
+      <td>
+        <p>可撤销或无损</p>
+      </td>
+      <td>
+        <p>立即生效，toast 带「撤销」，5 秒</p>
+      </td>
+      <td>
+        <p>标为垃圾、标为已读、置顶、执行计划任务、增量重建索引</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>不可逆单条</p>
+      </td>
+      <td>
+        <p>删除一项</p>
+      </td>
+      <td>
+        <p><code>confirm</code> 弹窗，标题写对象名，正文写连带影响，红色主按钮</p>
+      </td>
+      <td>
+        <p>删除文章、删除分类、删除 Webhook、删除备份</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>全局</p>
+      </td>
+      <td>
+        <p>影响整库或全站，或高成本</p>
+      </td>
+      <td>
+        <p>弹窗写明影响范围；现有接口能给出的数量才写数字，否则只写范围，不为此新增接口（作者裁定）。输入名称确认；默认勾选「先备份」之类的保护</p>
+      </td>
+      <td>
+        <p>回滚备份、清 Redis 缓存、全量翻译、删除全部订阅者、全量重建索引</p>
+      </td>
+    </tr>
+  </table>
+  <p id="lOWu7kFG">回滚在前端串行执行：勾选「先备份」时先请求创建备份，成功后再回滚；备份失败则中止并提示，不回滚（作者裁定）。</p>
+  <p id="HDTc8gDx">替换当前 21 个文件中的 <code>window.confirm</code> / <code>window.prompt</code>，以及项目、说说、速记、Webhook、订阅、备份中的「再点一次」按钮。翻译词表的 <code>window.prompt</code> 改为行内编辑或小弹窗。AI 资产行的「重新生成」会覆盖已有结果且有费用，归入不可逆单条。</p>
+  <h3 id="ueCS-F4Y">6 批量范围等于眼前所见</h3>
+  <p id="snMsjHua">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g6" />。</p>
+  <ul id="J4JdIbaH">
+    <li>跨页全选时，批量请求带上当前全部过滤条件：评论带 tab、author、search、refId、refType；订阅带 search。</li>
+    <li>服务端需改：评论批量接口（<code>apps/core/src/modules/comment/comment.schema.ts</code> 的 batch state 与 batch delete schema）现只收 <code>all/state/refType/refId/search</code>，须加 <code>tab</code> 与 <code>author</code>，语义与列表查询一致。订阅的列表与批量删除须加 <code>search</code>，搜索改为服务端过滤，不再只滤当前页。</li>
+    <li>选择条写「已选 N 项（条件）」；确认弹窗写「删除 N 位订阅者（搜索：gmail）？其余 M 人不受影响」。删除订阅者的「删除全部」按钮去掉，由「全选筛选结果」取代。</li>
+  </ul>
+  <h3 id="sXKOTTC6">7 设置保存：页头常驻保存条（已选 A），离开拦截</h3>
+  <p id="eew-ZHpc">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g7" />，选 <ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-7a" />；拦截见 <ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g7b" />。</p>
+  <ul id="45BFrIPA">
+    <li>设置详情页头右侧常驻保存区：无改动时显灰色「已保存」；有改动时显「N 项未保存 · 放弃 · 保存」。改过的字段左侧有 2px accent 竖线。同一时刻只有当前分组可有未保存改动，故分组列表不设改动标记（作者裁定：画板 fix-7a 上的小圆点作废）。</li>
+    <li>「用户」分组并入同一保存模型，去掉表单底部按钮；头像上传后计入未保存。OAuth 卡片的连接与断开属即时操作，不计入。</li>
+    <li>改动状态按分组管理，保存只提交当前分组；现 <code>SystemSettings.tsx</code> 跨分组共用一份 <code>configs/origin</code> 并一并提交的做法废除。切换分组时若有未保存改动，弹窗给出「取消 · 放弃修改 · 保存并继续」。</li>
+    <li>AI 服务商抽屉底部改为「取消 · 完成」：「完成」把改动写回表单，计入页头的未保存数；删除服务商走不可逆单条确认，同样计入未保存。</li>
+    <li>表单改为 label 在上、输入在下，宽度上限 640px。</li>
+    <li>新 hook <code>useUnsavedGuard(dirty)</code>：路由跳转用 <code>useBlocker</code>，关闭标签用 <code>beforeunload</code>。应用于设置、模板、代码片段、动态组件（替换其现有 blocker）与编辑器。模板切换与片段切换须先过此拦截。代码片段编辑器接入 dirty 状态并传给 CodeEditor。</li>
+  </ul>
+  <h3 id="1cK145Yf">8 操作后给进度与落点</h3>
+  <p id="tD3lpBBK">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g8" />。</p>
+  <ul id="cOjk-9aI">
+    <li>AI 生成：详情页在原地插入「生成中」卡片，订阅任务状态，完成后原地替换为结果；toast 文案为「X 任务已排队 · 查看任务」，并链到该任务。</li>
+    <li>AI 资产页的详情页头主按钮为「补齐 N 项」，一次派发全部缺项；矩阵上方显示进度行。</li>
+    <li>任务详情链回对应文章或缓存项。失败任务的时间线终点显示「失败」，不再显示「已完成」。</li>
+    <li>执行计划任务、重建索引、回滚之后，落到结果（运行记录、新备份），不整页 reload。</li>
+    <li>文件、评论图片、存储桶的详情在列表缓存缺失时从接口读取，直链与刷新可用。孤立文件页已用 <code>listUpdatedAt</code> 修过，其余照此修。</li>
+  </ul>
+  <h3 id="aLutpG1d">9 导航：AI 只留一个入口（已选 A）</h3>
+  <p id="Q_YVDO0X">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g9" />，选 <ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-9a" />。</p>
+  <ul id="z4QCKvW4">
+    <li>侧栏「智能」组只留：AI 资产、翻译词表、内容增强。新增「数据」组：分析、任务。统计并入分析（作者裁定）：分析页标签行设「访问 · 内容」两个 tab，「访问」为原分析（趋势与按路径），「内容」承接原统计的热门文章、标签云与各类计数面板，面板全部保留；今日访问与 IP 以原分析接口为准，「内容」tab 不再显示访问数，以免两处数字不一。</li>
+    <li>AI 资产页（原概览）的标签行设 tab：全部 · 摘要 · 精读 · 翻译 · 朗读；选中文章后详情显示其全部资产，按 tab 过滤。</li>
+    <li>旧路由 <code>/ai/overview</code>、<code>/ai/summary</code>、<code>/ai/insights</code>、<code>/ai/translation</code>、<code>/ai/tts</code> 及其 <code>/:id</code>，与 <code>/insights</code>（落到 <code>/analyze?tab=content</code>），经 <code>views/redirects.ts</code> 重定向到新地址并带上 tab，旧书签不失效。</li>
+    <li>侧栏分组改为手风琴：进入某页自动展开其所在分组并折叠其他分组；当前项滚入可视区域。命令面板在侧栏顶部给一个可见入口，并显示 ⌘K。</li>
+    <li>评论、读者、订阅相互链接：评论详情可跳到作者的读者页并封禁；读者详情列出其评论。</li>
+  </ul>
+  <h3 id="eN2MRV4o">10 列表状态写进 URL</h3>
+  <p id="2blBaVlB">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g10" />。</p>
+  <ul id="n27x_n91">
+    <li>分页、筛选、搜索词、时间范围、当前 tab 一律写入 URL search。内容增强、分析、订阅现存于 <code>useState</code>，需改。</li>
+    <li>j/k 与方向键移动选中项时用 <code>navigate(..., { replace: true })</code>，不推 history。</li>
+    <li>评论的 author 过滤在标签行显示为可清除的条件，「清除筛选」一并清除。</li>
+    <li>用 j/k 移动不再自动标为已读；打开详情超过 1 秒才标已读。另加「标为未读」动作。</li>
+  </ul>
+  <h3 id="QzxWKr3C">11 Token：补状态色，按规则替换裸值</h3>
+  <p id="Qd1C21Cs">画板：<ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" group="g11" />。</p>
+  <table id="3nWG1EGN">
+    <tr>
+      <th>
+        <p>Token</p>
+      </th>
+      <th>
+        <p>Light</p>
+      </th>
+      <th>
+        <p>Dark</p>
+      </th>
+      <th>
+        <p>用途</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>--color-success</code> / <code>-soft</code></p>
+      </td>
+      <td>
+        <p>#15803d / #e8f6ec</p>
+      </td>
+      <td>
+        <p>#4ade80 / rgba(74,222,128,.12)</p>
+      </td>
+      <td>
+        <p>已发布、已完成</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>--color-warning</code> / <code>-soft</code></p>
+      </td>
+      <td>
+        <p>#a16207 / #fdf4dc</p>
+      </td>
+      <td>
+        <p>#fbbf24 / rgba(251,191,36,.12)</p>
+      </td>
+      <td>
+        <p>待审核、有改动、提示条</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>--color-danger</code> / <code>-soft</code></p>
+      </td>
+      <td>
+        <p>#b91c1c / #fdecec</p>
+      </td>
+      <td>
+        <p>#f87171 / rgba(248,113,113,.12)</p>
+      </td>
+      <td>
+        <p>失败、删除、危险按钮</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>--color-info</code> / <code>-soft</code></p>
+      </td>
+      <td>
+        <p>#2563eb / #eaf0ff</p>
+      </td>
+      <td>
+        <p>#60a5fa / rgba(59,130,246,.12)</p>
+      </td>
+      <td>
+        <p>排队中、进行中</p>
+      </td>
+    </tr>
+  </table>
+  <p id="5tnr5_81">每对前景与 soft 底、前景与卡片的对比度均不低于 4.5:1（见画板标注）。<code>.auth-light</code> 块写 light 值。危险按钮的文字用 <code>--color-surface-card</code>，深色模式下仍可读（6.1:1）。</p>
+  <ul id="kx2BbFRQ">
+    <li>裸 <code>neutral-*</code> 与 <code>dark:</code> 成对写法换语义 token，映射：<code>text-neutral-500 dark:text-neutral-400</code> → <code>text-fg-subtle</code>；<code>text-neutral-600 dark:text-neutral-300</code> → <code>text-fg-muted</code>；<code>bg-neutral-100 dark:bg-neutral-800</code> → <code>bg-surface-inset</code>；<code>border-neutral-200 dark:border-neutral-800</code> → <code>border-border</code>；<code>text-red-500 dark:text-red-400</code> → <code>text-danger</code>。现状：裸 neutral 2088 处，<code>dark:</code> 1320 处，色相类 795 处。</li>
+    <li>删 <code>theme.ts</code> 中注入的 <code>--color-primary*</code>，12 处引用改为 <code>accent</code>。</li>
+    <li>41 处任意字号改到字号阶。gray/zinc/slate/stone 共 28 处改为 neutral 或 token。</li>
+    <li><code>ui/primitives/badge.tsx</code>、<code>ui/data/StatusPill.tsx</code> 改用状态 token，作为状态色唯一出口。</li>
+  </ul>
+  <h2 id="2Iw-eRuE">必修缺陷</h2>
+  <p id="Kkq0RMxf">不论设计如何，皆坏，先修。标「已核」者已读代码确认；余为审查子代理据代码与截图所得，修前复核。</p>
+  <table id="3wpyYsnt">
+    <tr>
+      <th>
+        <p>缺陷</p>
+      </th>
+      <th>
+        <p>位置</p>
+      </th>
+      <th>
+        <p>修法</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>「测试推送」调用不存在的 <code>POST /webhooks/:id/test</code>（已核）</p>
+      </td>
+      <td>
+        <p><code>apps/admin/src/api/webhooks.ts:65</code></p>
+      </td>
+      <td>
+        <p>服务端补 <code>POST /webhooks/:id/test</code>（请求体 <code>{ event }</code>，与现客户端一致）：按所选事件类型造一份示例数据，同步投到该 Webhook，返回状态码、耗时与响应摘要并显示于界面，同时记入投递记录并标为测试（2026-12-05 站长定）</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>「重新投递」路径与服务端 <code>POST /webhooks/redispatch/:id</code> 不符（已核）</p>
+      </td>
+      <td>
+        <p><code>api/webhooks.ts:79</code></p>
+      </td>
+      <td>
+        <p>改客户端路径；另为 <code>DELETE /webhooks/clear/:id</code> 加按钮</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>评论跨页全选丢 tab 与 author（已核）</p>
+      </td>
+      <td>
+        <p><code>features/comments/hooks/use-comment-mutations.ts:84,109</code></p>
+      </td>
+      <td>
+        <p>见决定 6</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>订阅搜索后「删除全部」删尽所有人（已核）</p>
+      </td>
+      <td>
+        <p><code>features/subscribe/components/SubscribeRouteViewContent.tsx:243</code></p>
+      </td>
+      <td>
+        <p>见决定 6</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>回滚整库只靠再点一次（已核）；清 Redis 无确认</p>
+      </td>
+      <td>
+        <p><code>features/backup/components/BackupDetail.tsx:66</code></p>
+      </td>
+      <td>
+        <p>全局级确认</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>手机评论页无菜单，无法离开</p>
+      </td>
+      <td>
+        <p><code>features/comments/components/TopBar.tsx:42</code></p>
+      </td>
+      <td>
+        <p>随 PageHeader 解决</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>评论 tab 在 1440 宽被截断</p>
+      </td>
+      <td>
+        <p>评论 TopBar</p>
+      </td>
+      <td>
+        <p>tab 下移到标签行</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>模板、片段切换静默丢改动</p>
+      </td>
+      <td>
+        <p><code>TemplateRouteViewContent.tsx:149</code>、<code>SnippetEditor.tsx:55</code></p>
+      </td>
+      <td>
+        <p><code>useUnsavedGuard</code></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>设置离开即丢改动；「保存全部」提交看不见的分组</p>
+      </td>
+      <td>
+        <p><code>SystemSettings.tsx:45</code></p>
+      </td>
+      <td>
+        <p>决定 7</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>文件三类详情直链或刷新后为空</p>
+      </td>
+      <td>
+        <p><code>RemoteFileDetailRoute.tsx:33</code> 等</p>
+      </td>
+      <td>
+        <p>决定 8</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AI 生成后结果不出现，需手动刷新</p>
+      </td>
+      <td>
+        <p><code>ArticleGroupedDetailRoute.tsx:103</code></p>
+      </td>
+      <td>
+        <p>决定 8</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>失败任务时间线以「已完成」结尾</p>
+      </td>
+      <td>
+        <p><code>TaskTimeline.tsx:81</code></p>
+      </td>
+      <td>
+        <p>按终态显示</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>保存摘要或译文失败时提示「删除失败」；片段复制失败提示「已复制」</p>
+      </td>
+      <td>
+        <p>AI 详情、片段</p>
+      </td>
+      <td>
+        <p>改文案 key</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>编辑已有文章时侧栏高亮「写博文」</p>
+      </td>
+      <td>
+        <p>侧栏 matchPaths</p>
+      </td>
+      <td>
+        <p>决定 3</p>
+      </td>
+    </tr>
+  </table>
+  <p id="C1QeBci6">其余缺陷（如概览无资产时显示「齐」、统计与分析的 IP 数不一、英文月份与星期）见画板各区页面，随所在页面迁移时一并修。</p>
+  <h2 id="-6zu5UVK">落地</h2>
+  <h3 id="6EY60IWc">布局规则</h3>
+  <table id="VqQsxrei">
+    <tr>
+      <th>
+        <p>页型</p>
+      </th>
+      <th>
+        <p>导航</p>
+      </th>
+      <th>
+        <p>页头</p>
+      </th>
+      <th>
+        <p>内容</p>
+      </th>
+      <th>
+        <p>窄屏</p>
+      </th>
+      <th>
+        <p>画板</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>列表</p>
+      </td>
+      <td>
+        <p>侧栏 240</p>
+      </td>
+      <td>
+        <p>56px 通栏，至多一个主按钮</p>
+      </td>
+      <td>
+        <p>标签行 44px，行操作用 RowActions，分页在底</p>
+      </td>
+      <td>
+        <p>页头保留菜单按钮；标签行横向滚动</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-3a" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>主从</p>
+      </td>
+      <td>
+        <p>同上</p>
+      </td>
+      <td>
+        <p>通栏，跨列表与详情</p>
+      </td>
+      <td>
+        <p>列表 320，详情自适应；未选中显示概览</p>
+      </td>
+      <td>
+        <p>列表与详情为两屏，详情有返回</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-1a" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>整页为空</p>
+      </td>
+      <td>
+        <p>同上</p>
+      </td>
+      <td>
+        <p>通栏，主按钮在</p>
+      </td>
+      <td>
+        <p>居中一个空态</p>
+      </td>
+      <td>
+        <p>同</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-2b" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>设置</p>
+      </td>
+      <td>
+        <p>同上</p>
+      </td>
+      <td>
+        <p>通栏「设置 › 分组」，右侧常驻保存区</p>
+      </td>
+      <td>
+        <p>分组列表 320；表单 label 在上，宽度上限 640</p>
+      </td>
+      <td>
+        <p>分组列表与表单为两屏，保存区固定在页头</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-7a" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>编辑器</p>
+      </td>
+      <td>
+        <p>侧栏高亮父项</p>
+      </td>
+      <td>
+        <p>面包屑、保存状态、预览、文字主按钮</p>
+      </td>
+      <td>
+        <p>正文居中，宽度上限 760</p>
+      </td>
+      <td>
+        <p>标题输入换行，不截断</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-3b" /></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>数据</p>
+      </td>
+      <td>
+        <p>同上</p>
+      </td>
+      <td>
+        <p>通栏，时间范围分段控件在右侧</p>
+      </td>
+      <td>
+        <p>一张主图，其余为表</p>
+      </td>
+      <td>
+        <p>图在上表在下</p>
+      </td>
+      <td>
+        <p><ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" board="fix-10" /></p>
+      </td>
+    </tr>
+  </table>
+  <p id="57I0iUDm">承载组件：<code>ui/layout/page-layout.tsx</code> 的 <code>PageHeader</code>（统一后唯一页头）、<code>MasterDetailShell</code>（header 插槽与整体为空模式）、新增 <code>RowActions</code>、<code>SaveBar</code>、<code>useUnsavedGuard</code>、<code>useListSearchParams</code>；确认分级扩展 <code>ui/feedback/confirm.tsx</code>（单条确认与输入确认两种变体）并新增可撤销 toast。</p>
+  <h3 id="oBbKOXOu">设计文档</h3>
+  <p id="rP0aEEM6">项目已在 <code>apps/admin/AGENTS.md</code> 记录 Design System v2，不另建根目录 DESIGN.md，而在该文件更新：五行视觉方向；token 表（含状态色）与用途；页型布局规则；页头、RowActions、确认分级、保存条、空态各自的用法与禁忌；反例；上线前检查清单（页头同源、主按钮至多一个、确认按分级、批量带全部过滤、编辑面有离开拦截、无裸中性色与裸状态色）。</p>
+  <h3 id="e0DZ2-Jn">守卫</h3>
+  <ul id="TO1iR8Y3">
+    <li>新增 <code>apps/admin/scripts/check-raw-colors.ts</code>，仿照 <code>scripts/check-controller-response-envelope.ts</code>：统计 tsx 中裸 <code>neutral-*</code>、色相类、<code>dark:</code> 颜色类与任意字号，与仓库内基线数字比较，数字只许降不许升，并接入 CI。</li>
+    <li>新增 vitest：<code>tokens.css</code> 中 <code>@theme</code>、<code>.dark</code>、<code>.auth-light</code> 三块的颜色 token 名集合一致。</li>
+    <li>新增 vitest：<code>window.confirm</code> 与 <code>window.prompt</code> 在 <code>src/</code> 中出现次数为 0。</li>
+  </ul>
+  <h3 id="_nwkI_-m">迁移顺序</h3>
+  <steps id="MRx5Pl-e">
+    <step id="s_pz1dbgwt" title="必修缺陷">
+      <p>上表各项，含三处服务端改动：评论批量接口加 tab 与 author，订阅加 search，Webhook 补测试投递。每项附一条回归测试。</p>
+    </step>
+    <step id="s_mac95ama" title="基础件">
+      <p>状态 token、PageHeader 统一 API、MasterDetailShell 整体为空模式、RowActions、确认分级与可撤销 toast、SaveBar、useUnsavedGuard、useListSearchParams。各自配单测。</p>
+    </step>
+    <step id="s_9oqfuu9b" title="按区迁移页面">
+      <p>顺序为内容 → 互动 → 资源与集成 → 系统与设置 → 智能。每页同时完成：换页头、补空详情概览、换 RowActions、确认分级、URL 状态，并清掉该页全部裸中性色与表状态的色相类：成对写法按映射表换，不成对的单个类按语义就近换 token，表状态的色相换状态 token。图表配色、代码编辑器主题、协作光标、头像底色等装饰性色相可留（作者裁定）。每区迁完删除该区的旧页头代码。</p>
+    </step>
+    <step id="s_crl2sx6z" title="导航重组">
+      <p>侧栏分组、AI 资产页 tab 化、统计并入分析、旧路由重定向、侧栏手风琴与滚动到当前项、命令面板入口。</p>
+    </step>
+    <step id="s_ox3566if" title="收尾">
+      <p>删 <code>PageHeaderBar</code> 与 <code>--color-primary*</code>；守卫基线降到迁移后的数字；更新 <code>apps/admin/AGENTS.md</code>。</p>
+    </step>
+  </steps>
+  <h2 id="9SyZN0Sx">验证</h2>
+  <ul id="YrZWhDvI">
+    <li>每区迁完，在本地以真实数据截图（1440 与 390 宽），与对应画板并排建 verify 组，交站长判定。对照表：页头 → fix-1a/1b；空态 → fix-2a/2b；新建与编辑器 → fix-3a/3b；行操作 → fix-4a；确认 → fix-5a/5b/5c；批量 → fix-6；设置 → fix-7a/7c；进度 → fix-8a/8b；导航 → fix-9a；URL → fix-10；token → fix-11。</li>
+    <li>必修缺陷各自先在本地复现并截图，修后再截。</li>
+    <li>只对改动文件跑 typecheck 与 lint；导航重组与收尾两步完成后跑一次 production build。</li>
+  </ul>
+  <h2 id="AW8fd79g">留给实现者</h2>
+  <ul id="A5xRFtin">
+    <li>各页概览的具体指标，以接口已有数据为限，不为概览新增接口。</li>
+    <li>RowActions 中每类内容的两个高频动作。</li>
+    <li>可撤销 toast 的实现方式：延迟提交，或先提交、撤销时再反向操作。依接口是否可逆而定。</li>
+    <li>手风琴侧栏的动画细节，限于 transform 与 opacity。</li>
+  </ul>
+  <h2 id="OMKccSIX">工件</h2>
+  <ul id="ulR8j5b-">
+    <li>画板 <ref artboard="admin-ux-audit" to="aRVaCb2KaKIqS2au1a42L" />（<code>.artideck/artifacts/artboard/admin-ux-audit/</code>）：「总览」页为 10 类共性问题、29 条高危、token 统计；六个区页为截图与逐屏发现（共 223 条）；「修复方向」页为 21 块画板，其中 g4、g7、g9 已选 A，其余为单一方向。</li>
+    <li>画板 <ref artboard="admin-page-layout" to="1g5jLVB6l5SbtgRZ0nZMe" />：q1 已选 D「保留主从，加通栏页头」。</li>
+    <li>本文 <code>document/admin-ux-fixes</code>。</li>
+  </ul>
+</doc>
+

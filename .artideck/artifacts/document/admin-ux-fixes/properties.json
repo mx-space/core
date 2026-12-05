@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "lineage": "0@6184035774968939804",
+  "baseline": {},
+  "batches": [
+    {
+      "through": {
+        "6184035774968939804": 15536,
+        "11026587871829931178": 69,
+        "581006554056694769": 621
+      },
+      "by": {
+        "name": "Claude Code",
+        "model": "claude-opus-5-5"
+      }
+    }
+  ],
+  "createdBy": {
+    "name": "Claude Code",
+    "model": "claude-opus-5-5"
+  }
+}
