@@ -8,7 +8,8 @@ import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { Button } from '~/ui/primitives/button'
 import { SelectField } from '~/ui/primitives/select'
-import { cn } from '~/utils/cn'
+
+import { WebhookTestOutcome } from './WebhookTestOutcome'
 
 export function WebhookTestPanel(props: { webhook: WebhookModel }) {
   const { t } = useI18n()
@@ -71,21 +72,7 @@ export function WebhookTestPanel(props: { webhook: WebhookModel }) {
       {mutation.isError ? (
         <p className="text-sm text-danger">{t('webhooks.toast.testFailed')}</p>
       ) : result ? (
-        <p
-          className={cn(
-            'text-sm tabular-nums',
-            result.success ? 'text-success' : 'text-danger',
-          )}
-        >
-          {result.status === 0
-            ? t('webhooks.detail.testUnreachable', { ms: result.durationMs })
-            : t(
-                result.success
-                  ? 'webhooks.detail.testDelivered'
-                  : 'webhooks.detail.testRejected',
-                { ms: result.durationMs, status: result.status },
-              )}
-        </p>
+        <WebhookTestOutcome result={result} />
       ) : null}
     </div>
   )

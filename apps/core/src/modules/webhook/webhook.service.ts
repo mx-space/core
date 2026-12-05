@@ -24,8 +24,25 @@ type WebhookEventSource = 'admin' | 'visitor' | 'system'
 export interface WebhookDeliveryResult {
   durationMs: number
   eventId: string
+  responseExcerpt?: string
   status: number
   success: boolean
+}
+
+const RESPONSE_EXCERPT_LIMIT = 500
+
+function toResponseExcerpt(data: unknown): string | undefined {
+  if (data == null || data instanceof Blob || data instanceof ArrayBuffer) {
+    return undefined
+  }
+  let text: string | undefined
+  try {
+    text = typeof data === 'string' ? data : JSON.stringify(data)
+  } catch {
+    return undefined
+  }
+  const trimmed = text?.trim()
+  return trimmed ? trimmed.slice(0, RESPONSE_EXCERPT_LIMIT) : undefined
 }
 
 interface DeliveryOptions {
@@ -201,12 +218,20 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
       response: null,
     })
     const startedAt = Date.now()
-    const finish = (status: number, success: boolean) => ({
-      durationMs: Date.now() - startedAt,
-      eventId: webhookEvent.id,
-      status,
-      success,
-    })
+    const finish = (
+      status: number,
+      success: boolean,
+      responseData?: unknown,
+    ): WebhookDeliveryResult => {
+      const responseExcerpt = toResponseExcerpt(responseData)
+      return {
+        durationMs: Date.now() - startedAt,
+        eventId: webhookEvent.id,
+        ...(responseExcerpt === undefined ? {} : { responseExcerpt }),
+        status,
+        success,
+      }
+    }
     try {
       await assertWebhookTargetIsPublic(webhook.payloadUrl)
     } catch (error: any) {
@@ -239,7 +264,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
         status: response.status,
         success: true,
       })
-      return finish(response.status, true)
+      return finish(response.status, true, response._data)
     } catch (error: any) {
       const errResponse = error?.response
       if (!errResponse) {
@@ -254,16 +279,17 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
         })
         return finish(0, false)
       }
+      const errData = errResponse._data ?? error.data
       await this.webhookRepository.updateEvent(webhookEvent.id, {
         response: {
           headers: Object.fromEntries(errResponse.headers.entries()),
-          data: errResponse._data ?? error.data,
+          data: errData,
           timestamp: Date.now(),
         },
         status: errResponse.status,
         success: false,
       })
-      return finish(errResponse.status, false)
+      return finish(errResponse.status, false, errData)
     }
   }
 

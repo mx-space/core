@@ -89,6 +89,67 @@ describe('WebhookService.testWebhook', () => {
     expect(result).toMatchObject({ status: 500, success: false })
   })
 
+  it('returns a trimmed excerpt of a text response body', async () => {
+    fetchRaw.mockResolvedValueOnce({
+      status: 200,
+      headers: new Headers({ 'set-cookie': 'sid=1' }),
+      _data: '  ok, received  ',
+    })
+    const { service } = makeService(fetchRaw)
+    const result = await service.testWebhook(hook.id, 'post.create')
+    expect(result.responseExcerpt).toBe('ok, received')
+    expect(JSON.stringify(result)).not.toContain('sid=1')
+    expect(JSON.stringify(result)).not.toContain(hook.secret)
+  })
+
+  it('serializes a JSON response body into the excerpt', async () => {
+    fetchRaw.mockResolvedValueOnce({
+      status: 200,
+      headers: new Headers(),
+      _data: { ok: true, id: 3 },
+    })
+    const { service } = makeService(fetchRaw)
+    const result = await service.testWebhook(hook.id, 'post.create')
+    expect(result.responseExcerpt).toBe('{"ok":true,"id":3}')
+  })
+
+  it('caps the excerpt at 500 characters', async () => {
+    fetchRaw.mockResolvedValueOnce({
+      status: 200,
+      headers: new Headers(),
+      _data: 'x'.repeat(2000),
+    })
+    const { service } = makeService(fetchRaw)
+    const result = await service.testWebhook(hook.id, 'post.create')
+    expect(result.responseExcerpt).toHaveLength(500)
+  })
+
+  it('omits the excerpt for an empty or whitespace body', async () => {
+    fetchRaw.mockResolvedValueOnce({
+      status: 200,
+      headers: new Headers(),
+      _data: '   ',
+    })
+    const { service } = makeService(fetchRaw)
+    const empty = await service.testWebhook(hook.id, 'post.create')
+    const none = await service.testWebhook(hook.id, 'post.create')
+    expect(empty.responseExcerpt).toBeUndefined()
+    expect(none.responseExcerpt).toBeUndefined()
+  })
+
+  it('includes the error body excerpt when the receiver rejects', async () => {
+    fetchRaw.mockRejectedValueOnce({
+      response: { status: 422, headers: new Headers(), _data: 'bad payload' },
+    })
+    const { service } = makeService(fetchRaw)
+    const result = await service.testWebhook(hook.id, 'post.create')
+    expect(result).toMatchObject({
+      status: 422,
+      success: false,
+      responseExcerpt: 'bad payload',
+    })
+  })
+
   it('reports a network failure as status 0 and records it', async () => {
     fetchRaw.mockRejectedValueOnce(new Error('ECONNREFUSED'))
     const { repo, service } = makeService(fetchRaw)

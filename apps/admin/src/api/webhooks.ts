@@ -65,6 +65,7 @@ export function deleteWebhook(id: string) {
 export interface WebhookTestResult {
   durationMs: number
   eventId: string
+  responseExcerpt?: string
   status: number
   success: boolean
 }
