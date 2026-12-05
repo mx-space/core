@@ -158,6 +158,28 @@ export class CommentService {
     return reader ? { ...reader, id: readerId } : null
   }
 
+  private async attachReaderImagesOrRollback(
+    commentId: string,
+    readerId: string,
+    text: string,
+  ) {
+    try {
+      await this.fileReferenceService.attachReaderImagesToComment({
+        commentId,
+        readerId,
+        text,
+        mode: 'create',
+      })
+    } catch (err) {
+      await this.commentRepository.deleteById(commentId).catch((deleteErr) => {
+        this.logger.warn(
+          `rollback comment ${commentId} after image attach failure failed: ${deleteErr instanceof Error ? deleteErr.message : deleteErr}`,
+        )
+      })
+      throw err
+    }
+  }
+
   private stripReaderIdentitySnapshot(doc: Partial<CommentModel>) {
     delete doc.author
     delete doc.mail
@@ -418,6 +440,14 @@ export class CommentService {
       readerId: reader ? reader.id : undefined,
     })
 
+    if (reader) {
+      await this.attachReaderImagesOrRollback(
+        comment.id,
+        reader.id,
+        doc.text ?? '',
+      )
+    }
+
     await this.invalidateTabCountsCache()
     const options = await this.configsService.get('commentOptions')
     return {
@@ -529,6 +559,15 @@ export class CommentService {
       isWhispers: parent.isWhispers,
       readerId: reader ? reader.id : undefined,
     })
+
+    if (reader) {
+      await this.attachReaderImagesOrRollback(
+        comment.id,
+        reader.id,
+        doc.text ?? '',
+      )
+    }
+
     await this.invalidateTabCountsCache()
     const options = await this.configsService.get('commentOptions')
     return {
@@ -1274,6 +1313,22 @@ export class CommentService {
     if (comment.isDeleted)
       throw createAppException(AppErrorCode.NO_CONTENT_MODIFIABLE)
     await this.commentRepository.update(id, { text, editedAt: new Date() })
+    if (comment.readerId) {
+      try {
+        await this.fileReferenceService.attachReaderImagesToComment({
+          commentId: id,
+          readerId: comment.readerId,
+          text,
+          mode: 'update',
+        })
+      } catch (err) {
+        await this.commentRepository.update(id, {
+          text: comment.text,
+          editedAt: comment.editedAt ?? null,
+        })
+        throw err
+      }
+    }
     const options = await this.configsService.get('commentOptions')
     const published =
       commentSubmissionStatus(comment, !!options.commentShouldAudit) ===
