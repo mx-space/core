@@ -1,11 +1,11 @@
-import { BookOpen, Plus, Trash2 } from 'lucide-react'
-import type { FormEvent } from 'react'
+import { Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'
+import { useNavigate } from 'react-router'
 
 import { WEB_URL } from '~/constants/env'
 import {
-  ContentListRefreshButton,
-  ContentListToolbar,
+  ContentListSearch,
+  ContentListSelectionBar,
   SortMenu,
 } from '~/features/_shared/components/content-list-toolbar'
 import { useI18n } from '~/i18n'
@@ -14,8 +14,8 @@ import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
 import { useListKeyboard } from '~/ui/list-actions'
-import { ButtonLink } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { SelectField } from '~/ui/primitives/select'
 
@@ -32,32 +32,30 @@ import { buildNoteActions } from './buildNoteActions'
 import { NoteRow } from './NoteRow'
 import { NotesEmpty } from './NotesEmpty'
 import { NotesError } from './NotesError'
+import { NotesSectionTabs } from './NotesSectionTabs'
 import { NotesSkeleton } from './NotesSkeleton'
 
 const FOCUS_SCOPE_ID = 'notes-list'
 
 export function NotesRouteViewContent() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const list = useNotesList()
   const {
     filter,
     keyword,
-    keywordInput,
     notes,
     notesQuery,
     page,
     pagination,
     setFilter,
-    setKeywordInput,
+    setKeyword,
     setPage,
     setSort,
     sortKey,
     sortOrder,
-    submitSearch,
   } = list
 
-  // selection created by useListKeyboard later (after `actions`). Mutations
-  // that fire selection.clear() go through this ref to avoid TDZ.
   const selectionClearRef = useRef<(() => void) | null>(null)
 
   const {
@@ -146,11 +144,6 @@ export function NotesRouteViewContent() {
     [t],
   )
 
-  const onSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    submitSearch()
-  }
-
   const toggleAllVisible = (checked: boolean) => {
     if (checked) selection.selectAll()
     else selection.clear()
@@ -162,78 +155,78 @@ export function NotesRouteViewContent() {
       id={FOCUS_SCOPE_ID}
     >
       <PageHeader
-        actions={
-          <ButtonLink
-            aria-label={t('notes.action.newNote')}
-            className="text-xs"
-            to="/notes/edit"
-          >
-            <Plus aria-hidden="true" className="size-3.5" />
-            <span className="hidden sm:inline">
-              {t('notes.action.newNote')}
-            </span>
-          </ButtonLink>
-        }
+        actions={[
+          {
+            disabled: notesQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('notes.list.refreshAria'),
+            onClick: () => void notesQuery.refetch(),
+          },
+          {
+            icon: Plus,
+            kind: 'button',
+            label: t('notes.action.newNote'),
+            onClick: () => navigate('/notes/edit'),
+            primary: true,
+          },
+        ]}
         count={count}
-        icon={<BookOpen aria-hidden="true" className="size-4" />}
-        title={t('notes.title')}
       />
 
-      <ContentListToolbar
-        extraActions={
-          <ContentListRefreshButton
-            isFetching={notesQuery.isFetching}
-            label={t('notes.list.refreshAria')}
-            onRefresh={() => void notesQuery.refetch()}
-          />
+      <PageTabRow
+        trailing={
+          selectedCount > 0 ? (
+            <ContentListSelectionBar
+              selection={{
+                allVisibleSelected,
+                bulkActionDisabled: batchDeleteMutation.isPending,
+                bulkActionIcon: (
+                  <Trash2 aria-hidden="true" className="size-4" />
+                ),
+                bulkActionLabel: t('notes.action.bulkDelete'),
+                hasVisibleItems: notes.length > 0,
+                indeterminate: !allVisibleSelected,
+                onBulkAction: () => {
+                  void confirmAndDelete(selection.getSelectedTargets())
+                },
+                onToggleAllVisible: toggleAllVisible,
+                selectAllLabel: t('notes.list.selectAllVisible'),
+                selectedCount,
+                selectedLabel: t('notes.list.selectedCount', {
+                  count: selectedCount,
+                }),
+              }}
+            />
+          ) : (
+            <>
+              <ContentListSearch
+                onSearch={setKeyword}
+                placeholder={t('notes.list.searchPlaceholder')}
+                value={keyword}
+              />
+              <SelectField
+                aria-label={t('notes.filter.ariaLabel')}
+                className="h-8 w-28 text-xs"
+                disabled={Boolean(keyword)}
+                onValueChange={setFilter}
+                options={filterOptions}
+                value={filter}
+              />
+              <SortMenu<NoteSortKey>
+                disabled={Boolean(keyword)}
+                field={sortKey}
+                onChange={setSort}
+                options={sortOptions}
+                order={sortOrder}
+              />
+            </>
+          )
         }
-        filters={
-          <SelectField
-            aria-label={t('notes.filter.ariaLabel')}
-            disabled={Boolean(keyword)}
-            onValueChange={(value) => {
-              setFilter(value)
-              setPage(1)
-            }}
-            options={filterOptions}
-            triggerClassName="w-28 !h-7 !border-transparent !bg-transparent text-xs hover:!bg-neutral-100 dark:hover:!bg-neutral-900"
-            value={filter}
-          />
-        }
-        sortMenu={
-          <SortMenu<NoteSortKey>
-            disabled={Boolean(keyword)}
-            field={sortKey}
-            onChange={setSort}
-            options={sortOptions}
-            order={sortOrder}
-          />
-        }
-        hasSearch={Boolean(keyword)}
-        onClearSearch={list.clearSearch}
-        onSearch={onSearch}
-        onSearchValueChange={setKeywordInput}
-        searchPlaceholder={t('notes.list.searchPlaceholder')}
-        searchValue={keywordInput}
-        selection={{
-          allVisibleSelected,
-          bulkActionDisabled:
-            selectedCount === 0 || batchDeleteMutation.isPending,
-          bulkActionIcon: <Trash2 aria-hidden="true" className="size-4" />,
-          bulkActionLabel: t('notes.action.bulkDelete'),
-          hasVisibleItems: notes.length > 0,
-          indeterminate: selectedCount > 0 && !allVisibleSelected,
-          onBulkAction: () => {
-            void confirmAndDelete(selection.getSelectedTargets())
-          },
-          onToggleAllVisible: toggleAllVisible,
-          selectAllLabel: t('notes.list.selectAllVisible'),
-          selectedCount,
-          selectedLabel: t('notes.list.selectedCount', {
-            count: selectedCount,
-          }),
-        }}
-      />
+      >
+        <NotesSectionTabs active="notes" />
+      </PageTabRow>
 
       <Scroll className="min-h-0 flex-1">
         {notesQuery.isLoading && notes.length === 0 ? (
@@ -243,7 +236,7 @@ export function NotesRouteViewContent() {
         ) : notes.length === 0 ? (
           <NotesEmpty filter={filter} keyword={keyword} />
         ) : (
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+          <div className="divide-y divide-border">
             {notes.map((note) => (
               <NoteRow
                 actions={actions}
@@ -270,7 +263,7 @@ export function NotesRouteViewContent() {
       </Scroll>
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="flex shrink-0 items-center justify-end border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+        <div className="flex shrink-0 items-center justify-end border-t border-border px-4 py-3">
           <CompactPagination
             onPageChange={setPage}
             onPageSizeChange={() => undefined}

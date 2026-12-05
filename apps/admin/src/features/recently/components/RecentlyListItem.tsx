@@ -1,4 +1,4 @@
-import { ExternalLink, MessageSquare, Pencil, Trash2 } from 'lucide-react'
+import { ExternalLink, MessageSquare } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -6,29 +6,21 @@ import { resolveEnrichment } from '~/api/enrichment'
 import { useI18n } from '~/i18n'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
-import { confirmDialog } from '~/ui/feedback/confirm'
-import { Button } from '~/ui/primitives/button'
+import type { ListAction } from '~/ui/list-actions'
+import { buildMenuItemsFromActions, RowActions } from '~/ui/list-actions'
+import { ContextMenuTrigger } from '~/ui/overlay/context-menu'
 
 import { refTypeIcons, refTypeLabelKeys } from '../constants'
 import { formatDate } from '../utils/recently'
 import { EnrichmentInlineCard, VoteSummary } from './RecentlyPrimitives'
 
 export function RecentlyListItem(props: {
+  actions: ReadonlyArray<ListAction<RecentlyModel>>
   item: RecentlyModel
-  onDelete: (id: string) => void
-  onEdit: () => void
   onEnrichmentUpdate: (url: string, enrichment: EnrichmentResult) => void
 }) {
   const { t } = useI18n()
   const [retryingUrls, setRetryingUrls] = useState<Set<string>>(() => new Set())
-  const confirmDelete = async () => {
-    const ok = await confirmDialog({
-      confirmText: t('recently.row.delete'),
-      destructive: true,
-      title: t('recently.row.delete'),
-    })
-    if (ok) props.onDelete(props.item.id)
-  }
   const totalVotes = props.item.up + props.item.down
   const upPercentage =
     totalVotes > 0 ? Math.round((props.item.up / totalVotes) * 100) : 50
@@ -59,100 +51,83 @@ export function RecentlyListItem(props: {
   }
 
   return (
-    <article className="group px-4 py-5 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/50">
-      <p className="whitespace-pre-wrap break-words text-base leading-7 text-fg">
-        {props.item.content}
-      </p>
+    <ContextMenuTrigger
+      items={() => buildMenuItemsFromActions(props.actions, props.item)}
+    >
+      <article className="group px-4 py-5 transition-colors hover:bg-surface-inset data-popup-open:bg-surface-inset">
+        <p className="whitespace-pre-wrap break-words text-base leading-7 text-fg">
+          {props.item.content}
+        </p>
 
-      {props.item.enrichments &&
-      Object.keys(props.item.enrichments).length > 0 ? (
-        <div className="mt-3 grid gap-2">
-          {Object.entries(props.item.enrichments).map(([url, enrichment]) => (
-            <EnrichmentInlineCard
-              enrichment={enrichment}
-              key={url}
-              onRetry={() => retryEnrichment(url)}
-              retrying={retryingUrls.has(url)}
-              url={url}
+        {props.item.enrichments &&
+        Object.keys(props.item.enrichments).length > 0 ? (
+          <div className="mt-3 grid gap-2">
+            {Object.entries(props.item.enrichments).map(([url, enrichment]) => (
+              <EnrichmentInlineCard
+                enrichment={enrichment}
+                key={url}
+                onRetry={() => retryEnrichment(url)}
+                retrying={retryingUrls.has(url)}
+                url={url}
+              />
+            ))}
+          </div>
+        ) : null}
+
+        {props.item.ref && props.item.refType && RefIcon ? (
+          <a
+            aria-label={t('recently.refPreview', {
+              label: refLabel ?? '',
+              title: props.item.ref.title,
+            })}
+            className="mt-3 inline-flex max-w-full items-center gap-2 rounded bg-surface-inset px-3 py-2 text-sm text-fg-muted no-underline transition-colors hover:bg-surface-card hover:text-fg"
+            href={props.item.ref.url}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <RefIcon
+              aria-hidden="true"
+              className="size-4 shrink-0 text-fg-subtle"
             />
-          ))}
-        </div>
-      ) : null}
-
-      {props.item.ref && props.item.refType && RefIcon ? (
-        <a
-          aria-label={t('recently.refPreview', {
-            label: refLabel ?? '',
-            title: props.item.ref.title,
-          })}
-          className="mt-3 inline-flex max-w-full items-center gap-2 rounded bg-neutral-100 px-3 py-2 text-sm text-neutral-700 no-underline transition-colors hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
-          href={props.item.ref.url}
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <RefIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-fg-subtle"
-          />
-          <span className="shrink-0 text-xs font-medium text-fg-muted">
-            {refLabel}
-          </span>
-          <span className="truncate">{props.item.ref.title}</span>
-          <ExternalLink
-            aria-hidden="true"
-            className="size-3.5 shrink-0 text-fg-subtle"
-          />
-        </a>
-      ) : null}
-
-      <footer className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
-          <time dateTime={props.item.createdAt}>
-            {formatDate(props.item.createdAt)}
-          </time>
-          {props.item.modifiedAt ? (
-            <span>
-              {t('recently.editedAt', {
-                time: formatDate(props.item.modifiedAt),
-              })}
+            <span className="shrink-0 text-xs font-medium text-fg-muted">
+              {refLabel}
             </span>
-          ) : null}
-          <VoteSummary
-            down={props.item.down}
-            up={props.item.up}
-            upPercentage={upPercentage}
-          />
-          {props.item.commentsIndex ? (
-            <span className="inline-flex items-center gap-1">
-              <MessageSquare aria-hidden="true" className="size-3.5" />
-              {props.item.commentsIndex}
-            </span>
-          ) : null}
-        </div>
+            <span className="truncate">{props.item.ref.title}</span>
+            <ExternalLink
+              aria-hidden="true"
+              className="size-3.5 shrink-0 text-fg-subtle"
+            />
+          </a>
+        ) : null}
 
-        <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-          <Button
-            aria-label={t('recently.row.editAria')}
-            className="h-8 px-2"
-            onClick={props.onEdit}
-            type="button"
-            variant="subtle"
-          >
-            <Pencil aria-hidden="true" className="size-3.5" />
-            <span className="hidden sm:inline">{t('recently.row.edit')}</span>
-          </Button>
-          <Button
-            aria-label={t('recently.row.deleteAria')}
-            className="h-8 px-2 text-danger"
-            onClick={() => void confirmDelete()}
-            type="button"
-            variant="subtle"
-          >
-            <Trash2 aria-hidden="true" className="size-3.5" />
-            <span className="hidden sm:inline">{t('recently.row.delete')}</span>
-          </Button>
-        </div>
-      </footer>
-    </article>
+        <footer className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
+            <time dateTime={props.item.createdAt}>
+              {formatDate(props.item.createdAt)}
+            </time>
+            {props.item.modifiedAt ? (
+              <span>
+                {t('recently.editedAt', {
+                  time: formatDate(props.item.modifiedAt),
+                })}
+              </span>
+            ) : null}
+            <VoteSummary
+              down={props.item.down}
+              up={props.item.up}
+              upPercentage={upPercentage}
+            />
+            {props.item.commentsIndex ? (
+              <span className="inline-flex items-center gap-1">
+                <MessageSquare aria-hidden="true" className="size-3.5" />
+                {props.item.commentsIndex}
+              </span>
+            ) : null}
+          </div>
+
+          <RowActions actions={props.actions} target={props.item} />
+        </footer>
+      </article>
+    </ContextMenuTrigger>
   )
 }

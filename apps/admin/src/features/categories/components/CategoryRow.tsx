@@ -11,10 +11,10 @@ export function CategoryRow(props: {
   return (
     <button
       className={cn(
-        'flex w-full items-center gap-3 border-b border-neutral-100 px-4 py-3 text-left transition-colors dark:border-neutral-800/60',
+        'flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors',
         props.selected
-          ? 'bg-neutral-100 dark:bg-neutral-900'
-          : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/70',
+          ? 'bg-surface-inset shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset',
       )}
       onClick={props.onSelect}
       type="button"

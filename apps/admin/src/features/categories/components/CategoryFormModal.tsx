@@ -76,14 +76,14 @@ function CategoryFormModal(props: CategoryFormModalProps) {
         <TextInput
           autoFocus
           label={t('categories.form.name')}
-          labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+          labelClassName="text-xs text-fg-subtle"
           onChange={setName}
           value={name}
         />
         <TextInput
           controlClassName="font-mono"
           label={t('categories.form.slug')}
-          labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+          labelClassName="text-xs text-fg-subtle"
           onChange={setSlug}
           value={slug}
         />

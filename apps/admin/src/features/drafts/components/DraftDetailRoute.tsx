@@ -27,7 +27,9 @@ export function DraftDetailRoute() {
 
   useDocumentTitle(draftQuery.data?.headRevision.title)
 
-  if (!id || !draftQuery.data) return <DraftDetailPlaceholder />
+  if (!id || !draftQuery.data) {
+    return draftQuery.isLoading ? null : <DraftDetailPlaceholder />
+  }
 
   const card =
     findInListCache<DraftCard>(queryClient, LIST_PREFIX, id) ??

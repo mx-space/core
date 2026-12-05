@@ -9,6 +9,7 @@ import { useAiQuickActions } from '~/features/ai/hooks/use-ai-quick-actions'
 import { useI18n } from '~/i18n'
 import type { PostModel } from '~/models/post'
 import type { ListAction } from '~/ui/list-actions'
+import { RowActions } from '~/ui/list-actions'
 import { Badge } from '~/ui/primitives/badge'
 import { relativeTimeFromNow } from '~/utils/time'
 
@@ -54,15 +55,13 @@ export function PostRow(props: {
 
   return (
     <ContentEntryListItem
+      actions={<RowActions actions={props.actions} target={post} />}
       checkboxLabel={t('posts.list.checkboxAria', { title })}
       cursor={props.cursor}
       dataId={post.id}
-      editTitle={t('posts.action.editPost')}
-      editTo={editPath}
-      externalHref={externalHref}
       leading={
         post.pinAt ? (
-          <Pin aria-hidden="true" className="size-3.5 text-orange-500" />
+          <Pin aria-hidden="true" className="size-3.5 text-warning" />
         ) : null
       }
       menuItems={menuItems}
@@ -86,7 +85,6 @@ export function PostRow(props: {
       }
       onSelect={(mode) => props.onSelect(post.id, mode)}
       onSelectedChange={props.onSelectedChange}
-      openTitle={t('posts.action.openPost')}
       selected={props.selected}
       status={
         <ContentListStatusBadge active={isPublished}>

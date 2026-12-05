@@ -156,7 +156,7 @@ function CleanupDialogBody(props: { focus?: CleanupCategory }) {
           onChange={setArchived}
           selected={archived}
         />
-        <section className="mx-3 my-4 flex flex-col gap-2 rounded-md bg-emerald-50 px-3 py-3 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+        <section className="mx-3 my-4 flex flex-col gap-2 rounded-md bg-success-soft px-3 py-3 text-success">
           <span className="text-sm font-semibold">
             {t('drafts.cleanup.keptTitle')}
           </span>
@@ -186,7 +186,7 @@ function CleanupDialogBody(props: { focus?: CleanupCategory }) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
+          className="bg-danger text-white hover:bg-danger/90"
           disabled={
             run.isPending ||
             !preview ||

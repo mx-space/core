@@ -103,7 +103,7 @@ export function ProjectFormPanel(props: {
     <section className="flex h-full min-h-0 flex-col bg-surface-card">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
@@ -118,7 +118,7 @@ export function ProjectFormPanel(props: {
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
           </Button>
-          <h2 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+          <h2 className="text-lg font-semibold text-fg">
             {isEdit
               ? t('projects.form.editTitle')
               : t('projects.form.createTitle')}
@@ -207,7 +207,7 @@ export function ProjectFormPanel(props: {
               required
               value={form.text}
             />
-            {error ? <p className="text-sm text-red-500">{error}</p> : null}
+            {error ? <p className="text-sm text-danger">{error}</p> : null}
           </div>
         </form>
       </Scroll>

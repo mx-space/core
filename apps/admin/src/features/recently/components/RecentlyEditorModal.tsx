@@ -119,9 +119,9 @@ function RecentlyEditorModal(props: RecentlyEditorModalProps) {
 
       <div className="px-5 py-4">
         <label className="grid gap-1.5 text-sm">
-          <span className="font-medium text-neutral-700 dark:text-neutral-300">
+          <span className="font-medium text-fg-muted">
             {t('recently.editor.contentLabel')}{' '}
-            <span className="text-red-500">*</span>
+            <span className="text-danger">*</span>
           </span>
           <TextArea
             autoFocus
@@ -136,7 +136,7 @@ function RecentlyEditorModal(props: RecentlyEditorModalProps) {
             required
             value={content}
           />
-          {error ? <span className="text-xs text-red-500">{error}</span> : null}
+          {error ? <span className="text-xs text-danger">{error}</span> : null}
         </label>
 
         {detectedUrls.length > 0 ? (
@@ -146,11 +146,11 @@ function RecentlyEditorModal(props: RecentlyEditorModalProps) {
 
               return (
                 <div className="grid gap-1.5" key={url}>
-                  <div className="flex min-w-0 items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+                  <div className="flex min-w-0 items-center gap-2 text-xs text-fg-subtle">
                     <span className="shrink-0">
                       {t('recently.editor.urlDetected')}
                     </span>
-                    <code className="truncate rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs dark:bg-neutral-900">
+                    <code className="truncate rounded bg-surface-inset px-1.5 py-0.5 font-mono text-xs">
                       {url}
                     </code>
                     {state?.loading ? (
@@ -166,14 +166,14 @@ function RecentlyEditorModal(props: RecentlyEditorModalProps) {
                   ) : null}
 
                   {state?.error && !state.loading ? (
-                    <div className="rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-                      <div className="font-medium text-neutral-700 dark:text-neutral-300">
+                    <div className="rounded border border-border bg-surface-inset px-3 py-2 text-xs text-fg-subtle">
+                      <div className="font-medium text-fg-muted">
                         {t('recently.editor.unidentifiedUrl')}
                       </div>
                       <div className="mt-0.5">
                         {cleanErrorMessage(state.error, t)}
                       </div>
-                      <div className="mt-1 text-neutral-400">
+                      <div className="mt-1 text-fg-subtle">
                         {t('recently.editor.canSaveAnyway')}
                       </div>
                     </div>

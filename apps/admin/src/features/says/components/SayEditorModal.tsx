@@ -84,7 +84,7 @@ function SayEditorModal(props: SayEditorModalProps) {
             value={text}
           />
           {textError ? (
-            <span className="text-xs text-red-500">{textError}</span>
+            <span className="text-xs text-danger">{textError}</span>
           ) : null}
         </div>
 

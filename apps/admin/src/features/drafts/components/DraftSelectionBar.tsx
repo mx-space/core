@@ -50,7 +50,7 @@ export function DraftSelectionBar(props: {
         {t('drafts.compact.action')}
       </Button>
       <Button
-        className="h-7 shrink-0 whitespace-nowrap bg-red-600 px-2 text-xs text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
+        className="h-7 shrink-0 whitespace-nowrap bg-danger px-2 text-xs text-white hover:bg-danger/90"
         disabled={props.busy}
         onClick={props.onDelete}
         type="button"

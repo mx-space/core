@@ -39,8 +39,8 @@ export function DraftDiffPreview(props: {
   if (props.diffStats?.isSame) {
     return (
       <div className="flex min-h-[20rem] flex-col items-center justify-center text-center">
-        <GitCompare aria-hidden="true" className="size-8 text-neutral-300" />
-        <p className="mt-3 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+        <GitCompare aria-hidden="true" className="size-8 text-fg-subtle" />
+        <p className="mt-3 text-sm font-medium text-fg-muted">
           {t('drafts.diff.sameContent')}
         </p>
       </div>

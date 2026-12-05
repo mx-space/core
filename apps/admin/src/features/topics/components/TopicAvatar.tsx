@@ -24,7 +24,7 @@ export function TopicAvatar(props: { className?: string; topic: TopicModel }) {
   return (
     <div
       className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded bg-neutral-100 text-sm font-semibold text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300',
+        'flex size-10 shrink-0 items-center justify-center rounded bg-surface-inset text-sm font-semibold text-fg-muted',
         props.className,
       )}
     >

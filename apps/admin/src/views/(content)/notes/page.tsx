@@ -7,6 +7,7 @@ export const metadata = defineMetadata({
   descriptionKey: 'routes.notes.description',
   icon: BookOpen,
   order: 2,
+  matchPaths: ['/notes/edit', '/notes/topic', '/notes/topic/:id'],
 })
 
 export { NotesRouteView as default } from '~/features/notes/routes/NotesRouteView'

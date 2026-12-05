@@ -48,7 +48,7 @@ export function OrganizerConfirmation(props: {
             {formatBytes(totals.bytes)}
           </span>
         </div>
-        <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
+        <h3 className="text-sm font-semibold text-danger">
           {t('drafts.organizer.removed')}
         </h3>
         <ul className="mt-2 space-y-2 text-sm text-fg-muted">
@@ -59,7 +59,7 @@ export function OrganizerConfirmation(props: {
           <li>{t('drafts.organizer.collab')}</li>
         </ul>
         {totals.changed > 0 && (
-          <div className="mt-4 rounded-md bg-amber-50 px-3 py-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="mt-4 rounded-md bg-warning-soft px-3 py-3 text-warning">
             <p className="flex items-center gap-2 text-sm font-medium">
               <FilePenLine aria-hidden="true" className="size-4" />
               {t('drafts.organizer.changedNotice', { count: totals.changed })}
@@ -70,7 +70,7 @@ export function OrganizerConfirmation(props: {
           </div>
         )}
         <div className="mt-5 border-t border-border pt-4">
-          <p className="flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+          <p className="flex items-center gap-2 text-sm font-medium text-success">
             <Check aria-hidden="true" className="size-4" />
             {t('drafts.organizer.kept')}
           </p>
@@ -93,7 +93,7 @@ export function OrganizerConfirmation(props: {
           {t('drafts.organizer.back')}
         </Button>
         <Button
-          className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
+          className="bg-danger text-white hover:bg-danger/90"
           disabled={totals.changed > 0 && !acknowledged}
           onClick={props.onConfirm}
         >

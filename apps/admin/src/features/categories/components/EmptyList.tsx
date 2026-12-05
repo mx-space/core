@@ -1,10 +1,7 @@
-import type { ReactNode } from 'react'
-
-export function EmptyList(props: { action?: ReactNode; label: string }) {
+export function EmptyList(props: { label: string }) {
   return (
-    <div className="border-b border-neutral-100 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-800/60 dark:text-neutral-400">
+    <div className="border-b border-border px-4 py-8 text-center text-sm text-fg-subtle">
       <p>{props.label}</p>
-      {props.action}
     </div>
   )
 }

@@ -16,8 +16,8 @@ const SUGGESTION_DAYS = 30
 
 const SEGMENTS = [
   { className: 'bg-accent', key: 'revisions' },
-  { className: 'bg-amber-500', key: 'crdt' },
-  { className: 'bg-neutral-400', key: 'updates' },
+  { className: 'bg-warning', key: 'crdt' },
+  { className: 'bg-border-strong', key: 'updates' },
 ] as const
 
 export function DraftDetailEmpty(props: {
@@ -58,7 +58,7 @@ export function DraftDetailEmpty(props: {
               <span className="text-xs text-fg-muted">
                 {t('drafts.storage.reclaimable')}
               </span>
-              <span className="text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+              <span className="text-2xl font-semibold tabular-nums text-warning">
                 {storage ? formatBytes(storage.reclaimableBytes) : '—'}
               </span>
             </span>
@@ -107,9 +107,6 @@ export function DraftDetailEmpty(props: {
             />
           ))}
         </section>
-        <p className="text-center text-xs text-fg-subtle">
-          {t('drafts.detail.empty')}
-        </p>
       </div>
     </div>
   )
@@ -181,7 +178,7 @@ export function DraftDetailPlaceholder() {
   const { t } = useI18n()
   return (
     <div className="flex h-full min-h-[24rem] items-center justify-center px-4">
-      <EmptyState icon={Inbox} title={t('drafts.detail.empty')} />
+      <EmptyState icon={Inbox} title={t('drafts.detail.notFound')} />
     </div>
   )
 }

@@ -31,7 +31,6 @@ function parseId(raw: string | undefined): ParsedTarget | null {
   if (raw.startsWith('t-')) {
     return { kind: 'tag', value: decodeURIComponent(raw.slice(2)) }
   }
-  // Backward-compatible: bare id treated as category.
   return { kind: 'category', value: raw }
 }
 
@@ -46,7 +45,7 @@ export function CategoryDetailRoute() {
     parsed?.kind === 'category' ? parsed.value : undefined,
   )
 
-  useCollectionDetailQuery(categories, {
+  const detailQuery = useCollectionDetailQuery(categories, {
     enabled: parsed?.kind === 'category',
     queryFn: () => getCategory(parsed!.value),
     queryKey: parsed?.value
@@ -82,11 +81,11 @@ export function CategoryDetailRoute() {
       tagsListCacheQuery.data?.find(
         (entry: TagModel) => entry.name === parsed.value,
       ) ?? null
-    if (!tag) return <DetailEmpty />
+    if (!tag) return tagsListCacheQuery.isLoading ? null : <DetailEmpty />
     return <TagDetail onBack={ctx.onBack} tag={tag} />
   }
 
-  if (!category) return <DetailEmpty />
+  if (!category) return detailQuery.isLoading ? null : <DetailEmpty />
 
   return (
     <CategoryDetail

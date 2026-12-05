@@ -10,11 +10,11 @@ export function ListSection(props: {
 }) {
   return (
     <section>
-      <div className="flex h-9 items-center justify-between border-b border-neutral-100 bg-neutral-50 px-4 dark:border-neutral-800/70 dark:bg-neutral-900/60">
-        <h3 className="text-xs font-medium uppercase text-neutral-500 dark:text-neutral-400">
+      <div className="flex h-9 items-center justify-between border-b border-border bg-surface-inset px-4">
+        <h3 className="text-xs font-medium uppercase text-fg-subtle">
           {props.title}
         </h3>
-        <span className="text-xs tabular-nums text-neutral-400">
+        <span className="text-xs tabular-nums text-fg-subtle">
           {props.count}
         </span>
       </div>

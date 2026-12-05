@@ -11,10 +11,10 @@ import type { SummaryBlock } from '../utils/change-summary'
 import { summarizeDraftChanges } from '../utils/change-summary'
 
 const KIND_STYLE: Record<SummaryBlock['kind'], string> = {
-  added: 'border-l-emerald-500',
-  changed: 'border-l-amber-500',
+  added: 'border-l-success',
+  changed: 'border-l-warning',
   fresh: 'border-l-border-strong',
-  removed: 'border-l-red-500',
+  removed: 'border-l-danger',
 }
 
 export function DraftChangeSummary(props: {

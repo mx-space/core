@@ -9,6 +9,7 @@ import { useAiQuickActions } from '~/features/ai/hooks/use-ai-quick-actions'
 import { useI18n } from '~/i18n'
 import type { NoteModel } from '~/models/note'
 import type { ListAction } from '~/ui/list-actions'
+import { RowActions } from '~/ui/list-actions'
 import { relativeTimeFromNow } from '~/utils/time'
 
 import type { NoteMetadataUpdate } from '../types/notes'
@@ -49,12 +50,10 @@ export function NoteRow(props: {
 
   return (
     <ContentEntryListItem
+      actions={<RowActions actions={props.actions} target={note} />}
       checkboxLabel={t('notes.list.checkboxAria', { title })}
       cursor={props.cursor}
       dataId={note.id}
-      editTitle={t('notes.action.editNote')}
-      editTo={editPath}
-      externalHref={publicHref}
       leading={
         <>
           <span className="shrink-0 font-mono text-xs text-fg-subtle">
@@ -69,7 +68,7 @@ export function NoteRow(props: {
           {note.bookmark ? (
             <Bookmark
               aria-hidden="true"
-              className="size-3.5 text-red-500"
+              className="size-3.5 text-accent"
               fill="currentColor"
             />
           ) : null}
@@ -105,7 +104,6 @@ export function NoteRow(props: {
       }
       onSelect={(mode) => props.onSelect(note.id, mode)}
       onSelectedChange={props.onSelectedChange}
-      openTitle={t('notes.action.openNote')}
       selected={props.selected}
       status={
         <ContentListStatusBadge active={Boolean(note.isPublished && !isFuture)}>

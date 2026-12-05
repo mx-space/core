@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { FileText, Plus, RefreshCw } from 'lucide-react'
+import { ExternalLink, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { getPages } from '~/api/pages'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
+import { WEB_URL } from '~/constants/env'
 import { useCollectionListQuery, useEntityList } from '~/data/resource/hooks'
 import { pages } from '~/data/resources/page'
 import {
@@ -15,10 +16,9 @@ import { useI18n } from '~/i18n'
 import type { PageModel } from '~/models/page'
 import { adminQueryKeys } from '~/query/keys'
 import { confirmDialog } from '~/ui/feedback/confirm'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import { Button, ButtonLink } from '~/ui/primitives/button'
+import { PageHeader } from '~/ui/layout/page-layout'
+import type { ListAction } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { pagesQueryKey } from '../constants'
 import { getErrorMessage } from '../utils/errors'
@@ -32,6 +32,7 @@ const pagesListQueryKey = adminQueryKeys.pages.list({ page: 1, size: 100 })
 
 export function PagesRouteViewContent() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [draggingId, setDraggingId] = useState('')
 
@@ -76,59 +77,65 @@ export function PagesRouteViewContent() {
     reorderMutation.mutate(seq)
   }
 
-  const handleDelete = async (id: string, title: string) => {
+  const handleDelete = async (page: PageModel) => {
     const confirmed = await confirmDialog({
       destructive: true,
       title: t('pages.confirmDelete', {
-        title: title || t('pages.row.untitled'),
+        title: page.title || t('pages.row.untitled'),
       }),
     })
     if (!confirmed) return
-    deleteMutation.mutate(id)
+    deleteMutation.mutate(page.id)
   }
+
+  const actions: ListAction<PageModel>[] = [
+    {
+      icon: Pencil,
+      key: 'edit',
+      label: t('pages.action.editPage'),
+      run: ([page]) =>
+        navigate(`/pages/edit?id=${encodeURIComponent(page.id)}`),
+    },
+    {
+      icon: ExternalLink,
+      key: 'open-external',
+      label: t('pages.action.openPage'),
+      run: ([page]) => {
+        window.open(`${WEB_URL}/${page.slug}`, '_blank', 'noopener,noreferrer')
+      },
+    },
+    {
+      available: () => !deleteMutation.isPending,
+      danger: true,
+      icon: Trash2,
+      key: 'delete',
+      label: t('pages.action.deletePage'),
+      run: ([page]) => void handleDelete(page),
+    },
+  ]
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-background">
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
-          APP_SHELL_HEADER_HEIGHT_CLASS,
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-            <FileText aria-hidden="true" className="size-4" />
-            {t('pages.title')}
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden text-xs text-neutral-500 sm:inline dark:text-neutral-400">
-            {t('pages.header.count', {
-              count: pagesList.pagination?.total ?? 0,
-            })}
-          </span>
-          <ButtonLink aria-label={t('pages.action.newPage')} to="/pages/edit">
-            <Plus aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">
-              {t('pages.action.newPage')}
-            </span>
-          </ButtonLink>
-          <Button
-            aria-label={t('pages.list.refreshAria')}
-            disabled={pagesQuery.isFetching}
-            onClick={() => void pagesQuery.refetch()}
-            type="button"
-            variant="subtle"
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn('size-4', pagesQuery.isFetching && 'animate-spin')}
-            />
-            <span className="hidden sm:inline">{t('common.refresh')}</span>
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        actions={[
+          {
+            disabled: pagesQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('pages.list.refreshAria'),
+            onClick: () => void pagesQuery.refetch(),
+          },
+          {
+            icon: Plus,
+            kind: 'button',
+            label: t('pages.action.newPage'),
+            onClick: () => navigate('/pages/edit'),
+            primary: true,
+          },
+        ]}
+        count={pagesList.pagination?.total}
+      />
 
       <Scroll className="min-h-0 flex-1">
         {pagesQuery.isLoading && orderedPages.length === 0 ? (
@@ -138,16 +145,13 @@ export function PagesRouteViewContent() {
         ) : orderedPages.length === 0 ? (
           <PagesEmpty />
         ) : (
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+          <div className="divide-y divide-border">
             {orderedPages.map((page, index) => (
               <PageRow
-                deleting={deleteMutation.isPending}
+                actions={actions}
                 dragging={draggingId === page.id}
                 index={index}
                 key={page.id}
-                onDelete={(id) => {
-                  void handleDelete(id, page.title)
-                }}
                 onDragEnd={() => setDraggingId('')}
                 onDragOver={(event) => event.preventDefault()}
                 onDragStart={(event) => {
@@ -174,7 +178,7 @@ export function PagesRouteViewContent() {
         )}
       </Scroll>
 
-      <div className="flex h-11 shrink-0 items-center justify-between border-t border-neutral-200 px-4 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+      <div className="flex h-11 shrink-0 items-center justify-between border-t border-border px-4 text-xs text-fg-subtle">
         <span>{t('pages.footer.count', { count: orderedPages.length })}</span>
         {reorderMutation.isPending ? (
           <span>{t('pages.footer.reorderSaving')}</span>

@@ -2,7 +2,11 @@ import { formatBytes } from '~/features/files/utils/format'
 import { useI18n } from '~/i18n'
 import type { DraftCard } from '~/models/draft'
 import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
-import { buildMenuItemsFromActions, ListRow } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { Badge } from '~/ui/primitives/badge'
 import { Checkbox } from '~/ui/primitives/checkbox'
 import { cn } from '~/utils/cn'
@@ -35,9 +39,10 @@ export function DraftRow(props: {
       as="article"
       ariaCurrent={props.isDetailTarget}
       className={cn(
-        'group grid cursor-default grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-border px-4 py-3 last:border-b-0',
+        'group grid cursor-default grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 border-b border-border px-4 py-3 last:border-b-0',
         'hover:bg-surface-inset',
         'data-popup-open:bg-surface-inset',
+        'aria-[current=true]:bg-surface-inset aria-[current=true]:shadow-[inset_2px_0_0_var(--color-accent)]',
         'data-selected:bg-accent-soft data-selected:text-fg',
         'data-selected:hover:bg-accent-soft',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
@@ -95,6 +100,11 @@ export function DraftRow(props: {
           </div>
         </div>
       </div>
+      <RowActions
+        actions={props.actions}
+        className="self-start"
+        target={props.draft}
+      />
     </ListRow>
   )
 }

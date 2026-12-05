@@ -3,7 +3,11 @@ import { Hash } from 'lucide-react'
 import { useI18n } from '~/i18n'
 import type { TopicModel } from '~/models/topic'
 import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
-import { buildMenuItemsFromActions, ListRow } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
 import { Checkbox } from '~/ui/primitives/checkbox'
 import { cn } from '~/utils/cn'
 
@@ -27,12 +31,12 @@ export function TopicRow(props: {
       as="article"
       ariaCurrent={props.isDetailTarget}
       className={cn(
-        'group grid cursor-default grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-neutral-100 px-4 py-3 last:border-b-0 dark:border-neutral-800/60',
-        'hover:bg-neutral-50 dark:hover:bg-neutral-900/70',
-        'data-popup-open:bg-neutral-100 dark:data-popup-open:bg-neutral-800/60',
-        'data-selected:bg-neutral-100 dark:data-selected:bg-neutral-800/60',
-        'data-selected:hover:bg-neutral-200/60 dark:data-selected:hover:bg-neutral-800/80',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-400 dark:focus-visible:outline-neutral-500',
+        'group grid cursor-default grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-4 py-3 last:border-b-0',
+        'hover:bg-surface-inset',
+        'data-popup-open:bg-surface-inset',
+        'aria-[current=true]:bg-surface-inset aria-[current=true]:shadow-[inset_2px_0_0_var(--color-accent)]',
+        'data-selected:bg-accent-soft data-selected:hover:bg-accent-soft',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent/40',
       )}
       cursor={props.cursor}
       dataId={props.topic.id}
@@ -61,6 +65,7 @@ export function TopicRow(props: {
           </p>
         </div>
       </div>
+      <RowActions actions={props.actions} target={props.topic} />
     </ListRow>
   )
 }

@@ -25,7 +25,7 @@ export function OrganizerResult(props: {
   )
   return (
     <div className="mx-auto w-full max-w-3xl rounded-xl border border-border bg-surface-card p-5 shadow-xs sm:p-8">
-      <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+      <span className="mb-4 inline-flex size-11 items-center justify-center rounded-full bg-success-soft text-success">
         {result.unverified.length ? (
           <CircleAlert aria-hidden="true" className="size-6" />
         ) : (
@@ -62,12 +62,12 @@ export function OrganizerResult(props: {
       <p className="mb-5 flex items-start gap-2 text-sm text-fg-muted">
         <Check
           aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-emerald-600"
+          className="mt-0.5 size-4 shrink-0 text-success"
         />
         {t('drafts.organizer.kept')}
       </p>
       {result.unverified.length > 0 && (
-        <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-4 rounded-md bg-warning-soft p-4 text-warning">
           <p className="text-sm font-semibold">
             {t('drafts.organizer.unverifiedTitle', {
               count: result.unverified.length,
@@ -81,10 +81,7 @@ export function OrganizerResult(props: {
       {result.skipped.length > 0 && (
         <section className="rounded-md border border-border bg-surface-inset p-4">
           <h3 className="flex items-center gap-2 text-sm font-medium text-fg">
-            <Clock3
-              aria-hidden="true"
-              className="size-4 text-amber-700 dark:text-amber-400"
-            />
+            <Clock3 aria-hidden="true" className="size-4 text-warning" />
             {t('drafts.organizer.skippedTitle', {
               count: result.skipped.length,
             })}

@@ -6,9 +6,9 @@ import { posts } from '~/data/resources/post'
 import { useI18n } from '~/i18n'
 import type { TagModel } from '~/models/category'
 import { adminQueryKeys } from '~/query/keys'
+import { DetailHeader } from '~/ui/layout/detail-header'
 import { Scroll } from '~/ui/primitives/scroll'
 
-import { DetailHeader } from './DetailHeader'
 import { EntitySummary } from './EntitySummary'
 import { PostListSection } from './PostListSection'
 

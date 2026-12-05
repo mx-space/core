@@ -183,7 +183,7 @@ export function DraftDetail(props: {
             {t('drafts.detail.edit')}
           </Button>
           <Button
-            className="h-8 border-red-200 px-2.5 text-red-600 hover:bg-red-50 dark:border-red-950 dark:text-red-400 dark:hover:bg-red-950/30"
+            className="h-8 border-danger px-2.5 text-danger hover:bg-danger-soft"
             disabled={props.busy}
             onClick={props.onDelete}
             type="button"

@@ -6,7 +6,7 @@ export const metadata = defineMetadata({
   titleKey: 'routes.writePage.title',
   descriptionKey: 'routes.writePage.description',
   icon: Pencil,
-  order: 1,
+  hidden: true,
 })
 
 export { PageWritePage as default } from '~/features/write/routes/WriteRouteViews'

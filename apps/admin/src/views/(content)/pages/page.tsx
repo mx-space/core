@@ -7,6 +7,7 @@ export const metadata = defineMetadata({
   descriptionKey: 'routes.pages.description',
   icon: File,
   order: 4,
+  matchPaths: ['/pages/edit'],
 })
 
 export { PagesRouteView as default } from '~/features/pages/routes/PagesRouteView'

@@ -85,27 +85,27 @@ export function MarkdownDraftDiffPanel(props: {
     <section className="min-h-full min-w-0">
       {props.showHeader === false ? null : (
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h3 className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
+          <h3 className="truncate text-sm font-medium text-fg">
             {t('drafts.diff.markdown.title')}
           </h3>
-          <span className="shrink-0 text-xs text-neutral-500">
+          <span className="shrink-0 text-xs text-fg-subtle">
             {props.comparisonLabel ?? t('drafts.history.direction')}
           </span>
         </div>
       )}
       <Scroll
-        className="relative min-h-[20rem] border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+        className="relative min-h-[20rem] border border-border bg-surface-card"
         orientation="both"
         viewportClassName="min-h-[20rem]"
       >
         <div className="min-h-[20rem]" ref={containerRef} />
         {isLoading ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 text-sm text-neutral-500 backdrop-blur-sm dark:bg-neutral-950/80 dark:text-neutral-400">
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-card/80 text-sm text-fg-subtle backdrop-blur-sm">
             {t('drafts.diff.loading')}
           </div>
         ) : null}
         {hasError ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-white text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-card text-sm text-fg-subtle">
             {t('drafts.diff.failed')}
           </div>
         ) : null}
@@ -113,7 +113,7 @@ export function MarkdownDraftDiffPanel(props: {
         !hasError &&
         !props.selectedText &&
         !props.currentText ? (
-          <div className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-subtle">
             {t('drafts.diff.empty')}
           </div>
         ) : null}

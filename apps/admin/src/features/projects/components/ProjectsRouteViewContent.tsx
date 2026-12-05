@@ -1,4 +1,4 @@
-import { Folder, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
@@ -7,7 +7,6 @@ import type { ProjectModel } from '~/models/project'
 import { CompactPagination } from '~/ui/data/compact-pagination'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
 import { PageHeader } from '~/ui/layout/page-layout'
-import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import { projectsPageSize } from '../constants'
@@ -105,38 +104,39 @@ export function ProjectsRouteViewContent() {
     [closeDetail, goEdit, onCreated, onDeleted, onSaved, stopEditing],
   )
 
+  const isEmpty =
+    !projectsQuery.isLoading &&
+    !projectsQuery.isError &&
+    !isCreating &&
+    page === 1 &&
+    projects.length === 0
+
   return (
     <ProjectsRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
-        emptyDetail={<ProjectSelectPlaceholder />}
+        empty={
+          isEmpty ? <ProjectEmptyState onCreate={startCreate} /> : undefined
+        }
+        emptyDetail={<ProjectSelectPlaceholder onCreate={startCreate} />}
+        header={
+          <PageHeader
+            actions={[
+              {
+                icon: Plus,
+                kind: 'button',
+                label: t('projects.create'),
+                onClick: startCreate,
+                primary: true,
+              },
+            ]}
+            count={pagination?.total}
+          />
+        }
         list={
           <section className="flex h-full min-h-0 flex-col">
-            <PageHeader
-              actions={
-                <Button
-                  className="text-xs"
-                  onClick={startCreate}
-                  type="button"
-                  variant="subtle"
-                >
-                  <Plus aria-hidden="true" className="size-3.5" />
-                  {t('projects.create')}
-                </Button>
-              }
-              count={
-                pagination
-                  ? t('projects.countLabel', { count: pagination.total })
-                  : null
-              }
-              icon={<Folder aria-hidden="true" className="size-4" />}
-              title={t('projects.title')}
-            />
-
             <Scroll className="flex-1">
               {projectsQuery.isLoading && projects.length === 0 ? (
                 <ProjectListSkeleton />
-              ) : projects.length === 0 ? (
-                <ProjectEmptyState />
               ) : (
                 projects.map((project) => (
                   <ProjectListItem
@@ -150,7 +150,7 @@ export function ProjectsRouteViewContent() {
             </Scroll>
 
             {pagination && pagination.totalPages > 1 ? (
-              <div className="shrink-0 border-t border-neutral-200 p-3 dark:border-neutral-800">
+              <div className="shrink-0 border-t border-border p-3">
                 <CompactPagination
                   onPageChange={setPage}
                   onPageSizeChange={() => undefined}

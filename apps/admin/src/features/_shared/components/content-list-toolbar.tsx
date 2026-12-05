@@ -7,13 +7,15 @@ import {
   X,
 } from 'lucide-react'
 import type { FormEventHandler, ReactNode } from 'react'
+import { useState } from 'react'
 
 import { useI18n } from '~/i18n'
 import { DropdownMenu } from '~/ui/overlay/dropdown-menu'
+import { ExpandableSearch } from '~/ui/patterns/ExpandableSearch'
 import { Checkbox } from '~/ui/primitives/checkbox'
 import { cn } from '~/utils/cn'
 
-interface ContentListToolbarSelection {
+export interface ContentListToolbarSelection {
   allVisibleSelected: boolean
   bulkActionDisabled?: boolean
   bulkActionIcon?: ReactNode
@@ -50,7 +52,7 @@ export function ContentListToolbar(props: ContentListToolbarProps) {
   return (
     <div
       className={cn(
-        'flex h-10 shrink-0 items-center gap-1.5 border-b border-neutral-200 bg-white px-4 dark:border-neutral-800 dark:bg-neutral-950',
+        'flex h-10 shrink-0 items-center gap-1.5 border-b border-border bg-background px-4',
         props.className,
       )}
     >
@@ -67,11 +69,11 @@ export function ContentListToolbar(props: ContentListToolbarProps) {
       >
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400"
+          className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle"
         />
         <input
           className={cn(
-            'outline-hidden focus:outline-hidden h-7 w-full border-0 bg-transparent pl-8 text-xs text-neutral-900 placeholder:text-neutral-400 focus:ring-0 dark:text-neutral-100',
+            'outline-hidden focus:outline-hidden h-7 w-full border-0 bg-transparent pl-8 text-xs text-fg placeholder:text-fg-subtle focus:ring-0',
             props.hasSearch ? 'pr-6' : 'pr-0',
           )}
           onChange={(event) => props.onSearchValueChange(event.target.value)}
@@ -82,7 +84,7 @@ export function ContentListToolbar(props: ContentListToolbarProps) {
         {props.hasSearch ? (
           <button
             aria-label={t('shared.contentListToolbar.clearSearch')}
-            className="absolute right-3 top-1/2 inline-flex size-4 -translate-y-1/2 items-center justify-center rounded text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+            className="absolute right-3 top-1/2 inline-flex size-4 -translate-y-1/2 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg-muted"
             onClick={props.onClearSearch}
             type="button"
           >
@@ -101,10 +103,7 @@ export function ContentListToolbar(props: ContentListToolbarProps) {
 
       {props.extraActions ? (
         <>
-          <span
-            aria-hidden="true"
-            className="h-3.5 w-px shrink-0 bg-neutral-200 dark:bg-neutral-800"
-          />
+          <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-border" />
           <div className="flex shrink-0 items-center gap-1.5">
             {props.extraActions}
           </div>
@@ -122,7 +121,7 @@ export function ContentListRefreshButton(props: {
   return (
     <button
       aria-label={props.label}
-      className="outline-hidden inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-[var(--color-primary-shallow)] disabled:pointer-events-none disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
+      className="outline-hidden inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:pointer-events-none disabled:opacity-50"
       disabled={props.isFetching}
       onClick={props.onRefresh}
       type="button"
@@ -132,6 +131,38 @@ export function ContentListRefreshButton(props: {
         className={cn('size-3.5', props.isFetching && 'animate-spin')}
       />
     </button>
+  )
+}
+
+export function ContentListSelectionBar(props: {
+  selection: ContentListToolbarSelection
+}) {
+  if (props.selection.selectedCount === 0) return null
+  return (
+    <ContentListToolbarSelectionControls
+      hasSelection
+      selection={props.selection}
+    />
+  )
+}
+
+export function ContentListSearch(props: {
+  onSearch: (value: string) => void
+  placeholder: string
+  value: string
+}) {
+  const [open, setOpen] = useState(Boolean(props.value))
+  return (
+    <div className={cn('flex shrink-0 items-center', open && 'w-56')}>
+      <ExpandableSearch
+        ariaLabel={props.placeholder}
+        initialValue={props.value}
+        onOpenChange={setOpen}
+        onSearch={props.onSearch}
+        open={open}
+        placeholder={props.placeholder}
+      />
+    </div>
   )
 }
 
@@ -146,7 +177,7 @@ function ContentListToolbarSelectionControls(props: {
     return (
       <label
         aria-label={selection.selectAllLabel}
-        className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center text-neutral-500 transition-colors hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-50"
+        className="inline-flex h-7 shrink-0 cursor-pointer items-center justify-center text-fg-subtle transition-colors hover:text-fg"
         title={selection.selectAllLabel}
       >
         <Checkbox
@@ -161,7 +192,7 @@ function ContentListToolbarSelectionControls(props: {
 
   return (
     <>
-      <label className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded pr-2 text-xs tabular-nums text-neutral-700 dark:text-neutral-200">
+      <label className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded pr-2 text-xs tabular-nums text-fg-muted">
         <Checkbox
           aria-label={selection.selectAllLabel}
           checked={selection.allVisibleSelected}
@@ -171,7 +202,7 @@ function ContentListToolbarSelectionControls(props: {
         <span>{selection.selectedLabel}</span>
       </label>
       <button
-        className="outline-hidden inline-flex h-7 shrink-0 items-center gap-1.5 rounded border border-red-200 bg-red-50/60 px-2 text-xs text-red-700 transition-colors hover:bg-red-100 focus-visible:ring-2 focus-visible:ring-[var(--color-primary-shallow)] disabled:pointer-events-none disabled:opacity-50 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300 dark:hover:bg-red-950/50"
+        className="outline-hidden inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-danger bg-danger-soft px-2 text-xs text-danger transition-colors hover:bg-danger-soft/70 focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:pointer-events-none disabled:opacity-50"
         disabled={selection.bulkActionDisabled}
         onClick={selection.onBulkAction}
         type="button"
@@ -206,7 +237,7 @@ export function SortMenu<TField extends string = string>(
       <DropdownMenu.Trigger
         aria-label={t('shared.sortMenu.label')}
         className={cn(
-          'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm px-2 text-xs text-fg-muted transition-colors hover:bg-surface-inset hover:text-fg focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60 data-[popup-open]:bg-surface-inset',
+          'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-sm px-2 text-xs text-fg-muted transition-colors hover:bg-surface-inset hover:text-fg focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60 data-[popup-open]:bg-surface-inset',
           props.className,
         )}
         disabled={props.disabled}

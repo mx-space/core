@@ -12,11 +12,11 @@ export function ProjectLinks(props: { project: ProjectModel }) {
   ] as const
 
   return (
-    <div className="flex flex-wrap gap-2 border-t border-neutral-100 pt-5 dark:border-neutral-800">
+    <div className="flex flex-wrap gap-2 border-t border-border pt-5">
       {links.map(([label, href, Icon]) =>
         href ? (
           <a
-            className="inline-flex h-8 items-center gap-1.5 rounded bg-neutral-100 px-3 text-xs text-neutral-700 transition-colors hover:bg-neutral-200 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="inline-flex h-8 items-center gap-1.5 rounded bg-surface-inset px-3 text-xs text-fg-muted transition-colors hover:bg-surface-card hover:text-fg"
             href={href}
             key={label}
             rel="noreferrer"

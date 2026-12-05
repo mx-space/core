@@ -143,6 +143,13 @@ export function DraftsRouteViewContent() {
   const allVisibleSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selection.isSelected(id))
 
+  const isEmpty =
+    !draftsQuery.isLoading &&
+    !draftsQuery.isError &&
+    drafts.length === 0 &&
+    filterType === 'all' &&
+    relation === 'all'
+
   const routeContextValue = useMemo(
     () => ({
       busy: mutations.deleting || mutations.compacting,
@@ -157,6 +164,7 @@ export function DraftsRouteViewContent() {
     <DraftsRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
+        empty={isEmpty ? <DraftListEmpty /> : undefined}
         emptyDetail={
           <DraftDetailEmpty
             autoCleanup={autoCleanupQuery.data?.enable}
@@ -198,7 +206,9 @@ export function DraftsRouteViewContent() {
               {draftsQuery.isLoading && drafts.length === 0 ? (
                 <DraftListSkeleton />
               ) : drafts.length === 0 ? (
-                <DraftListEmpty />
+                <p className="px-4 py-8 text-center text-sm text-fg-subtle">
+                  {t('drafts.empty.title')}
+                </p>
               ) : (
                 drafts.map((draft) => (
                   <DraftRow

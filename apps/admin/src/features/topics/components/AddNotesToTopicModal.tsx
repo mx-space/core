@@ -110,7 +110,7 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
         title={t('topics.add.title')}
       />
 
-      <div className="shrink-0 border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
+      <div className="shrink-0 border-b border-border px-5 py-3">
         <TextInput
           onChange={setKeyword}
           placeholder={t('topics.add.filterPlaceholder')}
@@ -123,20 +123,20 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
           <div className="space-y-2 p-4">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
-                className="h-12 animate-pulse rounded bg-neutral-100 dark:bg-neutral-900"
+                className="h-12 animate-pulse rounded bg-surface-inset"
                 key={index}
               />
             ))}
           </div>
         ) : filteredNotes.length === 0 ? (
           <div className="flex min-h-56 flex-col items-center justify-center px-5 text-center">
-            <Inbox aria-hidden="true" className="size-9 text-neutral-300" />
-            <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+            <Inbox aria-hidden="true" className="size-9 text-fg-subtle" />
+            <p className="mt-3 text-sm text-fg-subtle">
               {t('topics.add.empty')}
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+          <div className="divide-y divide-border">
             {filteredNotes.map((note) => {
               const selected = selectedIds.has(note.id)
               const alreadyInTopic = note.topicId === props.topicId
@@ -148,8 +148,8 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
                     alreadyInTopic
                       ? 'cursor-not-allowed opacity-55'
                       : selected
-                        ? 'bg-neutral-100 dark:bg-neutral-900'
-                        : 'hover:bg-neutral-50 dark:hover:bg-neutral-900/70',
+                        ? 'bg-surface-inset'
+                        : 'hover:bg-surface-inset',
                   )}
                   disabled={alreadyInTopic}
                   key={note.id}
@@ -160,8 +160,8 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
                     className={cn(
                       'inline-flex size-5 shrink-0 items-center justify-center rounded border text-white',
                       selected
-                        ? 'border-[var(--color-primary)] bg-[var(--color-primary)]'
-                        : 'border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-950',
+                        ? 'border-accent bg-accent'
+                        : 'border-border-strong bg-surface-card',
                     )}
                   >
                     {selected ? (
@@ -170,14 +170,14 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="shrink-0 font-mono text-xs text-neutral-400">
+                      <span className="shrink-0 font-mono text-xs text-fg-subtle">
                         #{note.nid}
                       </span>
-                      <span className="truncate text-sm font-medium text-neutral-950 dark:text-neutral-50">
+                      <span className="truncate text-sm font-medium text-fg">
                         {note.title || t('topics.notes.unnamed')}
                       </span>
                     </span>
-                    <span className="mt-1 flex items-center gap-2 text-xs text-neutral-400">
+                    <span className="mt-1 flex items-center gap-2 text-xs text-fg-subtle">
                       {note.slug ? (
                         <span className="truncate font-mono">{note.slug}</span>
                       ) : null}
@@ -193,7 +193,7 @@ function AddNotesToTopicModal(props: AddNotesToTopicModalProps) {
         )}
       </Scroll>
 
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-5 py-4 dark:border-neutral-800">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-4">
         <Button
           disabled={!notesQuery.hasNextPage || notesQuery.isFetchingNextPage}
           onClick={() => void notesQuery.fetchNextPage()}

@@ -111,7 +111,7 @@ function TopicFormModal(props: TopicFormModalProps) {
         <div className="flex min-h-80 items-center justify-center">
           <Loader2
             aria-hidden="true"
-            className="size-6 animate-spin text-neutral-400"
+            className="size-6 animate-spin text-fg-subtle"
           />
         </div>
       ) : (
@@ -119,7 +119,7 @@ function TopicFormModal(props: TopicFormModalProps) {
           <TextInput
             autoFocus
             label={t('topics.form.name')}
-            labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+            labelClassName="text-xs text-fg-subtle"
             maxLength={50}
             onChange={setName}
             required
@@ -129,25 +129,25 @@ function TopicFormModal(props: TopicFormModalProps) {
             <TextInput
               controlClassName="font-mono"
               label={t('topics.form.slug')}
-              labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+              labelClassName="text-xs text-fg-subtle"
               onChange={setSlug}
               required
               value={slug}
             />
-            <p className="mt-1 text-xs text-neutral-400">
+            <p className="mt-1 text-xs text-fg-subtle">
               {t('topics.form.slugHelp')}
             </p>
           </div>
           <TextInput
             label={t('topics.form.introduce')}
-            labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+            labelClassName="text-xs text-fg-subtle"
             maxLength={100}
             onChange={setIntroduce}
             required
             value={introduce}
           />
           <div className="grid gap-1.5 text-sm">
-            <label className="text-xs text-neutral-500 dark:text-neutral-400">
+            <label className="text-xs text-fg-subtle">
               {t('topics.form.icon')}
             </label>
             <div className="flex items-stretch gap-2">
@@ -184,7 +184,7 @@ function TopicFormModal(props: TopicFormModalProps) {
           <TextArea
             controlClassName="min-h-28"
             label={t('topics.form.description')}
-            labelClassName="text-xs text-neutral-500 dark:text-neutral-400"
+            labelClassName="text-xs text-fg-subtle"
             maxLength={500}
             onChange={setDescription}
             value={description}

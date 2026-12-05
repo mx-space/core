@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { getNotes, searchNotes } from '~/api/notes'
 import { useCollectionListQuery, useEntityList } from '~/data/resource/hooks'
@@ -51,11 +51,12 @@ export function useNotesList() {
   )
 
   const [state, setState] = useUrlListState(urlStateOptions)
-  const [keywordInput, setKeywordInput] = useState(state.keyword)
 
-  useEffect(() => {
-    setKeywordInput(state.keyword)
-  }, [state.keyword])
+  const setKeyword = useCallback(
+    (value: string) =>
+      setState((current) => ({ ...current, keyword: value.trim(), page: 1 })),
+    [setState],
+  )
 
   const notesListKey = adminQueryKeys.notes.list({
     filter: state.filter,
@@ -111,13 +112,8 @@ export function useNotesList() {
     : undefined
 
   return {
-    clearSearch: () => {
-      setKeywordInput('')
-      setState((current) => ({ ...current, keyword: '', page: 1 }))
-    },
     filter: state.filter,
     keyword: state.keyword,
-    keywordInput,
     notes: state.keyword ? searchItems : notesList.items,
     notesQuery,
     page: state.page,
@@ -125,7 +121,7 @@ export function useNotesList() {
     rootQueryKey: notesQueryKey,
     setFilter: (filter: NoteFilter) =>
       setState((current) => ({ ...current, filter, page: 1 })),
-    setKeywordInput,
+    setKeyword,
     setPage: (page: number) => setState({ page }),
     setSort: (next: { field: NoteSortKey; order: SortOrder }) =>
       setState((current) => ({
@@ -136,11 +132,5 @@ export function useNotesList() {
       })),
     sortKey: state.sortKey,
     sortOrder: state.sortOrder,
-    submitSearch: () =>
-      setState((current) => ({
-        ...current,
-        keyword: keywordInput.trim(),
-        page: 1,
-      })),
   }
 }

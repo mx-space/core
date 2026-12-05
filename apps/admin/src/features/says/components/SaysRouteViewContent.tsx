@@ -1,10 +1,11 @@
-import { Plus, Quote } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 
 import { useI18n } from '~/i18n'
 import type { SayModel } from '~/models/say'
 import { CompactPagination } from '~/ui/data/compact-pagination'
+import { confirmDialog } from '~/ui/feedback/confirm'
 import { PageHeader } from '~/ui/layout/page-layout'
-import { Button } from '~/ui/primitives/button'
+import type { ListAction } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import { saysPageSize } from '../constants'
@@ -27,27 +28,42 @@ export function SaysRouteViewContent() {
     }
   }
 
+  const actions: ListAction<SayModel>[] = [
+    {
+      icon: Pencil,
+      key: 'edit',
+      label: t('says.actions.edit'),
+      run: ([say]) => void openEditor(say),
+    },
+    {
+      danger: true,
+      icon: Trash2,
+      key: 'delete',
+      label: t('says.actions.delete'),
+      run: async ([say]) => {
+        const ok = await confirmDialog({
+          confirmText: t('says.actions.delete'),
+          destructive: true,
+          title: t('says.actions.delete'),
+        })
+        if (ok) deleteMutation.mutate(say.id)
+      },
+    },
+  ]
+
   return (
     <section className="flex h-full min-h-0 flex-col bg-background">
       <PageHeader
-        actions={
-          <Button
-            className="text-xs"
-            onClick={() => void openEditor(null)}
-            type="button"
-            variant="subtle"
-          >
-            <Plus aria-hidden="true" className="size-3.5" />
-            {t('says.addOne')}
-          </Button>
-        }
-        count={
-          pagination
-            ? t('says.countLabel', { count: pagination.total })
-            : t('common.loading')
-        }
-        icon={<Quote aria-hidden="true" className="size-4" />}
-        title={t('says.title')}
+        actions={[
+          {
+            icon: Plus,
+            kind: 'button',
+            label: t('says.action.new'),
+            onClick: () => void openEditor(null),
+            primary: true,
+          },
+        ]}
+        count={pagination?.total}
       />
 
       <Scroll className="flex-1">
@@ -58,19 +74,14 @@ export function SaysRouteViewContent() {
         ) : (
           <div className="mx-auto max-w-5xl">
             {says.map((say) => (
-              <SayListItem
-                key={say.id}
-                onDelete={(id) => deleteMutation.mutate(id)}
-                onEdit={() => void openEditor(say)}
-                say={say}
-              />
+              <SayListItem actions={actions} key={say.id} say={say} />
             ))}
           </div>
         )}
       </Scroll>
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="flex shrink-0 justify-center border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+        <div className="flex shrink-0 justify-center border-t border-border px-4 py-3">
           <CompactPagination
             onPageChange={setPage}
             onPageSizeChange={() => undefined}

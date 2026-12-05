@@ -59,10 +59,9 @@ afterEach(() => {
 })
 
 describe('DraftsPageHeader', () => {
-  it('shows relation segments with counts from storage', () => {
+  it('shows relation tabs with counts from storage', () => {
     render(true)
-    const header = container.querySelector('[data-page-header]')!
-    const text = header.textContent ?? ''
+    const text = container.textContent ?? ''
     expect(text).toMatch(/有改动\s*4/)
     expect(text).toMatch(/新稿\s*7/)
     expect(text).toMatch(/与发布版一致\s*12/)
@@ -77,7 +76,7 @@ describe('DraftsPageHeader', () => {
     expect(button?.textContent).toContain(formatBytes(5 * 1024 * 1024))
   })
 
-  it('shows the auto cleanup state in the summary', () => {
+  it('shows the auto cleanup state in the description', () => {
     render(false)
     const link = container.querySelector('a[href="/setting/storage"]')
     expect(link?.textContent).toContain('自动清理：已关闭')

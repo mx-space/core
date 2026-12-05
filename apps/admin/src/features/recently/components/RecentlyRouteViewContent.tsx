@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, StickyNote } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { getRecentlyList } from '~/api/recently'
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import {
   useCollectionInfiniteQuery,
   useEntityList,
@@ -18,10 +17,10 @@ import {
 import { useI18n } from '~/i18n'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
-import { Button } from '~/ui/primitives/button'
+import { confirmDialog } from '~/ui/feedback/confirm'
+import { PageHeader } from '~/ui/layout/page-layout'
+import type { ListAction } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import {
   RECENTLY_PAGE_SIZE,
@@ -97,6 +96,29 @@ export function RecentlyRouteViewContent() {
     applyRecentlyEnrichment(itemId, url, enrichment)
   }
 
+  const actions: ListAction<RecentlyModel>[] = [
+    {
+      icon: Pencil,
+      key: 'edit',
+      label: t('recently.row.edit'),
+      run: ([item]) => void openEditor(item),
+    },
+    {
+      danger: true,
+      icon: Trash2,
+      key: 'delete',
+      label: t('recently.row.delete'),
+      run: async ([item]) => {
+        const ok = await confirmDialog({
+          confirmText: t('recently.row.delete'),
+          destructive: true,
+          title: t('recently.row.delete'),
+        })
+        if (ok) deleteMutation.mutate(item.id)
+      },
+    },
+  ]
+
   const items = recentlyList.items
   const hasNextPage = Boolean(recentlyQuery.hasNextPage)
 
@@ -129,37 +151,24 @@ export function RecentlyRouteViewContent() {
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-background">
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
-          APP_SHELL_HEADER_HEIGHT_CLASS,
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          <MobileHeaderAffordance />
-          <h2 className="inline-flex items-center gap-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-            <StickyNote aria-hidden="true" className="size-4" />
-            {t('recently.title')}
-          </h2>
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-xs text-neutral-500 dark:text-neutral-400">
-            {recentlyQuery.isLoading
-              ? t('recently.count.loading')
-              : hasNextPage
-                ? t('recently.count.partial', { count: items.length })
-                : t('recently.count.total', { count: items.length })}
-          </span>
-          <Button
-            onClick={() => void openEditor(null)}
-            type="button"
-            variant="subtle"
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            {t('recently.create')}
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        actions={[
+          {
+            icon: Plus,
+            kind: 'button',
+            label: t('recently.action.new'),
+            onClick: () => void openEditor(null),
+            primary: true,
+          },
+        ]}
+        count={
+          recentlyQuery.isLoading
+            ? null
+            : hasNextPage
+              ? `${items.length}+`
+              : items.length
+        }
+      />
 
       <Scroll className="flex-1" ref={scrollContainerRef}>
         {recentlyQuery.isLoading && items.length === 0 ? (
@@ -171,15 +180,14 @@ export function RecentlyRouteViewContent() {
         ) : (
           <div
             aria-label={t('recently.feedAria')}
-            className="mx-auto max-w-4xl divide-y divide-neutral-200 dark:divide-neutral-800"
+            className="mx-auto max-w-4xl divide-y divide-border"
             role="feed"
           >
             {items.map((item) => (
               <RecentlyListItem
+                actions={actions}
                 item={item}
                 key={item.id}
-                onDelete={(id) => deleteMutation.mutate(id)}
-                onEdit={() => void openEditor(item)}
                 onEnrichmentUpdate={(url, enrichment) =>
                   updateItemEnrichment(item.id, url, enrichment)
                 }

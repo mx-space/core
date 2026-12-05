@@ -43,13 +43,13 @@ export function ProjectDetailPanel(props: {
     <section className="flex h-full min-h-0 flex-col bg-surface-card">
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800',
+          'flex shrink-0 items-center justify-between gap-3 border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           <MobileHeaderAffordance />
-          <h2 className="inline-flex min-w-0 items-center gap-2 text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+          <h2 className="inline-flex min-w-0 items-center gap-2 text-lg font-semibold text-fg">
             <ProjectAvatar project={props.project} size="small" />
             <span className="truncate">{props.project.name}</span>
           </h2>
@@ -95,15 +95,15 @@ export function ProjectDetailPanel(props: {
           <div className="flex items-start gap-4">
             <ProjectAvatar project={props.project} size="large" />
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
+              <h3 className="text-lg font-semibold text-fg">
                 {props.project.name}
               </h3>
               {props.project.description ? (
-                <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                <p className="mt-1 text-sm leading-6 text-fg-muted">
                   {props.project.description}
                 </p>
               ) : null}
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-neutral-400">
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-fg-subtle">
                 <time dateTime={props.project.createdAt}>
                   {t('projects.detail.createdAt', {
                     time: relativeTimeFromNow(props.project.createdAt),
@@ -118,14 +118,14 @@ export function ProjectDetailPanel(props: {
           {images.length > 0 ? <ProjectImageGrid images={images} /> : null}
 
           {props.project.text ? (
-            <section className="border-t border-neutral-100 pt-5 dark:border-neutral-800">
-              <h4 className="mb-3 text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <section className="border-t border-border pt-5">
+              <h4 className="mb-3 text-sm font-medium text-fg-muted">
                 {t('projects.detail.introTitle')}
               </h4>
               <MarkdownRender text={props.project.text} />
             </section>
           ) : (
-            <p className="border-t border-neutral-100 pt-5 text-sm text-neutral-500 dark:border-neutral-800">
+            <p className="border-t border-border pt-5 text-sm text-fg-subtle">
               {t('projects.detail.introEmpty')}
             </p>
           )}

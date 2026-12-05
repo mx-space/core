@@ -48,7 +48,7 @@ function DeleteDraftDialogBody(props: DeleteDraftDialogProps) {
       <div className="flex flex-col gap-4 px-6 pb-4">
         {withCrdt.length ? (
           <div
-            className="flex gap-2.5 rounded-md border border-orange-200 bg-orange-50 px-3.5 py-3 text-sm text-orange-900 dark:border-orange-900 dark:bg-orange-950/40 dark:text-orange-200"
+            className="flex gap-2.5 rounded-md bg-warning-soft px-3.5 py-3 text-sm text-warning"
             role="note"
           >
             <AlertTriangle
@@ -59,7 +59,7 @@ function DeleteDraftDialogBody(props: DeleteDraftDialogProps) {
           </div>
         ) : null}
         <section className="flex flex-col gap-1.5">
-          <h3 className="text-sm font-semibold text-red-700 dark:text-red-400">
+          <h3 className="text-sm font-semibold text-danger">
             {t('drafts.deleteDialog.removed')}
           </h3>
           <div className="flex text-sm text-fg">
@@ -84,7 +84,7 @@ function DeleteDraftDialogBody(props: DeleteDraftDialogProps) {
           ) : null}
         </section>
         <section className="flex flex-col gap-1.5 border-t border-border pt-3">
-          <h3 className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+          <h3 className="text-sm font-semibold text-success">
             {t('drafts.deleteDialog.kept')}
           </h3>
           {published ? (
@@ -117,7 +117,7 @@ function DeleteDraftDialogBody(props: DeleteDraftDialogProps) {
           {t('common.cancel')}
         </Button>
         <Button
-          className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700"
+          className="bg-danger text-white hover:bg-danger/90"
           onClick={() => modal.close(true)}
         >
           {t('drafts.deleteDialog.confirm', { size: formatBytes(total) })}

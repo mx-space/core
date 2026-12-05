@@ -1,21 +1,20 @@
-import { Hash, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useRef } from 'react'
 import type { NavigateOptions } from 'react-router'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
+import { ContentListSelectionBar } from '~/features/_shared/components/content-list-toolbar'
+import { NotesSectionTabs } from '~/features/notes/components/NotesSectionTabs'
 import { useI18n } from '~/i18n'
 import type { TopicModel } from '~/models/topic'
 import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
+import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
 import { useListKeyboard } from '~/ui/list-actions'
-import { Button } from '~/ui/primitives/button'
-import { Checkbox } from '~/ui/primitives/checkbox'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { topicPageSize } from '../constants'
 import { useTopicMutations } from '../hooks/use-topic-mutations'
@@ -138,88 +137,74 @@ export function TopicsRouteViewContent() {
     [closeDetail, confirmAndDelete, deleteMutation.isPending, openForm],
   )
 
+  const createTopic = () => void openForm({ kind: 'create' })
+  const isEmpty =
+    !topicsQuery.isLoading &&
+    !topicsQuery.isError &&
+    page === 1 &&
+    topics.length === 0
+
   return (
     <TopicsRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
         detailScopeId={`${FOCUS_SCOPE_ID}-detail`}
-        emptyDetail={<TopicDetailEmpty />}
+        empty={isEmpty ? <ListEmpty onCreate={createTopic} /> : undefined}
+        emptyDetail={<TopicDetailEmpty onCreate={createTopic} />}
+        header={
+          <>
+            <PageHeader
+              actions={[
+                {
+                  icon: Plus,
+                  kind: 'button',
+                  label: t('topics.empty.create'),
+                  onClick: createTopic,
+                  primary: true,
+                },
+              ]}
+              count={pagination?.total}
+            />
+            <PageTabRow
+              trailing={
+                <ContentListSelectionBar
+                  selection={{
+                    allVisibleSelected,
+                    bulkActionDisabled: batchDeleteMutation.isPending,
+                    bulkActionIcon: (
+                      <Trash2 aria-hidden="true" className="size-4" />
+                    ),
+                    bulkActionLabel: t('topics.list.bulkDelete'),
+                    hasVisibleItems: topics.length > 0,
+                    indeterminate,
+                    onBulkAction: () =>
+                      void confirmAndDelete(selection.getSelectedTargets()),
+                    onToggleAllVisible: (checked) => {
+                      if (checked) selection.selectAll()
+                      else selection.clear()
+                    },
+                    selectAllLabel: t('topics.list.selectAllVisible'),
+                    selectedCount,
+                    selectedLabel: t('topics.list.selectedCount', {
+                      count: selectedCount,
+                    }),
+                  }}
+                />
+              }
+            >
+              <NotesSectionTabs active="topics" />
+            </PageTabRow>
+          </>
+        }
         list={
           <FocusScope
             className="outline-hidden flex h-full min-h-0 flex-col"
             id={FOCUS_SCOPE_ID}
           >
-            <div
-              className={cn(
-                'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
-                APP_SHELL_HEADER_HEIGHT_CLASS,
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <MobileHeaderAffordance />
-                <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
-                  <Hash aria-hidden="true" className="size-4" />
-                  {t('topics.list.title')}
-                </h2>
-              </div>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {pagination
-                  ? t('topics.list.count', { count: pagination.total })
-                  : t('common.loading')}
-              </span>
-              <Button
-                onClick={() => void openForm({ kind: 'create' })}
-                type="button"
-                variant="subtle"
-              >
-                <Plus aria-hidden="true" className="size-4" />
-                {t('topics.list.new')}
-              </Button>
-            </div>
-
-            {topics.length > 0 ? (
-              <div className="flex h-9 shrink-0 items-center gap-2 border-b border-neutral-200 bg-neutral-50/60 px-4 text-xs dark:border-neutral-800 dark:bg-neutral-900/40">
-                <Checkbox
-                  aria-label={t('topics.list.selectAllVisible')}
-                  checked={allVisibleSelected}
-                  indeterminate={indeterminate}
-                  onCheckedChange={(checked) => {
-                    if (checked) selection.selectAll()
-                    else selection.clear()
-                  }}
-                />
-                <span className="text-neutral-500 dark:text-neutral-400">
-                  {selectedCount > 0
-                    ? t('topics.list.selectedCount', { count: selectedCount })
-                    : t('topics.list.selectAllVisible')}
-                </span>
-                <button
-                  aria-hidden={selectedCount === 0}
-                  className={cn(
-                    'ml-auto inline-flex h-6 items-center gap-1 rounded px-2 text-xs text-red-600 transition-colors hover:bg-red-50 disabled:pointer-events-none disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-950/40',
-                    selectedCount === 0 && 'pointer-events-none invisible',
-                  )}
-                  disabled={
-                    selectedCount === 0 || batchDeleteMutation.isPending
-                  }
-                  onClick={() =>
-                    void confirmAndDelete(selection.getSelectedTargets())
-                  }
-                  tabIndex={selectedCount === 0 ? -1 : undefined}
-                  type="button"
-                >
-                  <Trash2 aria-hidden="true" className="size-3.5" />
-                  {t('topics.list.bulkDelete')}
-                </button>
-              </div>
-            ) : null}
-
             <Scroll className="flex-1">
               {topicsQuery.isLoading && topics.length === 0 ? (
                 <TopicListSkeleton />
               ) : topicsQuery.isError ? (
                 <ListError onRetry={() => void topicsQuery.refetch()} />
-              ) : topics.length === 0 ? (
-                <ListEmpty onCreate={() => void openForm({ kind: 'create' })} />
               ) : (
                 topics.map((topic) => (
                   <TopicRow
@@ -246,8 +231,8 @@ export function TopicsRouteViewContent() {
             </Scroll>
 
             {pagination && pagination.totalPages > 1 ? (
-              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
-                <span className="text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-3">
+                <span className="text-xs tabular-nums text-fg-subtle">
                   {t('topics.notes.pageIndicator', { page: pagination.page })}
                 </span>
                 <CompactPagination

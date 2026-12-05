@@ -1,11 +1,11 @@
-import { FileText, Plus, Trash2 } from 'lucide-react'
-import type { FormEvent } from 'react'
+import { Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'
+import { useNavigate } from 'react-router'
 
 import { WEB_URL } from '~/constants/env'
 import {
-  ContentListRefreshButton,
-  ContentListToolbar,
+  ContentListSearch,
+  ContentListSelectionBar,
   SortMenu,
 } from '~/features/_shared/components/content-list-toolbar'
 import { useI18n } from '~/i18n'
@@ -14,8 +14,8 @@ import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
 import { useListKeyboard } from '~/ui/list-actions'
-import { ButtonLink } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { SelectField } from '~/ui/primitives/select'
 
@@ -31,33 +31,31 @@ import { buildPostActions } from './buildPostActions'
 import { PostRow } from './PostRow'
 import { PostsEmpty } from './PostsEmpty'
 import { PostsError } from './PostsError'
+import { PostsSectionTabs } from './PostsSectionTabs'
 import { PostsSkeleton } from './PostsSkeleton'
 
 const FOCUS_SCOPE_ID = 'posts-list'
 
 export function PostsRouteViewContent() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const list = usePostsList()
   const {
     categories,
     categoryId,
     keyword,
-    keywordInput,
     page,
     pagination,
     posts,
     postsQuery,
     setCategoryId,
-    setKeywordInput,
+    setKeyword,
     setPage,
     setSort,
     sortKey,
     sortOrder,
-    submitSearch,
   } = list
 
-  // selection is created by useListKeyboard below, after `actions` is built.
-  // mutations that fire `selection.clear()` go through this ref to avoid TDZ.
   const selectionClearRef = useRef<(() => void) | null>(null)
 
   const {
@@ -158,11 +156,6 @@ export function PostsRouteViewContent() {
   const allVisibleSelected =
     visibleIds.length > 0 && visibleIds.every((id) => selection.isSelected(id))
 
-  const onSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    submitSearch()
-  }
-
   const toggleAllVisible = (checked: boolean) => {
     if (checked) selection.selectAll()
     else selection.clear()
@@ -174,72 +167,78 @@ export function PostsRouteViewContent() {
       id={FOCUS_SCOPE_ID}
     >
       <PageHeader
-        actions={
-          <ButtonLink className="text-xs" to="/posts/edit">
-            <Plus aria-hidden="true" className="size-3.5" />
-            {t('posts.action.newPost')}
-          </ButtonLink>
-        }
+        actions={[
+          {
+            disabled: postsQuery.isFetching,
+            icon: RefreshCw,
+            iconOnly: true,
+            kind: 'button',
+            label: t('posts.list.refreshAria'),
+            onClick: () => void postsQuery.refetch(),
+          },
+          {
+            icon: Plus,
+            kind: 'button',
+            label: t('posts.action.newPost'),
+            onClick: () => navigate('/posts/edit'),
+            primary: true,
+          },
+        ]}
         count={count}
-        icon={<FileText aria-hidden="true" className="size-4" />}
-        title={t('posts.title')}
       />
 
-      <ContentListToolbar
-        extraActions={
-          <ContentListRefreshButton
-            isFetching={postsQuery.isFetching}
-            label={t('posts.list.refreshAria')}
-            onRefresh={() => void postsQuery.refetch()}
-          />
+      <PageTabRow
+        trailing={
+          selectedCount > 0 ? (
+            <ContentListSelectionBar
+              selection={{
+                allVisibleSelected,
+                bulkActionDisabled: batchDeleteMutation.isPending,
+                bulkActionIcon: (
+                  <Trash2 aria-hidden="true" className="size-4" />
+                ),
+                bulkActionLabel: t('posts.action.bulkDelete'),
+                hasVisibleItems: posts.length > 0,
+                indeterminate: !allVisibleSelected,
+                onBulkAction: () => {
+                  void confirmAndDelete(selection.getSelectedTargets())
+                },
+                onToggleAllVisible: toggleAllVisible,
+                selectAllLabel: t('posts.list.selectAllVisible'),
+                selectedCount,
+                selectedLabel: t('posts.list.selectedCount', {
+                  count: selectedCount,
+                }),
+              }}
+            />
+          ) : (
+            <>
+              <ContentListSearch
+                onSearch={setKeyword}
+                placeholder={t('posts.list.searchPlaceholder')}
+                value={keyword}
+              />
+              <SelectField
+                aria-label={t('posts.filter.byCategoryAria')}
+                className="h-8 w-32 text-xs"
+                disabled={Boolean(keyword)}
+                onValueChange={setCategoryId}
+                options={categoryOptions}
+                value={categoryId}
+              />
+              <SortMenu<PostSortKey>
+                disabled={Boolean(keyword)}
+                field={sortKey}
+                onChange={setSort}
+                options={sortOptions}
+                order={sortOrder}
+              />
+            </>
+          )
         }
-        filters={
-          <SelectField
-            aria-label={t('posts.filter.byCategoryAria')}
-            disabled={Boolean(keyword)}
-            onValueChange={(value) => {
-              setCategoryId(value)
-              setPage(1)
-            }}
-            options={categoryOptions}
-            triggerClassName="w-32 !h-7 !border-transparent !bg-transparent text-xs hover:!bg-neutral-100 dark:hover:!bg-neutral-900"
-            value={categoryId}
-          />
-        }
-        sortMenu={
-          <SortMenu<PostSortKey>
-            disabled={Boolean(keyword)}
-            field={sortKey}
-            onChange={setSort}
-            options={sortOptions}
-            order={sortOrder}
-          />
-        }
-        hasSearch={Boolean(keyword)}
-        onClearSearch={list.clearSearch}
-        onSearch={onSearch}
-        onSearchValueChange={setKeywordInput}
-        searchPlaceholder={t('posts.list.searchPlaceholder')}
-        searchValue={keywordInput}
-        selection={{
-          allVisibleSelected,
-          bulkActionDisabled:
-            selectedCount === 0 || batchDeleteMutation.isPending,
-          bulkActionIcon: <Trash2 aria-hidden="true" className="size-4" />,
-          bulkActionLabel: t('posts.action.bulkDelete'),
-          hasVisibleItems: posts.length > 0,
-          indeterminate: selectedCount > 0 && !allVisibleSelected,
-          onBulkAction: () => {
-            void confirmAndDelete(selection.getSelectedTargets())
-          },
-          onToggleAllVisible: toggleAllVisible,
-          selectAllLabel: t('posts.list.selectAllVisible'),
-          selectedCount,
-          selectedLabel: t('posts.list.selectedCount', {
-            count: selectedCount,
-          }),
-        }}
-      />
+      >
+        <PostsSectionTabs active="posts" />
+      </PageTabRow>
 
       <Scroll className="min-h-0 flex-1">
         {postsQuery.isLoading && posts.length === 0 ? (
@@ -249,7 +248,7 @@ export function PostsRouteViewContent() {
         ) : posts.length === 0 ? (
           <PostsEmpty keyword={keyword} />
         ) : (
-          <div className="divide-y divide-neutral-100 dark:divide-neutral-900">
+          <div className="divide-y divide-border">
             {posts.map((post) => (
               <PostRow
                 actions={actions}
@@ -280,8 +279,8 @@ export function PostsRouteViewContent() {
       </Scroll>
 
       {pagination && pagination.totalPages > 1 ? (
-        <div className="flex shrink-0 items-center justify-between border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
-          <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="flex shrink-0 items-center justify-between border-t border-border px-4 py-3">
+          <span className="text-xs text-fg-subtle">
             {t('posts.list.pageIndicator', { page: pagination.page })}
           </span>
           <CompactPagination

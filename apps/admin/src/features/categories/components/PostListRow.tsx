@@ -11,7 +11,7 @@ export function PostListRow(props: { post: PostModel }) {
   const externalHref = `${WEB_URL}/posts/${props.post.category?.slug ?? props.post.categoryId}/${props.post.slug}`
 
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-4 py-3 last:border-b-0 dark:border-neutral-800">
+    <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0">
       <Link
         className="min-w-0 flex-1"
         title={t('categories.postRow.editTitle')}
@@ -32,7 +32,7 @@ export function PostListRow(props: { post: PostModel }) {
         </div>
       </Link>
       <a
-        className="inline-flex size-8 shrink-0 items-center justify-center rounded border border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-fg-subtle transition-colors hover:bg-surface-inset hover:text-fg"
         href={externalHref}
         rel="noreferrer"
         target="_blank"

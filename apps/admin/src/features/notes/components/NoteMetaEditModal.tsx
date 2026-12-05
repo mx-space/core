@@ -28,14 +28,14 @@ function NoteMetaEditDialog(props: NoteMetaEditDialogProps) {
       <ModalHeader showClose={false} title={props.title} />
       <div className="space-y-2 px-4 py-4">
         <label
-          className="block text-xs text-neutral-500 dark:text-neutral-400"
+          className="block text-xs text-fg-subtle"
           htmlFor="note-meta-edit-input"
         >
           {props.label}
         </label>
         <input
           autoFocus
-          className="outline-hidden block h-9 w-full rounded border border-neutral-200 bg-white px-3 text-sm text-neutral-900 transition-colors placeholder:text-neutral-400 focus:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-600"
+          className="outline-hidden block h-9 w-full rounded border border-border bg-surface-card px-3 text-sm text-fg transition-colors placeholder:text-fg-subtle focus:border-border-strong"
           id="note-meta-edit-input"
           onChange={(event) => setValue(event.target.value)}
           placeholder={props.placeholder}

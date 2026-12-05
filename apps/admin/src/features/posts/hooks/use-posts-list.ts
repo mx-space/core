@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { getCategories } from '~/api/categories'
 import { getPosts, searchPosts } from '~/api/posts'
@@ -53,11 +53,12 @@ export function usePostsList() {
   )
 
   const [state, setState] = useUrlListState(urlStateOptions)
-  const [keywordInput, setKeywordInput] = useState(state.keyword)
 
-  useEffect(() => {
-    setKeywordInput(state.keyword)
-  }, [state.keyword])
+  const setKeyword = useCallback(
+    (value: string) =>
+      setState((current) => ({ ...current, keyword: value.trim(), page: 1 })),
+    [setState],
+  )
 
   const categoriesQuery = useCollectionListQuery(categories, {
     queryFn: () => getCategories({ type: 'Category' }),
@@ -122,12 +123,7 @@ export function usePostsList() {
     categories: categoriesList.items,
     categoriesQuery,
     categoryId: state.categoryId,
-    clearSearch: () => {
-      setKeywordInput('')
-      setState((current) => ({ ...current, keyword: '', page: 1 }))
-    },
     keyword: state.keyword,
-    keywordInput,
     page: state.page,
     pagination: state.keyword ? searchPagination : postsList.pagination,
     posts: state.keyword ? searchItems : postsList.items,
@@ -135,7 +131,7 @@ export function usePostsList() {
     rootQueryKey: postsQueryKey,
     setCategoryId: (categoryId: string) =>
       setState((current) => ({ ...current, categoryId, page: 1 })),
-    setKeywordInput,
+    setKeyword,
     setPage: (page: number) => setState({ page }),
     setSort: (next: { field: PostSortKey; order: SortOrder }) =>
       setState((current) => ({
@@ -146,11 +142,5 @@ export function usePostsList() {
       })),
     sortKey: state.sortKey,
     sortOrder: state.sortOrder,
-    submitSearch: () =>
-      setState((current) => ({
-        ...current,
-        keyword: keywordInput.trim(),
-        page: 1,
-      })),
   }
 }

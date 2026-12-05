@@ -89,7 +89,7 @@ export function IpInfoPopover(props: {
         {loading ? (
           <span className="text-fg-subtle">{t('shared.ipInfo.loading')}</span>
         ) : error ? (
-          <span className="text-red-500">{error}</span>
+          <span className="text-danger">{error}</span>
         ) : info ? (
           <div className="grid gap-2">
             <InfoRow label="IP" value={info.ip || props.ip} />
@@ -131,10 +131,8 @@ export function IpInfoPopover(props: {
 function InfoRow(props: { label: string; value: ReactNode }) {
   return (
     <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2">
-      <span className="text-neutral-400">{props.label}</span>
-      <span className="min-w-0 break-words text-neutral-800 dark:text-neutral-100">
-        {props.value}
-      </span>
+      <span className="text-fg-subtle">{props.label}</span>
+      <span className="min-w-0 break-words text-fg">{props.value}</span>
     </div>
   )
 }

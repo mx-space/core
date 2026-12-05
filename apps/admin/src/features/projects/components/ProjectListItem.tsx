@@ -14,7 +14,9 @@ export function ProjectListItem(props: {
     <button
       className={[
         'flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0',
-        props.selected ? 'bg-accent-soft text-fg' : 'hover:bg-surface-inset',
+        props.selected
+          ? 'bg-surface-inset text-fg shadow-[inset_2px_0_0_var(--color-accent)]'
+          : 'hover:bg-surface-inset',
       ].join(' ')}
       onClick={props.onSelect}
       type="button"

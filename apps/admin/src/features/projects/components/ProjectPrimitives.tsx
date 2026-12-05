@@ -5,6 +5,7 @@ import { useI18n } from '~/i18n'
 import type { ProjectModel } from '~/models/project'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
 import { EmptyState } from '~/ui/patterns/EmptyState'
+import { Button } from '~/ui/primitives/button'
 import { cn } from '~/utils/cn'
 
 import type { ProjectAvatarSize } from '../types/projects'
@@ -25,7 +26,7 @@ export function ProjectAvatar(props: {
     return (
       <img
         alt=""
-        className={`${sizeClass} shrink-0 rounded-full object-cover ring-1 ring-neutral-200 dark:ring-neutral-700`}
+        className={`${sizeClass} shrink-0 rounded-full object-cover ring-1 ring-border`}
         src={props.project.avatar}
       />
     )
@@ -33,19 +34,23 @@ export function ProjectAvatar(props: {
 
   return (
     <span
-      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-neutral-100 font-semibold uppercase text-neutral-600 ring-1 ring-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700`}
+      className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-surface-inset font-semibold uppercase text-fg-muted ring-1 ring-border`}
     >
       {readInitial(props.project.name)}
     </span>
   )
 }
 
-export function ProjectEmptyState() {
+export function ProjectEmptyState(props: { onCreate: () => void }) {
   const { t } = useI18n()
   return (
-    <div className="flex items-center justify-center py-24">
+    <div className="flex h-full items-center justify-center px-4">
       <EmptyState
-        description={t('projects.empty.description')}
+        action={
+          <Button onClick={props.onCreate} type="button" variant="secondary">
+            {t('projects.create')}
+          </Button>
+        }
         icon={Inbox}
         title={t('projects.empty.title')}
       />
@@ -58,10 +63,10 @@ export function ProjectListSkeleton() {
     <div className="animate-pulse p-4">
       {[1, 2, 3, 4, 5].map((index) => (
         <div className="mb-4 flex gap-3" key={index}>
-          <div className="size-10 rounded-full bg-neutral-200 dark:bg-neutral-800" />
+          <div className="size-10 rounded-full bg-surface-inset" />
           <div className="flex-1">
-            <div className="h-4 w-2/3 rounded bg-neutral-200 dark:bg-neutral-800" />
-            <div className="mt-2 h-3 w-full rounded bg-neutral-100 dark:bg-neutral-900" />
+            <div className="h-4 w-2/3 rounded bg-surface-inset" />
+            <div className="mt-2 h-3 w-full rounded bg-surface-inset" />
           </div>
         </div>
       ))}
@@ -74,47 +79,38 @@ export function ProjectDetailSkeleton() {
     <section className="flex h-full min-h-0 flex-col bg-surface-card">
       <div
         className={cn(
-          'flex shrink-0 items-center border-b border-neutral-200 px-4 dark:border-neutral-800',
-          APP_SHELL_HEADER_HEIGHT_CLASS,
-        )}
-      >
-        <MobileHeaderAffordance />
-        <h2 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-          Loading project
-        </h2>
-      </div>
-      <div className="animate-pulse p-6">
-        <div className="h-6 w-40 rounded bg-neutral-200 dark:bg-neutral-800" />
-        <div className="mt-4 h-4 w-full rounded bg-neutral-100 dark:bg-neutral-900" />
-        <div className="mt-2 h-4 w-4/5 rounded bg-neutral-100 dark:bg-neutral-900" />
-        <div className="mt-8 h-72 rounded bg-neutral-100 dark:bg-neutral-900" />
-      </div>
-    </section>
-  )
-}
-
-export function ProjectSelectPlaceholder() {
-  const { t } = useI18n()
-  return (
-    <section className="flex h-full min-h-0 flex-col bg-surface-card">
-      <div
-        className={cn(
           'flex shrink-0 items-center border-b border-border px-4',
           APP_SHELL_HEADER_HEIGHT_CLASS,
         )}
       >
         <MobileHeaderAffordance />
-        <h2 className="text-lg font-semibold text-fg">
-          {t('projects.detailPlaceholder.heading')}
-        </h2>
+        <div className="h-4 w-32 animate-pulse rounded bg-surface-inset" />
       </div>
-      <div className="flex min-h-[32rem] items-center justify-center p-8">
-        <EmptyState
-          description={t('projects.detailPlaceholder.description')}
-          icon={Folder}
-          title={t('projects.detailPlaceholder.title')}
-        />
+      <div className="animate-pulse p-6">
+        <div className="h-6 w-40 rounded bg-surface-inset" />
+        <div className="mt-4 h-4 w-full rounded bg-surface-inset" />
+        <div className="mt-2 h-4 w-4/5 rounded bg-surface-inset" />
+        <div className="mt-8 h-72 rounded bg-surface-inset" />
       </div>
+    </section>
+  )
+}
+
+export function ProjectSelectPlaceholder(props: { onCreate?: () => void }) {
+  const { t } = useI18n()
+  return (
+    <section className="flex h-full min-h-0 items-center justify-center bg-surface-card p-8">
+      <EmptyState
+        action={
+          props.onCreate ? (
+            <Button onClick={props.onCreate} type="button" variant="secondary">
+              {t('projects.create')}
+            </Button>
+          ) : null
+        }
+        icon={Folder}
+        title={t('projects.overview.hint')}
+      />
     </section>
   )
 }

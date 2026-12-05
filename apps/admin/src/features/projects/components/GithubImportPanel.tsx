@@ -41,8 +41,8 @@ export function GithubImportPanel(props: {
   })
 
   return (
-    <section className="grid gap-3 border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900/40">
-      <div className="flex items-center gap-2 text-sm font-medium text-neutral-800 dark:text-neutral-100">
+    <section className="grid gap-3 border border-border bg-surface-inset p-3">
+      <div className="flex items-center gap-2 text-sm font-medium text-fg">
         <ImportIcon aria-hidden="true" className="size-4" />
         {t('projects.github.title')}
       </div>

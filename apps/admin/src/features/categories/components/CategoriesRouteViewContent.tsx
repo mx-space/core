@@ -2,23 +2,24 @@ import { FolderOpen, Plus } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
-import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import type { CategoryEntity } from '~/data/resources/category'
+import { PostsSectionTabs } from '~/features/posts/components/PostsSectionTabs'
 import { useI18n } from '~/i18n'
 import { confirmDialog } from '~/ui/feedback/confirm'
 import { MasterDetailShell } from '~/ui/layout/master-detail-shell'
-import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
+import { PageHeader } from '~/ui/layout/page-layout'
+import { PageTabRow } from '~/ui/layout/page-tab-row'
+import { EmptyState } from '~/ui/patterns/EmptyState'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
-import { cn } from '~/utils/cn'
 
 import { useCategoriesList } from '../hooks/use-categories-list'
 import { useCategoryMutations } from '../hooks/use-category-mutations'
 import type { CategoryFormMode, SelectedItem } from '../types/categories'
+import { CategoriesOverview } from './CategoriesOverview'
 import { CategoriesRouteContext } from './categories-route-context'
 import { presentCategoryForm } from './CategoryFormModal'
 import { CategoryRow } from './CategoryRow'
-import { DetailEmpty } from './DetailEmpty'
 import { EmptyList } from './EmptyList'
 import { ListSection } from './ListSection'
 import { TagRow } from './TagRow'
@@ -95,99 +96,106 @@ export function CategoriesRouteViewContent() {
     [closeDetail, deleteMutation, openForm, t],
   )
 
+  const loaded = !categoriesQuery.isLoading && !tagsQuery.isLoading
+  const isEmpty = loaded && categories.length === 0 && tags.length === 0
+  const createCategory = () => void openForm({ kind: 'create' })
+
   return (
     <CategoriesRouteContext.Provider value={routeContextValue}>
       <MasterDetailShell
-        emptyDetail={<DetailEmpty />}
-        list={
-          <section className="flex h-full min-h-0 flex-col">
-            <div
-              className={cn(
-                'flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800',
-                APP_SHELL_HEADER_HEIGHT_CLASS,
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <MobileHeaderAffordance />
-                <h2 className="inline-flex items-center gap-2 text-lg font-semibold">
-                  <FolderOpen aria-hidden="true" className="size-4" />
-                  {t('categories.list.title')}
-                </h2>
-              </div>
-              <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                {categories.length} / {tags.length}
-              </span>
-              <Button
-                onClick={() => void openForm({ kind: 'create' })}
-                type="button"
-                variant="subtle"
-              >
-                <Plus aria-hidden="true" className="size-4" />
-                {t('categories.list.new')}
-              </Button>
+        empty={
+          isEmpty ? (
+            <div className="flex h-full items-center justify-center px-4">
+              <EmptyState
+                action={
+                  <Button
+                    onClick={createCategory}
+                    type="button"
+                    variant="secondary"
+                  >
+                    {t('categories.list.create')}
+                  </Button>
+                }
+                icon={FolderOpen}
+                title={t('categories.empty.title')}
+              />
             </div>
-
-            <Scroll className="min-h-0 flex-1">
-              <ListSection
-                count={categories.length}
-                loading={categoriesQuery.isLoading}
-                title={t('categories.section.categories')}
-              >
-                {categories.length === 0 && !categoriesQuery.isLoading ? (
-                  <EmptyList
-                    action={
-                      <Button
-                        className="mt-3"
-                        onClick={() => void openForm({ kind: 'create' })}
-                        type="button"
-                      >
-                        {t('categories.list.create')}
-                      </Button>
+          ) : undefined
+        }
+        emptyDetail={
+          <CategoriesOverview
+            categories={categories}
+            onSelect={selectItem}
+            tags={tags}
+          />
+        }
+        header={
+          <>
+            <PageHeader
+              actions={[
+                {
+                  icon: Plus,
+                  kind: 'button',
+                  label: t('categories.action.new'),
+                  onClick: createCategory,
+                  primary: true,
+                },
+              ]}
+              count={categories.length}
+            />
+            <PageTabRow>
+              <PostsSectionTabs active="categories" />
+            </PageTabRow>
+          </>
+        }
+        list={
+          <Scroll className="h-full min-h-0">
+            <ListSection
+              count={categories.length}
+              loading={categoriesQuery.isLoading}
+              title={t('categories.section.categories')}
+            >
+              {categories.length === 0 && !categoriesQuery.isLoading ? (
+                <EmptyList label={t('categories.list.emptyCategories')} />
+              ) : (
+                categories.map((category) => (
+                  <CategoryRow
+                    category={category}
+                    key={category.id}
+                    onSelect={() =>
+                      selectItem({ id: category.id, kind: 'category' })
                     }
-                    label={t('categories.list.emptyCategories')}
+                    selected={
+                      selectedItem?.kind === 'category' &&
+                      selectedItem.id === category.id
+                    }
                   />
-                ) : (
-                  categories.map((category) => (
-                    <CategoryRow
-                      category={category}
-                      key={category.id}
-                      onSelect={() =>
-                        selectItem({ id: category.id, kind: 'category' })
-                      }
-                      selected={
-                        selectedItem?.kind === 'category' &&
-                        selectedItem.id === category.id
-                      }
-                    />
-                  ))
-                )}
-              </ListSection>
+                ))
+              )}
+            </ListSection>
 
-              <ListSection
-                count={tags.length}
-                loading={tagsQuery.isLoading}
-                title={t('categories.section.tags')}
-              >
-                {tags.length === 0 && !tagsQuery.isLoading ? (
-                  <EmptyList label={t('categories.list.emptyTags')} />
-                ) : (
-                  tags.map((tag) => (
-                    <TagRow
-                      key={tag.name}
-                      onSelect={() =>
-                        selectItem({ kind: 'tag', name: tag.name })
-                      }
-                      selected={
-                        selectedItem?.kind === 'tag' &&
-                        selectedItem.name === tag.name
-                      }
-                      tag={tag}
-                    />
-                  ))
-                )}
-              </ListSection>
-            </Scroll>
-          </section>
+            <ListSection
+              count={tags.length}
+              loading={tagsQuery.isLoading}
+              title={t('categories.section.tags')}
+            >
+              {tags.length === 0 && !tagsQuery.isLoading ? (
+                <EmptyList label={t('categories.list.emptyTags')} />
+              ) : (
+                tags.map((tag) => (
+                  <TagRow
+                    key={tag.name}
+                    onSelect={() => selectItem({ kind: 'tag', name: tag.name })}
+                    selected={
+                      selectedItem?.kind === 'tag' &&
+                      selectedItem.name === tag.name
+                    }
+                    tag={tag}
+                  />
+                ))
+              )}
+            </ListSection>
+          </Scroll>
         }
       />
     </CategoriesRouteContext.Provider>

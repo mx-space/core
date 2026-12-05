@@ -369,7 +369,7 @@ export function DraftOrganizerPage() {
                             <span
                               className={
                                 item.hasChanges
-                                  ? 'rounded-sm bg-amber-50 px-1.5 py-0.5 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                                  ? 'rounded-sm bg-warning-soft px-1.5 py-0.5 text-warning'
                                   : 'rounded-sm bg-surface-inset px-1.5 py-0.5 text-fg-muted'
                               }
                             >
@@ -460,7 +460,7 @@ export function DraftOrganizerPage() {
                     <p>{t('drafts.organizer.collab')}</p>
                   </div>
                   {totals.changed > 0 && (
-                    <div className="mb-4 rounded-md bg-amber-50 p-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                    <div className="mb-4 rounded-md bg-warning-soft p-3 text-warning">
                       <p className="flex items-start gap-1.5 text-sm font-medium">
                         <FilePenLine
                           aria-hidden="true"
