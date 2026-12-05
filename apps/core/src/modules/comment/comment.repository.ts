@@ -85,6 +85,11 @@ const mapBase = (row: typeof comments.$inferSelect): CommentRow => ({
   createdAt: row.createdAt,
 })
 
+function batchModerationStatus(state: number) {
+  if (state === CommentState.Junk) return 'rejected'
+  return sql`case when ${comments.moderationStatus} in ('pending', 'manual') then ${comments.moderationStatus} else 'approved' end`
+}
+
 @Injectable()
 export class CommentRepository extends BaseRepository {
   constructor(
@@ -757,10 +762,7 @@ export class CommentRepository extends BaseRepository {
   ): Promise<number> {
     const result = await this.db
       .update(comments)
-      .set({
-        state,
-        moderationStatus: state === CommentState.Junk ? 'rejected' : 'approved',
-      })
+      .set({ state, moderationStatus: batchModerationStatus(state) })
       .where(
         and(
           eq(comments.refType, normalizeCommentRefType(refType)),
@@ -794,10 +796,7 @@ export class CommentRepository extends BaseRepository {
   ): Promise<number> {
     const result = await this.db
       .update(comments)
-      .set({
-        state,
-        moderationStatus: state === CommentState.Junk ? 'rejected' : 'approved',
-      })
+      .set({ state, moderationStatus: batchModerationStatus(state) })
       .where(this.buildFindFilter(filter))
       .returning({ id: comments.id })
     return result.length
