@@ -173,3 +173,25 @@ describe('NoteService', () => {
     expect(slugTrackerService.deleteAllTracker).toHaveBeenCalledWith('note-1')
   })
 })
+
+describe('NoteService.getLatestNoteId', () => {
+  it('returns null instead of throwing when no visible note exists', async () => {
+    const { repository, service } = createService()
+    repository.getLatestVisibleId.mockResolvedValue(null)
+
+    await expect(service.getLatestNoteId()).resolves.toBeNull()
+  })
+
+  it('returns id and nid of the latest visible note', async () => {
+    const { repository, service } = createService()
+    repository.getLatestVisibleId.mockResolvedValue({
+      id: 'note-9' as any,
+      nid: 9,
+    })
+
+    await expect(service.getLatestNoteId()).resolves.toEqual({
+      id: 'note-9',
+      nid: 9,
+    })
+  })
+})

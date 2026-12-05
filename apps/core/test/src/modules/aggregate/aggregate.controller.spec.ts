@@ -293,6 +293,37 @@ describe('AggregateController.aggregate theme fallback', () => {
     expect(res.theme).toBeUndefined()
   })
 
+  it('still returns the theme when the site has no visible note', async () => {
+    const controller = new AggregateController(
+      {} as any,
+      {
+        getConfig: vi.fn(async () => ({
+          url: { webUrl: 'https://x.test' },
+          seo: { title: 's', description: 'd' },
+          commentOptions: {},
+          ai: {},
+        })),
+      } as any,
+      {} as any,
+      { getLatestNoteId: vi.fn(async () => null) } as any,
+      {
+        getCachedSnippetByPath: vi.fn(async () => null),
+        getPublicSnippetByPath: vi.fn(async (path: string) => {
+          if (path === 'theme/shiro') return { color: 'red' }
+          throw new Error('not found')
+        }),
+      } as any,
+      {
+        getOwner: vi.fn(async () => ({ id: '1', name: 'o', socialIds: {} })),
+      } as any,
+      {} as any,
+      {} as any,
+    )
+    const res = await controller.aggregate({ theme: 'shiro' } as any)
+    expect(res.latestNoteId).toBeNull()
+    expect(res.theme).toEqual({ color: 'red' })
+  })
+
   it('trims whitespace and skips empty segments', async () => {
     const { controller } = buildController({
       'theme/shiro': { ok: true },

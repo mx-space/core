@@ -20,7 +20,7 @@ export interface AggregateRoot {
   /**
    * @available 4.2.2
    */
-  latestNoteId: { id: string; nid: number }
+  latestNoteId: { id: string; nid: number } | null
   /**
    * @available 9.2.0
    */
@@ -108,8 +108,7 @@ export interface LatestData {
 }
 
 export type LatestCombinedItem =
-  | (LatestPostItem & { type: 'post' })
-  | (LatestNoteItem & { type: 'note' })
+  (LatestPostItem & { type: 'post' }) | (LatestNoteItem & { type: 'note' })
 
 export interface AggregateStat {
   allComments: number
