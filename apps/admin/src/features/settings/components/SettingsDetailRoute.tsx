@@ -1,4 +1,4 @@
-import { ArrowLeft, Loader2, Save, Undo2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 
@@ -6,6 +6,7 @@ import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
 import { useDocumentTitle } from '~/hooks/use-document-title'
 import { useI18n } from '~/i18n'
 import { MobileHeaderAffordance } from '~/ui/layout/mobile-header-affordance'
+import { SaveBar } from '~/ui/layout/save-bar'
 import { Button } from '~/ui/primitives/button'
 import { Scroll } from '~/ui/primitives/scroll'
 import { cn } from '~/utils/cn'
@@ -44,6 +45,9 @@ export function SettingsDetailRoute() {
 
   if (!activeGroup) return <SettingsDetailEmpty />
 
+  const hasSaveModel =
+    activeGroup.type === 'user' || activeGroup.type === 'system'
+
   return (
     <SettingsActionBarContext.Provider value={setDirtyAction}>
       <main className="flex h-full min-h-0 min-w-0 flex-col">
@@ -73,50 +77,17 @@ export function SettingsDetailRoute() {
               </p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {dirtyAction ? (
-              <>
-                <span className="inline-flex items-center gap-2 text-xs text-neutral-500">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 rounded-full bg-amber-500"
-                  />
-                  {t('settings.common.savingDirty', {
-                    count: dirtyAction.count,
-                  })}
-                </span>
-                <Button
-                  className="h-8 px-2"
-                  disabled={dirtyAction.saving}
-                  onClick={dirtyAction.onDiscard}
-                  type="button"
-                  variant="subtle"
-                >
-                  <Undo2 aria-hidden="true" className="size-4" />
-                  {t('common.cancel')}
-                </Button>
-                <Button
-                  className="h-8 px-2"
-                  disabled={dirtyAction.saving}
-                  onClick={dirtyAction.onSaveAll}
-                  type="button"
-                >
-                  {dirtyAction.saving ? (
-                    <Loader2
-                      aria-hidden="true"
-                      className="size-4 animate-spin"
-                    />
-                  ) : (
-                    <Save aria-hidden="true" className="size-4" />
-                  )}
-                  {t('settings.common.section.saveAll')}
-                </Button>
-              </>
-            ) : null}
-          </div>
+          {hasSaveModel ? (
+            <SaveBar
+              count={dirtyAction?.count ?? 0}
+              onDiscard={() => dirtyAction?.onDiscard()}
+              onSave={() => dirtyAction?.onSaveAll()}
+              saving={dirtyAction?.saving ?? false}
+            />
+          ) : null}
         </div>
 
-        <Scroll className="flex-1" innerClassName="px-5 py-4">
+        <Scroll className="flex-1" innerClassName="max-w-160 px-5 py-4">
           {activeGroup.type === 'user' ? (
             <OwnerSettings
               onSaved={async () => {

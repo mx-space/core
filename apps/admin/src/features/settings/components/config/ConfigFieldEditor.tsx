@@ -14,8 +14,13 @@ export function ConfigFieldEditor(props: {
   const isSwitch = field.ui.component === 'switch'
 
   return (
-    <div className="grid items-start gap-x-8 gap-y-2 md:grid-cols-2">
-      <div className="min-w-0 md:pt-1.5">
+    <div
+      className={cn(
+        'grid gap-2',
+        isSwitch && 'grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6',
+      )}
+    >
+      <div className="min-w-0">
         <div className="text-sm text-neutral-800 dark:text-neutral-200">
           {field.title}
           {field.required ? (
@@ -28,9 +33,7 @@ export function ConfigFieldEditor(props: {
           </p>
         ) : null}
       </div>
-      <div
-        className={cn('min-w-0', isSwitch && 'md:flex md:justify-end md:pt-1')}
-      >
+      <div className={cn('min-w-0', isSwitch && 'pt-0.5')}>
         {isSwitch ? (
           <Switch
             aria-label={field.title}

@@ -23,9 +23,9 @@ export function EmptyState(props: { icon: ReactNode; label: string }) {
   )
 }
 
-export function SettingsSkeleton(props: { title: string }) {
+export function SettingsSkeleton() {
   return (
-    <SettingsSection title={props.title}>
+    <SettingsSection>
       <div className="space-y-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <div
@@ -52,33 +52,36 @@ export function SettingsSection(props: {
   className?: string
   description?: ReactNode
   dirty?: boolean
-  title: ReactNode
+  title?: ReactNode
 }) {
+  const hasHeader = Boolean(props.title || props.description || props.actions)
   return (
     <section className={cn('space-y-4', props.className)}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="inline-flex items-center gap-2 text-base font-medium text-neutral-950 dark:text-neutral-50">
-            {props.title}
-            {props.dirty ? (
-              <span
-                aria-label="unsaved"
-                className="size-1.5 shrink-0 rounded-full bg-amber-500"
-              />
+      {hasHeader ? (
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="inline-flex items-center gap-2 text-base font-medium text-neutral-950 dark:text-neutral-50">
+              {props.title}
+              {props.dirty ? (
+                <span
+                  aria-label="unsaved"
+                  className="size-1.5 shrink-0 rounded-full bg-amber-500"
+                />
+              ) : null}
+            </h2>
+            {props.description ? (
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                {props.description}
+              </p>
             ) : null}
-          </h2>
-          {props.description ? (
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-              {props.description}
-            </p>
-          ) : null}
-        </div>
-        {props.actions ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {props.actions}
           </div>
-        ) : null}
-      </header>
+          {props.actions ? (
+            <div className="flex shrink-0 items-center gap-2">
+              {props.actions}
+            </div>
+          ) : null}
+        </header>
+      ) : null}
       {props.children}
     </section>
   )

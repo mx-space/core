@@ -7,6 +7,7 @@ import { sendTestEmail } from '~/api/health'
 import type { ConfigFormGroup, ConfigFormSchema } from '~/api/options'
 import { getAllOptions, patchOption } from '~/api/options'
 import { presentEnableBackupEncryption } from '~/features/backup/components/BackupKeyModals'
+import { useUnsavedGuard } from '~/hooks/use-unsaved-guard'
 import { useI18n } from '~/i18n'
 import { messages } from '~/i18n/resources'
 import type { TranslationKey } from '~/i18n/types'
@@ -17,13 +18,12 @@ import {
   BROWSER_RUN_TOKEN_TEMPLATE_URL,
   EMAIL_SENDING_TOKEN_TEMPLATE_URL,
   settingsQueryKey,
-  systemGroupTranslationKeys,
 } from '../constants'
 import type { MembershipConfigValue } from '../utils/membership'
+import { groupDirtyKeys, restoreKeys } from '../utils/settings-dirty'
 import {
   cloneJson,
   getErrorMessage,
-  isDeepEqual,
   normalizeAIConfig,
   setPathImmutable,
 } from '../utils/settings'
@@ -57,10 +57,14 @@ export function SystemSettings(props: {
     setOrigin(cloneJson(optionsQuery.data))
   }, [optionsQuery.data])
 
-  const dirtySections = useMemo(() => {
-    const keys = new Set([...Object.keys(origin), ...Object.keys(configs)])
-    return [...keys].filter((key) => !isDeepEqual(origin[key], configs[key]))
-  }, [configs, origin])
+  const groupKeys = useMemo(
+    () => props.activeGroup.sections.map((section) => section.key),
+    [props.activeGroup.sections],
+  )
+  const dirtySections = useMemo(
+    () => groupDirtyKeys(origin, configs, groupKeys),
+    [configs, groupKeys, origin],
+  )
 
   const saveAllMutation = useMutation({
     mutationFn: () =>
@@ -147,13 +151,21 @@ export function SystemSettings(props: {
   )
 
   const discardChanges = useCallback(() => {
-    setConfigs(cloneJson(origin))
-  }, [origin])
+    setConfigs((current) => restoreKeys(current, origin, groupKeys))
+  }, [groupKeys, origin])
 
   const hasDirty = dirtySections.length > 0
   const dirtyCount = dirtySections.length
   const saving = saveAllMutation.isPending
   const saveMutate = saveAllMutation.mutate
+
+  useUnsavedGuard(hasDirty, {
+    onDiscard: discardChanges,
+    onSave: async () => {
+      await saveAllMutation.mutateAsync()
+      return true
+    },
+  })
 
   useEffect(() => {
     if (!hasDirty) {
@@ -169,91 +181,91 @@ export function SystemSettings(props: {
     return () => setDirtyAction(null)
   }, [hasDirty, dirtyCount, saving, saveMutate, discardChanges, setDirtyAction])
 
-  if (optionsQuery.isLoading) {
-    const titleKey = systemGroupTranslationKeys[props.activeGroup.key]?.titleKey
-    return (
-      <SettingsSkeleton
-        title={titleKey ? t(titleKey) : props.activeGroup.title}
-      />
-    )
-  }
+  if (optionsQuery.isLoading) return <SettingsSkeleton />
+
+  const visibleSections = props.activeGroup.sections.filter(
+    (section) => !section.hidden,
+  )
+  const soloSection = visibleSections.length === 1
 
   return (
     <div className="space-y-10">
-      {props.activeGroup.sections
-        .filter((section) => !section.hidden)
-        .map((section) => {
-          const titleKey =
-            `settings.schema.${section.key}.title` as TranslationKey
-          const descriptionKey =
-            `settings.schema.${section.key}.description` as TranslationKey
-          return (
-            <SettingsSection
-              actions={
-                section.key === 'mailOptions' ? (
-                  <Button
-                    disabled={testEmailMutation.isPending}
-                    onClick={() => testEmailMutation.mutate()}
-                    type="button"
-                    variant="subtle"
-                  >
-                    {testEmailMutation.isPending ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="size-4 animate-spin"
-                      />
-                    ) : (
-                      <Mail aria-hidden="true" className="size-4" />
-                    )}
-                    {t('settings.system.section.sendTestEmail')}
-                  </Button>
-                ) : null
-              }
-              description={
-                Object.hasOwn(messages[locale], descriptionKey)
+      {visibleSections.map((section) => {
+        const titleKey =
+          `settings.schema.${section.key}.title` as TranslationKey
+        const descriptionKey =
+          `settings.schema.${section.key}.description` as TranslationKey
+        return (
+          <SettingsSection
+            actions={
+              section.key === 'mailOptions' ? (
+                <Button
+                  disabled={testEmailMutation.isPending}
+                  onClick={() => testEmailMutation.mutate()}
+                  type="button"
+                  variant="subtle"
+                >
+                  {testEmailMutation.isPending ? (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <Mail aria-hidden="true" className="size-4" />
+                  )}
+                  {t('settings.system.section.sendTestEmail')}
+                </Button>
+              ) : null
+            }
+            description={
+              soloSection
+                ? undefined
+                : Object.hasOwn(messages[locale], descriptionKey)
                   ? t(descriptionKey)
                   : section.description
-              }
-              dirty={dirtySections.includes(section.key)}
-              key={section.key}
-              title={
-                Object.hasOwn(messages[locale], titleKey)
+            }
+            dirty={dirtySections.includes(section.key)}
+            key={section.key}
+            title={
+              soloSection
+                ? undefined
+                : Object.hasOwn(messages[locale], titleKey)
                   ? t(titleKey)
                   : section.title
-              }
-            >
-              {section.key === 'ai' ? (
-                <AIConfigEditor
-                  modelCacheKey={adminQueryKeys.settings.aiModels()}
-                  onChange={(value) => updateValue(section.key, value)}
-                  value={normalizeAIConfig(configs[section.key])}
-                />
-              ) : section.key === 'seo' ? (
-                <SeoConfigEditor
-                  fields={section.fields}
-                  formData={configs}
-                  onAction={handleFieldAction}
-                  prefix={section.key}
-                  updateValue={updateValue}
-                />
-              ) : section.key === 'membership' ? (
-                <MembershipConfigEditor
-                  fields={section.fields}
-                  onChange={(value) => updateValue(section.key, value)}
-                  value={(configs[section.key] ?? {}) as MembershipConfigValue}
-                />
-              ) : (
-                <ConfigSectionFields
-                  fields={section.fields}
-                  formData={configs}
-                  onAction={handleFieldAction}
-                  prefix={section.key}
-                  updateValue={updateValue}
-                />
-              )}
-            </SettingsSection>
-          )
-        })}
+            }
+          >
+            {section.key === 'ai' ? (
+              <AIConfigEditor
+                modelCacheKey={adminQueryKeys.settings.aiModels()}
+                onChange={(value) => updateValue(section.key, value)}
+                value={normalizeAIConfig(configs[section.key])}
+              />
+            ) : section.key === 'seo' ? (
+              <SeoConfigEditor
+                fields={section.fields}
+                formData={configs}
+                onAction={handleFieldAction}
+                prefix={section.key}
+                updateValue={updateValue}
+              />
+            ) : section.key === 'membership' ? (
+              <MembershipConfigEditor
+                fields={section.fields}
+                onChange={(value) => updateValue(section.key, value)}
+                value={(configs[section.key] ?? {}) as MembershipConfigValue}
+              />
+            ) : (
+              <ConfigSectionFields
+                fields={section.fields}
+                formData={configs}
+                onAction={handleFieldAction}
+                prefix={section.key}
+                updateValue={updateValue}
+              />
+            )}
+          </SettingsSection>
+        )
+      })}
     </div>
   )
 }
