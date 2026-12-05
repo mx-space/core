@@ -28,6 +28,7 @@ import {
   type MarkdownPreviewDto,
   MarkdownPreviewSchema,
 } from '../markdown/markdown.schema'
+import { isNoteSecret } from '~/utils/biz.util'
 import { MarkdownService } from '../markdown/markdown.service'
 import type { NoteModel } from '../note/note.types'
 import { OwnerService } from '../owner/owner.service'
@@ -67,7 +68,9 @@ export class RenderEjsController {
 
     const isPrivateOrEncrypt =
       ('isPublished' in document && !document.isPublished) ||
-      ('password' in document && !isNil(document.password))
+      ('password' in document && !isNil(document.password)) ||
+      ('publicAt' in document &&
+        isNoteSecret(document as { publicAt?: Date | null }))
 
     if (!hasAdminAccess && isPrivateOrEncrypt) {
       throw createAppException(AppErrorCode.POST_HIDDEN_OR_ENCRYPTED)

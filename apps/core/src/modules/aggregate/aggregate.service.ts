@@ -4,6 +4,7 @@ import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc.js'
 
 import { CacheKeys, RedisKeys } from '~/constants/cache.constant'
+import { CollectionRefTypes } from '~/constants/db.constant'
 import { EventBusEvents } from '~/constants/event-bus.constant'
 import {
   CATEGORY_SERVICE_TOKEN,
@@ -11,10 +12,7 @@ import {
 } from '~/constants/injection.constant'
 import { WebEventsGateway } from '~/processors/gateway/web/events.gateway'
 import { UrlBuilderService } from '~/processors/helper/helper.url-builder.service'
-import {
-  getPublicContent,
-  getPublicText,
-} from '~/processors/helper/lexical-truncate.util'
+import { getPublicPreview } from '~/processors/helper/lexical-truncate.util'
 import { RedisService } from '~/processors/redis/redis.service'
 import { getRedisKey } from '~/utils/redis.util'
 import { getShortDate } from '~/utils/time.util'
@@ -121,8 +119,7 @@ export class AggregateService {
     ])
     const publicPosts = posts?.map((post) => ({
       ...post,
-      text: getPublicText(post),
-      content: getPublicContent(post),
+      ...getPublicPreview(post),
     }))
     if (combined) {
       return [
@@ -232,6 +229,11 @@ export class AggregateService {
         images: item.images ?? [],
         contentFormat: item.contentFormat,
         content: item.content ?? undefined,
+        type:
+          item.type === 'post'
+            ? CollectionRefTypes.Post
+            : CollectionRefTypes.Note,
+        categoryName: item.category?.name,
       })),
     }
   }
@@ -244,15 +246,29 @@ export class AggregateService {
     const redisClient = this.redisService.getClient()
     const dateFormat = getShortDate(new Date())
 
+    const countComments = async () => {
+      if (typeof this.commentService.countVisibleSummary === 'function') {
+        return this.commentService.countVisibleSummary()
+      }
+      const [rootRead, rootUnread, allRead, allUnread] = await Promise.all([
+        this.commentService.countByState(CommentState.Read, true),
+        this.commentService.countByState(CommentState.Unread, true),
+        this.commentService.countByState(CommentState.Read),
+        this.commentService.countByState(CommentState.Unread),
+      ])
+      return {
+        rootVisible: rootRead + rootUnread,
+        allVisible: allRead + allUnread,
+        unreadVisible: allUnread,
+      }
+    }
+
     const [
       posts,
       notes,
       pages,
       says,
-      commentsRootRead,
-      commentsRootUnread,
-      commentsAllRead,
-      commentsAllUnread,
+      commentSummary,
       links,
       linkApply,
       categories,
@@ -263,14 +279,9 @@ export class AggregateService {
       this.noteService.count(),
       this.pageService.repository.count(),
       this.sayService.count(),
-      // Root-thread visible counts: parity with old `comments` field which
-      // pre-PG filtered `parent: null AND state ∈ {Read, Unread}`. Spam (=2)
-      // and deleted rows are excluded by `countByState`.
-      this.commentService.countByState(CommentState.Read, true),
-      this.commentService.countByState(CommentState.Unread, true),
-      // Visible totals (no parent filter): parity with old `allComments`.
-      this.commentService.countByState(CommentState.Read),
-      this.commentService.countByState(CommentState.Unread),
+      // Root-thread and total visible counts: parity with old `comments` and
+      // `allComments` (excluding spam=2 and deleted rows) in one FILTER scan.
+      countComments(),
       // `links` historically counted approved entries; `linkApply` counted
       // pending audit. The PG cutover silently flipped both — restored here.
       this.linkService.countByState(LinkState.Pass),
@@ -293,9 +304,9 @@ export class AggregateService {
       notes,
       pages,
       says,
-      comments: commentsRootRead + commentsRootUnread,
-      allComments: commentsAllRead + commentsAllUnread,
-      unreadComments: commentsAllUnread,
+      comments: commentSummary.rootVisible,
+      allComments: commentSummary.allVisible,
+      unreadComments: commentSummary.unreadVisible,
       links,
       linkApply,
       categories,

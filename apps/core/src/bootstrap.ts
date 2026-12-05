@@ -45,10 +45,14 @@ export async function bootstrap() {
 
   // If Origin is not an array, allow all cross-origin requests
 
+  const originMatchers = Origin
+    ? Origin.map((host) => wcmatch(host))
+    : undefined
+
   app.enableCors(
     isDev
       ? allowAllCors
-      : Origin
+      : originMatchers
         ? {
             origin: (origin, callback) => {
               let currentHost: string
@@ -57,7 +61,7 @@ export async function bootstrap() {
               } catch {
                 currentHost = origin || ''
               }
-              const allow = Origin.some((host) => wcmatch(host)(currentHost))
+              const allow = originMatchers.some((match) => match(currentHost))
 
               if (allow) {
                 callback(null, origin || '')

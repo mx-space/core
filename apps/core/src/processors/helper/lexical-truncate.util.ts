@@ -46,17 +46,26 @@ export function countTopLevelBlocks(contentJson: string): number {
   return parseLexicalState(contentJson).root.children.length
 }
 
-export function resolveEffectivePreviewBlocks(
-  contentJson: string,
+function resolveEffectiveBlocksFromCount(
+  blockCount: number,
   configuredPreviewBlocks: unknown,
 ): number {
-  const blockCount = countTopLevelBlocks(contentJson)
   const configured =
     typeof configuredPreviewBlocks === 'number' &&
     Number.isFinite(configuredPreviewBlocks)
       ? Math.max(1, Math.floor(configuredPreviewBlocks))
       : 3
   return Math.max(0, Math.min(configured, blockCount - 1))
+}
+
+export function resolveEffectivePreviewBlocks(
+  contentJson: string,
+  configuredPreviewBlocks: unknown,
+): number {
+  return resolveEffectiveBlocksFromCount(
+    countTopLevelBlocks(contentJson),
+    configuredPreviewBlocks,
+  )
 }
 
 interface PublicPostSource {
@@ -66,26 +75,60 @@ interface PublicPostSource {
   meta?: { paywall?: { previewBlocks?: unknown } } | null
 }
 
-function truncatedContentOf(post: PublicPostSource): string | null {
+function truncateParsedState(
+  post: PublicPostSource,
+): { state: LexicalEditorState; raw: string; unchanged: boolean } | null {
   if (typeof post.content !== 'string' || !post.content) return null
   try {
-    const effectiveN = resolveEffectivePreviewBlocks(
-      post.content,
+    const parsed = parseLexicalState(post.content)
+    const effectiveN = resolveEffectiveBlocksFromCount(
+      parsed.root.children.length,
       post.meta?.paywall?.previewBlocks,
     )
-    return truncateLexicalContent(post.content, effectiveN)
+    if (effectiveN >= parsed.root.children.length) {
+      return { state: parsed, raw: post.content, unchanged: true }
+    }
+    const truncated: LexicalEditorState = {
+      ...parsed,
+      root: {
+        ...parsed.root,
+        children: parsed.root.children.slice(0, Math.max(effectiveN, 0)),
+      },
+    }
+    return { state: truncated, raw: '', unchanged: false }
   } catch {
     return null
+  }
+}
+
+export function getPublicPreview(post: PublicPostSource): {
+  text: string
+  content: string | null
+} {
+  if (!post.isPremium) {
+    return {
+      text: post.text ?? '',
+      content: typeof post.content === 'string' ? post.content : null,
+    }
+  }
+  const result = truncateParsedState(post)
+  if (!result) return { text: '', content: null }
+  const content = result.unchanged ? result.raw : JSON.stringify(result.state)
+  try {
+    const text = mxLexicalToMarkdown(result.state as any)
+    return { text, content }
+  } catch {
+    return { text: '', content }
   }
 }
 
 export function getPublicText(post: PublicPostSource): string {
   if (!post.isPremium) return post.text ?? ''
 
-  const truncated = truncatedContentOf(post)
-  if (!truncated) return ''
+  const result = truncateParsedState(post)
+  if (!result) return ''
   try {
-    return renderTeaserText(truncated)
+    return mxLexicalToMarkdown(result.state as any)
   } catch {
     return ''
   }
@@ -95,5 +138,7 @@ export function getPublicContent(post: PublicPostSource): string | null {
   if (!post.isPremium) {
     return typeof post.content === 'string' ? post.content : null
   }
-  return truncatedContentOf(post)
+  const result = truncateParsedState(post)
+  if (!result) return null
+  return result.unchanged ? result.raw : JSON.stringify(result.state)
 }

@@ -162,6 +162,9 @@ export class PostRepository extends BaseRepository {
       ? {
           ...postColumns,
           text: sql<string | null>`left(${posts.text}, ${params.truncateText})`,
+          content: sql<
+            string | null
+          >`case when ${posts.isPremium} then ${posts.content} else null end`,
         }
       : postColumns
     const [rows, [{ count }]] = await Promise.all([
@@ -329,6 +332,21 @@ export class PostRepository extends BaseRepository {
       .from(posts)
       .where(inArray(posts.id, bigInts))
     return this.attachCategories(rows.map(mapBase))
+  }
+
+  async findTitlesByIds(
+    ids: Array<EntityId | string>,
+  ): Promise<Array<{ id: EntityId; title: string }>> {
+    if (ids.length === 0) return []
+    const bigInts = ids.map((id) => parseEntityId(id))
+    const rows = await this.db
+      .select({ id: posts.id, title: posts.title })
+      .from(posts)
+      .where(inArray(posts.id, bigInts))
+    return rows.map((row) => ({
+      id: toEntityId(row.id) as EntityId,
+      title: row.title,
+    }))
   }
 
   async findIdsByTitle(search: string): Promise<EntityId[]> {

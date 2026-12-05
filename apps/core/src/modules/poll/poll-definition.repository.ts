@@ -20,16 +20,28 @@ export class PollDefinitionRepository extends BaseRepository {
   }
 
   async findByPollId(pollId: string): Promise<PollDefinition | null> {
-    const candidates = await this.findVisibleContentCandidates([pollId])
+    const map = await this.findByPollIds([pollId])
+    return map.get(pollId) ?? null
+  }
+
+  async findByPollIds(pollIds: string[]): Promise<Map<string, PollDefinition>> {
+    const uniqueIds = [...new Set(pollIds)]
+    const result = new Map<string, PollDefinition>()
+    if (uniqueIds.length === 0) return result
+
+    const wanted = new Set(uniqueIds)
+    const candidates = await this.findVisibleContentCandidates(uniqueIds)
 
     for (const candidate of candidates) {
-      const definition = extractPollDefinitions(candidate).find(
-        (poll) => poll.pollId === pollId,
-      )
-      if (definition) return definition
+      for (const poll of extractPollDefinitions(candidate)) {
+        if (wanted.has(poll.pollId) && !result.has(poll.pollId)) {
+          result.set(poll.pollId, poll)
+        }
+      }
+      if (result.size === wanted.size) break
     }
 
-    return null
+    return result
   }
 
   private buildPollIdPredicate(

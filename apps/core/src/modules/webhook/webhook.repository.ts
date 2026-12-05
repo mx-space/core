@@ -67,17 +67,10 @@ export class WebhookRepository extends BaseRepository {
   async findById(
     id: EntityId | string,
   ): Promise<(WebhookRow & { secret: string }) | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .select()
-      .from(webhooks)
-      .where(eq(webhooks.id, idBig))
-      .limit(1)
-    if (!row) return null
-    return {
+    return this.findRowById(webhooks, webhooks.id, id, (row) => ({
       ...mapHook(row),
       secret: EncryptUtil.decrypt(row.secret, `webhooks.${row.id}.secret`),
-    }
+    }))
   }
 
   async create(input: {
@@ -130,12 +123,7 @@ export class WebhookRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<WebhookRow | null> {
-    const idBig = parseEntityId(id)
-    const [row] = await this.db
-      .delete(webhooks)
-      .where(eq(webhooks.id, idBig))
-      .returning()
-    return row ? mapHook(row) : null
+    return this.deleteRowById(webhooks, webhooks.id, id, mapHook)
   }
 
   async logEvent(input: {

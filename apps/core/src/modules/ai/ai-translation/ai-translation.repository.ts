@@ -222,6 +222,129 @@ export class AiTranslationRepository extends BaseRepository {
     return rows.map(mapTranslation)
   }
 
+  /**
+   * Lightweight title-only projection for link/card enrichment — avoids both
+   * correlated metric subqueries and TOASTed text/content/snapshot columns.
+   */
+  async listTitlesByRefIdsAndLang(
+    refIds: Array<EntityId | string>,
+    lang: string,
+  ): Promise<Array<{ refId: EntityId; title: string }>> {
+    if (!refIds.length) return []
+    const rows = await this.db
+      .select({
+        refId: aiTranslations.refId,
+        title: aiTranslations.title,
+      })
+      .from(aiTranslations)
+      .where(
+        and(
+          inArray(
+            aiTranslations.refId,
+            refIds.map((id) => parseEntityId(id)),
+          ),
+          eq(aiTranslations.lang, lang),
+        )!,
+      )
+      .orderBy(desc(aiTranslations.createdAt))
+    return rows.map((row) => ({
+      refId: toEntityId(row.refId) as EntityId,
+      title: row.title,
+    }))
+  }
+
+  /**
+   * Read-path projection for public article translation rendering.
+   * Always omits heavy editing-only columns (`sourceBlockSnapshots`,
+   * `sourceMetaHashes`) and the unused `aiProvider` subquery, and conditionally
+   * skips TOASTed `text`/`content` and the `aiModel` scalar subquery when the
+   * caller does not request those fields.
+   */
+  async listForReadByRefIdsAndLang(
+    refIds: Array<EntityId | string>,
+    lang: string,
+    options: { includeBody?: boolean; includeModel?: boolean } = {},
+  ): Promise<AiTranslationRow[]> {
+    if (!refIds.length) return []
+    const includeBody = options.includeBody ?? true
+    const includeModel = options.includeModel ?? true
+
+    const projection = {
+      id: aiTranslations.id,
+      hash: aiTranslations.hash,
+      refId: aiTranslations.refId,
+      refType: aiTranslations.refType,
+      lang: aiTranslations.lang,
+      sourceLang: aiTranslations.sourceLang,
+      title: aiTranslations.title,
+      subtitle: aiTranslations.subtitle,
+      summary: aiTranslations.summary,
+      tags: aiTranslations.tags,
+      sourceModifiedAt: aiTranslations.sourceModifiedAt,
+      contentFormat: aiTranslations.contentFormat,
+      createdAt: aiTranslations.createdAt,
+      updatedAt: aiTranslations.updatedAt,
+      ...(includeBody
+        ? {
+            text: aiTranslations.text,
+            content: aiTranslations.content,
+          }
+        : {}),
+      ...(includeModel
+        ? {
+            aiModel: latestMetricField(
+              'translation',
+              sql.raw('"ai_translations"."id"'),
+              'model',
+            ),
+          }
+        : {}),
+    }
+
+    const rows = await this.db
+      .select(projection)
+      .from(aiTranslations)
+      .where(
+        and(
+          inArray(
+            aiTranslations.refId,
+            refIds.map((id) => parseEntityId(id)),
+          ),
+          eq(aiTranslations.lang, lang),
+        )!,
+      )
+      .orderBy(desc(aiTranslations.createdAt))
+
+    return rows.map((row) => ({
+      id: toEntityId(row.id) as EntityId,
+      hash: row.hash,
+      refId: toEntityId(row.refId) as EntityId,
+      refType: row.refType,
+      lang: row.lang,
+      sourceLang: row.sourceLang,
+      title: row.title,
+      text: 'text' in row && typeof row.text === 'string' ? row.text : '',
+      subtitle: row.subtitle,
+      summary: row.summary,
+      tags: row.tags,
+      sourceModifiedAt: row.sourceModifiedAt,
+      aiModel:
+        'aiModel' in row && typeof row.aiModel === 'string'
+          ? row.aiModel
+          : null,
+      aiProvider: null,
+      contentFormat: row.contentFormat,
+      content:
+        'content' in row && typeof row.content === 'string'
+          ? row.content
+          : null,
+      sourceBlockSnapshots: null,
+      sourceMetaHashes: null,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt ?? null,
+    }))
+  }
+
   async findDistinctRefIds(
     refIds?: Array<EntityId | string>,
   ): Promise<EntityId[]> {

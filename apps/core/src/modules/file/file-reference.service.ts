@@ -190,8 +190,12 @@ export class FileReferenceService {
 
     await this.fileReferenceRepository.markDocumentPending(refType, refId)
 
-    for (const fileUrl of fileUrls) {
-      await this.fileReferenceRepository.activateUrl(fileUrl, refType, refId)
+    if (fileUrls.length > 0) {
+      await this.fileReferenceRepository.activateByUrls(
+        fileUrls,
+        refType,
+        refId,
+      )
     }
     await this.fileUsageRepository.replaceSourceUsages({
       fileUrls,

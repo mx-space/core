@@ -683,33 +683,43 @@ export class SearchService {
       candidateLimit,
     } = opts
 
-    const [
-      termCandidates,
-      textCandidates,
-      regexCandidates,
-      corpusStats,
-      termDocumentFrequency,
-    ] = await Promise.all([
-      this.searchByTerms(
-        searchTerms,
-        refType,
-        lang,
-        hasAdminAccess,
-        candidateLimit,
-      ),
-      this.searchByText(keyword, refType, lang, hasAdminAccess, candidateLimit),
-      this.searchRepository.findByKeywordFragments(
-        keyword,
-        refType,
-        lang,
-        hasAdminAccess,
-        candidateLimit,
-      ),
-      this.searchRepository.findCorpusStatsByLang(lang, refType, {
-        hasAdminAccess,
-      }),
-      this.getTermDocumentFrequency(searchTerms, refType, lang, hasAdminAccess),
-    ])
+    const termFetchLimit = Math.max(candidateLimit, SEARCH_MAX_CANDIDATES)
+    const [allTermCandidates, textCandidates, regexCandidates, corpusStats] =
+      await Promise.all([
+        this.searchByTerms(
+          searchTerms,
+          refType,
+          lang,
+          hasAdminAccess,
+          termFetchLimit,
+        ),
+        this.searchByText(
+          keyword,
+          refType,
+          lang,
+          hasAdminAccess,
+          candidateLimit,
+        ),
+        this.searchRepository.findByKeywordFragments(
+          keyword,
+          refType,
+          lang,
+          hasAdminAccess,
+          candidateLimit,
+        ),
+        this.searchRepository.findCorpusStatsByLang(lang, refType, {
+          hasAdminAccess,
+        }),
+      ])
+
+    const termCandidates =
+      allTermCandidates.length > candidateLimit
+        ? allTermCandidates.slice(0, candidateLimit)
+        : allTermCandidates
+    const termDocumentFrequency = this.computeTermDocumentFrequency(
+      allTermCandidates,
+      searchTerms,
+    )
 
     const merged = new Map<string, SearchDocumentLean>()
     for (const doc of [
@@ -777,24 +787,13 @@ export class SearchService {
     return docs.filter((doc) => this.isVisible(doc, hasAdminAccess))
   }
 
-  private async getTermDocumentFrequency(
+  private computeTermDocumentFrequency(
+    docs: SearchDocumentLean[],
     searchTerms: string[],
-    refType: SearchDocumentRefType | undefined,
-    lang: string,
-    hasAdminAccess: boolean,
   ) {
-    if (!searchTerms.length) {
+    if (!searchTerms.length || !docs.length) {
       return new Map<string, number>()
     }
-
-    const docs = (
-      await this.searchRepository.findByTerms(
-        searchTerms,
-        refType,
-        lang,
-        SEARCH_MAX_CANDIDATES,
-      )
-    ).filter((doc) => this.isVisible(doc, hasAdminAccess))
     const searchTermSet = new Set(searchTerms)
     const counts = new Map<string, number>()
     for (const doc of docs) {

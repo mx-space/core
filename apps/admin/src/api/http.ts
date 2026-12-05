@@ -55,10 +55,11 @@ export async function postJson<TResponse, TData>(
 type QueryObject = Record<string, boolean | number | string | undefined>
 type QueryValue =
   Array<number | string> | QueryObject | boolean | number | string | undefined
+export type QueryParams = Record<string, QueryValue>
 
 export async function getJson<TResponse>(
   path: string,
-  params?: Record<string, QueryValue>,
+  params?: QueryParams,
 ): Promise<TResponse> {
   return requestJson<TResponse>(withQuery(path, params), { method: 'GET' })
 }
@@ -320,8 +321,11 @@ function camelcaseKeys<T>(value: T): T {
   ) as T
 }
 
+const SNAKE_IDENTIFIER_RE = /^[a-zA-Z][\da-zA-Z_]*$/
+
 function toCamelCase(value: string) {
-  return value.replaceAll(/_([a-z])/g, (_, letter: string) =>
+  if (!SNAKE_IDENTIFIER_RE.test(value)) return value
+  return value.replaceAll(/_([a-zA-Z])/g, (_, letter: string) =>
     letter.toUpperCase(),
   )
 }

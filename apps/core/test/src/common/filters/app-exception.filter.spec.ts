@@ -124,4 +124,21 @@ describe('AppExceptionFilter', () => {
 
     expect(reply.contentType).toBe('application/json')
   })
+
+  test('responds cleanly on malformed percent-encoded URLs without throwing URIError (INV-02)', async () => {
+    const reply = createReply()
+    await filter.catch(
+      new BadRequestException('not found'),
+      createHost(reply, {
+        method: 'GET',
+        url: '/%ZZ',
+        raw: { url: '/%ZZ' },
+      }),
+    )
+
+    expect(reply.statusCode).toBe(400)
+    expect(reply.body).toEqual({
+      error: { code: 'HTTP_ERROR', message: 'not found' },
+    })
+  })
 })

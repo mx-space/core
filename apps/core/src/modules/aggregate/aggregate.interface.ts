@@ -15,6 +15,8 @@ export interface RSSProps {
     images: ImageModel[]
     contentFormat?: string
     content?: string
+    type?: string
+    categoryName?: string
   }[]
 }
 

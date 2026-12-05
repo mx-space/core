@@ -1,15 +1,23 @@
 const LEADING_UNDERSCORE_RE = /^_+/
+const SNAKE_IDENTIFIER_RE = /^_*[a-zA-Z][\da-zA-Z_]*$/
 const SNAKE_BOUNDARY_RE = /_([\da-z])/g
+const KEY_CACHE_LIMIT = 4096
+
+const camelKeyCache = new Map<string, string>()
 
 export const camelKey = (key: string): string => {
-  if (!key.includes('_')) return key
+  if (!key.includes('_') || !SNAKE_IDENTIFIER_RE.test(key)) return key
+  const cached = camelKeyCache.get(key)
+  if (cached !== undefined) return cached
   const leading = LEADING_UNDERSCORE_RE.exec(key)?.[0] ?? ''
   const body = key.slice(leading.length)
-  if (!body.includes('_')) return key
-  return (
-    leading +
-    body.replaceAll(SNAKE_BOUNDARY_RE, (_, c: string) => c.toUpperCase())
-  )
+  const converted = !body.includes('_')
+    ? key
+    : leading +
+      body.replaceAll(SNAKE_BOUNDARY_RE, (_, c: string) => c.toUpperCase())
+  if (camelKeyCache.size >= KEY_CACHE_LIMIT) camelKeyCache.clear()
+  camelKeyCache.set(key, converted)
+  return converted
 }
 
 const isTransformableObject = (

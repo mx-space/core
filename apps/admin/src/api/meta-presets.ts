@@ -5,38 +5,27 @@ import type {
   UpdateMetaPresetDto,
 } from '~/models/meta-preset'
 
-import { deleteJson, getJson, patchJson, postJson, putJson } from './http'
+import { createCrudApi } from './crud'
+import { putJson } from './http'
 
 export interface MetaPresetQueryParams {
   enabledOnly?: boolean
   scope?: MetaPresetScope
 }
 
-export function getMetaPresets(params?: MetaPresetQueryParams) {
-  return getJson<MetaPresetField[]>('/meta-presets', {
-    enabledOnly: params?.enabledOnly,
-    scope: params?.scope,
-  })
-}
+const metaPresetsApi = createCrudApi<
+  MetaPresetField,
+  CreateMetaPresetDto,
+  UpdateMetaPresetDto,
+  MetaPresetField[],
+  MetaPresetQueryParams
+>('/meta-presets', { updateMethod: 'PATCH' })
 
-export function getMetaPreset(id: string) {
-  return getJson<MetaPresetField>(`/meta-presets/${id}`)
-}
-
-export function createMetaPreset(data: CreateMetaPresetDto) {
-  return postJson<MetaPresetField, CreateMetaPresetDto>('/meta-presets', data)
-}
-
-export function updateMetaPreset(id: string, data: UpdateMetaPresetDto) {
-  return patchJson<MetaPresetField, UpdateMetaPresetDto>(
-    `/meta-presets/${id}`,
-    data,
-  )
-}
-
-export function deleteMetaPreset(id: string) {
-  return deleteJson<void>(`/meta-presets/${id}`)
-}
+export const getMetaPresets = metaPresetsApi.list
+export const getMetaPreset = metaPresetsApi.getById
+export const createMetaPreset = metaPresetsApi.create
+export const updateMetaPreset = metaPresetsApi.update
+export const deleteMetaPreset = metaPresetsApi.remove
 
 export function updateMetaPresetOrder(ids: string[]) {
   return putJson<MetaPresetField[], { ids: string[] }>('/meta-presets/order', {

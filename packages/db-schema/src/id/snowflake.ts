@@ -150,6 +150,10 @@ export class SnowflakeGenerator {
       )
     }
 
+    if (elapsed === 0n && this.workerIdBig === 0n && this.sequence === 0n) {
+      this.sequence = 1n
+    }
+
     return (
       (elapsed << TIMESTAMP_LEFT_SHIFT) |
       (this.workerIdBig << WORKER_ID_LEFT_SHIFT) |

@@ -1,6 +1,6 @@
 import type { ProjectModel, ProjectResponse } from '~/models/project'
 
-import { deleteJson, getJson, postJson, putJson } from './http'
+import { createCrudApi } from './crud'
 
 export interface ProjectInput {
   avatar?: string
@@ -13,22 +13,17 @@ export interface ProjectInput {
   text: string
 }
 
-export function getProjects(params: { page: number; size: number }) {
-  return getJson<ProjectResponse>('/projects', params)
-}
+const projectsApi = createCrudApi<
+  ProjectModel,
+  ProjectInput,
+  Partial<ProjectInput>,
+  ProjectResponse,
+  { page: number; size: number }
+>('/projects')
 
-export function getProject(id: string) {
-  return getJson<ProjectModel>(`/projects/${id}`)
-}
-
-export function createProject(data: ProjectInput) {
-  return postJson<ProjectModel, ProjectInput>('/projects', data)
-}
-
-export function updateProject(id: string, data: Partial<ProjectInput>) {
-  return putJson<ProjectModel, Partial<ProjectInput>>(`/projects/${id}`, data)
-}
-
-export function deleteProject(id: string) {
-  return deleteJson<void>(`/projects/${id}`)
-}
+export const getProjects = (params: { page: number; size: number }) =>
+  projectsApi.list(params)
+export const getProject = projectsApi.getById
+export const createProject = projectsApi.create
+export const updateProject = projectsApi.update
+export const deleteProject = projectsApi.remove

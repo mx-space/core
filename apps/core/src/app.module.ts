@@ -9,6 +9,7 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 
 import { AppController } from './app.controller'
 import { AppExceptionFilter } from './common/filters/app-exception.filter'
+import { DemoGuard } from './common/guards/demo.guard'
 import { RolesGuard } from './common/guards/roles.guard'
 import { SpiderGuard } from './common/guards/spider.guard'
 import { ExtendThrottlerGuard } from './common/guards/throttler.guard'
@@ -189,6 +190,10 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
     {
       provide: APP_GUARD,
       useClass: SpiderGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: DemoGuard,
     },
     {
       provide: APP_GUARD,

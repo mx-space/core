@@ -669,6 +669,21 @@ export class NoteRepository extends BaseRepository {
     return this.attachTopics(rows.map(mapBase))
   }
 
+  async findTitlesByIds(
+    ids: Array<EntityId | string>,
+  ): Promise<Array<{ id: EntityId; title: string }>> {
+    if (ids.length === 0) return []
+    const bigInts = ids.map((id) => parseEntityId(id))
+    const rows = await this.db
+      .select({ id: notes.id, title: notes.title })
+      .from(notes)
+      .where(inArray(notes.id, bigInts))
+    return rows.map((row) => ({
+      id: toEntityId(row.id) as EntityId,
+      title: row.title ?? '',
+    }))
+  }
+
   async findIdsByTitle(search: string): Promise<EntityId[]> {
     const rows = await this.db
       .select({ id: notes.id })

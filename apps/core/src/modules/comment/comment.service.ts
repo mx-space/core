@@ -339,6 +339,10 @@ export class CommentService {
     return this.commentRepository.countByState(state, rootOnly)
   }
 
+  async countVisibleSummary() {
+    return this.commentRepository.countVisibleSummary()
+  }
+
   async count() {
     return this.commentRepository.count()
   }

@@ -339,7 +339,7 @@ export class PostController {
       this.translationService.translateArticle({
         articleId: String(doc.id),
         targetLang: lang,
-        allowHidden: true,
+        allowHidden: Boolean(isAuthenticated),
         originalData: {
           title: doc.title,
           text: doc.text,

@@ -112,6 +112,10 @@ export abstract class WsGatewayBase
     })
   }
 
+  protected canDeliver(_conn: WsConnection): boolean {
+    return true
+  }
+
   protected deliverLocal(frame: WsBusFrame) {
     const targets = this.resolveTargets(frame)
     if (targets.length === 0) return
@@ -119,6 +123,7 @@ export abstract class WsGatewayBase
     const message = serializeEnvelope(buildEnvelope(frame.event, frame.payload))
     for (const conn of targets) {
       if (conn.ws.readyState !== conn.ws.OPEN) continue
+      if (!this.canDeliver(conn)) continue
       conn.ws.send(message)
     }
   }

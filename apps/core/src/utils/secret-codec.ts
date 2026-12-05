@@ -9,7 +9,32 @@ export interface SecretCodecOptions {
 
 /** No runtime config imports: usable by offline upgrade tools. */
 export class SecretCodec {
+  private cachedKeyHex?: string
+  private cachedKeyBuf?: Buffer
+  private cachedKeyId?: string
+
   constructor(private readonly options: SecretCodecOptions) {}
+
+  private resolveKeyMaterial(): { key: Buffer; keyId: string } {
+    this.assertConfigured()
+    if (
+      this.cachedKeyHex === this.options.key &&
+      this.cachedKeyBuf &&
+      this.cachedKeyId
+    ) {
+      return { key: this.cachedKeyBuf, keyId: this.cachedKeyId }
+    }
+    const key = Buffer.from(this.options.key, 'hex')
+    const keyId = crypto
+      .createHash('sha256')
+      .update(key)
+      .digest('hex')
+      .slice(0, 16)
+    this.cachedKeyHex = this.options.key
+    this.cachedKeyBuf = key
+    this.cachedKeyId = keyId
+    return { key, keyId }
+  }
 
   assertConfigured() {
     if (!/^[\da-f]{64}$/i.test(this.options.key)) {
@@ -33,12 +58,7 @@ export class SecretCodec {
         if (data.startsWith(V2_PREFIX)) return data
       }
       if (!plain) return '' as T
-      const key = Buffer.from(this.options.key, 'hex')
-      const keyId = crypto
-        .createHash('sha256')
-        .update(key)
-        .digest('hex')
-        .slice(0, 16)
+      const { key, keyId } = this.resolveKeyMaterial()
       const nonce = crypto.randomBytes(12)
       const cipher = crypto.createCipheriv('aes-256-gcm', key, nonce)
       cipher.setAAD(Buffer.from(`mx:v2:${keyId}:${context}`))
@@ -67,19 +87,13 @@ export class SecretCodec {
   decrypt<T>(data: T, context = ''): T {
     if (typeof data === 'string') {
       if (!this.isEncryptedString(data)) return data
-      this.assertConfigured()
-      const key = Buffer.from(this.options.key, 'hex')
+      const { key, keyId: expectedId } = this.resolveKeyMaterial()
       if (data.startsWith(V2_PREFIX)) {
         const parts = data.slice(V2_PREFIX.length).split('.')
         const [keyId, iv, tag, ciphertext] = parts
         if (parts.length !== 4 || !keyId || !iv || !tag || !ciphertext) {
           throw new Error('Malformed encrypted secret')
         }
-        const expectedId = crypto
-          .createHash('sha256')
-          .update(key)
-          .digest('hex')
-          .slice(0, 16)
         const nonce = Buffer.from(iv, 'base64url')
         const authTag = Buffer.from(tag, 'base64url')
         if (

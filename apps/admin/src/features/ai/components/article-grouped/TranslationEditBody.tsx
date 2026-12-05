@@ -3,9 +3,9 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 
 import type { AITranslation } from '~/api/ai'
 import { useI18n } from '~/i18n'
+import { MarkdownEditor } from '~/ui/editor/MarkdownEditor'
 import { Button } from '~/ui/primitives/button'
 import { TextInput } from '~/ui/primitives/text-field'
-import { CodeMirrorEditor } from '~/vendor/codemirror'
 
 import { formatDateString } from '../../utils/ai'
 import { GenerationMetricsMeta } from './GenerationMetricsMeta'
@@ -113,12 +113,7 @@ export function TranslationEditBody(props: EditDrawerBodyProps<AITranslation>) {
             {t('ai.translation.editLabel.summary')}
           </p>
           <div className="rounded border border-border">
-            <CodeMirrorEditor
-              embedded
-              onChange={setSummary}
-              renderMode="plain"
-              text={summary}
-            />
+            <MarkdownEditor embedded onChange={setSummary} text={summary} />
           </div>
         </section>
 
@@ -144,12 +139,7 @@ export function TranslationEditBody(props: EditDrawerBodyProps<AITranslation>) {
             </div>
           ) : (
             <div className="rounded border border-border">
-              <CodeMirrorEditor
-                embedded
-                onChange={setText}
-                renderMode="plain"
-                text={text}
-              />
+              <MarkdownEditor embedded onChange={setText} text={text} />
             </div>
           )}
         </section>

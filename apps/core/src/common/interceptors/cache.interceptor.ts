@@ -35,10 +35,8 @@ export class HttpCacheInterceptor implements NestInterceptor {
     context: ExecutionContext,
     next: CallHandler<any>,
   ): Promise<Observable<any>> {
-    const call$ = next.handle()
-
     if (!isHttpExecutionContext(context) || REDIS.disableApiCache || isTest) {
-      return call$
+      return next.handle()
     }
 
     const request = this.getRequest(context)
@@ -56,48 +54,66 @@ export class HttpCacheInterceptor implements NestInterceptor {
 
     if (hasIdentity && !cacheOptions?.force) {
       this.setPrivateCacheHeader(res)
-      return call$
-    }
-
-    // Raw handlers own the socket, headers and response lifetime. Their return
-    // value can be a native response/stream rather than serializable API data.
-    if (
-      this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
-        context.getHandler(),
-        context.getClass(),
-      ])
-    ) {
-      return call$
-    }
-
-    if (request.method.toLowerCase() !== 'get') {
-      return call$
-    }
-
-    const query: any = request.query || {}
-    if (query.ts || query.timestamp || query._t || query.t) {
-      return call$
+      return next.handle()
     }
 
     const handler = context.getHandler()
 
+    // Raw handlers own the socket, headers and response lifetime. Only opt in
+    // when the handler explicitly declares a managed @CacheKey (such as RSS or
+    // Sitemap, which have matching cache-invalidation hooks), and restrict
+    // caching strictly to string/Buffer payloads so visibility-sensitive raw
+    // routes (e.g. /render/markdown/:id) never serve stale private HTML.
+    const isRawResponse = Boolean(
+      this.reflector.getAllAndOverride<boolean>(RESPONSE_PASSTHROUGH_METADATA, [
+        handler,
+        context.getClass(),
+      ]),
+    )
+    const metaCacheKey = this.reflector.get(
+      META.HTTP_CACHE_KEY_METADATA,
+      handler,
+    )
+    const metaTTL = this.reflector.get(META.HTTP_CACHE_TTL_METADATA, handler)
+    if (isRawResponse && !metaCacheKey) {
+      return next.handle()
+    }
+
+    if (request.method.toLowerCase() !== 'get') {
+      return next.handle()
+    }
+
+    const query: any = request.query || {}
+    if (query.ts || query.timestamp || query._t || query.t) {
+      return next.handle()
+    }
+
     if (this.reflector.get(META.HTTP_CACHE_DISABLE, handler)) {
-      return call$
+      return next.handle()
     }
 
     const key = this.trackBy(context)
-    const metaTTL = this.reflector.get(META.HTTP_CACHE_TTL_METADATA, handler)
     const ttl = metaTTL || HTTP_CACHE.ttl
 
     try {
+      let timeoutId: ReturnType<typeof setTimeout> | undefined
       const value = await Promise.race([
         this.cacheManager.get(key),
-        new Promise<undefined>((resolve) =>
-          setTimeout(() => resolve(undefined), 3000),
-        ),
-      ])
+        new Promise<undefined>((resolve) => {
+          timeoutId = setTimeout(() => resolve(undefined), 3000)
+        }),
+      ]).finally(() => {
+        if (timeoutId !== undefined) clearTimeout(timeoutId)
+      })
 
-      const hasSafeCachedValue = !!value && !this.isUnsafeForSharedCache(value)
+      const isCacheableRaw = (v: unknown): boolean =>
+        typeof v === 'string' || Buffer.isBuffer(v)
+
+      const hasSafeCachedValue =
+        !!value &&
+        (isRawResponse
+          ? isCacheableRaw(value)
+          : !this.isUnsafeForSharedCache(value))
 
       if (hasSafeCachedValue) {
         this.logger.debug(`hit cache:${key}`)
@@ -106,8 +122,15 @@ export class HttpCacheInterceptor implements NestInterceptor {
 
       return hasSafeCachedValue
         ? of(value)
-        : call$.pipe(
+        : next.handle().pipe(
             tap((response) => {
+              if (isRawResponse) {
+                if (!res.headersSent && isCacheableRaw(response)) {
+                  this.cacheManager.set(key, response, ttl * 1000)
+                  this.setCacheHeader(res, ttl)
+                }
+                return
+              }
               if (response && this.isUnsafeForSharedCache(response)) {
                 this.setPrivateCacheHeader(res)
                 return
@@ -120,7 +143,7 @@ export class HttpCacheInterceptor implements NestInterceptor {
           )
     } catch (error) {
       this.logger.warn(`Cache get failed for key=${key}: ${error}`)
-      return call$
+      return next.handle()
     }
   }
 
@@ -189,13 +212,14 @@ export class HttpCacheInterceptor implements NestInterceptor {
       META.HTTP_CACHE_META_OPTIONS,
       context.getHandler(),
     )
-    if (!cacheOptions?.withQuery) {
-      return key
-    }
-
-    const queryString = this.getRequest(context).url.split('?')[1]
     const lang = RequestContext.currentLang()
-    const base = queryString ? `${key}?${hashString(queryString)}` : key
+    let base = key
+    if (cacheOptions?.withQuery) {
+      const queryString = this.getRequest(context).url.split('?')[1]
+      if (queryString) {
+        base = `${key}?${hashString(queryString)}`
+      }
+    }
     return lang ? `${base}#${lang}` : base
   }
 

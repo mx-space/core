@@ -17,13 +17,27 @@ export interface Rule {
   hint: string
 }
 
-const HAS_ADD_COLUMN_NOT_NULL = /\badd\s+column\b.+?\bnot\s+null\b/is
+const HAS_ADD_COLUMN_NOT_NULL =
+  /\badd\s+(?:column\s+)?(?!(?:constraint|primary|unique|foreign|check)\b)[^,;]+?\bnot\s+null\b/is
 const HAS_DEFAULT = /\bdefault\b/i
+
+function hasBareNotNullAdd(statement: string): boolean {
+  const clauses = statement.split(',')
+  for (const clause of clauses) {
+    if (HAS_ADD_COLUMN_NOT_NULL.test(clause) && !HAS_DEFAULT.test(clause)) {
+      return true
+    }
+  }
+  return false
+}
 
 export const RULES: Rule[] = [
   {
     rule: 'no-drop-column',
-    matches: (s) => /\balter\s+table\s.+?\sdrop\s+column\b/is.test(s),
+    matches: (s) =>
+      /\balter\s+table\s.+?\sdrop\s+(?:column\b|(?!constraint\b|if\s+exists\s+constraint\b|primary\s+key\b|foreign\s+key\b|not\s+null\b|default\b|expression\b|identity\b)\S+)/is.test(
+        s,
+      ),
     hint: 'Drop column requires staging across two releases: stop writing the column, then drop it.',
   },
   {
@@ -33,12 +47,15 @@ export const RULES: Rule[] = [
   },
   {
     rule: 'no-bare-not-null-add',
-    matches: (s) => HAS_ADD_COLUMN_NOT_NULL.test(s) && !HAS_DEFAULT.test(s),
+    matches: (s) => hasBareNotNullAdd(s),
     hint: 'Adding NOT NULL requires a DEFAULT, or split into three steps: add nullable, backfill, then SET NOT NULL.',
   },
   {
     rule: 'no-rename-column',
-    matches: (s) => /\brename\s+column\b/i.test(s),
+    matches: (s) =>
+      /\balter\s+table\s.+?\brename\s+(?:column\b|(?!to\b|constraint\b)\S+\s+to\b)/is.test(
+        s,
+      ),
     hint: 'Rename breaks old replicas. Use expand-contract: add new column, dual-write, cut over, then drop old.',
   },
   {
@@ -115,24 +132,32 @@ interface Statement {
   startOffset: number
 }
 
+const LEADING_WS_AND_COMMENTS_RE = /^(?:\s|--[^\r\n]*(?:\r?\n|$))*/
+
+function pushStatement(out: Statement[], raw: string, baseOffset: number) {
+  const lead = LEADING_WS_AND_COMMENTS_RE.exec(raw)?.[0].length ?? 0
+  const trimmed = raw.slice(lead)
+  if (!trimmed.trim()) return
+  out.push({
+    text: trimmed,
+    startOffset: baseOffset + lead,
+  })
+}
+
 function splitStatements(content: string): Statement[] {
-  // Drizzle uses `--> statement-breakpoint` between statements. Treat both
-  // the breakpoint marker and `;` as terminators.
-  const breakpointRe = /-->\s*statement-breakpoint/g
-  const replaced = content.replaceAll(breakpointRe, ';')
+  // Drizzle uses `--> statement-breakpoint` between statements. Scan the
+  // original buffer directly so startOffset never drifts across breakpoints,
+  // and skip leading whitespace/comments so line numbers point at the SQL token.
+  const delimiterRe = /-->\s*statement-breakpoint|;/g
   const out: Statement[] = []
   let cursor = 0
-  for (let i = 0; i < replaced.length; i++) {
-    if (replaced[i] === ';') {
-      out.push({
-        text: replaced.slice(cursor, i),
-        startOffset: cursor,
-      })
-      cursor = i + 1
-    }
+  for (const match of content.matchAll(delimiterRe)) {
+    const end = match.index ?? 0
+    pushStatement(out, content.slice(cursor, end), cursor)
+    cursor = end + match[0].length
   }
-  if (cursor < replaced.length) {
-    out.push({ text: replaced.slice(cursor), startOffset: cursor })
+  if (cursor < content.length) {
+    pushStatement(out, content.slice(cursor), cursor)
   }
   return out
 }

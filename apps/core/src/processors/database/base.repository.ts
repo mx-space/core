@@ -1,4 +1,6 @@
 import { Inject } from '@nestjs/common'
+import { eq, type SQL, sql } from 'drizzle-orm'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 
 import { PG_DB_TOKEN } from '~/constants/system.constant'
 import {
@@ -81,4 +83,82 @@ export abstract class BaseRepository {
   protected toEntityId = toEntityId
 
   protected paginationOf = paginationOf
+
+  protected async countRows(table: PgTable, where?: SQL): Promise<number> {
+    const query = this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(table)
+    const [row] = await (where ? query.where(where) : query)
+    return Number(row?.count ?? 0)
+  }
+
+  protected async findOneRow<TTable extends PgTable, TMapped>(
+    table: TTable,
+    where: SQL,
+    mapRow: (row: TTable['$inferSelect']) => TMapped,
+  ): Promise<TMapped | null> {
+    const [row] = await this.db
+      .select()
+      .from(table as PgTable)
+      .where(where)
+      .limit(1)
+    return row ? mapRow(row as TTable['$inferSelect']) : null
+  }
+
+  protected async findRowById<TTable extends PgTable, TMapped>(
+    table: TTable,
+    idColumn: PgColumn,
+    id: EntityId | string,
+    mapRow: (row: TTable['$inferSelect']) => TMapped,
+  ): Promise<TMapped | null> {
+    return this.findOneRow(table, eq(idColumn, parseEntityId(id)), mapRow)
+  }
+
+  protected async deleteRowById<TTable extends PgTable, TMapped>(
+    table: TTable,
+    idColumn: PgColumn,
+    id: EntityId | string,
+    mapRow: (row: TTable['$inferSelect']) => TMapped,
+  ): Promise<TMapped | null> {
+    const [row] = await this.db
+      .delete(table)
+      .where(eq(idColumn, parseEntityId(id)))
+      .returning()
+    return row ? mapRow(row as TTable['$inferSelect']) : null
+  }
+
+  protected async paginateTable<TTable extends PgTable, TMapped>(
+    table: TTable,
+    options: {
+      page?: number
+      size?: number
+      maxSize?: number
+      where?: SQL
+      orderBy: SQL | PgColumn | Array<SQL | PgColumn>
+      mapRow: (row: TTable['$inferSelect']) => TMapped
+    },
+  ): Promise<PaginationResult<TMapped>> {
+    const page = Math.max(1, options.page ?? 1)
+    const maxSize = options.maxSize ?? 50
+    const size = Math.min(maxSize, Math.max(1, options.size ?? 10))
+    const offset = (page - 1) * size
+    const orderCols = Array.isArray(options.orderBy)
+      ? options.orderBy
+      : [options.orderBy]
+    const selectQuery = this.db.select().from(table as PgTable)
+    const filteredQuery = options.where
+      ? selectQuery.where(options.where)
+      : selectQuery
+    const [rows, total] = await Promise.all([
+      filteredQuery
+        .orderBy(...orderCols)
+        .limit(size)
+        .offset(offset),
+      this.countRows(table, options.where),
+    ])
+    return {
+      data: rows.map((row) => options.mapRow(row as TTable['$inferSelect'])),
+      pagination: this.paginationOf(total, page, size),
+    }
+  }
 }

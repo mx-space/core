@@ -104,6 +104,10 @@ export const posts = pgTable(
       )
       .concurrently(),
     index('posts_tags_gin_idx').using('gin', table.tags).concurrently(),
+    index('posts_published_read_count_idx')
+      .on(table.readCount.desc())
+      .where(sql`${table.isPublished} = true`)
+      .concurrently(),
   ],
 )
 
@@ -166,6 +170,10 @@ export const notes = pgTable(
     index('notes_topic_id_idx').on(table.topicId),
     index('notes_published_public_created_idx')
       .on(table.isPublished, table.createdAt.desc(), table.publicAt)
+      .concurrently(),
+    index('notes_scheduled_public_at_idx')
+      .on(table.publicAt)
+      .where(sql`${table.publicAt} is not null`)
       .concurrently(),
   ],
 )
@@ -490,5 +498,26 @@ export const comments = pgTable(
     ),
     index('comments_root_idx').on(table.rootCommentId, table.createdAt),
     index('comments_reader_idx').on(table.readerId),
+    index('comments_ref_root_idx')
+      .on(table.refId, table.pin.desc(), table.createdAt.desc())
+      .where(
+        sql`${table.parentCommentId} is null and ${table.isDeleted} = false`,
+      )
+      .concurrently(),
+    index('comments_parent_created_idx')
+      .on(table.parentCommentId, table.createdAt)
+      .where(sql`${table.parentCommentId} is not null`)
+      .concurrently(),
+    index('comments_state_deleted_created_idx')
+      .on(table.state, table.isDeleted, table.createdAt.desc())
+      .concurrently(),
+    index('comments_mail_idx')
+      .on(table.mail)
+      .where(sql`${table.mail} is not null`)
+      .concurrently(),
+    index('comments_ip_pattern_idx')
+      .on(table.ip.op('text_pattern_ops'))
+      .where(sql`${table.ip} is not null`)
+      .concurrently(),
   ],
 )

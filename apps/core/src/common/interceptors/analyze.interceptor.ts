@@ -39,10 +39,10 @@ export class AnalyzeInterceptor implements NestInterceptor {
     })
   }
 
-  async intercept(
+  intercept(
     context: ExecutionContext,
     next: CallHandler<any>,
-  ): Promise<Observable<any>> {
+  ): Observable<any> {
     const call$ = next.handle()
     if (!isHttpExecutionContext(context)) {
       return call$
@@ -65,7 +65,7 @@ export class AnalyzeInterceptor implements NestInterceptor {
 
     const ip = getIp(request)
 
-    if (['127.0.0.1', 'localhost', '::-1'].includes(ip)) {
+    if (['127.0.0.1', 'localhost', '::1', '::ffff:127.0.0.1'].includes(ip)) {
       return call$
     }
 
@@ -133,7 +133,8 @@ class TaskQueuePool<T> {
   private async batchInsert() {
     if (this.pool.length === 0) return
 
-    await this.onBatch(this.pool)
+    const batch = this.pool
     this.pool = []
+    await this.onBatch(batch)
   }
 }

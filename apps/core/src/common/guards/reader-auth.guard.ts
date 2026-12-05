@@ -24,11 +24,12 @@ export class ReaderAuthGuard implements CanActivate {
       throw createAppException(AppErrorCode.AUTH_NOT_LOGGED_IN)
     }
 
+    const hasAdminAccess = user.role === 'owner'
     request.user = user
     request.readerId = user.id
-    request.isAuthenticated = true
+    request.isAuthenticated = hasAdminAccess
     request.hasReaderIdentity = true
-    request.hasAdminAccess = user.role === 'owner'
+    request.hasAdminAccess = hasAdminAccess
     request.isGuest = false
 
     return true

@@ -1,6 +1,6 @@
 import type { RecentlyModel } from '~/models/recently'
 
-import { deleteJson, getJson, postJson, putJson } from './http'
+import { createCrudApi } from './crud'
 
 export interface RecentlyInput {
   content: string
@@ -13,18 +13,16 @@ export interface RecentlyListParams {
   size?: number
 }
 
-export function getRecentlyList(params: RecentlyListParams = {}) {
-  return getJson<RecentlyModel[]>('/recently', params)
-}
+const recentlyApi = createCrudApi<
+  RecentlyModel,
+  RecentlyInput,
+  RecentlyInput,
+  RecentlyModel[],
+  RecentlyListParams
+>('/recently')
 
-export function createRecently(data: RecentlyInput) {
-  return postJson<RecentlyModel, RecentlyInput>('/recently', data)
-}
-
-export function updateRecently(id: string, data: RecentlyInput) {
-  return putJson<RecentlyModel, RecentlyInput>(`/recently/${id}`, data)
-}
-
-export function deleteRecently(id: string) {
-  return deleteJson<void>(`/recently/${id}`)
-}
+export const getRecentlyList = (params: RecentlyListParams = {}) =>
+  recentlyApi.list(params)
+export const createRecently = recentlyApi.create
+export const updateRecently = recentlyApi.update
+export const deleteRecently = recentlyApi.remove

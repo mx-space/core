@@ -44,6 +44,20 @@ function createSegmentState(children: RootChild[]): SerializedMxEditorState {
   }
 }
 
+let sharedHeadlessEditor: ReturnType<typeof createHeadlessEditor> | undefined
+
+function getHeadlessEditor() {
+  if (!sharedHeadlessEditor) {
+    sharedHeadlessEditor = createHeadlessEditor({
+      nodes: allHeadlessNodes,
+      onError: (error) => {
+        throw error
+      },
+    })
+  }
+  return sharedHeadlessEditor
+}
+
 function toHeadlessMarkdown(children: RootChild[]) {
   if (children.length === 0) return ''
 
@@ -54,12 +68,7 @@ function toHeadlessMarkdown(children: RootChild[]) {
       throw new UnknownEditorNodeError(type)
     },
   })
-  const editor = createHeadlessEditor({
-    nodes: allHeadlessNodes,
-    onError: (error) => {
-      throw error
-    },
-  })
+  const editor = getHeadlessEditor()
   try {
     const parsed = editor.parseEditorState(sanitized)
     editor.setEditorState(parsed)
@@ -69,6 +78,8 @@ function toHeadlessMarkdown(children: RootChild[]) {
     })
     return markdown
   } catch (error) {
+    // Discard singleton if an exception left internal state dirty.
+    sharedHeadlessEditor = undefined
     if (error instanceof EditorProjectionError) throw error
     throw new EditorProjectionError('Failed to project Lexical state', {
       cause: error,

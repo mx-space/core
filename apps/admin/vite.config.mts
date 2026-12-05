@@ -25,15 +25,20 @@ export default ({ mode }) => {
   return defineConfig({
     plugins: [
       esToolkitCompatShim(),
-      codeInspectorPlugin({ bundler: 'vite' }),
-      adminRoutes({ viewsDir: resolve(__dirname, 'src/views') }),
+      isDev && !process.env.VITEST && codeInspectorPlugin({ bundler: 'vite' }),
+      adminRoutes({
+        viewsDir: resolve(__dirname, 'src/views'),
+        preloadLazyRoutes: false,
+      }),
       tailwindcss(),
       react(),
       babel({ presets: [reactCompilerPreset()] }),
 
-      checker({
-        enableBuild: true,
-      }),
+      isDev &&
+        !process.env.VITEST &&
+        checker({
+          enableBuild: false,
+        }),
       htmlPlugin(env),
       // nodePolyfills({
       //   // To exclude specific polyfills, add them to this list.
@@ -68,6 +73,7 @@ export default ({ mode }) => {
           chunkFileNames: `js/[name]-[hash].js`,
           entryFileNames: `js/[name]-[hash].js`,
           manualChunks(id: string) {
+            if (id.includes('vite/preload-helper')) return 'vendor-preload'
             if (!id.includes('node_modules')) return
 
             const normalized = id.replaceAll('\\', '/')
@@ -81,30 +87,10 @@ export default ({ mode }) => {
             }
 
             if (normalized.includes('/@tanstack/')) return 'vendor-tanstack'
-            if (normalized.includes('/@base-ui-components/')) {
+            if (normalized.includes('/@base-ui/react/')) {
               return 'vendor-base-ui'
             }
             if (normalized.includes('/lucide-react/')) return 'vendor-icons'
-
-            if (
-              normalized.includes('/@lexical/') ||
-              normalized.includes('/lexical/')
-            ) {
-              return 'editor-lexical'
-            }
-            if (normalized.includes('/katex/')) return 'editor-katex'
-            if (normalized.includes('/cytoscape/')) return 'editor-graph'
-            if (normalized.includes('/elkjs/')) return 'editor-elk'
-            if (normalized.includes('/roughjs/')) return 'editor-rough'
-
-            const haklexChunk = getScopedPackageChunk(
-              normalized,
-              '@haklex/',
-              'haklex',
-            )
-            if (haklexChunk) return haklexChunk
-
-            if (normalized.includes('/monaco-editor/')) return 'editor-monaco'
           },
         },
       },
@@ -126,15 +112,6 @@ export default ({ mode }) => {
         '@base-ui/react/input',
         '@base-ui/react/popover',
         '@base-ui/react/switch',
-        '@codemirror/commands',
-        '@codemirror/lang-markdown',
-        '@codemirror/language',
-        '@codemirror/language-data',
-        '@codemirror/search',
-        '@codemirror/state',
-        '@codemirror/theme-one-dark',
-        '@codemirror/view',
-        '@ddietr/codemirror-themes/theme/github-light',
         '@haklex/rich-agent-core',
         '@haklex/rich-editor',
         '@haklex/rich-editor-ui',
@@ -192,13 +169,11 @@ export default ({ mode }) => {
         '@lexical/markdown',
         '@lexical/react/LexicalComposerContext',
         '@lexical/rich-text',
-        '@lezer/highlight',
         '@lobehub/streamdown',
         'lexical',
         'maplibre-gl',
         '@monaco-editor/react',
         '@rehookify/datepicker',
-        'canvas-confetti',
         'fuse.js',
         'js-yaml',
         'katex',
@@ -272,16 +247,4 @@ const htmlPlugin: (env: any) => PluginOption = (env) => {
         )
     },
   }
-}
-
-function getScopedPackageChunk(id: string, scope: string, prefix: string) {
-  const marker = `/node_modules/${scope}`
-  const markerIndex = id.lastIndexOf(marker)
-  if (markerIndex === -1) return
-
-  const packagePath = id.slice(markerIndex + marker.length)
-  const packageName = packagePath.split('/')[0]
-  if (!packageName) return
-
-  return `${prefix}-${packageName.replaceAll(/[^\w-]/g, '-')}`
 }

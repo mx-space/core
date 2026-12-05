@@ -315,8 +315,13 @@ export class AuthService {
     const cached = this.sessionUserPromiseByRequest.get(req)
     if (cached) return cached
 
+    const headers = req.headers
+    if (!headers?.cookie && !headers?.authorization) {
+      return Promise.resolve(null)
+    }
+
     const promise = this.getSessionUserFromHeaders(
-      this.buildHeadersFromRequest(req.headers),
+      this.buildHeadersFromRequest(headers),
     )
     // Only memoize in-flight/successful resolutions: callers (e.g. RolesGuard)
     // swallow transient failures and retry, so a rejection must not be cached.

@@ -73,40 +73,21 @@ export class MetaPresetRepository extends BaseRepository {
   }
 
   async list(page = 1, size = 50): Promise<PaginationResult<MetaPresetRow>> {
-    page = Math.max(1, page)
-    size = Math.min(100, Math.max(1, size))
-    const offset = (page - 1) * size
-    const [rows, [{ count }]] = await Promise.all([
-      this.db
-        .select()
-        .from(metaPresets)
-        .orderBy(asc(metaPresets.name))
-        .limit(size)
-        .offset(offset),
-      this.db.select({ count: sql<number>`count(*)::int` }).from(metaPresets),
-    ])
-    return {
-      data: rows.map(mapRow),
-      pagination: this.paginationOf(Number(count ?? 0), page, size),
-    }
+    return this.paginateTable(metaPresets, {
+      page,
+      size,
+      maxSize: 100,
+      orderBy: asc(metaPresets.name),
+      mapRow,
+    })
   }
 
   async findById(id: EntityId | string): Promise<MetaPresetRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(metaPresets)
-      .where(eq(metaPresets.id, parseEntityId(id)))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findRowById(metaPresets, metaPresets.id, id, mapRow)
   }
 
   async findByName(name: string): Promise<MetaPresetRow | null> {
-    const [row] = await this.db
-      .select()
-      .from(metaPresets)
-      .where(eq(metaPresets.name, name))
-      .limit(1)
-    return row ? mapRow(row) : null
+    return this.findOneRow(metaPresets, eq(metaPresets.name, name), mapRow)
   }
 
   async findBySlug(slug: string): Promise<MetaPresetRow | null> {
@@ -155,11 +136,7 @@ export class MetaPresetRepository extends BaseRepository {
   }
 
   async deleteById(id: EntityId | string): Promise<MetaPresetRow | null> {
-    const [row] = await this.db
-      .delete(metaPresets)
-      .where(eq(metaPresets.id, parseEntityId(id)))
-      .returning()
-    return row ? mapRow(row) : null
+    return this.deleteRowById(metaPresets, metaPresets.id, id, mapRow)
   }
 
   async updateOrder(ids: string[]): Promise<void> {

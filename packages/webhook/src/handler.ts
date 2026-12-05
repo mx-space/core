@@ -103,11 +103,14 @@ export function verifyWebhook(
   const hmac = createHmac('sha256', secret)
   hmac.update(payload)
 
+  const received = Buffer.from(receivedSignature)
+  const expected = Buffer.from(hmac.digest('hex'))
+  if (received.byteLength !== expected.byteLength) {
+    return false
+  }
+
   // 安全地比较两个签名，以防止时间攻击
-  return timingSafeEqual(
-    Buffer.from(receivedSignature),
-    Buffer.from(hmac.digest('hex')),
-  )
+  return timingSafeEqual(received, expected)
 }
 
 export function verifyWebhookSha1(
@@ -118,9 +121,12 @@ export function verifyWebhookSha1(
   const hmac = createHmac('sha1', secret)
   hmac.update(payload)
 
+  const received = Buffer.from(receivedSignature)
+  const expected = Buffer.from(hmac.digest('hex'))
+  if (received.byteLength !== expected.byteLength) {
+    return false
+  }
+
   // 安全地比较两个签名，以防止时间攻击
-  return timingSafeEqual(
-    Buffer.from(receivedSignature),
-    Buffer.from(hmac.digest('hex')),
-  )
+  return timingSafeEqual(received, expected)
 }
