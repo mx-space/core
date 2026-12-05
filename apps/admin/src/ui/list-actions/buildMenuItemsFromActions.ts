@@ -1,6 +1,15 @@
 import type { ContextMenuItem } from '~/ui/overlay/context-menu'
 import type { ListAction } from './types'
 
+export function orderRowActions<T>(
+  actions: ReadonlyArray<ListAction<T>>,
+): ListAction<T>[] {
+  return [
+    ...actions.filter((action) => !action.danger),
+    ...actions.filter((action) => action.danger),
+  ]
+}
+
 /**
  * Wrap each `ListAction` as a context-menu item bound to a single target.
  *
@@ -16,7 +25,7 @@ export function buildMenuItemsFromActions<T>(
   target: T,
 ): ContextMenuItem[] {
   const out: ContextMenuItem[] = []
-  for (const action of actions) {
+  for (const action of orderRowActions(actions)) {
     if (action.available && !action.available([target])) continue
     out.push({
       danger: action.danger,

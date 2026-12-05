@@ -630,6 +630,7 @@ export const zhCN = {
   'unsaved.discard': '放弃修改',
   'unsaved.saveAndContinue': '保存并继续',
   'common.close': '关闭',
+  'common.moreActions': '更多操作',
   'common.unsavedCount': '{count} 项未保存',
   'common.saved': '已保存',
   'common.done': '完成',

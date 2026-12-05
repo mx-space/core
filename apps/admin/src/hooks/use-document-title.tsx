@@ -68,7 +68,7 @@ function findRouteAt(pathname: string, requireTitle: boolean): AppRoute | null {
   return best?.route ?? null
 }
 
-function findBestRouteMatch(pathname: string): AppRoute | null {
+export function findBestRouteMatch(pathname: string): AppRoute | null {
   const direct = findRouteAt(pathname, true)
   if (direct) return direct
   // Detail pages typically lack titleKey (hidden). Walk URL ancestors until we

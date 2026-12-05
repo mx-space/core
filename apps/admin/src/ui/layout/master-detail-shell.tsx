@@ -56,6 +56,7 @@ const MasterDetailContext = createContext<MasterDetailContextValue | null>(null)
 
 export interface MasterDetailShellProps {
   list: ReactNode
+  empty?: ReactNode
   header?: ReactNode
   /** Desktop 无 detail 时之占位；mobile 不显 */
   emptyDetail?: ReactNode
@@ -107,6 +108,22 @@ export function MasterDetailShell(props: MasterDetailShellProps) {
     if (props.onDismiss) props.onDismiss()
     else navigate(-1)
   }, [navigate, props])
+
+  if (props.empty != null) {
+    return (
+      <div
+        className={cn(
+          'flex h-full min-h-0 flex-col bg-background',
+          props.className,
+        )}
+      >
+        {props.header}
+        <div className="min-h-0 flex-1" data-master-detail-empty="">
+          {props.empty}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <MasterDetailContext.Provider value={ctxValue}>

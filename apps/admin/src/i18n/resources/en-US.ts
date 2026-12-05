@@ -654,6 +654,7 @@ export const enUS = {
   'unsaved.discard': 'Discard changes',
   'unsaved.saveAndContinue': 'Save and continue',
   'common.close': 'Close',
+  'common.moreActions': 'More actions',
   'common.unsavedCount': '{count} unsaved',
   'common.saved': 'Saved',
   'common.done': 'Done',

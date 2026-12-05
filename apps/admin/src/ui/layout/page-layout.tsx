@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 
 import { APP_SHELL_HEADER_HEIGHT_CLASS } from '~/constants/layout'
+import { useRouteMeta } from '~/hooks/use-route-meta'
 import { DesktopSidebarHamburger } from '~/ui/layout/desktop-sidebar-hamburger'
 import { HeaderBackButton } from '~/ui/layout/header-back-button'
 import { MobileHamburger } from '~/ui/layout/mobile-hamburger'
@@ -51,7 +52,7 @@ interface PageHeaderProps {
   count?: ReactNode
   description?: ReactNode
   icon?: ReactNode
-  title: ReactNode
+  title?: ReactNode
 }
 
 export function isHeaderActionArray(
@@ -75,6 +76,13 @@ export function PageHeader(props: PageHeaderProps) {
       props.actions !== null &&
       !(Array.isArray(props.actions) && props.actions.length === 0))
 
+  const meta = useRouteMeta()
+  const MetaIcon = meta.icon
+  const title = props.title ?? meta.title
+  const icon =
+    props.icon ??
+    (MetaIcon ? <MetaIcon aria-hidden="true" className="size-3.5" /> : null)
+
   const shellNav = useShellNav()
   const registerPageHeader = shellNav?.registerPageHeader
   useEffect(() => registerPageHeader?.(), [registerPageHeader])
@@ -91,15 +99,15 @@ export function PageHeader(props: PageHeaderProps) {
         <MobileHamburger />
         <DesktopSidebarHamburger />
         {props.back ? <HeaderBackButton {...props.back} /> : null}
-        {props.icon ? (
+        {icon ? (
           <span className="inline-flex size-6 shrink-0 items-center justify-center border border-border bg-surface-inset text-fg-muted">
-            {props.icon}
+            {icon}
           </span>
         ) : null}
         <div className="flex min-w-0 flex-col">
           <div className="flex min-w-0 items-baseline gap-2">
             <h1 className="truncate text-base font-semibold text-fg">
-              {props.title}
+              {title}
             </h1>
             {props.count != null ? (
               <span className="shrink-0 text-xs tabular-nums text-fg-muted">

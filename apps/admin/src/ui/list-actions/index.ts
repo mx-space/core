@@ -1,4 +1,8 @@
-export { buildMenuItemsFromActions } from './buildMenuItemsFromActions'
+export {
+  buildMenuItemsFromActions,
+  orderRowActions,
+} from './buildMenuItemsFromActions'
+export { RowActions, splitRowActions } from './row-actions'
 export { LIST_ROW_INTERACTIVE_SELECTOR, ListRow } from './ListRow'
 export type { ListRowProps, ListRowSelectMode } from './ListRow'
 export type { ListAction } from './types'
