@@ -81,6 +81,16 @@ export const socialOptions: readonly SocialOption[] = [
   { label: 'Weibo', value: 'weibo' },
   { labelKey: 'settings.social.netease', value: 'netease' },
   { labelKey: 'settings.social.bilibili', value: 'bilibili' },
+  { label: 'X', value: 'x' },
+  { label: 'Twitter', value: 'twitter' },
+  { label: 'Telegram', value: 'telegram' },
+  { label: 'Discord', value: 'discord' },
+  { label: 'Bluesky', value: 'bluesky' },
+  { label: 'Steam', value: 'steam' },
+  { label: 'QQ', value: 'qq' },
+  { labelKey: 'settings.social.wechat', value: 'wechat' },
+  { labelKey: 'settings.social.mail', value: 'mail' },
+  { label: 'RSS', value: 'rss' },
 ] as const
 
 export const staticGroupsBefore: SettingsGroupSummary[] = [
