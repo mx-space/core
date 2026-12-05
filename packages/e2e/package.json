@@ -15,7 +15,7 @@
   "devDependencies": {
     "@nestjs/platform-node": "12.6.3",
     "@nestjs/testing": "12.6.3",
-    "@swc/core": "1.16.22",
+    "@swc/core": "1.16.30",
     "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "26.6.11",
     "@types/pg": "^8.23.1",
