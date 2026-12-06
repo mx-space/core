@@ -1,3 +1,9 @@
+## [18.4.1](https://github.com/mx-space/core/compare/v18.4.0...v18.4.1) (2026-12-06)
+
+### Features
+
+* **admin:** polish sidebar with index-tab active state and footer account menu ([f336d22](https://github.com/mx-space/core/commit/f336d22c4148f90c2dc2abe7186eeccadcad1a6a))
+
 ## [18.4.0](https://github.com/mx-space/core/compare/v18.3.0...v18.4.0) (2026-12-06)
 
 ### Bug Fixes
