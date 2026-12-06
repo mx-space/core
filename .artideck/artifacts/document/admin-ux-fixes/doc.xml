@@ -668,5 +668,27 @@
     <li>画板 <ref artboard="admin-page-layout" to="1g5jLVB6l5SbtgRZ0nZMe" />：q1 已选 D「保留主从，加通栏页头」。</li>
     <li>本文 <code>document/admin-ux-fixes</code>。</li>
   </ul>
+  <h2 id="impl-notes">实现结论</h2>
+  <p id="impl-ref"><ref verify="admin-ux-fixes" to="zU0wNwIxZfFUqxRtbPYjJ" /></p>
+  <h3 id="impl-diff">与方案不同之处</h3>
+  <ul id="impl-diff-list">
+    <li>只有按筛选的批量标为已读会保留待审状态，手动勾选后标为已读仍会公开：手选视为明确的审核决定，原有用例也这样固定。如果手选的待审评论也应保持待审，这个处理就错了。</li>
+    <li>「写文章 / 写手记」移出了命令面板，新建只在页头：照「新建入口只在页头」执行。如果站长常用 ⌘K 新建，这个处理就错了。</li>
+    <li>订阅者的勾选跨页保留，删除时按勾选的邮箱删：这样弹窗里写的人数就是实际删除的人数。如果希望翻页就清空勾选，这个处理就错了。</li>
+  </ul>
+  <h3 id="impl-open">留给实现者的处理</h3>
+  <ul id="impl-open-list">
+    <li>可撤销 toast：统一延迟提交。全选范围无法逆转，撤销时不发请求；关闭页面时会立即提交。</li>
+    <li>行内两个高频图标：博文和手记用「编辑」与「在新窗口打开」，⋯ 菜单与右键菜单出自同一份动作定义。</li>
+    <li>AI 重新生成：只有覆盖已有结果时才确认，首次生成和重试失败任务不弹窗。</li>
+    <li>概览指标只用接口已有的数据，没有新增接口。</li>
+  </ul>
+  <h3 id="impl-pitfalls">坑</h3>
+  <ul id="impl-pitfalls-list">
+    <li>评论按筛选批量更新时，把 moderationStatus 一律写成 approved，导致「全部标为已读」放出了待审评论。终审发现后，改为保留 pending 和 manual，并补了一个真实数据库用例。</li>
+    <li>未保存拦截的「保存并继续」：保存过程中如果发生了导航，react-router 会把 blocker 重置为 unblocked，此时再调用 proceed 会抛出非法状态转移。改为保存后读取 router 上 blocker 的真实状态再决定；代码片段的保存也不再自行跳转。</li>
+    <li>暗色下危险按钮白字对比度只有 2.77:1，改用 text-surface-card。</li>
+    <li>Webhook 的 SSRF 防护会拦截本地目标，所以响应摘要只能靠服务端用例验证，未做真实投递。</li>
+  </ul>
 </doc>
 
