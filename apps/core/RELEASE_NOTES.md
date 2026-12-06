@@ -1,33 +1,36 @@
 ## TL;DR
 
-Mix Space no longer bundles Chromium; browser-rendered link previews and friend-link checks now run on Cloudflare Browser Run.
-
-## Breaking Changes
-
-- **Open Graph browser mode**: the Docker image no longer ships Chromium or agent-browser, so `openGraph.fetchMode = "browser"` needs a Cloudflare account. **Migration**: in Settings → Third-party integrations → Cloudflare Browser Run, use "Open Cloudflare" to create a token with Browser Run - Edit, then paste the token and your account ID. Otherwise switch `fetchMode` back to `fetch`.
+Cloudflare Email Sending with fallback mail providers, synchronous webhook test delivery, a reworked admin layout, and fixes for comments, restore and aggregate.
 
 ## Highlights
 
-The server image drops Chromium, its fonts, the agent-browser CLI and the browser watchdog. It is smaller, starts node directly under tini, and no longer runs a headless browser beside the API. Pages that need JavaScript to render are now fetched through the Cloudflare Browser Run snapshot API, which returns the rendered HTML, the final URL and an optional screenshot.
+Mail can now go out through Cloudflare Email Sending, configured with an account ID and an encrypted API token. A new ordered list of fallback providers is tried in turn when the selected provider fails, before the queue retries, and validation checks that every provider in the chain is fully configured.
 
-Friend-link health checks try a plain HTTP request first and only fall back to Browser Run when HTTP fails and Browser Run is configured. Bot-challenge pages count as alive, unreachable sites are reported as the site's fault, and a Browser Run outage is named in the message instead of hiding the HTTP result.
+Webhook test deliveries now run synchronously. The admin shows whether the target accepted the event, its status code and an excerpt of the response, so a misconfigured endpoint is visible right away instead of only in the delivery log.
 
-Settings gains a Cloudflare Browser Run section with an account ID, an encrypted API token, and a button that opens the Cloudflare token form with the Browser Run Write permission already selected.
+The admin dashboard has been reworked around a shared page header, tab row and row actions. Destructive actions ask for typed confirmation, batch actions offer undo, settings and editors warn before leaving with unsaved changes, and AI generation and tasks show progress in place with links back to their target.
 
 ## Changes
 
 ### Features
-- Render Open Graph previews in browser mode through Cloudflare Browser Run, with a 25-second minimum timeout, two concurrent requests and one retry on rate limiting ([ba8a0e6](https://github.com/mx-space/core/commit/ba8a0e64fd443cfa2b67e8a41ef09fe8c06b9cde))
-- Check friend links over HTTP first, falling back to Browser Run for pages plain HTTP cannot load ([ba8a0e6](https://github.com/mx-space/core/commit/ba8a0e64fd443cfa2b67e8a41ef09fe8c06b9cde))
-- Configure Cloudflare Browser Run credentials in the admin, with a one-click link to create the API token ([ba8a0e6](https://github.com/mx-space/core/commit/ba8a0e64fd443cfa2b67e8a41ef09fe8c06b9cde))
+- Send mail through Cloudflare Email Sending, with an ordered chain of fallback providers ([874ba33](https://github.com/mx-space/core/commit/874ba331e7c9932500b95cb8d0262f878242ce5e))
+- Webhook test delivery waits for the target and reports the outcome with a response excerpt ([52ca7ce](https://github.com/mx-space/core/commit/52ca7ce43dfcd647056847bcabfa9ba37b0aabec), [220364f](https://github.com/mx-space/core/commit/220364f0cc1bb7216295df44872214de3743cdf6))
+- Task timelines show terminal states and link back to the article or resource they ran on ([e2437ac](https://github.com/mx-space/core/commit/e2437ac4061e79c49192d240219fb5eee43777e8))
+- File details open directly by link, even when the file is not in the loaded list ([a872cb4](https://github.com/mx-space/core/commit/a872cb4ce28244b8afd6ba0b001f44cca7a01431))
+- Admin: shared page header and tab rows, typed confirmation for rollback and redirects, undoable batch actions, unsaved-change guards, comment dwell-to-read and mark unread
+
+### Bug Fixes
+- Marking all comments as read no longer publishes comments held for review ([da5a412](https://github.com/mx-space/core/commit/da5a41220c987e388c8e6bbdc0333259b7a614b9))
+- Select-all comment batch actions respect the current tab and author filters ([af31783](https://github.com/mx-space/core/commit/af317838248c21bb1bde3a267b776a0ca6735f35))
+- Subscriber search runs on the server, and delete removes exactly the confirmed set ([ebdc0d8](https://github.com/mx-space/core/commit/ebdc0d8eebe1c8ae38e7448b6ac9be7c35b0356e))
+- Images uploaded in reader comments stay attached instead of being swept as pending (#2855)
+- Restoring a backup onto PostgreSQL 16 no longer fails on settings the server does not know (#2889)
+- `/aggregate` keeps working when the site has no visible note (#2765)
 
 ### Other
-- Bump the bundled rich editor packages to @haklex 0.69.0 ([d709886](https://github.com/mx-space/core/commit/d709886a5))
-
-## Upgrade Notes
-
-Browser Run is billed by Cloudflare per browser time; the Workers Free plan has a small daily allowance. Leave `fetchMode` on `fetch` if you do not need JavaScript-rendered previews.
+- HTTP transport moved to a native Node adapter; responses vary on Origin and identified responses stay private (#2980)
+- Performance pass on caching, batching and hot database queries, with new concurrent indexes, a global demo guard and comment ownership checks (#2993)
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.2.7...v18.3.0
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.3.0...v18.4.0

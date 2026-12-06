@@ -1,3 +1,22 @@
+## [18.4.0](https://github.com/mx-space/core/compare/v18.3.0...v18.4.0) (2026-12-06)
+
+### Bug Fixes
+
+* **comment:** mark-all-read keeps held comments held ([da5a412](https://github.com/mx-space/core/commit/da5a41220c987e388c8e6bbdc0333259b7a614b9))
+* **comments:** select-all batch actions honour tab and author filters ([af31783](https://github.com/mx-space/core/commit/af317838248c21bb1bde3a267b776a0ca6735f35))
+* **core:** bind reader comment images to their comment again ([1f6a6e9](https://github.com/mx-space/core/commit/1f6a6e9274e9a457ccde68ec876ba387f90aa872)), closes [#2855](https://github.com/mx-space/core/issues/2855)
+* **core:** drop SET statements the target PostgreSQL server does not know before restore ([734d785](https://github.com/mx-space/core/commit/734d7852759cc7b6120fc79e191ecf1a9bc53145)), closes [#2889](https://github.com/mx-space/core/issues/2889)
+* **core:** keep /aggregate working when no note is visible ([7821d5e](https://github.com/mx-space/core/commit/7821d5e46f05d1034632b7cca9f9057e9c2a8d93)), closes [#2765](https://github.com/mx-space/core/issues/2765)
+* **subscribe:** server-side search and delete scoped to the visible filter ([ebdc0d8](https://github.com/mx-space/core/commit/ebdc0d8eebe1c8ae38e7448b6ac9be7c35b0356e))
+
+### Features
+
+* **core:** add Cloudflare Email Sending provider with ordered fallback providers ([874ba33](https://github.com/mx-space/core/commit/874ba331e7c9932500b95cb8d0262f878242ce5e))
+* **files:** load file details directly when the list cache misses ([a872cb4](https://github.com/mx-space/core/commit/a872cb4ce28244b8afd6ba0b001f44cca7a01431))
+* **tasks:** terminal timeline states and links back to the task target ([e2437ac](https://github.com/mx-space/core/commit/e2437ac4061e79c49192d240219fb5eee43777e8))
+* **webhook:** synchronous test delivery with outcome in admin ([52ca7ce](https://github.com/mx-space/core/commit/52ca7ce43dfcd647056847bcabfa9ba37b0aabec))
+* **webhook:** test delivery returns a response excerpt ([220364f](https://github.com/mx-space/core/commit/220364f0cc1bb7216295df44872214de3743cdf6))
+
 ## [18.3.0](https://github.com/mx-space/core/compare/v18.2.7...v18.3.0) (2026-12-04)
 
 ### Features
