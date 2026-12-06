@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "IWkXdR9MyA",
+      "anchor": {
+        "blockId": "7EwAgIfE",
+        "quote": "",
+        "ask": "approve",
+        "choice": "approve",
+        "answer": null
+      },
+      "status": "open",
+      "statusAt": "2026-11-30T12:53:18.395Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "K6M4wmVZ1S",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "approve",
+          "at": "2026-11-30T12:53:18.395Z"
+        }
+      ]
+    },
+    {
+      "id": "Tft0G5YTWr",
+      "anchor": {
+        "blockId": "*",
+        "quote": "",
+        "submit": true,
+        "asks": [
+          "approve"
+        ]
+      },
+      "status": "open",
+      "statusAt": "2026-11-30T12:53:18.422Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "j1DD9gvwGn",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "Submitted the answers",
+          "at": "2026-11-30T12:53:18.422Z"
+        }
+      ]
+    },
+    {
+      "id": "Rkth7mG7Fg",
+      "anchor": {
+        "blockId": "7EwAgIfE",
+        "quote": "",
+        "ask": "approve",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-11-30T12:54:00.481Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "cIRjGJkQzW",
+          "author": "agent",
+          "name": "Codex",
+          "text": "已接受批准，包含末尾斜杠别名。开始原地实施与验证；保留现有不相关改动，不提交、不推送、不发布。",
+          "at": "2026-11-30T12:54:00.481Z"
+        }
+      ]
+    }
+  ]
+}

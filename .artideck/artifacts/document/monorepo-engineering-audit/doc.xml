@@ -1,0 +1,1034 @@
+<doc>
+  <h1 id="AUFyiZGY">mx-core Whole-Monorepo Engineering Audit &amp; Execution Plan</h1>
+  <p id="pX7mwHcU">Read-only baseline audit of <code>mx-core</code> at <code>HEAD e89567748</code> (<code>v18.3.0</code>, post-<code>NodeAdapter</code> migration; <b>478,775 LOC</b> across <b>3,554 tracked code files</b> and <b>5,873 commits</b>). Every finding below is grounded in exact file paths, line numbers, git history, and verified counterexamples—calibrating all four maximalist goals into concrete, high-leverage engineering waves.</p>
+  <alert id="sT3jsVXF" type="important">
+    <p><b>Bottom line across the four tracks:</b></p>
+    <ul>
+      <li checked="false"><b>Invariants &amp; Counterexamples (Track 4):</b> Found <b>12 verified live bugs/counterexamples</b> in current <code>HEAD</code>—including unauthenticated WebSocket admin broadcast leaks, secret note HTML disclosure, an unauthenticated socket-hang DoS (<code>GET /%ZZ</code>), cross-language HTTP cache poisoning, and a <code>TRUST_PROXY=true</code> boot crash.</li>
+      <li checked="false"><b>Performance (Track 1):</b> True <b>10x–100x+</b> speedups exist in specific bottlenecks (dead HTTP cache + ~40 redundant DB queries per <code>/feed</code> hit, <code>ConfigsService.get()</code> re-walking ~15 Zod schemas + decrypting on 141 call sites, <code>apps/admin</code> eagerly loading &gt;15 MB JS + 140 modulepreloads + 24 MB <code>zeroperl.wasm</code>, Vitest spawning 443 <code>redis-server</code> processes, and 5–10 full table scans per search).</li>
+      <li checked="false"><b>Codebase Deletion (Track 2):</b> Deleting 50% (~239k LOC) without breaking features is <b>not achievable</b>—major legacy bloat was already removed recently. The realistic zero-feature-loss ceiling is <b>9.3%–13.5% (~44.4k–64.4k LOC)</b> (or <b>12.2%–16.3%</b> if splitting active <code>apps/ios</code> and <code>apps/push-relay-rs</code> into separate repos), starting with a zero-risk <b>~3.3k LOC + 15 dead deps + 68 stale workspace pins</b> Tier 0 purge.</li>
+      <li checked="false"><b>Bug History → Property Tests (Track 3):</b> Out of 1,923 strict <code>fix</code> commits, 909 (47.3%) are Renovate <code>fix(deps)</code>. Of the remaining <b>1,009 real fixes</b> (304 in the PG+v12–v18 era), <b>12 <code>fast-check</code> suites</b> cover <b>&gt;75% of all non-UI/non-infra logic bugs</b> and execute in <b>~1.5s total</b> once <code>apps/core</code> separates pure unit tests from Docker TestContainers.</li>
+    </ul>
+  </alert>
+  <h2 id="TNMkY4rH">Cross-Track Multipliers</h2>
+  <p id="q-hkp6VY">Several root fixes pay off across three or four tracks simultaneously. Executing these shared leverage points first delivers maximum risk reduction and speedup per line changed.</p>
+  <mermaid id="H8fEfVRX">flowchart LR
+  subgraph Fixes[&quot;High-Leverage Root Fixes&quot;]
+    F1[&quot;Fix HttpCacheInterceptor + FeedController&quot;]
+    F2[&quot;Unify @mx-space/case-transform&quot;]
+    F3[&quot;Split Vitest unit vs integration projects&quot;]
+    F4[&quot;Centralize visibility &amp;amp; WS auth gates&quot;]
+  end
+
+  subgraph Impact[&quot;Multi-Track Payoff&quot;]
+    T1[&quot;Track 1: Performance\n50x-100x /feed, 5x-20x unit tests,\n2x-5x case-transform&quot;]
+    T2[&quot;Track 2: Deduplication\nCollapse 4 divergent case converters,\ndelete dead shims &amp;amp; views&quot;]
+    T3[&quot;Track 3: Property Tests\nUnblocks &amp;lt;2s fast-check loop,\nSuites 1, 4, 10&quot;]
+    T4[&quot;Track 4: Broken Invariants\nFixes INV-01, INV-03, INV-05,\nINV-06, INV-07, INV-10&quot;]
+  end
+
+  F1 --&gt; T1
+  F1 --&gt; T4
+  F2 --&gt; T1
+  F2 --&gt; T2
+  F2 --&gt; T3
+  F2 --&gt; T4
+  F3 --&gt; T1
+  F3 --&gt; T3
+  F4 --&gt; T3
+  F4 --&gt; T4</mermaid>
+  <h2 id="lix-jSMY">Track 4: Implicit Invariants &amp; Verified Counterexamples</h2>
+  <p id="KbMhLV59">Auditing five high-risk seams (HTTP pipeline/case-transform/<code>NodeAdapter</code>, auth/visibility/WS, Snowflake/pagination, migrations/cache, and webhooks/contracts) surfaced <b>12 concrete broken invariants</b> in current <code>HEAD</code> plus <b>8 partial or holding invariants</b> that should be locked down mechanically.</p>
+  <h3 id="JIRr-NCJ">P0 / P1 Verified Counterexamples (Live Bugs in HEAD)</h3>
+  <table id="K7dBBPOs">
+    <tr>
+      <th>
+        <p>ID</p>
+      </th>
+      <th>
+        <p>Severity</p>
+      </th>
+      <th>
+        <p>Seam &amp; Location</p>
+      </th>
+      <th>
+        <p>Concrete Failing Input / Trace</p>
+      </th>
+      <th>
+        <p>Mechanical Fix &amp; Enforcement</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-05</code></p>
+      </td>
+      <td>
+        <p><b>P0 Security</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/processors/gateway/shared/auth.gateway.ts:68-108</code>, <code>ws-gateway.base.ts:68-136</code></p>
+      </td>
+      <td>
+        <p>Client connects to <code>/ws/admin</code> with invalid cookie/token. <code>trackConnection(ws)</code> registers <code>conn</code> in <code>this.registry</code> <b>before</b> async Redis presence + Better Auth / API-key verification. Any <code>TO_ADMIN</code>/<code>TO_SYSTEM</code> broadcast during auth calls <code>deliverLocal</code> over <code>registry.all()</code> without checking <code>isAuthenticated(conn)</code>. <code>authFailed()</code> also leaves <code>conn</code> registered until <code>close</code>.</p>
+      </td>
+      <td>
+        <p>Register in <code>registry</code>/presence only after auth succeeds (or gate <code>deliverLocal</code> with <code>canDeliver(conn)</code>). Enforce via <code>fc.scheduler()</code> WS state-machine test (Suite 10).</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-06</code></p>
+      </td>
+      <td>
+        <p><b>P0 Privacy</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/modules/render/render.controller.ts:68-74</code>, <code>post.controller.ts:342</code> vs <code>456</code></p>
+      </td>
+      <td>
+        <p>Unauthenticated <code>GET /render/markdown/&lt;noteId&gt;</code> for a published note with <code>publicAt &gt; now</code> (secret note) and <code>password: null</code> returns <b>200 OK with full rendered HTML</b> because line 68 checks only <code>isPublished</code> and <code>password</code>, omitting <code>isNoteSecret</code>. Separately, <code>PostController.getById:342</code> passes <code>allowHidden: true</code> unconditionally (unlike <code>getByCateAndSlug:456</code>).</p>
+      </td>
+      <td>
+        <p>Centralize a single <code>assertPubliclyReadable(doc, viewer)</code> guard covering <code>isPublished</code>, <code>publicAt</code>, <code>password</code>, <code>isPremium</code>. Lock down with Suite 4 + public-endpoint visibility matrix E2E.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-02</code></p>
+      </td>
+      <td>
+        <p><b>P0 DoS</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/common/filters/app-exception.filter.ts:64,70,98,139</code>, <code>node.adapter.ts:239</code>, <code>post.schema.ts:66</code></p>
+      </td>
+      <td>
+        <p>Unauthenticated <code>GET /%ZZ</code> hits 404 → <code>AppExceptionFilter.catch()</code> runs unguarded <code>decodeURI(&apos;/%ZZ&apos;)</code> <b>before</b> <code>reply.send()</code> → throws <code>URIError</code> inside <code>async catch()</code> → unhandled rejection, no response written. With <code>requestTimeout = 0</code>, sockets hang indefinitely. Same unguarded <code>decodeURI</code> in <code>CategoryAndSlugSchema</code> (<code>GET /posts/cat/%25ZZ</code> → 500).</p>
+      </td>
+      <td>
+        <p>Replace all raw <code>decodeURI</code> calls with total <code>safeDecodeURI()</code> and ban raw <code>decodeURI</code>/<code>decodeURIComponent</code> via oxlint <code>no-restricted-globals</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-10</code></p>
+      </td>
+      <td>
+        <p><b>P0 Correctness</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/common/interceptors/cache.interceptor.ts:64-71,192-199</code></p>
+      </td>
+      <td>
+        <p><b>(A) Cross-language cache poisoning:</b> <code>transformCacheKey</code> returns early when <code>!cacheOptions?.withQuery</code> <b>before</b> reading <code>RequestContext.currentLang()</code>. Translated routes (<code>/posts/:id</code>, <code>/notes/:id</code>, etc.) lack <code>withQuery: true</code>, so a <code>ja</code> request poisons the shared cache key (and CDN header lacking <code>Vary: Accept-Language, x-lang</code>) for <code>en</code> visitors. <b>(B) Dead caching on <code>@RawResponse</code>:</b> lines 64–71 bail out whenever <code>@RawResponse</code> is set, rendering <code>@CacheTTL(3600)</code> dead on <code>/feed</code>, <code>/sitemap</code>, and <code>/render/markdown/:id</code>.</p>
+      </td>
+      <td>
+        <p>Always include <code>currentLang()</code> in cache keys (+ <code>Vary</code> header). Support explicit string/Buffer caching on <code>@RawResponse</code> when <code>@CacheTTL</code>/<code>@CacheKey</code> is declared, and add a boot-time metadata check.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-04</code></p>
+      </td>
+      <td>
+        <p><b>P1 Crash</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/common/adapters/node.adapter.ts:25-33,147-171</code></p>
+      </td>
+      <td>
+        <p><b>(A) Boot crash:</b> Setting <code>TRUST_PROXY=true</code> or <code>false</code> falls through to <code>[&apos;true&apos;]</code> → <code>proxyAddr.compile([&apos;true&apos;])</code> throws <code>TypeError: invalid IP address: true</code> on startup. <b>(B) Dead route option:</b> Lines 160–167 unconditionally reject any content type outside a hardcoded 4-item list even when <code>options.mediaTypes</code> explicitly permits another type (e.g. <code>application/x-www-form-urlencoded</code>).</p>
+      </td>
+      <td>
+        <p>Parse boolean strings in <code>resolveTrustProxy()</code>; skip the default 4-type check when <code>options.mediaTypes</code> is provided. Unit-test directly against <code>@nestjs/platform-node</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-01</code></p>
+      </td>
+      <td>
+        <p><b>P1 Data Bug</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/modules/ai/ai-agent/ai-agent.controller.ts:50</code>, <code>common/response/case-transform.ts:46-49</code></p>
+      </td>
+      <td>
+        <p><b>(A) Dead prefix:</b> <code>AiAgentController.getConversation</code> sets <code>@BypassCaseTransform([&apos;data.bubbles[]&apos;, &apos;data.reviewState&apos;, &apos;data.anchors&apos;])</code>, but <code>transformResponseCase</code> roots at <code>envelope.data</code> (<code>segments = []</code>), so <code>data.*</code> matches nothing. <b>(B) Structural bug:</b> <code>Array.isArray</code> branch never calls <code>isExactBypass</code>, so <b>no path ending in <code>[]</code> can ever match</b>.</p>
+      </td>
+      <td>
+        <p>Check <code>isExactBypass(childSegments, bypass)</code> in the <code>Array.isArray</code> branch; remove <code>data.</code> prefixes; add AST check rejecting <code>data.</code> bypass paths + Suite 1 PBT.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-03</code></p>
+      </td>
+      <td>
+        <p><b>P1 Contract</b></p>
+      </td>
+      <td>
+        <p><code>common/response/case-transform.ts:3-16,43</code>, <code>pipes/case-normalization.pipe.ts:20</code>, <code>packages/api-client/utils/camelcase-keys.ts:43</code>, <code>apps/admin/src/api/http.ts:323</code></p>
+      </td>
+      <td>
+        <p>4 divergent case converters across the repo: <code>snakeKey(&apos;HTMLContent&apos;)</code> returns <code>&apos;HTMLContent&apos;</code> (contradicting its own doc comment because <code>/^[a-z]/</code> rejects leading caps); <code>transformResponseCase(Buffer.from(&apos;ab&apos;))</code> emits <code>{&quot;0&quot;:97,&quot;1&quot;:98}</code>; <code>RequestCaseNormalizationPipe</code> uses <code>deep: false</code> so nested snake_case bodies fail Zod DTOs (e.g. <code>PUT /ai/agent/conversations/:id/review-state</code>); <code>api-client</code>/<code>admin</code> camelize hyphens (<code>&quot;zh-CN&quot; → &quot;zhCN&quot;</code>), leading <code>_</code> (<code>&quot;_id&quot; → &quot;Id&quot;</code>), and server-bypassed maps (<code>presence</code>, <code>readers</code>).</p>
+      </td>
+      <td>
+        <p>Consolidate into one shared <code>@mx-space/case-transform</code> implementation with <code>fast-check</code> round-trip/idempotence properties (Suite 1) and explicit bypass/skip-key handling.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-07</code></p>
+      </td>
+      <td>
+        <p><b>P1 XML/Leak</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/modules/feed/feed.controller.ts:45,69-74,84-94</code></p>
+      </td>
+      <td>
+        <p>Notes in <code>/feed</code> literally emit <code>false</code> inside <code>&lt;item&gt;</code> (<code>&apos;category&apos; in doc &amp;&amp; ...</code>); <code>title</code>, <code>author</code>, and <code>category.name</code> are unescaped XML; non-Lexical premium posts slice raw <code>document.text.slice(0, 50)</code> instead of <code>getPublicText()</code>.</p>
+      </td>
+      <td>
+        <p>Use structured XML escaping/serialization and derive descriptions exclusively from <code>getPublicText()</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-08</code></p>
+      </td>
+      <td>
+        <p><b>P1 Pagination</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/src/modules/recently/recently.repository.ts:207-245</code>, <code>packages/db-schema/src/schema/columns.ts:7</code></p>
+      </td>
+      <td>
+        <p><code>recentlies.id</code> is <code>pkText()</code> (<code>TEXT</code>), not <code>bigint</code>. Relational <code>gt/lt</code> compares Snowflake IDs lexicographically (<code>&apos;99999999999999999&apos; &gt; &apos;100000000000000000&apos;</code> is <code>TRUE</code> across digit-length boundaries). Worse, <code>after</code> cursor filters <code>created_at &gt; pivot</code> then sorts <code>DESC LIMIT size</code>, returning the newest rows and permanently skipping intermediate rows.</p>
+      </td>
+      <td>
+        <p>Cast <code>id::bigint</code> for ordering/comparisons on <code>pkText()</code>; order <code>after</code> cursors <code>ASC LIMIT size</code> then reverse in memory. Update stale <code>AGENTS.md</code> doc note.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-09</code></p>
+      </td>
+      <td>
+        <p><b>P1 ID Safety</b></p>
+      </td>
+      <td>
+        <p><code>packages/db-schema/src/id/entity-id.ts:46-49</code>, <code>snowflake.ts:110-174</code>, <code>docker-compose.server.yml:16</code></p>
+      </td>
+      <td>
+        <p><code>zEntityIdOrInt.parse(&apos;9223372036854775808&apos;)</code> coerces to corrupted float64 <code>9223372036854776000</code>; <code>zEntityIdOrInt.parse(true)</code> returns <code>1</code>; <code>workerId=0</code> at epoch produces <code>0n</code> and throws; <code>SnowflakeService</code> sets <code>toleratesBackwardsClockMs = 0</code> (1ms NTP step → 500) and multi-replica Docker defaults all replicas to <code>workerId = 1</code>.</p>
+      </td>
+      <td>
+        <p>Replace <code>z.coerce.number()</code> with strict <code>z.number().safe().int().positive()</code>; add Redis worker-ID lease + clock tolerance; verify with Suite 8 PBT.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-11</code></p>
+      </td>
+      <td>
+        <p><b>P2 CI Safety</b></p>
+      </td>
+      <td>
+        <p><code>apps/core/scripts/lint-migrations.ts:20-56,118-161</code></p>
+      </td>
+      <td>
+        <p><code>splitStatements</code> records offsets against a length-shrunk string (replacing 24-char breakpoints with <code>;</code>) then maps offsets onto unmodified <code>content</code>, drifting <code>stmtLine</code> by <code>23*k</code> chars and breaking <code>allow</code> matching. Omitting optional <code>COLUMN</code> (<code>ALTER TABLE t ADD c text NOT NULL</code>) or running <code>ALTER COLUMN c SET NOT NULL</code> bypasses safety checks completely.</p>
+      </td>
+      <td>
+        <p>Compute offsets against original content, scope <code>allow</code> to the immediately following statement, and parse DDL via a real PG SQL parser (or cover all optional-keyword &amp; <code>SET NOT NULL</code> forms).</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>INV-12</code></p>
+      </td>
+      <td>
+        <p><b>P2 Security</b></p>
+      </td>
+      <td>
+        <p><code>packages/webhook/src/handler.ts:43-54,107-125</code>, <code>apps/core/src/modules/webhook/webhook.service.ts:95-98,208</code></p>
+      </td>
+      <td>
+        <p><code>verifyWebhook</code> calls <code>timingSafeEqual</code> with no length check: any wrong-length <code>X-Webhook-Signature256</code> throws <code>RangeError</code> → 500 leaking <code>&quot;Input buffers must have the same byte length&quot;</code>. Also signs re-serialized <code>JSON.stringify(req.body)</code> instead of raw bytes and ignores <code>X-Webhook-Timestamp</code>. Plus <code>url-guard.ts:33</code> omits trailing DNS-dot stripping (<code>http://localhost./</code> bypasses <code>BLOCKED_HOSTNAMES</code>).</p>
+      </td>
+      <td>
+        <p>Check byte lengths (or HMAC-normalize) before <code>timingSafeEqual</code>; strip trailing dots in <code>url-guard.ts</code>; wrap <code>deleteWebhook</code> in a DB transaction and await <code>updateEvent</code> in catch.</p>
+      </td>
+    </tr>
+  </table>
+  <details id="B7bbkcaC" summary="8 Partial / Holding Invariants &amp; Mechanical Enforcement Blueprints (INV-13 .. INV-20)" open="false">
+    <table>
+      <tr>
+        <th>
+          <p>ID</p>
+        </th>
+        <th>
+          <p>Invariant</p>
+        </th>
+        <th>
+          <p>Verdict</p>
+        </th>
+        <th>
+          <p>Gap &amp; Mechanical Enforcement</p>
+        </th>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-13</code></p>
+        </td>
+        <td>
+          <p>Guests cannot edit guest comments via <code>PATCH /comments/edit/:id</code> (<code>comment.controller.ts:600-617</code>)</p>
+        </td>
+        <td>
+          <p>PARTIAL (Accidental)</p>
+        </td>
+        <td>
+          <p>Holds only because Drizzle returns <code>readerId === null</code> while <code>@CurrentReaderId()</code> returns <code>undefined</code>. Enforce explicit <code>!readerId || comment.readerId !== readerId</code> + <code>@ReaderAuth()</code>.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-14</code></p>
+        </td>
+        <td>
+          <p><code>request.isAuthenticated</code> unambiguously means admin/owner (<code>roles.guard.ts:49</code> vs <code>reader-auth.guard.ts:29</code>)</p>
+        </td>
+        <td>
+          <p>PARTIAL (Drift)</p>
+        </td>
+        <td>
+          <p><code>RolesGuard</code> sets it for owners only; <code>ReaderAuthGuard</code> sets it <code>true</code> for readers. Delete <code>isAuthenticated</code> in favor of typed <code>hasAdminAccess</code> vs <code>hasReaderIdentity</code>.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-15</code></p>
+        </td>
+        <td>
+          <p>No controller returns raw <code>{ data }</code> double-wrapped by <code>ResponseInterceptor</code> (<code>check-controller-response-envelope.ts</code>)</p>
+        </td>
+        <td>
+          <p>PARTIAL (Blind spots)</p>
+        </td>
+        <td>
+          <p>AST script skips controllers outside <code>src/modules</code>, spread literals, indirect variables, and arrow bodies. Enforce via controller return-type constraint + broader AST check.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-16</code></p>
+        </td>
+        <td>
+          <p>Every <code>validate: false</code> AI structured-output call is paired with <code>Value.Check</code></p>
+        </td>
+        <td>
+          <p>PARTIAL (Heuristic)</p>
+        </td>
+        <td>
+          <p>30-line raw text window defeated by comments/unrelated checks. Return opaque branded <code>UnvalidatedJson&lt;T&gt;</code> unpackable only via <code>assertValid()</code>.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-17</code></p>
+        </td>
+        <td>
+          <p><code>DEMO_MODE</code> blocks destructive admin mutations (<code>app.config.ts:187</code>)</p>
+        </td>
+        <td>
+          <p>PARTIAL (Unenforced)</p>
+        </td>
+        <td>
+          <p>Checked only in <code>membership.controller.ts:118</code>; all other admin mutating endpoints ignore it. Add global <code>DemoGuard</code> with explicit <code>@AllowInDemo()</code> opt-outs.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-18</code></p>
+        </td>
+        <td>
+          <p><code>assertSchemaCurrent</code> blocks boot on unapplied/edited migrations</p>
+        </td>
+        <td>
+          <p>HOLDS (Caveat)</p>
+        </td>
+        <td>
+          <p>Solid hash-set comparison; minor timestamp-collision caveat in <code>hashByTimestamp</code> if two migrations share identical <code>folderMillis</code>. Lock down via Suite 9 PBT.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-19</code></p>
+        </td>
+        <td>
+          <p>SSRF protection in <code>url-guard.ts</code> + <code>publicHttpDispatcher</code></p>
+        </td>
+        <td>
+          <p>HOLDS (Precondition)</p>
+        </td>
+        <td>
+          <p>Socket-time DNS validation blocks rebinding, but <code>assertHostnameSafe(&apos;127.0.0.1&apos;)</code> returns early on IP literals and <code>parseAndValidateUrl</code> misses trailing dots (<code>localhost.</code>). Brand <code>ValidatedUrl</code> + Suite 2 PBT.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <p><code>INV-20</code></p>
+        </td>
+        <td>
+          <p>Drizzle schema parity between <code>apps/core</code> and <code>packages/db-schema</code></p>
+        </td>
+        <td>
+          <p>HOLDS (Docs stale)</p>
+        </td>
+        <td>
+          <p>Direct re-export guarantees zero drift, but <code>AGENTS.md</code> says <code>bigint</code> while columns use <code>pkText()</code> (enabling <code>INV-08</code>). Update docs + ban uncast relational ops on <code>pkText()</code>.</p>
+        </td>
+      </tr>
+    </table>
+  </details>
+  <h2 id="aCdOjlH0">Track 1: Performance Audit (True 10x–100x Wins vs Constant-Factor)</h2>
+  <p id="4Q-C-lZ0">The server already runs on native <code>NodeAdapter</code>, compiled Zod views (<code>zod-compiler</code>), <code>tsrs</code>, and <code>oxlint</code>—so chasing micro-framework overhead won&apos;t move the needle. The real <b>10x–100x+</b> multipliers live in broken caching, uncached per-call config/auth/search amplification, Admin&apos;s 15 MB eager route graph, and Vitest&apos;s global container harness.</p>
+  <table id="Bo3cYg3f">
+    <tr>
+      <th>
+        <p>#</p>
+      </th>
+      <th>
+        <p>Bottleneck &amp; Locations</p>
+      </th>
+      <th>
+        <p>Root Cause</p>
+      </th>
+      <th>
+        <p>Realistic Speedup</p>
+      </th>
+      <th>
+        <p>Effort / Risk</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><b>1</b></p>
+      </td>
+      <td>
+        <p>Dead HTTP cache on <code>@RawResponse</code> + 40 redundant DB queries per <code>/feed</code><br /><code>cache.interceptor.ts:64-71</code>, <code>feed.controller.ts:26-79</code>, <code>sitemap.controller.ts:13-19</code>, <code>render.controller.ts:45-48</code></p>
+      </td>
+      <td>
+        <p><code>HttpCacheInterceptor</code> skips <code>@RawResponse</code>, disabling <code>@CacheTTL(3600)</code> on <code>/feed</code>, <code>/sitemap</code>, <code>/render/markdown/:id</code>, <code>/serverless/types</code>. <code>FeedController.rss()</code> also calls <code>renderArticle(id)</code> → <code>findGlobalById</code> (4 <code>SELECT *</code> queries) for every item = ~40 redundant queries per hit.</p>
+      </td>
+      <td>
+        <p><b>50x–100x+</b> cached<br />(5x–10x cold miss)</p>
+      </td>
+      <td>
+        <p>Low / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>2</b></p>
+      </td>
+      <td>
+        <p><code>ConfigsService.get()</code> uncached full-config walk + crypto on 141 call sites<br /><code>configs.service.ts:171-235</code>, <code>configs.current.ts:46-93</code>, <code>secret-codec.ts:67-99</code></p>
+      </td>
+      <td>
+        <p>Every call does Redis <code>GET</code> + <code>JSON.parse</code> + <code>loadCurrentConfig()</code> across <b>all ~15 Zod schemas</b> + <code>cloneDeep</code> + <code>new SecretCodec()</code> + SHA-256 + AES-GCM decrypt. Called 2–4× per HTTP request.</p>
+      </td>
+      <td>
+        <p><b>50x–500x</b> per call<br />(saves 3–15ms/req)</p>
+      </td>
+      <td>
+        <p>Low / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>3</b></p>
+      </td>
+      <td>
+        <p><code>apps/admin</code> eager <code>collab</code> <code>.sync.tsx</code> + 140 preloads + 24 MB <code>zeroperl.wasm</code><br /><code>collab/[documentId]/page.sync.tsx</code>, <code>admin/dist/index.html</code>, <code>image-upload-privacy.tsx</code>, <code>vite.config.mts</code></p>
+      </td>
+      <td>
+        <p><code>.sync.tsx</code> statically imports Loro WASM (5.4 MB), Monaco (4.4 MB), Lexical, and Haklex (&gt;15 MB JS) onto <code>/login</code>. <code>index.html</code> emits 140 <code>modulepreload</code> tags (74 lazy pages). <code>@uswriting/exiftool</code> bundles a 24 MB Perl WASM just to strip EXIF. Plus <code>vite-plugin-checker</code> &amp; <code>codeInspectorPlugin</code> run in prod builds.</p>
+      </td>
+      <td>
+        <p><b>5x–20x</b> Admin TTI<br />(2x–3x Vite build)</p>
+      </td>
+      <td>
+        <p>Low–Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>4</b></p>
+      </td>
+      <td>
+        <p>Vitest spawns 443 <code>redis-server</code> processes + 50 migrations for 349 pure unit tests<br /><code>apps/core/vitest.config.mts:82</code>, <code>lifecycle.ts:15-24</code>, <code>redis-mock.helper.ts:70</code>, <code>pg-isolated.ts:55-76</code></p>
+      </td>
+      <td>
+        <p>79% of <code>apps/core/test</code> files (349/443) are pure unit tests, yet global <code>lifecycle.ts</code> spawns a new <code>redis-server</code> on import, applies 50 migrations, and acquires global <code>TRUNCATE CASCADE</code> locks. E2E re-runs 50 migrations per DB instead of <code>CREATE DATABASE ... TEMPLATE</code>.</p>
+      </td>
+      <td>
+        <p><b>5x–20x</b> unit tests<br />(3x–8x full CI)</p>
+      </td>
+      <td>
+        <p>Low–Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>5</b></p>
+      </td>
+      <td>
+        <p><code>SearchService</code>: 5–10 full table scans per query + duplicate <code>findByTerms</code><br /><code>db-schema/src/schema/search.ts:14-58</code>, <code>search.service.ts:686-810</code></p>
+      </td>
+      <td>
+        <p>Zero GIN/<code>pg_trgm</code> indexes on <code>search_documents</code>. Every search runs 5 full scans (and calls <code>findByTerms</code> <b>twice</b>, doubling to <b>10 full scans</b> for non-<code>zh</code> fallback) while fetching full <code>search_text</code> + JSONB term-freq blobs; rebuilds upsert row-by-row.</p>
+      </td>
+      <td>
+        <p><b>10x–100x</b> at scale</p>
+      </td>
+      <td>
+        <p>Med / Low–Med</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>6</b></p>
+      </td>
+      <td>
+        <p>Global <code>RolesGuard</code> / <code>AuthService</code>: 3–4 DB queries/auth req + exception on every guest req<br /><code>roles.guard.ts:19-52</code>, <code>auth.service.ts:314-389</code></p>
+      </td>
+      <td>
+        <p>Authenticated requests bypass cookie cache (<code>disableCookieCache: true</code>), re-validate session via <code>listUserAccounts</code>, and query <code>readerRepository.findById</code>. Every anonymous request constructs <code>Headers</code> and throws/catches an <code>AppException</code> stack trace.</p>
+      </td>
+      <td>
+        <p><b>5x–20x</b> auth routes<br />(1.5x–2x anon)</p>
+      </td>
+      <td>
+        <p>Med / Med</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>7</b></p>
+      </td>
+      <td>
+        <p>Unprojected Lexical/translation blobs + 2 correlated subqueries/row<br /><code>post.repository.ts:161</code>, <code>ai-translation.repository.ts:41-53</code>, <code>database.service.ts:76-90</code></p>
+      </td>
+      <td>
+        <p><code>PostRepository.list({ truncateText })</code> still selects TOASTed <code>content</code> blobs then nulls them in controller. <code>AiTranslationRepository.listByRefIdsAndLang</code> fetches full <code>content</code> + <code>sourceBlockSnapshots</code> + 2 scalar subqueries/row (2,000 subqueries on <code>/timeline</code>!). <code>findGlobalByIds</code> fetches <code>SELECT *</code> just for ref summaries.</p>
+      </td>
+      <td>
+        <p><b>5x–30x</b> translated lists &amp; refs</p>
+      </td>
+      <td>
+        <p>Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>8</b></p>
+      </td>
+      <td>
+        <p>Missing PG indexes on <code>comments</code>/<code>posts</code>/<code>notes</code> + N+1 loops<br /><code>db-schema/src/schema/content.ts:483-493</code>, <code>poll.service.ts:74</code>, <code>file-reference.service.ts:193</code>, <code>ws-presence.service.ts:261</code></p>
+      </td>
+      <td>
+        <p><code>comments</code> queries filter on <code>ref_id</code> (without leading <code>ref_type</code>), <code>parent_comment_id</code>, <code>(state, is_deleted, created_at)</code>, <code>mail</code>, <code>ip LIKE</code> with no matching indexes; <code>AggregateService.getCounts</code> does 4 separate table scans; <code>PollService</code> (3N), <code>FileReferenceService</code> (sequential loop ignoring <code>activateByUrls</code> 22 lines above), and <code>WsPresenceService</code> (unpipelined <code>hgetall</code>) have N+1 loops.</p>
+      </td>
+      <td>
+        <p><b>5x–50x</b> comments<br />(3x–10x batches)</p>
+      </td>
+      <td>
+        <p>Low–Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>9</b></p>
+      </td>
+      <td>
+        <p>Lexical headless editor per segment + 6x parse per premium post<br /><code>packages/editor/src/core/markdown.ts:47-77</code>, <code>lexical-truncate.util.ts:19-99</code></p>
+      </td>
+      <td>
+        <p><code>mxLexicalToMarkdown</code> calls <code>createHeadlessEditor()</code> for every text segment between custom blocks; <code>getPublicText</code> + <code>getPublicContent</code> parses full Lexical JSON <b>6 times per premium post</b> on the HTTP read path.</p>
+      </td>
+      <td>
+        <p><b>5x–30x</b> Lexical CPU</p>
+      </td>
+      <td>
+        <p>Low–Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>10</b></p>
+      </td>
+      <td>
+        <p>HTTP hot-path constant factors: unmemoized <code>case-transform</code>, double JSON serde, <code>AnalyzeInterceptor</code>, CORS <code>wcmatch</code><br /><code>case-transform.ts:10-66</code>, <code>cache.interceptor.ts:93-120</code>, <code>analyze.interceptor.ts:68,136</code>, <code>bootstrap.ts:60</code></p>
+      </td>
+      <td>
+        <p><code>snakeKey</code>/<code>camelKey</code> run regexes unmemoized and allocate <code>[...segments, key]</code> per field even with empty bypass paths; <code>HttpCacheInterceptor</code> double-parses/stringifies JSON and leaks 3s timers; <code>AnalyzeInterceptor</code> checks <code>&apos;::-1&apos;</code> instead of <code>&apos;::1&apos;</code> and drops mid-await queued items; CORS recompiles <code>wcmatch</code> per request.</p>
+      </td>
+      <td>
+        <p><b>2x–5x</b> HTTP RPS<br />(10x+ cached JSON)</p>
+      </td>
+      <td>
+        <p>Low–Med / Low</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>11</b></p>
+      </td>
+      <td>
+        <p>Secondary apps &amp; boot polish<br /><code>apps/telemetry/src/index.ts:97-214</code>, <code>apps/push-relay-rs/src/worker.rs:12-53</code>, <code>owner.service.ts:73-93</code></p>
+      </td>
+      <td>
+        <p><code>telemetry</code> runs 10 uncached D1 queries with non-sargable <code>DATE(created_at)</code>; <code>push-relay-rs</code> caps burst drain at 25/s via fixed 1s sleep; <code>assertSchemaCurrent()</code> runs twice on core boot; <code>OwnerService.getOwner()</code> runs 2 uncached queries per miss.</p>
+      </td>
+      <td>
+        <p><b>5x–50x</b> telemetry<br />(4x–10x relay bursts)</p>
+      </td>
+      <td>
+        <p>Low / Low</p>
+      </td>
+    </tr>
+  </table>
+  <h2 id="hL7j4UOp">Track 2: Dead Code, Legacy Bloat &amp; Realistic Deletion Ceiling</h2>
+  <p id="pzzHkEeR">Tracked code baseline is <b>478,775 LOC</b> across 3,554 code files. Because the repo already removed its largest historical dead weight (TS <code>push-relay</code>, <code>agent-ui</code>, <code>mongo-pg-cli</code>, MongoDB migrations, Fastify adapter, and bundled Chromium), <b>81.4%</b> of code lives inside active <code>apps/core</code> (221.4k LOC, incl. 98.7k tests) and <code>apps/admin</code> (168.6k LOC).</p>
+  <chart id="XNIFPEmC"><![CDATA[{
+    "version": 1,
+    "type": "bar",
+    "horizontal": true,
+    "title": "Tracked Codebase Footprint by Workspace (LOC)",
+    "subtitle": "Total baseline: 478,775 LOC across 3,554 git-tracked code files",
+    "x": "area",
+    "series": [{ "key": "loc", "label": "Tracked Code LOC" }],
+    "format": { "compact": true },
+    "data": [
+      { "area": "apps/core (src + test + scripts)", "loc": 221436 },
+      { "area": "apps/admin (React SPA + vendor)", "loc": 168560 },
+      { "area": "packages/cli", "loc": 39474 },
+      { "area": "packages/api-client", "loc": 11409 },
+      { "area": "packages/ai", "loc": 9509 },
+      { "area": "apps/ios (Swift)", "loc": 9347 },
+      { "area": "apps/push-relay-rs (Rust)", "loc": 4419 },
+      { "area": "packages/editor + e2e + db-schema", "loc": 8721 },
+      { "area": "Other (webhook, telemetry, scripts, ws)", "loc": 5900 }
+    ]
+  }]]></chart>
+  <chart id="VvnlzasX"><![CDATA[{
+    "version": 1,
+    "type": "bar",
+    "horizontal": true,
+    "title": "Realistic Safe Deletion Ceiling vs. 50% Prompt Target",
+    "subtitle": "Midpoint LOC estimates — zero feature loss stops around 9.3%–13.5% (12.2%–16.3% with companion repo split)",
+    "x": "tier",
+    "series": [{ "key": "loc", "label": "Removable LOC" }],
+    "highlight": "loc",
+    "format": { "compact": true },
+    "data": [
+      { "tier": "Tier 0: Zero-risk dead files, shims &amp; scripts", "loc": 3300 },
+      { "tier": "Tier 1a: Legacy scripts, webhook, telemetry, legacy client", "loc": 11100 },
+      { "tier": "Tier 1b: Repo-split active apps (ios, push-relay-rs)", "loc": 13800 },
+      { "tier": "Tier 2: Structural dedupe (midpoint of 30k–50k)", "loc": 40000 }
+    ]
+  }]]></chart>
+  <table id="w26Npozt">
+    <tr>
+      <th>
+        <p>Tier</p>
+      </th>
+      <th>
+        <p>Scope &amp; Concrete Targets</p>
+      </th>
+      <th>
+        <p>LOC Reduction</p>
+      </th>
+      <th>
+        <p>% of Repo</p>
+      </th>
+      <th>
+        <p>Risk</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><b>Tier 0</b><br />Zero-risk purge</p>
+      </td>
+      <td>
+        <p>
+        <b>22 dead files in <code>apps/core</code> (962 LOC):</b> <code>any-exception.filter.ts</code> (+spec), <code>enrichment/url-match.util.ts</code> (+spec), <code>repository.tokens.ts</code>, <code>maintenance/data-jobs.*</code>, <code>pageproxy.schema.ts</code>, <code>transform-boolean.decorator.ts</code>, <code>zip-upload.interceptor.ts</code>, 7 unused <code>*.views.ts</code>, <code>repl.ts</code>, <code>object-scan.d.ts</code>.<br />
+        <b>9 dead files in <code>apps/admin</code> (921 LOC):</b> <code>responsive-data-table.tsx</code> (+test), <code>vendor/codemirror/wysiwyg/empty-line.ts</code>, <code>sheet-spring.ts</code>, <code>ProjectWorkspace.tsx</code>, <code>data-table.tsx</code>, <code>utils/confetti.ts</code> (sole user of <code>canvas-confetti</code>!), <code>useReaderDetail.ts</code>, <code>LoginIconButton.tsx</code>.<br />
+        <b>Dead shims/scripts (~1,232 LOC):</b> <code>external/</code> + duplicate <code>apps/core/external/</code> (zero lockfile refs to <code>pino</code>/<code>request</code>), <code>scripts/seed-analyze-data.mjs</code> (imports <code>mongodb</code>!), <code>scripts/{server-deploy,deploy,run-pm2,download-latest-asset,node-utils}.*</code>, <code>apps/core/scripts/fix-*-ids.ts</code>, <code>debug/*.html</code>, <code>codemod/</code>, <code>bin/patch.*</code>, <code>configs/webpack*</code>, <code>patches/tinyexec@1.0.1.patch</code>, <code>paw.paw</code>, Mongo log block in <code>docker-entrypoint.sh:62-143</code>.<br />
+        <b>Deps &amp; workspace hygiene:</b> Remove accidental <code>&quot;rebuild&quot;: &quot;^0.1.2&quot;</code> from 3 packages, ~12 unused deps (<code>inquirer</code>, <code>object-scan</code>, <code>canvas-confetti</code>, <code>@nestjs/mapped-types</code>, etc.), Fastify leftovers (<code>@fastify/static</code>, <code>*fastify*</code> hoist), Yarn-legacy <code>resolutions</code>, and <b>68 stale/superseded entries</b> out of 76 in <code>pnpm-workspace.yaml</code> <code>minimumReleaseAgeExclude</code>.
+      </p>
+      </td>
+      <td>
+        <p><b>~3,300 LOC</b><br />(+15 deps, ~75 config lines)</p>
+      </td>
+      <td>
+        <p><b>0.7%</b></p>
+      </td>
+      <td>
+        <p>Zero</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>Tier 1a</b><br />Confirm external consumers</p>
+      </td>
+      <td>
+        <p>One-off benchmark/translation-matrix/backfill scripts in <code>apps/core/scripts/</code> &amp; <code>bench/</code> (~7,976 LOC), <code>packages/webhook</code> (1,524 LOC, zero workspace refs), <code>apps/telemetry</code> (897 LOC), <code>packages/api-client/legacy</code> (712 LOC).</p>
+      </td>
+      <td>
+        <p><b>~11,100 LOC</b></p>
+      </td>
+      <td>
+        <p><b>2.3%</b></p>
+      </td>
+      <td>
+        <p>Low (verify external consumers)</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>Tier 1b</b><br />Repo split only</p>
+      </td>
+      <td>
+        <p>Extract active <code>apps/ios</code> (9,347 LOC + 3,826-line <code>openapi.json</code>) and <code>apps/push-relay-rs</code> (4,419 LOC) to standalone repositories.</p>
+      </td>
+      <td>
+        <p><b>~13,800 LOC</b></p>
+      </td>
+      <td>
+        <p><b>2.9%</b></p>
+      </td>
+      <td>
+        <p>Process / CI split</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>Tier 2</b><br />Structural deduplication</p>
+      </td>
+      <td>
+        <p>
+        1. <b>Retire <code>apps/admin/src/vendor/codemirror</code> (9,039 LOC used by only 4 files!)</b> — admin ships 3 full editors (<code>@haklex</code>, custom CodeMirror, Monaco).<br />
+        2. <b>Unify <code>apps/admin/src/{models,api}</code> (7,252 LOC, 0 imports of <code>@mx-space/api-client</code>)</b> onto generated OpenAPI types / <code>@mx-space/api-client</code> (~4.5k–6.5k LOC saved).<br />
+        3. <b>Generic CRUD <code>BaseRepository</code> &amp; controller primitives</b> across 49 repositories (15.9k LOC) and 70 controllers (11.5k LOC) (~4k–6.5k LOC saved).<br />
+        4. <b>Admin CRUD view/feature compression</b> (~6k–10k LOC) &amp; <b>parameterized test fixtures</b> across 122.5k LOC of tests (~8k–15k LOC).
+      </p>
+      </td>
+      <td>
+        <p><b>~30,000–50,000 LOC</b></p>
+      </td>
+      <td>
+        <p><b>6.3%–10.4%</b></p>
+      </td>
+      <td>
+        <p>Med (refactor, zero feature loss)</p>
+      </td>
+    </tr>
+  </table>
+  <h2 id="BvU0gQUO">Track 3: Git Bug History → Property-Based Tests (<code>fast-check</code>)</h2>
+  <p id="r9_Z4POF">Of <b>5,873 commits</b>, 1,923 match strict <code>fix</code>, but <b>909 (47.3%) are Renovate <code>fix(deps)</code></b>. The remaining <b>1,009 real bug fixes</b> (<b>386</b> in the last 12 months; <b>304</b> since the PostgreSQL cutover on 2026-05-05) cluster tightly into repeatable invariant failures—and <b>zero PBT libraries exist in the repo today</b>.</p>
+  <chart id="VZECogmF"><![CDATA[{
+    "version": 1,
+    "type": "bar",
+    "horizontal": true,
+    "title": "Top Recurring Non-Deps Bug Classes (Last 12 Months)",
+    "subtitle": "Clustered from 386 real fix commits (excluding 50 Renovate fix(deps) and ~50 DSv2 CSS/layout tweaks)",
+    "x": "cluster",
+    "series": [{ "key": "fixes", "label": "Fix Commits (12m)" }],
+    "data": [
+      { "cluster": "AI translation, block reuse, hashing &amp; BCP-47", "fixes": 48 },
+      { "cluster": "Lexical, LiteXML, Loro CRDT &amp; draft sync", "fixes": 36 },
+      { "cluster": "Visibility, paywall &amp; private-content leaks", "fixes": 32 },
+      { "cluster": "Wire case-transform &amp; envelope round-trip", "fixes": 31 },
+      { "cluster": "Query ordering, pagination &amp; Snowflake/DTOs", "fixes": 25 },
+      { "cluster": "URL, path, slug &amp; snippet canonicalization", "fixes": 21 },
+      { "cluster": "Config canonicalization, crypto &amp; migrations", "fixes": 15 },
+      { "cluster": "Auth, API keys, payments &amp; quotas", "fixes": 15 },
+      { "cluster": "WebSocket presence &amp; subscription races", "fixes": 14 },
+      { "cluster": "Security: SSRF, fencing, sandbox, ReDoS", "fixes": 12 }
+    ]
+  }]]></chart>
+  <alert id="-Vtx-Hp7" type="note">
+    <p><b>Honest triage (~35–40% should NOT be forced into PBT):</b> Admin DSv2 CSS/layout fixes (~50 commits), third-party API quirk workarounds (Vertex, OpenRouter, Twelve Data, S3 headers), Docker/CI/bundler wiring, and subjective AI prompt quality belong in fixture/contract tests, eval datasets, or CI smoke checks—not <code>fast-check</code>. The 12 suites below target the <b>&gt;75% of non-UI/non-infra logic bugs</b> where universal properties shine.</p>
+  </alert>
+  <table id="U-svtzqK">
+    <tr>
+      <th>
+        <p>Suite</p>
+      </th>
+      <th>
+        <p>Historical Fixes Covered</p>
+      </th>
+      <th>
+        <p>Target Modules</p>
+      </th>
+      <th>
+        <p>Core Universal Property (<code>∀ x ...</code>)</p>
+      </th>
+      <th>
+        <p>Effort / Time</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><b>1. Wire Case &amp; Bypass</b></p>
+      </td>
+      <td>
+        <p><code>d366de18b</code>, <code>728d797ba</code>, <code>1d6f22baa</code>, <code>de2b33acc</code>, <code>f7bce0279</code></p>
+      </td>
+      <td>
+        <p><code>core</code> case-transform, <code>api-client</code>, <code>cli/wire-case.ts</code></p>
+      </td>
+      <td>
+        <p><code>camel(snake(k)) === k</code> across all converters; bypassed subtrees (incl. <code>[]</code>-ending paths) preserved verbatim; idempotent; zero prototype pollution.</p>
+      </td>
+      <td>
+        <p>0.5d / 80ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>2. SSRF &amp; URL Guard</b></p>
+      </td>
+      <td>
+        <p><code>915d0e320</code>, <code>1e5978db5</code>, <code>db349aac5</code></p>
+      </td>
+      <td>
+        <p><code>url-guard.ts</code>, <code>ssrf.util.ts</code>, <code>deepseek.ts</code></p>
+      </td>
+      <td>
+        <p>Every private IPv4/IPv6/mapped/hex/int/trailing-dot (<code>localhost.</code>) and non-HTTP scheme throws <code>UnsafeUrlError</code>; untrusted titles cannot escape XML fence.</p>
+      </td>
+      <td>
+        <p>0.5d / 60ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>3. SecretCodec</b></p>
+      </td>
+      <td>
+        <p><code>32c58bcdb</code>, <code>373da58c0</code>, <code>a6df268e9</code>, <code>0e6c51db1</code></p>
+      </td>
+      <td>
+        <p><code>secret-codec.ts</code>, <code>config-migration.ts</code></p>
+      </td>
+      <td>
+        <p><code>decrypt(encrypt(x, ctx), ctx) ≡ x</code>; <code>encrypt</code> is idempotent; distinct contexts/keys or any bit-flip throw; legacy ECB upgrades cleanly to v2 GCM.</p>
+      </td>
+      <td>
+        <p>0.5d / 120ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>4. Visibility &amp; Paywall</b></p>
+      </td>
+      <td>
+        <p><code>32339dfa2</code>, <code>9a775a71e</code>, <code>2c8122f4a</code>, <code>d255b2e36</code></p>
+      </td>
+      <td>
+        <p><code>ai-article-visibility.util.ts</code>, <code>post-paywall.util.ts</code>, <code>biz.util.ts</code></p>
+      </td>
+      <td>
+        <p>Privilege monotonicity; unpublished, future-<code>publicAt</code>, or password/<code>hasPassword</code> notes never visible to guests; <code>applyFreeWindowOnPublish</code> idempotent.</p>
+      </td>
+      <td>
+        <p>0.5d / 50ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>5. Lexical Translation &amp; Hash</b></p>
+      </td>
+      <td>
+        <p><code>b4c864085</code>, <code>9b79e284a</code>, <code>d5f322b18</code>, <code>e61633f98</code></p>
+      </td>
+      <td>
+        <p><code>packages/ai/src/translation/*</code>, <code>content.util.ts</code>, <code>translation-consistency.service.ts</code></p>
+      </td>
+      <td>
+        <p>Tree shape &amp; code nodes preserved; blockId-only churn leaves content identity hash unchanged; echoed blocks never reused; truncated snapshots yield <code>&apos;unknown&apos;</code> not <code>&apos;stale&apos;</code>.</p>
+      </td>
+      <td>
+        <p>1.5d / 250ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>6. BCP-47 Locale</b></p>
+      </td>
+      <td>
+        <p><code>3dc74923e</code>, <code>2b584615a</code>, <code>bcef0612b</code>, <code>150d5ad92</code></p>
+      </td>
+      <td>
+        <p><code>packages/ai/src/lang.ts</code>, <code>lang.util.ts</code>, <code>zLang</code></p>
+      </td>
+      <td>
+        <p>Idempotent, case/separator invariant; <code>zh-Hans</code> never aliases <code>zh-Hant</code>; exact canonical tag always wins <code>matchLanguage</code>; never throws <code>RangeError</code>.</p>
+      </td>
+      <td>
+        <p>0.5d / 40ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>7. LiteXML CDATA &amp; XSS</b></p>
+      </td>
+      <td>
+        <p><code>7d63d5092</code>, <code>8b78d2fc0</code>, <code>915d0e320</code></p>
+      </td>
+      <td>
+        <p><code>cli/.../patch.ts</code>, <code>packages/editor</code>, <code>markdown.util.ts</code>, <code>comment.spam-filter.ts</code></p>
+      </td>
+      <td>
+        <p>CDATA bodies survive patching byte-for-byte; ambiguous/missing patch always throws; rendered markdown contains zero <code>&lt;script&gt;</code>/<code>on*</code>/<code>javascript:</code> and runs in bounded time (anti-ReDoS).</p>
+      </td>
+      <td>
+        <p>1.0d / 150ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>8. Snowflake &amp; EntityId</b></p>
+      </td>
+      <td>
+        <p><code>6663c5553</code>, <code>7c5426801</code>, <code>3dd35b0e6</code></p>
+      </td>
+      <td>
+        <p><code>packages/db-schema/src/id/*</code></p>
+      </td>
+      <td>
+        <p>Strict monotonicity across sequence rollover; bijective decode; cross-worker disjointness; strict <code>zEntityIdOrInt</code> rejects <code>&gt;MAX_SAFE_INTEGER</code> &amp; booleans.</p>
+      </td>
+      <td>
+        <p>0.5d / 50ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>9. Migration Waterline (Stateful)</b></p>
+      </td>
+      <td>
+        <p><code>9d34f8c7f</code>, <code>33d2a43dd</code>, <code>d1668db93</code></p>
+      </td>
+      <td>
+        <p><code>schema-migrator.ts</code>, <code>postgres.provider.ts</code></p>
+      </td>
+      <td>
+        <p><code>fc.commands</code> over rebased/superseded/non-monotonic histories: every unapplied SQL runs exactly once, applied hashes never re-run, <code>assertSchemaCurrent</code> passes after run.</p>
+      </td>
+      <td>
+        <p>1.0d / 100ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>10. WS Presence &amp; Sub Races (Stateful)</b></p>
+      </td>
+      <td>
+        <p><code>70d89d579</code>, <code>88d23e248</code>, <code>81c5e37b1</code>, <code>d86247301</code></p>
+      </td>
+      <td>
+        <p><code>ws-presence.service.ts</code>, <code>auth.gateway.ts</code>, <code>useTaskSubscription.ts</code></p>
+      </td>
+      <td>
+        <p><code>fc.scheduler()</code> interleavings: unauthenticated sockets receive 0 admin frames; zero phantom presence post-disconnect; live room members never evicted; refcount converges to active subscribers.</p>
+      </td>
+      <td>
+        <p>1.5d / 200ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>11. Loro CRDT Sync (Stateful)</b></p>
+      </td>
+      <td>
+        <p><code>4ccae74f9</code>, <code>b7170dead</code>, <code>908a4e6d9</code>, <code>663362649</code></p>
+      </td>
+      <td>
+        <p><code>packages/editor/src/loro/index.ts</code>, <code>draft-crdt.*</code></p>
+      </td>
+      <td>
+        <p>Every imported block gets a unique <code>blockId</code>; unknown decorators &amp; public fields round-trip verbatim; <code>SECRET_FIELD_KEYS</code> never enter CRDT; multi-peer edits converge.</p>
+      </td>
+      <td>
+        <p>1.5d / 300ms</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><b>12. OpenAPI, Snippets &amp; CLI</b></p>
+      </td>
+      <td>
+        <p><code>4babe268e</code>, <code>4541ecac9</code>, <code>6731c88de</code>, <code>1a787f662</code></p>
+      </td>
+      <td>
+        <p><code>openapi/build-document.ts</code>, <code>snippet.views.ts</code>, <code>url-builder</code>, <code>cli/render/markdown.ts</code></p>
+      </td>
+      <td>
+        <p>OpenAPI output emits zero <code>{type:&apos;null&apos;}</code> unions; skill paths idempotent under <code>sk/</code> with zero <code>//</code>; CJK table rows share identical visual display width.</p>
+      </td>
+      <td>
+        <p>1.0d / 100ms</p>
+      </td>
+    </tr>
+  </table>
+  <h2 id="7DG9ZBEn">Prioritized Execution Roadmap</h2>
+  <p id="gt7JW_7H">Ordered by <b>risk reduction × speedup / effort</b> so every wave ships independently verifiable, zero-regression PRs.</p>
+  <steps id="LYTny5qk">
+    <step id="s_fhm55cq8" title="Wave 0: Fix P0/P1 Security, Privacy &amp; Crash Counterexamples (1–2 days)">
+      <ul>
+        <li checked="false">Gate <code>AuthGateway</code> registration/delivery on authentication (<code>INV-05</code>).</li>
+        <li checked="false">Add <code>isNoteSecret</code> check in <code>RenderController</code> &amp; align <code>PostController.getById</code> <code>allowHidden</code> (<code>INV-06</code>).</li>
+        <li checked="false">Guard <code>decodeURI</code> in <code>AppExceptionFilter</code> &amp; <code>CategoryAndSlugSchema</code> + ban raw <code>decodeURI</code> in oxlint (<code>INV-02</code>).</li>
+        <li checked="false">Fix <code>HttpCacheInterceptor</code> locale key (<code>INV-10a</code>), <code>@RawResponse</code> caching (<code>INV-10b</code>), and leaked 3s timers; fix <code>FeedController</code> XML &amp; 40-query N+1 (<code>INV-07</code> + Track 1 #1).</li>
+        <li checked="false">Fix <code>resolveTrustProxy()</code> boolean crash &amp; <code>options.mediaTypes</code> branch in <code>NodeAdapter</code> (<code>INV-04</code>), <code>timingSafeEqual</code> length check in <code>packages/webhook</code> (<code>INV-12</code>), trailing-dot bypass in <code>url-guard.ts</code>, and <code>RecentlyRepository.findOffset</code> cursor bugs (<code>INV-08</code>).</li>
+      </ul>
+    </step>
+    <step id="s_wfd4jxxx" title="Wave 1: Cross-Track Multipliers &amp; Tier 0 Cleanup (2–3 days)">
+      <ul>
+        <li checked="false"><b>Vitest unit/integration split + template DB</b> (Track 1 #4 + Track 3 Phase 0): move ~349 pure unit specs off <code>lifecycle.ts</code>, add <code>fast-check</code> + <code>pnpm test:pbt</code>, recover orphaned <code>s3.util.spec.ts</code>.</li>
+        <li checked="false"><b>Unify case-transform</b> (<code>INV-01</code>, <code>INV-03</code>, Track 1 #10, Track 3 Suite 1): fix <code>[]</code> bypass paths, <code>AiAgentController</code> <code>data.</code> prefixes, <code>HTMLContent</code>, <code>Buffer</code>; add memoization + zero-alloc fast path; ship Suite 1 PBT.</li>
+        <li checked="false"><b><code>ConfigsService.get()</code> in-process cache + singleton <code>SecretCodec</code></b> (Track 1 #2, 50x–500x per call).</li>
+        <li checked="false"><b>Tier 0 zero-risk dead code purge</b> (Track 2): delete ~3.3k LOC of dead files/shims/scripts, remove accidental <code>rebuild</code> + ~12 unused deps, prune 68 stale <code>minimumReleaseAgeExclude</code> pins and Fastify/Mongo leftovers.</li>
+      </ul>
+    </step>
+    <step id="s_67i66nc3" title="Wave 2: Big Performance Wins &amp; Pure PBT Suites (4–5 days)">
+      <ul>
+        <li checked="false"><b><code>apps/admin</code> bundle surgery</b> (Track 1 #3): make <code>collab</code> routes lazy (drop &gt;15 MB from <code>/login</code>), trim 140 <code>modulepreload</code> tags, replace 24 MB <code>zeroperl.wasm</code> EXIF stripper, guard dev-only Vite plugins.</li>
+        <li checked="false"><b>DB projections, indexes &amp; search</b> (Track 1 #5, #7, #8): GIN/<code>pg_trgm</code> indexes + eliminate duplicate <code>findByTerms</code>; project <code>AiTranslationRepository</code>, <code>PostRepository.list</code>, <code>DatabaseService.findGlobalSummariesByIds</code>; add <code>CONCURRENTLY</code> indexes on <code>comments</code>/<code>posts</code>/<code>notes</code>; batch <code>PollService</code>/<code>FileReferenceService</code>/<code>WsPresenceService</code>.</li>
+        <li checked="false"><b>Auth hot path &amp; Lexical singleton</b> (Track 1 #6, #9): non-throwing guest fast path + short-TTL session cache in <code>AuthService</code>; singleton headless Lexical editor + single-pass paywall preview.</li>
+        <li checked="false"><b>Ship Pure PBT Suites 2, 3, 4, 6, 8</b> (SSRF, SecretCodec, Visibility/Paywall, BCP-47, Snowflake) + fix <code>INV-09</code> &amp; <code>INV-11</code>.</li>
+      </ul>
+    </step>
+    <step id="s_cu5aq1c3" title="Wave 3: Stateful PBT Models &amp; Structural Deduplication (1–2 weeks)">
+      <ul>
+        <li checked="false"><b>Ship Document &amp; Stateful PBT Suites 5, 7, 9, 10, 11, 12</b> (shared <code>arbLexicalEditorState</code>, LiteXML CDATA/XSS, migration waterline model, WS presence/sub <code>fc.scheduler()</code> model, Loro CRDT convergence, OpenAPI/snippets).</li>
+        <li checked="false"><b>Tier 2 structural compression</b>: retire <code>apps/admin/src/vendor/codemirror</code> (9k LOC used in 4 files), converge <code>apps/admin/src/{models,api}</code> onto OpenAPI/<code>@mx-space/api-client</code> (~5k–6.5k LOC), add generic CRUD methods to <code>BaseRepository</code> (~4k–6.5k LOC).</li>
+        <li checked="false"><b>Optional Tier 1a/1b decisions</b> pending external-consumer confirmation.</li>
+      </ul>
+    </step>
+  </steps>
+  <h2 id="fCcQlxmi">Decisions Before Editing</h2>
+  <p id="H9mVu7zd">Pick your starting point and Tier 1 boundaries before we touch any code:</p>
+  <ul id="h2RKFIcm">
+    <li><b>Starting wave:</b> <ask id="execution-wave" recommend="wave-0-and-1"><option value="wave-0-only">Wave 0 only (P0/P1 security, crash &amp; correctness fixes)</option><option value="wave-0-and-1">Wave 0 + Wave 1 (P0 fixes + Vitest split, case-transform, Configs cache, Tier 0 purge)</option><option value="perf-first">Performance track first (Feed/Cache, Configs, Admin bundle, Search, Vitest)</option><option value="pbt-first">Property-test track first (Vitest split + fast-check Suites 1–8)</option></ask></li>
+    <li><b>Tier 1a legacy packages (<code>packages/webhook</code>, <code>apps/telemetry</code>, <code>api-client/legacy</code>, one-off scripts):</b> <ask id="tier-1a-disposition" recommend="keep-published-prune-scripts"><option value="keep-published-prune-scripts">Keep published packages, prune one-off benchmark/backfill scripts</option><option value="delete-all-tier-1a">Delete all Tier 1a (~11.1k LOC)</option><option value="keep-all-tier-1a">Keep all Tier 1a untouched for now</option></ask></li>
+    <li><b><code>apps/admin/src/vendor/codemirror</code> (9,039 LOC used in 4 files):</b> <ask id="codemirror-disposition" recommend="replace-with-lightweight"><option value="replace-with-lightweight">Replace with lightweight markdown editor / Monaco / Haklex mode</option><option value="keep-codemirror">Keep custom CodeMirror stack</option></ask></li>
+  </ul>
+</doc>
+

@@ -1,0 +1,277 @@
+<doc>
+  <h1 id="LscnjB8_">mx-core：迁移到原生 Node HTTP</h1>
+  <p id="qNcwG75i">状态：2026-11-30 已批准（含末尾斜杠别名），已完成本地原生 Node 迁移。实现说明与验证报告见文末；已提交 bc88afd0f 并创建 PR #2980，未合并或部署。</p>
+  <h2 id="UVfFFjky">结论</h2>
+  <p id="9nodjvFO">已将 Fastify 替换为 @nestjs/platform-node@12.6.3，保留原有 NestJS 12.6.3。生产和测试共用每次创建独立实例的适配器工厂；已移除旧平台及 multipart/static 直接依赖。</p>
+  <p id="DOP0H0bK">文章说明 NodeAdapter 直接基于 node:http；官方微基准中，相对 Nest + Fastify 约提升 5%，相对 Express 约提升 50%。数据库与 AI 调用占主导的接口未必有明显收益；这不是 mx-core 的实测结论。迁移价值主要是减少 Fastify 耦合，并跟随 Nest 的原生平台方向。来源：<a href="https://dev.to/nestjs/looking-for-an-express-alternative-nestjs-can-now-run-without-express-4533">原文</a>、<a href="https://docs.nestjs.com/http/performance">官方适配器文档</a>。</p>
+  <p id="GQl9MdZo"><b>我的建议：</b>保持现有客户端使用的规范路径、协议与权限行为，使用 @nestjs/platform-node@12.6.3。已批准的路由差异是末尾斜杠别名，详见下文。不混入 Nest 大版本升级、API 格式调整、数据库迁移或发布操作。完成后生产和测试统一使用同一适配器工厂；不保留长期双栈，也不为整个 FastifyRequest/FastifyReply 制作兼容外壳。</p>
+  <h2 id="XtTMeiyX">当前边界与迁移设计</h2>
+  <mermaid id="9ECEO08b">flowchart TD
+    Client[HTTP / SSE / NDJSON 客户端] --&gt; Server[Node HTTP Server + NodeAdapter]
+    Server --&gt; Edge[代理信任、CORS、原有请求短路逻辑]
+    Edge --&gt; Ownership{请求体归谁读取}
+    Ownership --&gt;|Better Auth 接管的 GET / POST| RawAuth[保留原始流 → Better Auth middleware]
+    Ownership --&gt;|普通业务路径| Parse[按方法和路径选择解析策略、大小限制、原始字节]
+    Parse --&gt; Auth[请求上下文与权限 Guard]
+    Auth --&gt; Controller[Nest Controller / Pipe / Interceptor]
+    Controller --&gt; JSON[JSON envelope 与 snake_case]
+    Controller --&gt; Stream[原生 Response：SSE / NDJSON / 文件流]
+    Server --&gt; WS[HTTP upgrade → 现有 platform-ws 适配器]
+  </mermaid>
+  <p id="o_V5-vRF">39 个生产源码文件直接引用 Fastify 平台或类型；另有测试入口和间接使用请求类型的业务代码。不能只把 bootstrap 中的 FastifyAdapter 换成 NodeAdapter。</p>
+  <table id="a_yr6ory">
+    <tr>
+      <th>
+        <p>边界</p>
+      </th>
+      <th>
+        <p>当前源码证据</p>
+      </th>
+      <th>
+        <p>拟迁移方式</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>启动与生命周期</p>
+      </td>
+      <td>
+        <p>apps/core/src/bootstrap.ts；common/adapters/fastify.adapter.ts</p>
+      </td>
+      <td>
+        <p>新建每次返回独立实例的原生适配器工厂，改用 NestNodeApplication 和 listen(port, host)。保留现有 app.close() 信号处理、初始化和 WebSocket 注册顺序。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>请求与响应</p>
+      </td>
+      <td>
+        <p>types/request.ts；transformers/get-req.transformer.ts；common/guards；common/contexts</p>
+      </td>
+      <td>
+        <p>以 NodeRequest/NodeResponse 定义统一业务类型。request.raw 与 reply.raw 改为直接访问原生对象；业务注解、会话信息和上下文写入同一个请求对象，避免 Guard 与装饰器读取不同对象。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>响应 API 差异</p>
+      </td>
+      <td>
+        <p>cache.interceptor.ts；pageproxy.controller.ts；device.controller.ts；snippet-route.controller.ts；serverless/mock-response.util.ts</p>
+      </td>
+      <td>
+        <p>code → status，header → set；redirect(url, 302) → redirect(302, url)；sent 根据用途改为 headersSent/writableEnded；移除 callNotFound。保留已有响应包装器的对外方法。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>流式输出</p>
+      </td>
+      <td>
+        <p>utils/sse.util.ts、ndjson.util.ts；AI summary/insights/translation；article-body.controller.ts</p>
+      </td>
+      <td>
+        <p>直接调用 Response.write/flushHeaders/end。保留帧字节、心跳、缓存命中与实时流的一致性、断开后的取消/清理、只结算成功流等行为。CORS 不能因替换适配器而意外改变。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>解析前的策略</p>
+      </td>
+      <td>
+        <p>fastify-route-options.decorator.ts；fastify.adapter.ts 的 onRoute/preParsing</p>
+      </td>
+      <td>
+        <p>替换为平台无关的 HTTP 解析策略，在任何 JSON 解析和 Nest 管线前选定大小、媒体类型和错误协议；不能改成解析后的 Pipe 限制，也不能统一抬高全局上限。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>文件上传</p>
+      </td>
+      <td>
+        <p>helper.upload.service.ts；file.controller.ts；comment-upload.controller.ts；backup-restore.ts；zip-upload.interceptor.ts</p>
+      </td>
+      <td>
+        <p>缓冲上传使用 Node 平台 FileInterceptor；直接 req.file() 的路径用流式 multipart 实现，保留大小限制、截断检测、取消和 S3/转码背压。视频不能改成整体读入内存。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>管理员和静态资源</p>
+      </td>
+      <td>
+        <p>pageproxy.controller.ts；file.controller.ts；enrichment.controller.ts</p>
+      </td>
+      <td>
+        <p>继续使用现有鉴权、HTML 环境注入和 Readable 流响应，不改成绕过鉴权的全目录静态挂载。迁移 wildcard 语法与参数提取，检查编码、嵌套路径、目录遍历、缺失资源。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>鉴权、代理和 WS</p>
+      </td>
+      <td>
+        <p>auth.middleware.ts、auth.implement.ts；roles.guard.ts；utils/ip.util.ts；gateway/ws/ws-adapter.factory.ts</p>
+      </td>
+      <td>
+        <p>Better Auth 接管的请求保留原始流所有权，不经过通用 body parser；证明 POST、Cookie/Set-Cookie、重定向和 originalUrl 正确。保留 TRUST_PROXY 的现有回调/CIDR 语义。WS 继续用 platform-ws，验证 upgrade 与权限注入。</p>
+      </td>
+    </tr>
+  </table>
+  <h3 id="4qRew_j_">请求体限制必须逐项保留</h3>
+  <table id="X02RBMzu">
+    <tr>
+      <th>
+        <p>请求类别</p>
+      </th>
+      <th>
+        <p>当前上限</p>
+      </th>
+      <th>
+        <p>来源</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>普通 JSON 与默认原始请求体</p>
+      </td>
+      <td>
+        <p>1 MiB</p>
+      </td>
+      <td>
+        <p>Fastify 默认；fastify.adapter.ts 的 DEFAULT_RAW_BODY_LIMIT</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Companion presence</p>
+      </td>
+      <td>
+        <p>32 KiB</p>
+      </td>
+      <td>
+        <p>companion.constants.ts；presence controller</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Companion moment</p>
+      </td>
+      <td>
+        <p>64 KiB</p>
+      </td>
+      <td>
+        <p>companion.constants.ts；moment controller</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>草稿/协作 CRDT octet-stream</p>
+      </td>
+      <td>
+        <p>4 MiB</p>
+      </td>
+      <td>
+        <p>draft.controller.ts；collab.controller.ts</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>AI agent review-state JSON</p>
+      </td>
+      <td>
+        <p>32 MiB</p>
+      </td>
+      <td>
+        <p>ai-agent.controller.ts 的 REVIEW_STATE_PAYLOAD_BYTES</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>普通单文件 / 图片和部分 S3 文件 / ZIP 与备份</p>
+      </td>
+      <td>
+        <p>6 MiB / 20 MiB / 100 MiB</p>
+      </td>
+      <td>
+        <p>fastify.adapter.ts；file.controller.ts；backup-restore.ts；zip-upload.interceptor.ts</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>视频与评论附件</p>
+      </td>
+      <td>
+        <p>按配置、存储/转码分支与读者配额动态确定</p>
+      </td>
+      <td>
+        <p>file.controller.ts；ReaderUploadQuotaInterceptor → FileInterceptor.limits(req)</p>
+      </td>
+    </tr>
+  </table>
+  <p id="2Wt00nsa"><b>我的方案：</b>关闭 Nest 默认 bodyParser，避免先被 100 KB 默认解析器拒绝。由共享工厂显式配置 json/text/raw 等解析器，以模块声明的 HTTP 方法、路径、媒体类型和上限选择策略；路径前缀复用 apiRoutePrefix，覆盖开发和生产两种路由。可通过公开的 useBodyParser 的 type(req) 条件选择分组解析器；不要导入平台包未导出的内部解析器。策略的路径声明与控制器路由共用定义，防止单独维护一份容易漂移的 URL 白名单。</p>
+  <p id="byrMKQU-"><b>执行顺序约束：</b>CORS 先于缺失 Origin 时回填 Host 及原有短路响应；所有业务解析先于 Guard/Controller。当前 FastifyAdapter 的 CORS 先于应用自行添加的 onRequest 执行；NodeAdapter.setOnRequestHook 则先于全部 middleware，因此不能直接把原有 hook 搬到该 API。使用有序 middleware，并针对无 Origin 的普通请求、预检和流式输出增加回归用例。请求上下文仍覆盖实际业务与鉴权请求。</p>
+  <p id="rnYjBswv"><b>Better Auth 的请求体所有权：</b>当前 Fastify 的 Nest middleware 在 content-type parser 之前运行，AuthMiddleware 可能直接终止请求。对它实际接管的 GET/POST 路径，通用 json/text/raw 解析器全部跳过，由现有 Node handler 消费原始流；不新增统一 1 MiB 限制或媒体类型限制。排除规则与 AuthMiddleware 共用同一判定及 shouldBypassBetterAuth，包含开发/生产前缀和批准的斜杠别名。/auth/token、/auth/session、/auth/providers、/auth/review-demo 等业务路径按普通策略解析。multipart 同样由上传路径单独消费。测试要验证原始 POST 流、originalUrl/baseUrl 与 clone 处理，而不只验证能读取已解析的对象。</p>
+  <p id="eW7viBiA">Companion 的媒体类型、空/畸形 JSON、长度与超限错误需要在解析层映射为现有 COMPANION_* 失败协议。保留 membership webhook 的原始字节与大小限制，不能通过 JSON.stringify(parsedBody) 重建签名内容。原始字节与解析后对象分别存放；原始请求体捕获不得重复消费流。</p>
+  <p id="NhB0vcTY">实现时先刻画当前 text/plain、application/json、+json、octet-stream、空 body、JSON 标量、压缩体和未知媒体类型的真实表现，再配置原生解析器。默认 urlencoded、自动解压或 strict JSON 的差异不能无意扩大或收紧输入契约。非目标模块不做“顺便修复”。</p>
+  <h3 id="mA7Tihmo">上传与响应的具体选择</h3>
+  <p id="FiVsF4QL"><b>我的选择：</b>评论、备份、初始化导入和 ZIP 等已使用 FileInterceptor 的缓冲路径，迁移到平台原生 Multer 实现；动态 limits(req) 在 12.6.3 的官方类型中已支持，保留配额先行的执行顺序。已缓冲的服务继续接收所需的文件字段与 Buffer，不强制向业务层扩散平台类型。</p>
+  <p id="e_z1zOsN">普通文件/视频的 req.file() 则替换为共用的流式 multipart 服务，可使用 Busboy 作为直接依赖。它负责 file 字段、单文件限制、各类大小上限、错 MIME、截断与断开清理；不引入另一个 HTTP 框架。不得默认使用 Multer memoryStorage 接收可能很大的视频。具体服务接口和文件组织留给实现者决定，以现有行为测试约束结果。</p>
+  <p id="J-HmTqff">文件和代理路由继续用 NodeResponse.send(Readable) 或等效受控管道，并明确设置 MIME、缓存和 disposition。NodeResponse 已支持 Readable，但没有 Fastify 的 raw/code/header/sent/callNotFound 语义。迁移 redirect 时显式保留 HTTP 状态码与 Location。对带 passthrough 的响应检查空返回和 204 处理，避免提前结束或重复发送。</p>
+  <h3 id="Ef8t18E2">生产行为与依赖范围</h3>
+  <p id="uoIb6fnw"><b>我的选择：</b>显式保留 72,000 ms keepAliveTimeout 和当前 Fastify 的 requestTimeout 行为，避免替换为 Node 的 5 秒/300 秒默认值；通过慢上传与真实连接测试验证。保留当前 TRUST_PROXY 数字配置转换成 hop 回调的做法，不把数字直接传给 NodeAdapter，也不改成 trustProxy: true。</p>
+  <p id="VXMmE9yq">初次切换一并移除产品与测试中的 @nestjs/platform-fastify、@fastify/multipart、@fastify/static 等直接依赖和失效引用，并更新 lockfile。原生平台内部仍使用 find-my-way、@fastify/proxy-addr、light-my-request；这不表示还在运行 Fastify，也不要求强制清除这些传递依赖。仅删除经引用检查确实不再使用的依赖。</p>
+  <p id="ZIkNtdp1">serverless 的内部输入类型扩展 FastifyRequest，但 serverless.service.ts 在交给 sandbox 前已显式投影为 query/headers/params/method/url/ip/body；公开声明位于 utils/sandbox/sandbox-type-declaration.runtime.d.ts。因此不需要为了潜在的已存脚本保留 FastifyRequest 外壳，也不需要扫描线上脚本。对这一序列化请求投影、权限与返回值建立行为测试，并迁移服务内部的响应调用即可。</p>
+  <h3 id="8PZ009IH">需要显式接受的路由差异</h3>
+  <p id="TvHBeBT8"><b>已批准并实施：</b>接受原生适配器的末尾斜杠别名，不为复刻旧的 slash 匹配而维护适配器分叉。12.6.3 的 <a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/router/route-table.ts">RouteTable</a> 固定使用 ignoreTrailingSlash: true，公开 <a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/interfaces/node-adapter-options.interface.ts">NodeAdapterOptions</a> 没有关闭开关；当前 Fastify 没有开启此选项。例：/proxy/qaqdmin/ 在旧平台会落到 /proxy/*，迁移后可能命中管理员入口。入口鉴权仍须执行，不能把别名视为匿名资源。</p>
+  <p id="5zwcQHkh">所有解析策略、权限 middleware 与路由必须使用一致的大小写、解码、末尾斜杠和方法规则；/path 与 /path/ 必须适用同一个大小上限、签名要求与权限检查。规范路径的结果保持基线；斜杠别名差异在测试中明确列出。若你要求完全保留旧路径匹配，选择修改方案，先解决上游配置支持或评估继续保留 Fastify。</p>
+  <h2 id="E-_mOdS8">验证与切换标准</h2>
+  <p id="GCUzcrP6">方案调查阶段未启动 mx-core 或运行项目测试、构建、负载及客户端流程；实施阶段的结果见文末验证报告。调查时运行了一个独立 FastifyAdapter.inject 最小探针：相同两条代理路由中，/proxy/qaqdmin 命中 entry，而 /proxy/qaqdmin/ 命中 asset，均为 200；它只证明旧平台的匹配差异，不证明迁移后的业务已通过。以下是实施时必须执行的验证。</p>
+  <p id="O97gk1ld">调查阶段的环境副作用：运行最小探针的 pnpm exec 自动同步了本地 node_modules（日志显示 added 44，并将本地 @haklex/rich-collab-loro 与 rich-headless 从 0.67.5 同步到当前清单的 0.68.0），执行了工作区 prepare hook；未引入 @nestjs/platform-node。随后检查 package.json、apps/core/package.json、pnpm-workspace.yaml、pnpm-lock.yaml 均无 diff，索引为空，git diff --check 通过。工作区原有 .husky/.ryugi 删除与 apps/admin/.vitest 未改动，本轮新增内容为此文档及 artifact 元数据。</p>
+  <ol id="8ZGhwTye">
+    <li><b>先固定 Fastify 基线：</b>以现有 HTTP 测试为基础补齐有意义的边界用例，记录状态、重要 header、error/envelope 与字节流。已经存在的 baseline 失败单独记录；不要通过改预期掩盖平台差异。</li>
+    <li><b>解析与协议：</b>每个上限覆盖低于、等于和超出边界，包含流式/chunked 超限；Companion 400/413/415 的错误结构一致；CRDT 二进制逐字节一致；webhook 用带空格/换行的有效签名和无效签名证明原始字节未被改变。</li>
+    <li><b>HTTP 与客户端：</b>成功 envelope、meta、snake_case、freeform bypass、验证错误和 204；缓存头和重定向；重复/嵌套 query；普通/编码/wildcard 路径。沿用现有 CLI E2E，并验证异步发布后的读回结果，不将创建 draft 误当作已发布内容。</li>
+    <li><b>认证：</b>真实 Cookie 会话、API key、Bearer/device flow、权限隔离和 Better Auth POST；允许/拒绝 Origin、带凭证预检与流式响应头；受信代理链、TRUST_PROXY 覆盖与客户端伪造转发头边界。</li>
+    <li><b>上传：</b>图片/普通文件/S3/大视频/评论配额/加密备份/ZIP；错误字段、双文件、MIME、刚好超限、截断和断开清理；验证未缓冲整段视频且上游上传可以取消。配额失败时不能先接收或存储大文件。</li>
+    <li><b>真实监听验证：</b>通过实际 HTTP socket 验证 SSE/NDJSON 首帧、心跳、关闭与取消、keep-alive、慢上传；用现有 gateway harness 验证 WebSocket 握手、认证、collab 和多节点路径。inject 不能单独证明这些连接行为。</li>
+    <li><b>产物：</b>core typecheck、受影响测试及完整 core suite、packages/e2e（包含 CLI）、生产 bundle、git diff --check；从构建产物启动隔离实例，检查管理员入口、静态资源、登录、下载、上传及流式 API。浏览器流程使用本地测试数据。</li>
+  </ol>
+  <p id="lE3yHv93">所有 createNestApplication 入口都显式传入同一原生适配器工厂，包括 apps/core/test/helper、独立认证/上传/备份/权限测试、gateway-e2e.harness 和 packages/e2e/src/helpers/e2e-app.ts；移除 Fastify ready()/addHook() 假设。工厂每次新建实例，避免当前模块单例被多个测试复用。保留已有 mock auth 测试，同时另有真实认证路径，不能把 test-token 通过当作真实登录通过。</p>
+  <p id="etiOPeFd"><b>切换条件：</b>没有未解释的行为差异、没有剩余产品 Fastify API 调用，且上述受影响协议/真实连接/构建产物验证通过。性能如需判断，在同机、相同数据和负载下比较 Fastify 与 Node 版本的吞吐、p95/p99、错误率和内存，不将官方微基准当作本项目收益。性能不作为本次承诺的百分比指标。</p>
+  <p id="zPIrq7kH"><b>发布边界：</b>最初方案只授权本地迁移与验证；随后用户明确请求 pr，已授权并完成提交、push 和 PR 创建，未授权合并或上线。建议独立版本发布，不伴随数据变更；生产异常时回退到先前的完整镜像/版本，不在用户工作区执行破坏性的 git 恢复操作。</p>
+  <h2 id="aQSl0sYE">已核对的外部依据</h2>
+  <ul id="ayIHgCJa">
+    <li><a href="https://docs.nestjs.com/http/performance">NestJS HTTP adapters</a>：支持版本、性能口径、默认限制和超时差异。</li>
+    <li><a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/adapters/node-adapter.ts">12.6.3 NodeAdapter 源码</a>：请求 hook、解析器注册和错误映射。</li>
+    <li><a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/adapters/node-request.ts">12.6.3 NodeRequest/NodeResponse</a>：原生对象、流与重定向响应 API。</li>
+    <li><a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/multer/interfaces/multer-options.interface.ts">12.6.3 Multer options</a>：动态文件 limits(req)。</li>
+    <li><a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/interfaces/nest-node-application.interface.ts">12.6.3 NestNodeApplication</a>、<a href="https://raw.githubusercontent.com/nestjs/nest/v12.6.3/packages/platform-node/body-parser/body-parser.ts">内建 body parser</a>：listen、inject、按媒体类型条件配置解析器。</li>
+  </ul>
+  <h2 id="Yo0EvI_i">实施确认</h2>
+  <p id="7EwAgIfE">已于 2026-11-30 提交 approve，授权包含末尾斜杠别名的本地迁移与验证。<ask id="approve"><option value="approve">批准方案并实施</option><option value="revise">修改方案</option></ask></p>
+  <h2 id="native-implementation">实现结论</h2>
+  <p id="IPFV44gN">PR：<a href="https://github.com/mx-space/core/pull/2980">mx-space/core #2980</a>；refactor/native-node-http → master；提交 bc88afd0f；CI 运行中，尚未合并。</p>
+  <p id="xAbM_k89"><ref verify="native-node-migration" to="0Q6Kr19p4gmhBUyVoZgYZ" /></p>
+  <p id="pcqjDw7m">按批准范围完成迁移，无新增待确认的对外行为差异。未改数据库、API envelope 或发布流程；源码、测试及仓库说明已提交至 PR #2980。主工作区已切回 master，迁移源码无重复残留；验证材料保留于 .artideck，原有修改未动。</p>
+  <h3 id="C_hcB5qZ">实现中确定的细节</h3>
+  <ul id="JmDH5GU1">
+    <li>在 NodeRouter 的公开 route 注册处复用 Nest 复制的控制器策略元数据。解析策略与真实路由共用匹配结果，避免维护另一份路径表；parser-only NodeRouter 只调用公开 useBodyParser API，不打开额外服务器。</li>
+    <li>业务解析放在实际路由内，Better Auth 的终止 middleware 先运行并保留原始流。克隆请求使用 originalUrl，清空挂载后的 baseUrl，保持 OAuth code/state 与 POST query。</li>
+    <li>解析器前按收到的字节计数，超限请求无需等 EOF 就返回 413；普通 multipart 由文件上限控制，签名 multipart 则保留整个原始请求体上限。Content-Encoding 保持旧的字面字节语义。</li>
+    <li>缓冲路径使用原生 FileInterceptor；流式上传使用 Busboy 和异步迭代背压，完整 multipart 校验后才结束文件流。文件写入使用 pipeline、独占创建及失败清理，避免部分文件和覆盖已有文件。</li>
+    <li>原生 wildcard 数组只在 sandbox 请求投影处还原为旧的 params[&apos;*&apos;] 字符串。控制器直接使用已解码路径，避免带百分号的文件名被重复解码。</li>
+  </ul>
+  <h3 id="6xq7y5gj">验证中发现并修复的问题</h3>
+  <ul id="Tbcvnt86">
+    <li>真实 better-auth/node handler 复现了挂载路径重复和 query 丢失；在请求桥接边界修复，并保留三个原始 URL/POST 回归用例。</li>
+    <li>原生 reader 在超限后等待客户端结束；增加无缓冲的实时计数，真实 socket 测试证明 EOF 前返回 413。Companion 的媒体类型判定也移至 Guard 前，保持原失败协议顺序。</li>
+    <li>Busboy 在 limit 回调后仍会更新内部状态，立即销毁会破坏当前解析；销毁延后至 microtask。限额加一以保留旧平台“等于上限可接受”的规则，超限仍抛错。</li>
+    <li>生产构建的管理员 HTML 响应触发 JSON 缓存递归和重复写 header：NodeResponse 不是 FastifyReply 的 thenable。缓存拦截器现在按 RawResponse 元数据跳过原始响应；空缓存和已有旧缓存两种回归用例及实际生产页面流程均通过。</li>
+    <li>S3 验证使用独立 RustFS 和随机本地凭据。请求结束前成功提交 8 MiB 分片；客户端中断后实际 AbortMultipartUpload 返回 204，随后 ListParts 返回 NoSuchUpload。RustFS 的 ListMultipartUploads 未展示活动上传，故改用真实分片及取消协议作为证据。</li>
+  </ul>
+  <p id="bB238Y87">补充验证：正式上传端点在本地及 S3 完成了真实 PNG→WebP 与 MP4→VP9 WebM 转换、尺寸约束和读回校验；本地 raw 上传保持原始字节。此前图片实测缺口已补齐。隔离夹具预置工作区真实 sharp，避免初始化后立即重启时后台 npm 安装竞争。真实 OAuth 供应商交换与生产性能基准未作为本次本地迁移的成果声明。外部存储未使用；本地 S3 兼容协议、真实生产 bundle 登录/上传/下载/静态资源/WS、浏览器文件列表和 socket 流式行为均有报告证据。</p>
+</doc>
+

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "HFLd2FuKjc",
+      "anchor": {
+        "blockId": "*",
+        "quote": "",
+        "submit": true,
+        "asks": [
+          "execution-wave",
+          "tier-1a-disposition",
+          "codemirror-disposition"
+        ]
+      },
+      "status": "open",
+      "statusAt": "2026-12-05T06:23:28.887Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "eHtlPnawCn",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/github/Innei",
+          "text": "Submitted the answers",
+          "at": "2026-12-05T06:23:28.887Z"
+        }
+      ]
+    },
+    {
+      "id": "hiwSU4wxc5",
+      "anchor": {
+        "blockId": "h2RKFIcm",
+        "quote": "",
+        "ask": "execution-wave",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-05T06:35:09.097Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "gk4ASAMAY-",
+          "author": "agent",
+          "name": "Antigravity",
+          "text": "Completed Wave 0 + Wave 1: fixed INV-01/02/03/04/05/06/07/08/10/12 + url-guard trailing-dot bypass + AnalyzeInterceptor/CORS hot-path bugs; added in-process ConfigsService memoization + singleton SecretCodec; added zero-container Vitest unit/PBT config (vitest.unit.config.mts) + fast-check Suites 1-3 & webhook PBT + Wave 0 regression tests; recovered s3.util.spec.ts; executed Tier 0 purge. All typecheck (tsrs core+admin), lint (oxlint core+admin), PBT, webhook, and unit suites pass.",
+          "at": "2026-12-05T06:35:09.097Z"
+        }
+      ]
+    },
+    {
+      "id": "gq9xfH0Xm1",
+      "anchor": {
+        "blockId": "h2RKFIcm",
+        "quote": "",
+        "ask": "tier-1a-disposition",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-05T06:35:09.316Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "0iibHCCcZF",
+          "author": "agent",
+          "name": "Antigravity",
+          "text": "Kept published packages (packages/webhook, apps/telemetry, packages/api-client/legacy) and active benchmark scripts (bench-aggregate-projection.ts, bench-translation-prompt.ts); pruned 18 one-off translation-matrix, lexical-live, backfill, fix-*-ids, and seed/bench scripts plus dead root/external shims and stale package.json entries.",
+          "at": "2026-12-05T06:35:09.316Z"
+        }
+      ]
+    },
+    {
+      "id": "azf2TN8EkP",
+      "anchor": {
+        "blockId": "h2RKFIcm",
+        "quote": "",
+        "ask": "codemirror-disposition",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-05T06:35:09.539Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "yrpwmmsKJF",
+          "author": "agent",
+          "name": "Antigravity",
+          "text": "Recorded for Wave 3 (Tier 2 structural deduplication): will replace apps/admin/src/vendor/codemirror (9,039 LOC across 4 call sites) with a lightweight markdown editor / Monaco / Haklex mode in Wave 3.",
+          "at": "2026-12-05T06:35:09.539Z"
+        }
+      ]
+    },
+    {
+      "id": "a1gKxaMmoM",
+      "anchor": {
+        "blockId": "h2RKFIcm",
+        "quote": "",
+        "ask": "codemirror-disposition",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-05T06:56:07.092Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "9yx_YV2d4o",
+          "author": "agent",
+          "name": "Antigravity",
+          "text": "Completed in Wave 3: replaced apps/admin/src/vendor/codemirror (53 files, ~9k LOC) and 10 direct @codemirror/@ddietr/@lezer packages with a ~175-LOC MarkdownEditor component (apps/admin/src/ui/editor/MarkdownEditor.tsx) preserving image drag/drop + paste upload, GPS privacy checks, Tab indentation, and migration caret-jump. Also shipped Wave 2 + Wave 3 PBT Suites 4-12 (14 fast-check suites, 41 property tests passing in ~1s). Typecheck, lint, and production admin build all pass.",
+          "at": "2026-12-05T06:56:07.092Z"
+        }
+      ]
+    }
+  ]
+}
