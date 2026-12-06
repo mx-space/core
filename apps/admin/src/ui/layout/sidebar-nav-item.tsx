@@ -8,10 +8,13 @@ import { cn } from '~/utils/cn'
 export type SidebarNavRoute = AppRoute
 export type SidebarNavNode = SidebarNode
 
+const hoverTintClassName = 'hover:bg-black/[0.03] dark:hover:bg-white/[0.035]'
 const activeLinkClassName =
-  'bg-black/[0.04] text-fg font-medium dark:bg-white/[0.06]'
-const inactiveLinkClassName =
-  'font-normal text-fg-muted hover:bg-black/[0.04] hover:text-fg dark:hover:bg-white/[0.06]'
+  'bg-accent-soft font-medium text-accent before:absolute before:inset-y-1.5 before:-left-2 before:w-[3px] before:rounded-r-[2px] before:bg-accent'
+const inactiveLinkClassName = cn(
+  'font-normal text-fg-muted hover:text-fg',
+  hoverTintClassName,
+)
 
 export function SidebarNavItem(props: {
   active: boolean
@@ -34,16 +37,22 @@ export function SidebarNavItem(props: {
     : titleText
   const isSelfRouteActive = props.isRouteActive(props.node.route)
   const parentClassName = cn(
-    'grid w-full cursor-default grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-2 rounded-sm text-left transition-colors',
-    props.depth === 0 ? 'h-8 px-3 text-sm' : 'h-8 px-2 text-sm',
+    'relative grid h-7 w-full cursor-default grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-2.5 rounded-xs text-left text-sm transition-colors',
+    props.depth === 0 ? 'pl-2.5 pr-2' : 'px-2',
     isSelfRouteActive
       ? activeLinkClassName
       : props.active
         ? cn(
-            'bg-black/[0.04] text-fg dark:bg-white/[0.06]',
+            'text-fg',
+            hoverTintClassName,
             hasChildren ? 'font-medium' : 'font-normal',
           )
         : inactiveLinkClassName,
+  )
+  const iconClassName = cn(
+    'shrink-0',
+    props.depth === 0 ? 'size-[15px]' : 'size-3.5',
+    isSelfRouteActive || props.active ? null : 'text-fg-subtle',
   )
 
   return (
@@ -59,13 +68,7 @@ export function SidebarNavItem(props: {
             to={props.node.route.path}
           >
             {Icon ? (
-              <Icon
-                aria-hidden="true"
-                className={cn(
-                  'shrink-0',
-                  props.depth === 0 ? 'size-4' : 'size-3.5',
-                )}
-              />
+              <Icon aria-hidden="true" className={iconClassName} />
             ) : (
               <span aria-hidden="true" className="size-4 shrink-0" />
             )}
@@ -106,13 +109,7 @@ export function SidebarNavItem(props: {
           to={props.node.route.path}
         >
           {Icon ? (
-            <Icon
-              aria-hidden="true"
-              className={cn(
-                'shrink-0',
-                props.depth === 0 ? 'size-4' : 'size-3.5',
-              )}
-            />
+            <Icon aria-hidden="true" className={iconClassName} />
           ) : (
             <span aria-hidden="true" className="size-4 shrink-0" />
           )}
@@ -131,7 +128,7 @@ export function SidebarNavItem(props: {
           )}
         >
           <div className="min-h-0">
-            <div className="ml-4 mt-0.5 grid gap-0.5 border-l border-border pl-2">
+            <div className="ml-4 mt-px grid gap-px border-l border-border pl-2">
               {props.node.children?.map((child) => (
                 <SidebarNavItem
                   active={props.isNodeActive(child)}
