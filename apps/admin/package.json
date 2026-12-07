@@ -22,7 +22,7 @@
     "@haklex/rich-compose": "0.69.0",
     "@haklex/rich-diff": "0.69.0",
     "@haklex/rich-editor": "0.69.0",
-    "@haklex/rich-editor-ui": "0.69.0",
+    "@haklex/rich-editor-ui": "0.69.2",
     "@haklex/rich-ext-ai-agent": "0.69.0",
     "@haklex/rich-ext-chart": "0.69.0",
     "@haklex/rich-ext-chat": "0.69.0",
