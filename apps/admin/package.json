@@ -19,7 +19,7 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@haklex/rich-agent-core": "0.69.0",
     "@haklex/rich-collab-loro": "0.69.0",
-    "@haklex/rich-compose": "0.69.0",
+    "@haklex/rich-compose": "0.69.2",
     "@haklex/rich-diff": "0.69.0",
     "@haklex/rich-editor": "0.69.0",
     "@haklex/rich-editor-ui": "0.69.0",
