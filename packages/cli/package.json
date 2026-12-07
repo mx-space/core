@@ -67,7 +67,7 @@
     "@clack/prompts": "^1.9.0",
     "@effect/platform-node": "4.1.7",
     "@effect/vitest": "4.1.7",
-    "@haklex/rich-collab-loro": "0.69.0",
+    "@haklex/rich-collab-loro": "0.69.2",
     "@haklex/rich-headless": "0.69.0",
     "@lexical/headless": "^0.53.0",
     "@mx-space/api-client": "workspace:*",

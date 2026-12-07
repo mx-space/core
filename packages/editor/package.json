@@ -84,14 +84,14 @@
     "lexical": "^0.53.0"
   },
   "devDependencies": {
-    "@haklex/rich-collab-loro": "0.69.0",
+    "@haklex/rich-collab-loro": "0.69.2",
     "loro-crdt": "^1.19.1",
     "tsdown": "0.23.8",
     "tsrs": "7.1.0-beta.tsrs9",
     "vitest": "5.1.1"
   },
   "peerDependencies": {
-    "@haklex/rich-collab-loro": "0.69.0",
+    "@haklex/rich-collab-loro": "0.69.2",
     "loro-crdt": "^1.19.1"
   },
   "peerDependenciesMeta": {
