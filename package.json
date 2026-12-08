@@ -47,7 +47,7 @@
     "rolldown": "1.3.4",
     "simple-git-hooks": "2.14.0",
     "tsconfig-paths": "4.2.0",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.1",
     "vite-tsconfig-paths": "6.1.1"
   },
   "simple-git-hooks": {
