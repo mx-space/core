@@ -71,7 +71,7 @@
     "cors": "2.8.6",
     "es-toolkit": "1.53.2",
     "express": "5.3.0",
-    "form-data": "4.0.6",
+    "form-data": "4.0.7",
     "tsdown": "0.23.8",
     "tsrs": "7.1.0-rc.1",
     "typescript": "6.0.3",

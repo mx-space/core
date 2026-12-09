@@ -112,7 +112,7 @@
     "ejs": "7.0.2",
     "es-toolkit": "^1.53.2",
     "file-type": "^22.3.0",
-    "form-data": "4.0.6",
+    "form-data": "4.0.7",
     "ioredis": "6.1.0",
     "isbot": "5.2.4",
     "jose": "^6.2.18",
