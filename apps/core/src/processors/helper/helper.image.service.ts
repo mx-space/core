@@ -7,7 +7,7 @@ import type { ImageModel } from '~/shared/types/legacy-model.type'
 import { readResponseBuffer } from '~/utils/http-response.util'
 import { pickImagesFromMarkdown } from '~/utils/pic.util'
 import { AsyncQueue } from '~/utils/queue.util'
-import { assertPublicHttpUrl, publicHttpDispatcher } from '~/utils/ssrf.util'
+import { assertPublicHttpUrl, getPublicHttpDispatcher } from '~/utils/ssrf.util'
 
 import { HttpService } from './helper.http.service'
 
@@ -113,7 +113,7 @@ export class ImageService {
       'stream'
     >(image, {
       responseType: 'stream',
-      dispatcher: publicHttpDispatcher,
+      dispatcher: await getPublicHttpDispatcher(),
       signal: AbortSignal.timeout(10_000),
       timeout: 10_000,
       redirect: 'error',

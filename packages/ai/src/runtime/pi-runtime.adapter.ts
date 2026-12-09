@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+
 import type {
   Api,
   AssistantMessage,
@@ -9,12 +12,12 @@ import type {
   ProviderStreamOptions,
   Tool,
 } from '@earendil-works/pi-ai'
-import { isContextOverflow, validateToolCall } from '@earendil-works/pi-ai'
-import { complete, stream } from '@earendil-works/pi-ai/compat'
 import {
-  getBuiltinModel,
-  getBuiltinModels,
-} from '@earendil-works/pi-ai/providers/all'
+  createAssistantMessageEventStream,
+  isContextOverflow,
+  validateToolCall,
+} from '@earendil-works/pi-ai'
+import type { stream } from '@earendil-works/pi-ai/compat'
 import { isPlainObject } from 'es-toolkit/compat'
 import { jsonrepair } from 'jsonrepair'
 import type { Static, TSchema } from 'typebox'
@@ -42,6 +45,48 @@ import type {
 import { getVertexMediaModels } from './vertex/vertex-model-catalog'
 
 export { isContextOverflow }
+
+type PiCompatModule = typeof import('@earendil-works/pi-ai/compat')
+type PiProvidersModule = typeof import('@earendil-works/pi-ai/providers/all')
+
+let piCompatCache: PiCompatModule | undefined
+let piCompatPromise: Promise<PiCompatModule> | undefined
+let piProvidersCache: PiProvidersModule | undefined
+let piProvidersPromise: Promise<PiProvidersModule> | undefined
+
+function loadPiCompat(): Promise<PiCompatModule> {
+  if (piCompatCache) return Promise.resolve(piCompatCache)
+  piCompatPromise ??= import('@earendil-works/pi-ai/compat').then((mod) => {
+    piCompatCache = mod
+    return mod
+  })
+  return piCompatPromise
+}
+
+function loadPiProvidersSync(): PiProvidersModule | undefined {
+  if (piProvidersCache) return piProvidersCache
+  try {
+    const req = createRequire(import.meta.url)
+    const specifier = ['@earendil-works', 'pi-ai', 'providers', 'all'].join('/')
+    const resolved = fileURLToPath(import.meta.resolve(specifier))
+    const mod = req(resolved) as PiProvidersModule
+    piProvidersCache = mod
+    return mod
+  } catch {
+    return undefined
+  }
+}
+
+function loadPiProviders(): Promise<PiProvidersModule> {
+  if (piProvidersCache) return Promise.resolve(piProvidersCache)
+  piProvidersPromise ??= import('@earendil-works/pi-ai/providers/all').then(
+    (mod) => {
+      piProvidersCache = mod
+      return mod
+    },
+  )
+  return piProvidersPromise
+}
 
 const STRUCTURED_TOOL_NAME = 'structured_output'
 const DEFAULT_CONTEXT_WINDOW = 128_000
@@ -318,7 +363,14 @@ export class PiRuntimeAdapter implements IModelRuntime {
   private readonly logger = createAiLogger(PiRuntimeAdapter.name)
   private readonly api: Api
   private readonly piProviderId: string
-  private readonly model: Model<Api>
+  private readonly modelConfig: {
+    modelId: string
+    endpoint: string | undefined
+    appendV1: boolean
+    contextWindow?: number
+    maxTokens?: number
+  }
+  private cachedModel?: Model<Api>
   private readonly apiKey: string
   private readonly modelListUrl?: string
   private readonly inferredModelListUrl?: string
@@ -327,33 +379,16 @@ export class PiRuntimeAdapter implements IModelRuntime {
   private readonly sessionId?: string
   private readonly vertexLocation?: string
   private readonly vertexProjectId?: string
-  private readonly streamModel: typeof stream
-  private readonly completeModel: typeof complete
+  private readonly customStream?: typeof stream
+  private readonly onUsage?: PiRuntimeAdapterConfig['onUsage']
   private readonly listModelsOverride?: PiRuntimeAdapterOptions['listModels']
 
   constructor(
     config: PiRuntimeAdapterConfig,
     options: PiRuntimeAdapterOptions = {},
   ) {
-    const providerStream = options.stream ?? stream
-    this.streamModel = (model, context, opts) => {
-      const events = providerStream(model, context, opts)
-      if (config.onUsage) {
-        // The SDK resolves result before delivering its terminal event to consumers.
-        void events
-          .result()
-          .then((message) => config.onUsage!(mapUsage(message.usage)))
-          .catch((error) => this.logger.warn('Usage observer failed', error))
-      }
-      return events
-    }
-    this.completeModel = async (model, context, opts) => {
-      const message = await (options.stream
-        ? providerStream(model, context, opts).result()
-        : complete(model, context, opts))
-      config.onUsage?.(mapUsage(message.usage))
-      return message
-    }
+    this.customStream = options.stream
+    this.onUsage = config.onUsage
     this.listModelsOverride = options.listModels
     this.api = options.api ?? providerTypeToApi(config.providerType)
     this.providerInfo = {
@@ -377,13 +412,136 @@ export class PiRuntimeAdapter implements IModelRuntime {
       this.vertexLocation = scope.location
       this.vertexProjectId = config.projectId?.trim() || scope.projectId
     }
-    this.model = this.resolveModel(
-      config.model,
-      config.endpoint,
-      config.appendV1 ?? true,
-      config.contextWindow ?? undefined,
-      config.maxTokens ?? undefined,
+    this.modelConfig = {
+      modelId: config.model,
+      endpoint: config.endpoint,
+      appendV1: config.appendV1 ?? true,
+      contextWindow: config.contextWindow ?? undefined,
+      maxTokens: config.maxTokens ?? undefined,
+    }
+  }
+
+  private get model(): Model<Api> {
+    if (this.cachedModel) return this.cachedModel
+    const providers = loadPiProvidersSync()
+    const model = this.resolveModel(
+      providers?.getBuiltinModel,
+      this.modelConfig.modelId,
+      this.modelConfig.endpoint,
+      this.modelConfig.appendV1,
+      this.modelConfig.contextWindow,
+      this.modelConfig.maxTokens,
     )
+    if (providers) {
+      this.cachedModel = model
+    }
+    return model
+  }
+
+  private async getModel(): Promise<Model<Api>> {
+    if (this.cachedModel) return this.cachedModel
+    const providers = await loadPiProviders()
+    this.cachedModel = this.resolveModel(
+      providers.getBuiltinModel,
+      this.modelConfig.modelId,
+      this.modelConfig.endpoint,
+      this.modelConfig.appendV1,
+      this.modelConfig.contextWindow,
+      this.modelConfig.maxTokens,
+    )
+    return this.cachedModel
+  }
+
+  private async completeModel(
+    context: Context,
+    opts?: ProviderStreamOptions,
+  ): Promise<AssistantMessage> {
+    const model = await this.getModel()
+    const message = await (this.customStream
+      ? this.customStream(model, context, opts).result()
+      : (await loadPiCompat()).complete(model, context, opts))
+    this.onUsage?.(mapUsage(message.usage))
+    return message
+  }
+
+  private streamModel(
+    context: Context,
+    opts?: ProviderStreamOptions,
+  ): AssistantMessageEventStream {
+    const attachUsage = (events: AssistantMessageEventStream) => {
+      if (this.onUsage) {
+        // The SDK resolves result before delivering its terminal event to consumers.
+        void events
+          .result()
+          .then((message) => this.onUsage!(mapUsage(message.usage)))
+          .catch((error) => this.logger.warn('Usage observer failed', error))
+      }
+      return events
+    }
+
+    const syncStreamFn = this.customStream ?? piCompatCache?.stream
+    if (syncStreamFn && (this.cachedModel || piProvidersCache)) {
+      const model =
+        this.cachedModel ??
+        (this.cachedModel = this.resolveModel(
+          piProvidersCache!.getBuiltinModel,
+          this.modelConfig.modelId,
+          this.modelConfig.endpoint,
+          this.modelConfig.appendV1,
+          this.modelConfig.contextWindow,
+          this.modelConfig.maxTokens,
+        ))
+      return attachUsage(syncStreamFn(model, context, opts))
+    }
+
+    const out = createAssistantMessageEventStream()
+    void (async () => {
+      try {
+        const [model, streamFn] = await Promise.all([
+          this.getModel(),
+          this.customStream
+            ? Promise.resolve(this.customStream)
+            : loadPiCompat().then((mod) => mod.stream),
+        ])
+        const inner = attachUsage(streamFn(model, context, opts))
+        for await (const event of inner) {
+          out.push(event)
+        }
+        out.end()
+      } catch (error) {
+        out.push({
+          type: 'error',
+          reason: 'error',
+          error: {
+            role: 'assistant',
+            content: [],
+            api: this.api,
+            provider: this.piProviderId,
+            model: this.modelConfig.modelId,
+            usage: {
+              input: 0,
+              output: 0,
+              cacheRead: 0,
+              cacheWrite: 0,
+              totalTokens: 0,
+              cost: {
+                input: 0,
+                output: 0,
+                cacheRead: 0,
+                cacheWrite: 0,
+                total: 0,
+              },
+            },
+            stopReason: 'error',
+            errorMessage:
+              error instanceof Error ? error.message : String(error),
+            timestamp: Date.now(),
+          } as AssistantMessage,
+        })
+        out.end()
+      }
+    })()
+    return out
   }
 
   private inferModelListUrl(
@@ -399,6 +557,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
   }
 
   private resolveModel(
+    getBuiltinModel: PiProvidersModule['getBuiltinModel'] | undefined,
     modelId: string,
     endpoint: string | undefined,
     appendV1: boolean,
@@ -453,7 +612,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
         ? modelId.replace(/^google\//, '')
         : modelId
     try {
-      const registered = getBuiltinModel(
+      const registered = getBuiltinModel?.(
         this.piProviderId as never,
         catalogModelId as never,
       ) as Model<Api> | undefined
@@ -607,7 +766,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
       reasoningEffort: options.reasoningEffort,
     })
 
-    const message = await this.completeModel(this.model, context, piOptions)
+    const message = await this.completeModel(context, piOptions)
     if (message.stopReason === 'error' || message.stopReason === 'aborted') {
       throw new Error(
         message.errorMessage || `pi stream ended with ${message.stopReason}`,
@@ -674,11 +833,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
         throw err
       }
 
-      const message = await this.completeModel(
-        this.model,
-        conversation,
-        piOptions,
-      )
+      const message = await this.completeModel(conversation, piOptions)
 
       if (message.stopReason === 'error' || message.stopReason === 'aborted') {
         throw new Error(
@@ -777,7 +932,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
       reasoningEffort: options.reasoningEffort,
     })
 
-    const events = this.streamModel(this.model, context, piOptions)
+    const events = this.streamModel(context, piOptions)
 
     for await (const event of events) {
       if (event.type === 'error') {
@@ -819,7 +974,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
     if (onProviderStreamEvent) {
       piOptions.onProviderStreamEvent = (chunk) => onProviderStreamEvent(chunk)
     }
-    return this.streamModel(this.model, context, piOptions)
+    return this.streamModel(context, piOptions)
   }
 
   async *streamStructured<T extends TSchema>(
@@ -847,7 +1002,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
       toolChoice: this.getStructuredToolChoice(),
     })
 
-    const events = this.streamModel(this.model, context, piOptions)
+    const events = this.streamModel(context, piOptions)
 
     let buffer = ''
     let finalParsed: Record<string, unknown> | undefined
@@ -939,6 +1094,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
       }
     }
     try {
+      const { getBuiltinModels } = await loadPiProviders()
       const models = getBuiltinModels(
         this.piProviderId as never,
       ) as Model<Api>[]

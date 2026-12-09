@@ -7,6 +7,7 @@ import { hashPassword } from 'better-auth/crypto'
 import type pkg from 'pg'
 
 import { EventBusEvents } from '~/constants/event-bus.constant'
+import { isTest } from '~/global/env.global'
 import { PG_POOL_TOKEN } from '~/constants/system.constant'
 import {
   REVIEW_DEMO_SYNC_LOCK_KEY,
@@ -71,7 +72,12 @@ export class ReviewDemoService implements OnModuleInit {
   }
 
   async onModuleInit() {
-    await this.runQuietly('boot reconciliation', () => this.sync())
+    const task = this.runQuietly('boot reconciliation', () => this.sync())
+    if (isTest) {
+      await task
+    } else {
+      void task
+    }
   }
 
   @OnEvent(EventBusEvents.ConfigChanged)

@@ -12,7 +12,7 @@ import { EventManagerService } from '~/processors/helper/helper.event.service'
 import { EventPayloadEnricherService } from '~/processors/helper/helper.event-payload.service'
 import { HttpService } from '~/processors/helper/helper.http.service'
 import type { BasicPagerDto } from '~/shared/dto/pager.dto'
-import { isPrivateIp, publicHttpDispatcher } from '~/utils/ssrf.util'
+import { getPublicHttpDispatcher, isPrivateIp } from '~/utils/ssrf.util'
 
 import { WebhookRepository } from './webhook.repository'
 import type { WebhookModel, WebhookRow } from './webhook.types'
@@ -249,7 +249,7 @@ export class WebhookService implements OnModuleInit, OnModuleDestroy {
     try {
       const response = await this.httpService.fetch.raw(webhook.payloadUrl, {
         method: 'POST',
-        dispatcher: publicHttpDispatcher,
+        dispatcher: await getPublicHttpDispatcher(),
         body: clonedPayload,
         headers,
         redirect: 'error',

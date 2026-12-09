@@ -27,6 +27,7 @@ const POOL_END_TIMEOUT_MS = 5_000
 
 let cachedPool: PgPool | null = null
 let cachedDb: AppDatabase | null = null
+let verifiedSchema: { db: AppDatabase; folder: string } | null = null
 const poolOwners = new WeakMap<PgPool, number>()
 const closingPools = new WeakMap<PgPool, Promise<void>>()
 
@@ -118,6 +119,16 @@ export class MigrationDriftError extends Error {
  * binary (see `apps/core/src/bin/migrate.ts`); the app refuses to start
  * if the schema is not current.
  */
+function isUndefinedTableError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  const err = error as { code?: unknown; cause?: unknown }
+  if (err.code === '42P01') return true
+  if (err.cause && typeof err.cause === 'object') {
+    return (err.cause as { code?: unknown }).code === '42P01'
+  }
+  return false
+}
+
 export async function assertSchemaCurrent(
   db: AppDatabase,
   migrationsFolder: string,
@@ -126,19 +137,18 @@ export async function assertSchemaCurrent(
   const last = files.at(-1)
   if (!last) return
 
-  const tableExists = await db.execute<{ exists: boolean }>(sql`
-    SELECT EXISTS (
-      SELECT 1 FROM information_schema.tables
-      WHERE table_schema = 'drizzle' AND table_name = '__drizzle_migrations'
-    ) AS exists
-  `)
-  if (!tableExists.rows[0]?.exists) {
-    throw new SchemaBehindError(last.folderMillis, null, last.hash)
+  let result: { rows: { created_at: string; hash: string }[] }
+  try {
+    result = await db.execute<{ created_at: string; hash: string }>(sql`
+      SELECT created_at, hash FROM drizzle.__drizzle_migrations
+    `)
+  } catch (error) {
+    if (isUndefinedTableError(error)) {
+      throw new SchemaBehindError(last.folderMillis, null, last.hash)
+    }
+    throw error
   }
 
-  const result = await db.execute<{ created_at: string; hash: string }>(sql`
-    SELECT created_at, hash FROM drizzle.__drizzle_migrations
-  `)
   const appliedHashes = new Set(result.rows.map((row) => row.hash))
   const hashByTimestamp = new Map(
     result.rows.map((row) => [Number(row.created_at), row.hash]),
@@ -158,10 +168,26 @@ export async function assertSchemaCurrent(
   }
 }
 
+export async function ensureSchemaVerified(
+  db: AppDatabase,
+  migrationsFolder: string,
+): Promise<void> {
+  if (
+    verifiedSchema &&
+    verifiedSchema.db === db &&
+    verifiedSchema.folder === migrationsFolder
+  ) {
+    return
+  }
+  await assertSchemaCurrent(db, migrationsFolder)
+  verifiedSchema = { db, folder: migrationsFolder }
+}
+
 export async function disposePool(): Promise<void> {
   const pool = cachedPool
   cachedPool = null
   cachedDb = null
+  verifiedSchema = null
   if (pool) await closePool(pool)
 }
 
@@ -225,7 +251,7 @@ export const postgresProviders = [
     useFactory: async () => {
       const pool = await createPool()
       const db = createDb(pool)
-      await assertSchemaCurrent(db, resolveMigrationsFolder())
+      await ensureSchemaVerified(db, resolveMigrationsFolder())
       logger.log('Schema verified, postgres pool ready')
       return pool
     },
@@ -254,4 +280,5 @@ export function __setTestPostgresInstance(
 ): void {
   cachedPool = pool
   cachedDb = db
+  verifiedSchema = null
 }

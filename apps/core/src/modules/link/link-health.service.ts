@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { fetch, type Response } from 'undici'
+import type { Response } from 'undici'
 
 import {
   BrowserRunQueueTimeoutError,
@@ -8,7 +8,7 @@ import {
   BrowserRunTimeoutError,
   Semaphore,
 } from '~/processors/browser-run'
-import { publicHttpDispatcher } from '~/utils/ssrf.util'
+import { fetchWithPublicDispatcher } from '~/utils/ssrf.util'
 import { assertHostnameSafe, parseAndValidateUrl } from '~/utils/url-guard'
 
 const HTTP_TIMEOUT_MS = 10_000
@@ -133,8 +133,7 @@ async function probeHttp(start: URL): Promise<HttpProbe> {
   try {
     let current = start
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const res = await fetch(current, {
-        dispatcher: publicHttpDispatcher,
+      const res = await fetchWithPublicDispatcher(current, {
         method: 'GET',
         redirect: 'manual',
         signal: ac.signal,

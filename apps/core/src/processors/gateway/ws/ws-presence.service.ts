@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common'
 
 import { RedisKeys } from '~/constants/cache.constant'
+import { isTest } from '~/global/env.global'
 import { getRedisKey } from '~/utils/redis.util'
 
 import { RedisService } from '../../redis/redis.service'
@@ -84,7 +85,16 @@ export class WsPresenceService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit(): Promise<void> {
-    await this.heartbeat()
+    if (isTest) {
+      await this.heartbeat()
+    } else if (this.redisService.isReady?.()) {
+      void this.heartbeat()
+    } else {
+      void this.redisService
+        .waitForReady?.()
+        .then(() => this.heartbeat())
+        .catch(() => undefined)
+    }
     this.heartbeatTimer = setInterval(() => void this.heartbeat(), HEARTBEAT_MS)
     this.heartbeatTimer.unref?.()
     this.sweepTimer = setInterval(() => void this.sweepOnce(), SWEEP_MS)
@@ -107,8 +117,10 @@ export class WsPresenceService implements OnModuleInit, OnModuleDestroy {
 
   private async heartbeat(): Promise<void> {
     try {
-      await this.redis.set(this.nodeKey(), '1', 'EX', NODE_TTL_SECONDS)
-      await this.redis.sadd(this.nodesKey(), this.nodeId)
+      await Promise.all([
+        this.redis.set(this.nodeKey(), '1', 'EX', NODE_TTL_SECONDS),
+        this.redis.sadd(this.nodesKey(), this.nodeId),
+      ])
     } catch (error) {
       this.warn('Failed to send ws presence heartbeat', error)
     }

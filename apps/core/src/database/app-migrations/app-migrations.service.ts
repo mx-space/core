@@ -36,13 +36,27 @@ export class AppMigrationsService {
 
   async run(): Promise<void> {
     const { db, pool, logger } = this
+    const sorted = [...migrations].sort((a, b) => a.id.localeCompare(b.id))
+
+    // Fast path: migrations are append-only, so if the ledger already contains
+    // every registered migration id we can skip acquiring the advisory lock.
+    const initialRows = await db
+      .select({ id: ledgerTable.id })
+      .from(ledgerTable)
+    const initialApplied = new Set(initialRows.map((r) => r.id))
+    if (sorted.every((m) => initialApplied.has(m.id))) {
+      for (const m of sorted) {
+        logger.log(`⊘ ${m.id} (already applied)`)
+      }
+      return
+    }
+
     await withAdvisoryLock(pool, APP_MIGRATION_LOCK_KEY, async () => {
       const appliedRows = await db
         .select({ id: ledgerTable.id })
         .from(ledgerTable)
       const applied = new Set(appliedRows.map((r) => r.id))
 
-      const sorted = [...migrations].sort((a, b) => a.id.localeCompare(b.id))
       for (const m of sorted) {
         if (applied.has(m.id)) {
           logger.log(`⊘ ${m.id} (already applied)`)

@@ -2,9 +2,9 @@ import { eq, sql } from 'drizzle-orm'
 
 import { readers } from '~/database/schema'
 import {
-  assertSchemaCurrent,
   createDb,
   createPool,
+  ensureSchemaVerified,
   resolveMigrationsFolder,
 } from '~/processors/database/postgres.provider'
 
@@ -18,13 +18,22 @@ export const checkInit = async () => {
   const pool = await createPool()
   const db = createDb(pool)
 
-  await assertSchemaCurrent(db, resolveMigrationsFolder())
+  const [schemaResult, ownerResult] = await Promise.allSettled([
+    ensureSchemaVerified(db, resolveMigrationsFolder()),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(readers)
+      .where(eq(readers.role, 'owner')),
+  ])
 
-  const [row] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(readers)
-    .where(eq(readers.role, 'owner'))
+  if (schemaResult.status === 'rejected') {
+    throw schemaResult.reason
+  }
+  if (ownerResult.status === 'rejected') {
+    throw ownerResult.reason
+  }
 
+  const [row] = ownerResult.value
   const isUserExist = Number(row?.count ?? 0) > 0
 
   return isUserExist

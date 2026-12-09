@@ -14,12 +14,13 @@
  * the embedded template imports in `~/embed`) race the closure and surface
  * as `ERR_CLOSED_SERVER`.
  */
+import './enable-compile-cache'
 import 'dotenv-expand/config'
 
 import cluster from 'node:cluster'
 
 async function main() {
-  if (cluster.isPrimary) {
+  if (cluster.isPrimary && process.env.MX_SKIP_DEV_MIGRATIONS !== '1') {
     const { runSchemaMigrations } = await import('./migrate')
     await runSchemaMigrations()
   }

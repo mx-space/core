@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { safeFetch } from '~/modules/enrichment/providers/open-graph/safe-fetch'
 import { isPrivateIp, parseAndValidateUrl } from '~/utils/url-guard'
 import { readResponseBuffer } from '~/utils/http-response.util'
-import { assertPublicHttpUrl, publicHttpDispatcher } from '~/utils/ssrf.util'
+import { assertPublicHttpUrl, getPublicHttpDispatcher } from '~/utils/ssrf.util'
 
 const { lookupMock } = vi.hoisted(() => ({ lookupMock: vi.fn() }))
 vi.mock('undici', async (original) => ({
@@ -104,9 +104,11 @@ it('rejects a rebinding answer at socket connection time', async () => {
   const url = await assertPublicHttpUrl('https://rebinding-security.test/')
   const { fetch } = await vi.importActual<typeof import('undici')>('undici')
   await expect(
-    fetch(url, { dispatcher: publicHttpDispatcher }).catch((error) => {
-      throw error.cause ?? error
-    }),
+    fetch(url, { dispatcher: await getPublicHttpDispatcher() }).catch(
+      (error) => {
+        throw error.cause ?? error
+      },
+    ),
   ).rejects.toThrow('Blocked outbound DNS address')
   expect(lookupMock).toHaveBeenCalledTimes(2)
 })

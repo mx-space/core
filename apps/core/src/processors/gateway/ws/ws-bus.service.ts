@@ -7,6 +7,7 @@ import {
 import type IORedis from 'ioredis'
 
 import { RedisKeys } from '~/constants/cache.constant'
+import { isTest } from '~/global/env.global'
 import { getRedisKey } from '~/utils/redis.util'
 
 import { RedisService } from '../../redis/redis.service'
@@ -39,7 +40,11 @@ export class WsBusService implements OnModuleInit, OnModuleDestroy {
     subClient.on('ready', () => {
       if (!this.subscribed) void this.trySubscribe(subClient)
     })
-    await this.trySubscribe(subClient)
+    if (isTest) {
+      await this.trySubscribe(subClient)
+    } else {
+      void this.trySubscribe(subClient)
+    }
   }
 
   private async trySubscribe(subClient: IORedis): Promise<void> {

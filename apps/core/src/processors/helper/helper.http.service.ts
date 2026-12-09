@@ -3,7 +3,7 @@ import { inspect } from 'node:util'
 import { Injectable, Logger } from '@nestjs/common'
 import { $Fetch, createFetch, FetchOptions } from 'ofetch'
 import pc from 'picocolors'
-import { Agent, fetch } from 'undici'
+import type { Agent } from 'undici'
 
 import { DEBUG_MODE } from '~/app.config'
 import { isDev } from '~/global/env.global'
@@ -14,9 +14,21 @@ const DEFAULT_UA = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/
 const DEFAULT_TIMEOUT_MS = 10_000
 const DEFAULT_RETRIES = 5
 
-const devInsecureDispatcher = isDev
-  ? new Agent({ connect: { rejectUnauthorized: false } })
-  : undefined
+let devInsecureDispatcher: Agent | undefined
+
+const lazyUndiciFetch: typeof globalThis.fetch = async (input, init) => {
+  const { Agent, fetch } = await import('undici')
+  if (isDev && !(init as Record<string, unknown> | undefined)?.dispatcher) {
+    devInsecureDispatcher ??= new Agent({
+      connect: { rejectUnauthorized: false },
+    })
+    return (fetch as unknown as typeof globalThis.fetch)(input, {
+      ...init,
+      dispatcher: devInsecureDispatcher,
+    } as RequestInit)
+  }
+  return (fetch as unknown as typeof globalThis.fetch)(input, init)
+}
 
 @Injectable()
 export class HttpService {
@@ -43,7 +55,6 @@ export class HttpService {
           DEFAULT_RETRIES - ((options.retry as number | undefined) ?? 0)
         return Math.min(1000 * 2 ** attempt, 30_000)
       },
-      dispatcher: devInsecureDispatcher,
       headers: {
         'user-agent': DEFAULT_UA,
       },
@@ -87,7 +98,7 @@ body: ${this.prettyStringify(ctx.options.body)}`,
 
     return createFetch({
       defaults,
-      fetch: fetch as unknown as typeof globalThis.fetch,
+      fetch: lazyUndiciFetch,
     })
   }
 

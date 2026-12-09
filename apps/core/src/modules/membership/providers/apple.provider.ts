@@ -1,8 +1,7 @@
-import {
+import type {
   Environment,
-  type JWSRenewalInfoDecodedPayload,
-  type JWSTransactionDecodedPayload,
-  SignedDataVerifier,
+  JWSRenewalInfoDecodedPayload,
+  JWSTransactionDecodedPayload,
 } from '@apple/app-store-server-library'
 import { Injectable, Logger } from '@nestjs/common'
 
@@ -21,7 +20,20 @@ import type {
   PaymentProviderAdapter,
 } from './provider.interface'
 
-const appleRootCaBuffers = APPLE_ROOT_CA_PEMS.map((pem) => Buffer.from(pem))
+type AppleServerLibrary = typeof import('@apple/app-store-server-library')
+
+let appleServerLibraryPromise: Promise<AppleServerLibrary> | undefined
+let appleRootCaBuffers: Buffer[] | undefined
+
+function loadAppleServerLibrary(): Promise<AppleServerLibrary> {
+  appleServerLibraryPromise ??= import('@apple/app-store-server-library')
+  return appleServerLibraryPromise
+}
+
+function getAppleRootCaBuffers(): Buffer[] {
+  appleRootCaBuffers ??= APPLE_ROOT_CA_PEMS.map((pem) => Buffer.from(pem))
+  return appleRootCaBuffers
+}
 
 @Injectable()
 export class AppleProvider implements PaymentProviderAdapter {
@@ -49,6 +61,7 @@ export class AppleProvider implements PaymentProviderAdapter {
     }
 
     try {
+      const { Environment } = await loadAppleServerLibrary()
       const decoded = await this.verifyTransactionWithFallback(
         signedTransactionInfo,
         bundleId,
@@ -121,6 +134,8 @@ export class AppleProvider implements PaymentProviderAdapter {
     } catch {
       throw createAppException(AppErrorCode.WEBHOOK_SIGNATURE_INVALID)
     }
+
+    const { Environment } = await loadAppleServerLibrary()
 
     let notificationType: string
     let notificationSubtype: string
@@ -257,12 +272,14 @@ export class AppleProvider implements PaymentProviderAdapter {
     bundleId: string,
     appleAppAppleId?: string,
   ): Promise<JWSTransactionDecodedPayload> {
-    const environments = this.environmentsToTry(appleAppAppleId)
+    const { Environment, SignedDataVerifier } = await loadAppleServerLibrary()
+    const environments = this.environmentsToTry(Environment, appleAppAppleId)
+    const rootCas = getAppleRootCaBuffers()
     let lastError: unknown
     for (const { environment, appAppleId } of environments) {
       try {
         const verifier = new SignedDataVerifier(
-          appleRootCaBuffers,
+          rootCas,
           true,
           environment,
           bundleId,
@@ -281,12 +298,14 @@ export class AppleProvider implements PaymentProviderAdapter {
     bundleId: string,
     appleAppAppleId?: string,
   ) {
-    const environments = this.environmentsToTry(appleAppAppleId)
+    const { Environment, SignedDataVerifier } = await loadAppleServerLibrary()
+    const environments = this.environmentsToTry(Environment, appleAppAppleId)
+    const rootCas = getAppleRootCaBuffers()
     let lastError: unknown
     for (const { environment, appAppleId } of environments) {
       try {
         const verifier = new SignedDataVerifier(
-          appleRootCaBuffers,
+          rootCas,
           true,
           environment,
           bundleId,
@@ -305,12 +324,14 @@ export class AppleProvider implements PaymentProviderAdapter {
     bundleId: string,
     appleAppAppleId?: string,
   ): Promise<JWSRenewalInfoDecodedPayload> {
-    const environments = this.environmentsToTry(appleAppAppleId)
+    const { Environment, SignedDataVerifier } = await loadAppleServerLibrary()
+    const environments = this.environmentsToTry(Environment, appleAppAppleId)
+    const rootCas = getAppleRootCaBuffers()
     let lastError: unknown
     for (const { environment, appAppleId } of environments) {
       try {
         const verifier = new SignedDataVerifier(
-          appleRootCaBuffers,
+          rootCas,
           true,
           environment,
           bundleId,
@@ -324,20 +345,23 @@ export class AppleProvider implements PaymentProviderAdapter {
     throw lastError instanceof Error ? lastError : new Error('verify failed')
   }
 
-  private environmentsToTry(appleAppAppleId?: string) {
+  private environmentsToTry(
+    envEnum: typeof Environment,
+    appleAppAppleId?: string,
+  ) {
     const appAppleId = Number(appleAppAppleId)
     const production =
       Number.isSafeInteger(appAppleId) && appAppleId > 0
         ? [
             {
-              environment: Environment.PRODUCTION,
+              environment: envEnum.PRODUCTION,
               appAppleId,
             },
           ]
         : []
     return [
       ...production,
-      { environment: Environment.SANDBOX, appAppleId: undefined },
+      { environment: envEnum.SANDBOX, appAppleId: undefined },
     ]
   }
 }

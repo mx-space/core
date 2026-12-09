@@ -1,7 +1,7 @@
-import { fetch, type Response } from 'undici'
+import type { Response } from 'undici'
 
 import { parseAndValidateUrl } from '~/utils/url-guard'
-import { publicHttpDispatcher } from '~/utils/ssrf.util'
+import { fetchWithPublicDispatcher } from '~/utils/ssrf.util'
 
 export { isPrivateIp, UnsafeUrlError } from '~/utils/url-guard'
 
@@ -63,8 +63,7 @@ export async function safeFetch(
 
     let res: Response
     try {
-      res = await fetch(parsed, {
-        dispatcher: publicHttpDispatcher,
+      res = await fetchWithPublicDispatcher(parsed, {
         method: 'GET',
         redirect: 'manual',
         signal: ac.signal,

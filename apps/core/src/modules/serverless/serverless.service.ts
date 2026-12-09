@@ -18,7 +18,7 @@ import {
 } from '~/constants/business-event.constant'
 import { RedisKeys } from '~/constants/cache.constant'
 import { DATA_DIR, NODE_REQUIRE_PATH } from '~/constants/path.constant'
-import { isDev } from '~/global/env.global'
+import { isDev, isTest } from '~/global/env.global'
 import { AssetService } from '~/processors/helper/helper.asset.service'
 import { EventManagerService } from '~/processors/helper/helper.event.service'
 import { RedisService } from '~/processors/redis/redis.service'
@@ -147,7 +147,13 @@ export class ServerlessService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit() {
     this.initNodeRequirePath().catch(() => {})
-    await this.pourBuiltInFunctions()
+    if (isTest) {
+      await this.pourBuiltInFunctions()
+    } else {
+      void this.pourBuiltInFunctions().catch((error) => {
+        this.logger.error('Failed to pour built-in functions', error)
+      })
+    }
   }
 
   private async initNodeRequirePath() {

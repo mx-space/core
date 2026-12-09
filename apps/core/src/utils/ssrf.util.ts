@@ -1,6 +1,10 @@
 import { lookup } from 'node:dns/promises'
 
-import { Agent } from 'undici'
+import type {
+  Agent,
+  Dispatcher,
+  RequestInit as UndiciRequestInit,
+} from 'undici'
 
 import { isDev } from '~/global/env.global'
 import {
@@ -31,7 +35,7 @@ export interface AssertPublicHttpUrlOptions {
  * IPv4-mapped addresses. Delegates the range checks to `url-guard.ts` so there
  * is a single source of truth shared with the Open Graph fetchers.
  *
- * Requests must use publicHttpDispatcher so DNS is validated at connection time.
+ * Requests must use getPublicHttpDispatcher() so DNS is validated at connection time.
  */
 export async function assertPublicHttpUrl(
   rawUrl: string,
@@ -45,30 +49,53 @@ export async function assertPublicHttpUrl(
   return url
 }
 
+let cachedDispatcherPromise: Promise<Agent> | undefined
+
 /** The checked DNS answers are the exact addresses handed to the socket. */
-export const publicHttpDispatcher = new Agent({
-  connect: {
-    lookup(hostname, options, callback) {
-      lookup(hostname, { all: true, family: options.family }).then(
-        (addresses) => {
-          if (
-            !addresses.length ||
-            (!isDev &&
-              addresses.some((entry) =>
-                isPrivateIp(entry.address, entry.family),
-              ))
-          ) {
-            callback(new UnsafeUrlError('Blocked outbound DNS address'), '', 0)
-            return
-          }
-          callback(
-            null,
-            options.all ? addresses : addresses[0].address,
-            addresses[0].family,
-          )
+export function getPublicHttpDispatcher(): Promise<Dispatcher> {
+  cachedDispatcherPromise ??= import('undici').then(
+    ({ Agent }) =>
+      new Agent({
+        connect: {
+          lookup(hostname, options, callback) {
+            lookup(hostname, { all: true, family: options.family }).then(
+              (addresses) => {
+                if (
+                  !addresses.length ||
+                  (!isDev &&
+                    addresses.some((entry) =>
+                      isPrivateIp(entry.address, entry.family),
+                    ))
+                ) {
+                  callback(
+                    new UnsafeUrlError('Blocked outbound DNS address'),
+                    '',
+                    0,
+                  )
+                  return
+                }
+                callback(
+                  null,
+                  options.all ? addresses : addresses[0].address,
+                  addresses[0].family,
+                )
+              },
+              (error) => callback(error, '', 0),
+            )
+          },
         },
-        (error) => callback(error, '', 0),
-      )
-    },
-  },
-})
+      }),
+  )
+  return cachedDispatcherPromise
+}
+
+export async function fetchWithPublicDispatcher(
+  input: string | URL,
+  init?: Omit<UndiciRequestInit, 'dispatcher'>,
+) {
+  const [{ fetch }, dispatcher] = await Promise.all([
+    import('undici'),
+    getPublicHttpDispatcher(),
+  ])
+  return fetch(input, { ...init, dispatcher })
+}

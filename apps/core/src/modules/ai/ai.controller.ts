@@ -1,5 +1,4 @@
 import type { Api, Model } from '@earendil-works/pi-ai'
-import { getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
 import { listDecisionModels, requestDecision } from '@mx-space/ai/decision'
 import { AI_PROMPTS } from '@mx-space/ai/prompts'
 import {
@@ -451,7 +450,7 @@ export class AiController {
       return cached.value
     }
 
-    const fresh = this.loadRegistryModels(providerId)
+    const fresh = await this.loadRegistryModels(providerId)
     this.registryCache.set(providerId, {
       value: fresh,
       expiresAt: now + REGISTRY_CACHE_TTL_MS,
@@ -462,7 +461,7 @@ export class AiController {
 
   private async refreshRegistryCache(providerId: string): Promise<void> {
     try {
-      const fresh = this.loadRegistryModels(providerId)
+      const fresh = await this.loadRegistryModels(providerId)
       this.registryCache.set(providerId, {
         value: fresh,
         expiresAt: Date.now() + REGISTRY_CACHE_TTL_MS,
@@ -477,9 +476,13 @@ export class AiController {
     }
   }
 
-  private loadRegistryModels(providerId: string): RegistryModelView[] {
+  private async loadRegistryModels(
+    providerId: string,
+  ): Promise<RegistryModelView[]> {
     let models: Model<Api>[]
     try {
+      const { getBuiltinModels } =
+        await import('@earendil-works/pi-ai/providers/all')
       models = getBuiltinModels(providerId as never) as Model<Api>[]
     } catch {
       return []

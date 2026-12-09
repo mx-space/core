@@ -149,22 +149,48 @@ export class MetaPresetService implements OnModuleInit {
    * Initialize built-in preset fields.
    */
   private async initBuiltinPresets() {
+    const existingList = await this.metaPresetRepository.findAll()
+    const existingByKey = new Map(existingList.map((row) => [row.key, row]))
+
+    const tasks: Promise<unknown>[] = []
     for (const preset of BUILTIN_PRESETS) {
-      const exists = await this.metaPresetRepository.findByName(preset.key!)
+      const exists = existingByKey.get(preset.key!)
 
       if (!exists) {
-        await this.metaPresetRepository.create(preset)
+        tasks.push(this.metaPresetRepository.create(preset))
       } else {
-        // Keep options and children for built-in presets in sync with the source.
-        await this.metaPresetRepository.update(exists.id, {
-          options: preset.options,
-          children: preset.children,
-          label: preset.label,
-          description: preset.description,
-          placeholder: preset.placeholder,
-          isBuiltin: true,
-        })
+        const expectedOptions = preset.options ?? []
+        const expectedChildren = preset.children ?? []
+        const needsUpdate =
+          !exists.isBuiltin ||
+          exists.label !== preset.label ||
+          (exists.description ?? undefined) !==
+            (preset.description ?? undefined) ||
+          (exists.placeholder ?? undefined) !==
+            (preset.placeholder ?? undefined) ||
+          JSON.stringify(exists.options ?? []) !==
+            JSON.stringify(expectedOptions) ||
+          JSON.stringify(exists.children ?? []) !==
+            JSON.stringify(expectedChildren)
+
+        if (needsUpdate) {
+          // Keep options and children for built-in presets in sync with the source.
+          tasks.push(
+            this.metaPresetRepository.update(exists.id, {
+              options: preset.options,
+              children: preset.children,
+              label: preset.label,
+              description: preset.description,
+              placeholder: preset.placeholder,
+              isBuiltin: true,
+            }),
+          )
+        }
       }
+    }
+
+    if (tasks.length > 0) {
+      await Promise.all(tasks)
     }
   }
 

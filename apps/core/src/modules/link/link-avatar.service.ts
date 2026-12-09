@@ -11,7 +11,7 @@ import { HttpService } from '~/processors/helper/helper.http.service'
 import { readResponseBuffer } from '~/utils/http-response.util'
 import { validateImageBuffer } from '~/utils/image.util'
 import { AsyncQueue } from '~/utils/queue.util'
-import { assertPublicHttpUrl, publicHttpDispatcher } from '~/utils/ssrf.util'
+import { assertPublicHttpUrl, getPublicHttpDispatcher } from '~/utils/ssrf.util'
 
 import { ConfigsService } from '../configs/configs.service'
 import { FileService } from '../file/file.service'
@@ -111,7 +111,7 @@ export class LinkAvatarService {
         'stream'
       >(avatar, {
         responseType: 'stream',
-        dispatcher: publicHttpDispatcher,
+        dispatcher: await getPublicHttpDispatcher(),
         signal: AbortSignal.timeout(10_000),
         timeout: 10_000,
         redirect: 'error',

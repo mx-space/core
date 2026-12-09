@@ -1,4 +1,6 @@
 #!env node
+import './enable-compile-cache'
+
 // register global
 import 'dotenv-expand/config'
 
