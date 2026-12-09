@@ -66,7 +66,7 @@
     "@mx-space/ai": "workspace:*",
     "@mx-space/editor": "workspace:*",
     "@mx-space/ws-client": "workspace:*",
-    "@pierre/diffs": "1.7.2",
+    "@pierre/diffs": "1.7.3",
     "@rehookify/datepicker": "6.6.8",
     "@tanstack/react-query": "5.108.4",
     "@uswriting/exiftool": "^1.0.9",
