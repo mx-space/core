@@ -1,3 +1,9 @@
+## [18.4.2](https://github.com/mx-space/core/compare/v18.4.1...v18.4.2) (2026-12-09)
+
+### Bug Fixes
+
+* **deps:** update babel monorepo ([#3000](https://github.com/mx-space/core/issues/3000)) ([cfbfdb5](https://github.com/mx-space/core/commit/cfbfdb563ed9a76b4d75814f3cd5baa99e23f818))
+
 ## [18.4.1](https://github.com/mx-space/core/compare/v18.4.0...v18.4.1) (2026-12-06)
 
 ### Features

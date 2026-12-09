@@ -1,17 +1,13 @@
 ## TL;DR
 
-The admin sidebar is easier to scan, with a clearer current-page marker, always-visible groups, and the account menu moved to the bottom.
-
-## Highlights
-
-The admin sidebar now marks the current page with an accent tint and a thin index line at the left edge, so it no longer looks the same as a hovered row. Every navigation group stays expanded with a quiet label, and a parent item with an active child is no longer filled twice. The account, theme, language and sign-out controls now sit in a footer row that shows your avatar, name and email.
+Dependency maintenance release that picks up the latest Haklex editor packages and patch-level library updates; no API or schema changes.
 
 ## Changes
 
-### Features
-
-- Admin sidebar redesign: accent index line for the active page, always-expanded groups, a lighter search field, and an account menu in the footer that opens upward ([f336d22](https://github.com/mx-space/core/commit/f336d22c4148f90c2dc2abe7186eeccadcad1a6a))
+- The admin editor and server-side rendering move to Haklex 0.72.0 on Lexical 0.54; charts can now show forecast values for an incomplete last period ([020a9ea](https://github.com/mx-space/core/commit/020a9ea35207442902aef6823df54a9ef6e93c59))
+- Authentication libraries are updated to Better Auth 1.7.30 ([#3012](https://github.com/mx-space/core/pull/3012))
+- Patch and minor dependency updates across the server, admin and packages, including ioredis, nodemailer, jose, marked and loro-crdt ([2ed6e3d](https://github.com/mx-space/core/commit/2ed6e3d6de85e9b14b6c162acaf9c0f49a732208))
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.4.0...v18.4.1
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.4.1...v18.4.2
