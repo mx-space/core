@@ -61,12 +61,12 @@
   },
   "dependencies": {
     "@haklex/rich-litexml": "0.72.0",
-    "loro-crdt": "^1.19.1"
+    "loro-crdt": "^1.20.0"
   },
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
-    "@effect/platform-node": "4.1.7",
-    "@effect/vitest": "4.1.7",
+    "@effect/platform-node": "4.2.1",
+    "@effect/vitest": "4.2.1",
     "@haklex/rich-collab-loro": "0.72.0",
     "@haklex/rich-headless": "0.72.0",
     "@lexical/headless": "^0.53.0",
@@ -76,7 +76,7 @@
     "@types/semver": "7.8.0",
     "@types/ws": "8.18.2",
     "better-auth": "^1.7.29",
-    "effect": "4.1.7",
+    "effect": "4.2.1",
     "fast-xml-parser": "5.12.1",
     "get-east-asian-width": "^1.7.0",
     "lexical": "^0.54.0",
@@ -85,10 +85,10 @@
     "redis": "6.4.0",
     "ryugi-detect-agent": "^0.1.0",
     "semver": "7.8.6",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.9",
     "tsrs": "7.1.0-rc.1",
     "tsx": "^4.23.15",
-    "vitest": "5.1.1",
+    "vitest": "5.1.2",
     "ws": "8.23.1"
   }
 }

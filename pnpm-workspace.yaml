@@ -46,8 +46,8 @@ overrides:
   'nanoid@>=4.0.0 <5.0.9': 5.1.16
   'tmp@<0.2.6': 0.2.7
   'uuid@<11.1.1': 11.1.1
-  jose: 6.2.19
-  lucide-react: 1.84.0
+  jose: 6.3.0
+  lucide-react: 1.89.0
   '@codemirror/state': 6.7.6
   '@codemirror/view': 6.44.2
   '@codemirror/commands': 6.11.2
@@ -82,7 +82,7 @@ overrides:
   '@lexical/utils': 0.54.0
   '@lexical/yjs': 0.54.0
   '@esbuild-kit/core-utils>esbuild': 0.28.2
-  '@cloudflare/workers-types': 5.20261129.1
+  '@cloudflare/workers-types': 5.20261207.1
   'brace-expansion@<1.1.16': 1.1.22
   'brace-expansion@>=2.0.0 <2.1.2': 2.1.8
   'brace-expansion@>=3.0.0 <5.0.8': 5.0.13
