@@ -823,8 +823,8 @@ importers:
         specifier: 4.0.6
         version: 4.0.6
       ioredis:
-        specifier: 6.1.0
-        version: 6.1.0(supports-color@10.2.2)
+        specifier: 6.1.1
+        version: 6.1.1(supports-color@10.2.2)
       isbot:
         specifier: 5.2.4
         version: 5.2.4
@@ -7722,8 +7722,8 @@ packages:
   invariant@2.2.4:
     resolution: {integrity: sha512-phJfQVBuaJM5raOpJjSfkiD6BpbCE4Ns//LaXl6wGYtUBY83nWS6Rf9tXm2e8VaK60JEjYldbPif/A2B1C2gNA==}
 
-  ioredis@6.1.0:
-    resolution: {integrity: sha512-0ooWUoxEiWEcCA0FFBsmCnYHnjiFgWPQwA144NxpQzLIVkW20JUjAoKtMg+7spFn+6OAI68XwpcLcGKW5xe4UA==}
+  ioredis@6.1.1:
+    resolution: {integrity: sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==}
     engines: {node: '>=20.0.0'}
 
   ipaddr.js@1.9.1:
@@ -17263,7 +17263,7 @@ snapshots:
     dependencies:
       loose-envify: 1.4.0
 
-  ioredis@6.1.0(supports-color@10.2.2):
+  ioredis@6.1.1(supports-color@10.2.2):
     dependencies:
       '@ioredis/commands': 2.4.0
       debug: 4.4.3(supports-color@10.2.2)

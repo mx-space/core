@@ -113,7 +113,7 @@
     "es-toolkit": "^1.53.2",
     "file-type": "^22.3.0",
     "form-data": "4.0.6",
-    "ioredis": "6.1.0",
+    "ioredis": "6.1.1",
     "isbot": "5.2.4",
     "jose": "^6.2.18",
     "js-yaml": "5.5.0",
