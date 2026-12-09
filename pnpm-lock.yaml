@@ -1145,9 +1145,6 @@ importers:
       tsrs:
         specifier: 7.1.0-rc.1
         version: 7.1.0-rc.1
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
       umi-request:
         specifier: 1.4.0
         version: 1.4.0(@noble/hashes@2.4.0)

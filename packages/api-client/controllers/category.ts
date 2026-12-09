@@ -96,12 +96,20 @@ export class CategoryController<ResponseWrapper> implements IController {
     }
   }
 
-  async getCategoryByIdOrSlug(idOrSlug: string) {
+  async getCategoryByIdOrSlug(
+    idOrSlug: string,
+  ): RequestProxyResult<CategoryWithChildrenModel, ResponseWrapper> {
     const res = await this.proxy(idOrSlug).get<CategoryWithChildrenModel>()
     return destructureData(res) as typeof res
   }
 
-  async getTagByName(name: string) {
+  async getTagByName(name: string): RequestProxyResult<
+    {
+      tag: string
+      data: TagDetailPost[]
+    },
+    ResponseWrapper
+  > {
     const res = await this.proxy(name).get<{
       tag: string
       data: TagDetailPost[]

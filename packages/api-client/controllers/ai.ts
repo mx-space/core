@@ -1,6 +1,6 @@
 import type { IRequestAdapter } from '~/interfaces/adapter'
 import type { IController } from '~/interfaces/controller'
-import type { IRequestHandler } from '~/interfaces/request'
+import type { IRequestHandler, RequestProxyResult } from '~/interfaces/request'
 import { autoBind } from '~/utils/auto-bind'
 
 import type { HTTPClient } from '../core'
@@ -44,7 +44,7 @@ export class AIController<ResponseWrapper> implements IController {
     articleId: string
     lang?: string
     onlyDb?: boolean
-  }) {
+  }): RequestProxyResult<AISummaryModel, ResponseWrapper> {
     return this.proxy.summaries.article(articleId).get<AISummaryModel>({
       params: {
         lang,
@@ -53,7 +53,11 @@ export class AIController<ResponseWrapper> implements IController {
     })
   }
 
-  async generateSummary(articleId: string, lang = 'zh-CN', token = '') {
+  async generateSummary(
+    articleId: string,
+    lang = 'zh-CN',
+    token = '',
+  ): RequestProxyResult<AISummaryModel, ResponseWrapper> {
     return this.proxy.summaries.generate.post<AISummaryModel>({
       headers: token.trim()
         ? { Authorization: `Bearer ${token.trim().replace(/^bearer\s+/i, '')}` }
@@ -69,7 +73,9 @@ export class AIController<ResponseWrapper> implements IController {
    * @deprecated Feature removed from core; see ai-insights equivalent.
    * @param articleId
    */
-  async getDeepReading(articleId: string) {
+  async getDeepReading(
+    articleId: string,
+  ): RequestProxyResult<AIDeepReadingModel, ResponseWrapper> {
     return this.proxy('deep-readings')
       .article(articleId)
       .get<AIDeepReadingModel>()
@@ -85,7 +91,7 @@ export class AIController<ResponseWrapper> implements IController {
   }: {
     articleId: string
     lang: string
-  }) {
+  }): RequestProxyResult<AITranslationModel, ResponseWrapper> {
     return this.proxy.translations.article(articleId).get<AITranslationModel>({
       params: { lang },
     })
@@ -95,7 +101,9 @@ export class AIController<ResponseWrapper> implements IController {
    * Get available translation languages for an article
    * @support core >= 9.4.0
    */
-  async getAvailableLanguages(articleId: string) {
+  async getAvailableLanguages(
+    articleId: string,
+  ): RequestProxyResult<string[], ResponseWrapper> {
     return this.proxy.translations.article(articleId).languages.get<string[]>()
   }
 
@@ -202,7 +210,7 @@ export class AIController<ResponseWrapper> implements IController {
     articleId: string
     lang?: string
     onlyDb?: boolean
-  }) {
+  }): RequestProxyResult<AIInsightsModel | null, ResponseWrapper> {
     return this.proxy.insights.article(articleId).get<AIInsightsModel | null>({
       params: { lang, onlyDb },
     })
@@ -250,7 +258,13 @@ export class AIController<ResponseWrapper> implements IController {
     })
   }
 
-  async getTts({ articleId, lang }: { articleId: string; lang?: string }) {
+  async getTts({
+    articleId,
+    lang,
+  }: {
+    articleId: string
+    lang?: string
+  }): RequestProxyResult<AITtsModel | null, ResponseWrapper> {
     return this.proxy.tts.article(articleId).get<AITtsModel | null>({
       params: { lang },
     })

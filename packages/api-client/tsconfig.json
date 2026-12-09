@@ -2,18 +2,11 @@
   "compilerOptions": {
     "target": "es2020",
     "jsx": "react",
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
-    "baseUrl": ".",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "paths": {
-      "~/*": [
-        "*"
-      ]
+      "~/*": ["./*"]
     },
     "resolveJsonModule": true,
     "strict": true,
@@ -24,11 +17,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "exclude": [
-    "esm/*",
-    "build/*",
-    "node_modules/*",
-    "lib/*",
-    "dist/**"
-  ]
+  "exclude": ["esm/*", "build/*", "node_modules/*", "lib/*", "dist/**"]
 }
