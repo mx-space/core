@@ -1,4 +1,4 @@
-import { cloneDeep } from 'es-toolkit/compat'
+import { cloneDeep, omit } from 'es-toolkit/compat'
 import type { z } from 'zod'
 
 import { generateDefaultConfig } from './configs.default'
@@ -69,6 +69,12 @@ export function unknownConfigPaths(
   })
 }
 
+// Releases before the retiring migration still write these defaults back on save
+// (rolling cutover, rollback); dropping them keeps the strict check from locking boot.
+const RETIRED_CONFIG_PATHS: Record<string, string[]> = {
+  thirdPartyServiceIntegration: ['turnstile'],
+}
+
 /** No historical transforms: a missed migration must fail before cache publication. */
 export function loadCurrentConfig(raw: Record<string, any>): IConfig {
   const requireMigration = (path: string): never => {
@@ -85,9 +91,10 @@ export function loadCurrentConfig(raw: Record<string, any>): IConfig {
     if (!value || typeof value !== 'object' || Array.isArray(value))
       requireMigration(key)
     if (key === 'ai' && value.version !== 2) requireMigration('ai.version')
-    const unknown = unknownConfigPaths(schema, value, key)
+    const current = omit(value, RETIRED_CONFIG_PATHS[key] ?? [])
+    const unknown = unknownConfigPaths(schema, current, key)
     if (unknown.length) requireMigration(unknown[0])
-    ;(config as any)[key] = { ...config[key], ...cloneDeep(value) }
+    ;(config as any)[key] = { ...config[key], ...cloneDeep(current) }
   }
   return config
 }

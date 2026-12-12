@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -53,6 +54,19 @@ describe('toCaptchaPublicConfig', () => {
 describe('verifyTurnstileToken', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('logs the error codes Cloudflare returns with a rejection', async () => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {})
+    stubSiteverify({ success: false, 'error-codes': ['invalid-input-secret'] })
+
+    await expect(
+      verifyTurnstileToken('wrong-secret', 'token', '1.1.1.1'),
+    ).resolves.toBe(false)
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('invalid-input-secret'),
+    )
   })
 
   it('sends the secret, token and client IP to siteverify', async () => {

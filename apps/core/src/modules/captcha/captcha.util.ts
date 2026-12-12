@@ -30,8 +30,15 @@ export async function verifyTurnstileToken(
       body: JSON.stringify({ secret, response: token, remoteip: ip }),
       signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
     })
-    const result = (await res.json()) as { success?: boolean }
-    return result.success === true
+    const result = (await res.json()) as {
+      success?: boolean
+      'error-codes'?: string[]
+    }
+    if (result.success === true) return true
+    logger.warn(
+      `Turnstile rejected a token: ${(result['error-codes'] ?? []).join(', ') || 'no error code'}`,
+    )
+    return false
   } catch (error) {
     logger.warn(`Turnstile verification failed: ${(error as Error).message}`)
     return false

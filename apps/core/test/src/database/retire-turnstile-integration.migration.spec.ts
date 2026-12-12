@@ -50,10 +50,23 @@ it('drops the retired third-party turnstile keys and keeps sibling integrations'
   }
 }, 60_000)
 
-it('refuses stored config that still carries the retired turnstile keys', () => {
+it('ignores retired turnstile keys an older release wrote back after the migration', () => {
+  const config = loadCurrentConfig({
+    thirdPartyServiceIntegration: {
+      tmdb: { enabled: true, apiKey: 'kept' },
+      turnstile: { siteKey: 'old', secretKey: 'old' },
+    },
+  })
+
+  expect(config.thirdPartyServiceIntegration).not.toHaveProperty('turnstile')
+  expect(config.thirdPartyServiceIntegration.tmdb).toMatchObject({
+    enabled: true,
+    apiKey: 'kept',
+  })
+})
+
+it('still refuses other undeclared configuration fields', () => {
   expect(() =>
-    loadCurrentConfig({
-      thirdPartyServiceIntegration: { turnstile: { siteKey: '', secretKey: '' } },
-    }),
-  ).toThrow()
+    loadCurrentConfig({ thirdPartyServiceIntegration: { unknownThing: {} } }),
+  ).toThrow(/migration is required/)
 })
