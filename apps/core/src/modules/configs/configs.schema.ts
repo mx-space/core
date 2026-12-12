@@ -595,6 +595,35 @@ export const FriendLinkOptionsSchema = section('Friend link settings', {
   }),
 })
 
+// ==================== Captcha Options ====================
+export const CaptchaOptionsSchema = section(
+  'Human verification',
+  {
+    enable: field.toggle(z.boolean().optional(), 'Enable human verification', {
+      description:
+        'Adds a Cloudflare Turnstile check in front of public forms to stop scripted submissions. The owner and signed-in readers are never challenged.',
+    }),
+    provider: field.select(z.enum(['turnstile']).optional(), 'Provider', [
+      { label: 'Cloudflare Turnstile', value: 'turnstile' },
+    ]),
+    siteKey: field.plain(z.string().optional(), 'Site key', {
+      description: 'Public key, sent to the site frontend',
+    }),
+    secretKey: field.password(z.string().optional(), 'Secret key', {
+      description: 'Private key, used only for server-side verification',
+    }),
+    scenes: section('Scenes', {
+      friendLink: field.toggle(z.boolean().optional(), 'Friend link applications', {
+        description: 'Require verification before submitting a friend link application',
+      }),
+      guestComment: field.toggle(z.boolean().optional(), 'Guest comments', {
+        description:
+          'Require verification before a signed-out visitor posts a comment or reply',
+      }),
+    }).optional(),
+  },
+)
+
 // ==================== Bark Options ====================
 export const BarkOptionsSchema = section('Bark notifications', {
   enable: field.toggle(z.boolean().optional(), 'Enable Bark notifications'),
@@ -1227,6 +1256,7 @@ export const configSchemaMapping = {
   commentOptions: CommentOptionsSchema,
   barkOptions: BarkOptionsSchema,
   friendLinkOptions: FriendLinkOptionsSchema,
+  captchaOptions: CaptchaOptionsSchema,
   backupOptions: BackupOptionsSchema,
   imageStorageOptions: ImageStorageOptionsSchema,
   fileUploadOptions: FileUploadOptionsSchema,

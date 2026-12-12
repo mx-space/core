@@ -67,6 +67,13 @@ export const generateDefaultConfig: () => IConfig = () => ({
     enableAvatarInternalization: true,
     aiReview: false,
   },
+  captchaOptions: {
+    enable: false,
+    provider: 'turnstile',
+    siteKey: '',
+    secretKey: '',
+    scenes: { friendLink: false, guestComment: false },
+  },
   backupOptions: {
     encryptionEnabled: false,
     encryptionPublicKey: '',

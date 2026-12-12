@@ -42,6 +42,7 @@ import { OptionsRepository } from './options.repository'
 
 const aggregateConfigKeys = new Set<keyof IConfig>([
   'ai',
+  'captchaOptions',
   'commentOptions',
   'seo',
   'url',

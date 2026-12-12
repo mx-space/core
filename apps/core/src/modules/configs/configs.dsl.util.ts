@@ -95,6 +95,13 @@ const groupConfigs: GroupConfig[] = [
     sectionKeys: ['commentOptions', 'friendLinkOptions'],
   },
   {
+    key: 'protection',
+    title: 'Protection',
+    description: 'Human verification',
+    icon: 'shield-check',
+    sectionKeys: ['captchaOptions'],
+  },
+  {
     key: 'notification',
     title: 'Notifications',
     description: 'Email, Bark push',

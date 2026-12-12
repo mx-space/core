@@ -14,6 +14,7 @@ import {
   type DraftCleanupOptionsSchema,
   type FeatureListSchema,
   type FileUploadOptionsSchema,
+  type CaptchaOptionsSchema,
   type FriendLinkOptionsSchema,
   type ImageStorageOptionsSchema,
   type MailOptionsSchema,
@@ -42,6 +43,7 @@ export abstract class IConfig {
   commentOptions: Required<z.infer<typeof CommentOptionsSchema>>
   barkOptions: Required<z.infer<typeof BarkOptionsSchema>>
   friendLinkOptions: Required<z.infer<typeof FriendLinkOptionsSchema>>
+  captchaOptions: Required<z.infer<typeof CaptchaOptionsSchema>>
   backupOptions: Required<z.infer<typeof BackupOptionsSchema>>
   imageStorageOptions: Required<z.infer<typeof ImageStorageOptionsSchema>>
   fileUploadOptions: Required<z.infer<typeof FileUploadOptionsSchema>>
