@@ -288,8 +288,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vite-tsconfig-paths:
         specifier: 6.1.1
         version: 6.1.1(supports-color@10.2.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -646,8 +646,8 @@ importers:
         specifier: ^4.3.3
         version: 4.3.5
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vite:
         specifier: 8.4.2
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -1028,8 +1028,8 @@ importers:
         specifier: ^12.2.2
         version: 12.2.2(bare-buffer@3.7.3)(supports-color@10.2.2)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -1099,10 +1099,10 @@ importers:
         version: 26.6.12
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1141,10 +1141,10 @@ importers:
         version: 4.0.7
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       umi-request:
         specifier: 1.4.0
         version: 1.4.0(@noble/hashes@2.4.0)
@@ -1229,10 +1229,10 @@ importers:
         version: 7.8.6
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -1260,10 +1260,10 @@ importers:
         version: 26.6.12
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
 
   packages/e2e:
     dependencies:
@@ -1308,8 +1308,8 @@ importers:
         specifier: ^12.2.2
         version: 12.2.2(bare-buffer@3.7.3)(supports-color@10.2.2)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -1355,10 +1355,10 @@ importers:
         version: 1.20.0
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1374,10 +1374,10 @@ importers:
         version: 26.6.12
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1395,7 +1395,7 @@ importers:
         version: 4.11.0
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1410,10 +1410,10 @@ importers:
         version: 8.18.2
       tsdown:
         specifier: 0.23.9
-        version: 0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3)
+        version: 0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3)
       tsrs:
-        specifier: 7.1.0-rc.1
-        version: 7.1.0-rc.1
+        specifier: 7.1.0-rc.3
+        version: 7.1.0-rc.3
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -5230,54 +5230,54 @@ packages:
   '@tokenizer/token@0.3.0':
     resolution: {integrity: sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==}
 
-  '@tsrs/darwin-arm64@7.1.0-rc.1':
-    resolution: {integrity: sha512-gJ/897Ua83wKmqt0Lw/z4H5rPG7UaxPUG5W8aeKj5cMjHZooBhCjF+16OxU8D+AdAsOOjeOpMZVTQF9PRfAMFA==}
+  '@tsrs/darwin-arm64@7.1.0-rc.3':
+    resolution: {integrity: sha512-VqaX+IVxA2LZB1A8jdT033uvbGm4CnXecCGWrtN/Rfudb3pTAGP4GgXg+EEOG3sIHHESIpBTv+CfW2euSQhrUA==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tsrs/darwin-x64@7.1.0-rc.1':
-    resolution: {integrity: sha512-ysQ1Ovn140HiGwncBEbIpFcvQMGUBwx+uo+mKs2jHclW1Jo1lZTx86MRY6I6YEFmsaLziMsWps4yB+kN/Msayw==}
+  '@tsrs/darwin-x64@7.1.0-rc.3':
+    resolution: {integrity: sha512-MrfgBulYiIP0rVdSvfcvmheVZeJk7Wg0+aB/y7H8uO5gpNVHDoZqnhc9cHat2UExmhoBdBc4xSSz2/5gq6IOTA==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@tsrs/linux-arm64-gnu@7.1.0-rc.1':
-    resolution: {integrity: sha512-4yMdpgtRKTOaHecLLZYdZGbPw6kVIA9almzUwUHg/CMbwW2x2u7epmAH9ECSKdic8Bi7Vq58OZejLZFc+dVr4g==}
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.3':
+    resolution: {integrity: sha512-A+9jJhnGV0e8dPetYm5NFIkmmW78briV3ltMNqgjbHhZPF/ZCez1NgDBTCI3KEPdaEa1vV7dNnDhZHAcKiZcEQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-arm64-musl@7.1.0-rc.1':
-    resolution: {integrity: sha512-DtI6gDqzBqhE5DgF1I7R1mzf4PH7mMbITs/sNrEFr+BrEjNYl6T2K+mBb+C6SfakCOlh0s6GeAW2L+1E69jjjg==}
+  '@tsrs/linux-arm64-musl@7.1.0-rc.3':
+    resolution: {integrity: sha512-yZx6LYjx60/Zzsv8q6PWN+AQsmljziHKqak8Z4jqY0pzeuaBr4sy4ln4zxOg8gvlDcyoLAEhG8k2UfDRP/+Rbg==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-x64-gnu@7.1.0-rc.1':
-    resolution: {integrity: sha512-3vSK1dH9VhHanVctgcc1p46SxWTa9flmCNUlTnSVJ/BV4yCKbJnZzAPE82lwlCcHd/ClvrV+vseQCefEzCyi5w==}
+  '@tsrs/linux-x64-gnu@7.1.0-rc.3':
+    resolution: {integrity: sha512-Fa607AdEY+9fCCSW1afVH1G6xCCbApKYCwFAjDQW63AbJrIs8JQpHbPHxYb2MXg5li8zkjDBqkMYTGE0wcH3yg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-x64-musl@7.1.0-rc.1':
-    resolution: {integrity: sha512-q/bo8MvfB63RXHeE/T9S8Q+5vwIpoupeUmIZnx7nzDm7M0Z+IsFfehxVq6cF9/FvHi+YIdooZXodnmOjPegw+w==}
+  '@tsrs/linux-x64-musl@7.1.0-rc.3':
+    resolution: {integrity: sha512-ffVLT9SI7EkO1j5MbvvLodDEQ6LuIH8e7sIysXUxW6TjBRPbeXJXilUm8wv1eNjhvQJgjGXB5SP8WyUl1Lnr1g==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/win32-arm64@7.1.0-rc.1':
-    resolution: {integrity: sha512-cHQvsXByxRLii+isWc1wIWbrE4fTqcZuimrjFyCywBPVSRLq3coyUCONbSWsVTKNx0gOqtZbwClnf6iMFrANqg==}
+  '@tsrs/win32-arm64@7.1.0-rc.3':
+    resolution: {integrity: sha512-rBT0z/mkpE/nyfi5mODMfcWU4xSInFDeQERjK0YVpRUa26x/HI0CCZ/kfL4nYnuNGQrW+4N0U+Pr5pBe1weKAw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@tsrs/win32-x64@7.1.0-rc.1':
-    resolution: {integrity: sha512-HuiELWrMuOq+sIaRhmhu3va70rLGbqwfO51qsuUyHeBBROmygtM/SpOA4APxSFgKC1Z5kVp9gPkpiEZ97hqKzw==}
+  '@tsrs/win32-x64@7.1.0-rc.3':
+    resolution: {integrity: sha512-E8cMXl1VWfCZGW+FJO80o/QVrTLHYKtwkV4o/+AfOB7mHLghTNqbRUzO9KduVi98JnnvxqkJ6GsgbJWlA4bN0A==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -9869,8 +9869,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsrs@7.1.0-rc.1:
-    resolution: {integrity: sha512-WZeipgB6Gz/F4OdmjTDUdmotxKAhK8jgLrVOtxF+vY8EpSwItCi1VAjNJ5uISmh6pJkQovK08iJpSU1BZk012Q==}
+  tsrs@7.1.0-rc.3:
+    resolution: {integrity: sha512-PBSkEbJ2uKCIKYRMxzC9kDyDJtnSj6aKkRNQ37YBSJg/GoCcyigQI85byvIkQYmqDuOHK0nkcClTeDdGUn87NA==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -14562,28 +14562,28 @@ snapshots:
 
   '@tokenizer/token@0.3.0': {}
 
-  '@tsrs/darwin-arm64@7.1.0-rc.1':
+  '@tsrs/darwin-arm64@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/darwin-x64@7.1.0-rc.1':
+  '@tsrs/darwin-x64@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/linux-arm64-gnu@7.1.0-rc.1':
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/linux-arm64-musl@7.1.0-rc.1':
+  '@tsrs/linux-arm64-musl@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/linux-x64-gnu@7.1.0-rc.1':
+  '@tsrs/linux-x64-gnu@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/linux-x64-musl@7.1.0-rc.1':
+  '@tsrs/linux-x64-musl@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/win32-arm64@7.1.0-rc.1':
+  '@tsrs/win32-arm64@7.1.0-rc.3':
     optional: true
 
-  '@tsrs/win32-x64@7.1.0-rc.1':
+  '@tsrs/win32-x64@7.1.0-rc.3':
     optional: true
 
   '@types/aws-lambda@8.10.164': {}
@@ -18912,7 +18912,7 @@ snapshots:
 
   robust-predicates@3.0.3: {}
 
-  rolldown-plugin-dts@0.30.5(rolldown@1.4.0)(tsrs@7.1.0-rc.1)(typescript@6.0.3):
+  rolldown-plugin-dts@0.30.5(rolldown@1.4.0)(tsrs@7.1.0-rc.3)(typescript@6.0.3):
     dependencies:
       dts-resolver: 3.0.0
       get-tsconfig: 5.0.0-beta.7
@@ -18920,7 +18920,7 @@ snapshots:
       rolldown: 1.4.0
       yuku: 0.30.1
     optionalDependencies:
-      tsrs: 7.1.0-rc.1
+      tsrs: 7.1.0-rc.3
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
@@ -19529,7 +19529,7 @@ snapshots:
       minimist: 1.2.8
       strip-bom: 3.0.0
 
-  tsdown@0.23.9(tsrs@7.1.0-rc.1)(tsx@4.23.15)(typescript@6.0.3):
+  tsdown@0.23.9(tsrs@7.1.0-rc.3)(tsx@4.23.15)(typescript@6.0.3):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -19539,7 +19539,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.4.0
-      rolldown-plugin-dts: 0.30.5(rolldown@1.4.0)(tsrs@7.1.0-rc.1)(typescript@6.0.3)
+      rolldown-plugin-dts: 0.30.5(rolldown@1.4.0)(tsrs@7.1.0-rc.3)(typescript@6.0.3)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -19560,16 +19560,16 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsrs@7.1.0-rc.1:
+  tsrs@7.1.0-rc.3:
     optionalDependencies:
-      '@tsrs/darwin-arm64': 7.1.0-rc.1
-      '@tsrs/darwin-x64': 7.1.0-rc.1
-      '@tsrs/linux-arm64-gnu': 7.1.0-rc.1
-      '@tsrs/linux-arm64-musl': 7.1.0-rc.1
-      '@tsrs/linux-x64-gnu': 7.1.0-rc.1
-      '@tsrs/linux-x64-musl': 7.1.0-rc.1
-      '@tsrs/win32-arm64': 7.1.0-rc.1
-      '@tsrs/win32-x64': 7.1.0-rc.1
+      '@tsrs/darwin-arm64': 7.1.0-rc.3
+      '@tsrs/darwin-x64': 7.1.0-rc.3
+      '@tsrs/linux-arm64-gnu': 7.1.0-rc.3
+      '@tsrs/linux-arm64-musl': 7.1.0-rc.3
+      '@tsrs/linux-x64-gnu': 7.1.0-rc.3
+      '@tsrs/linux-x64-musl': 7.1.0-rc.3
+      '@tsrs/win32-arm64': 7.1.0-rc.3
+      '@tsrs/win32-x64': 7.1.0-rc.3
 
   tsx@4.23.15:
     dependencies:
