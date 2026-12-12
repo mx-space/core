@@ -3122,6 +3122,9 @@ function ContentSettingsPanel(props: {
   writerGeneratePending: boolean
 }) {
   const { t } = useI18n()
+  const generateSlugLabel = props.state.title.trim()
+    ? t('write.slugGenerate.haveTitle')
+    : t('write.slugGenerate.noTitle')
 
   return (
     <AsidePanel>
@@ -3145,41 +3148,45 @@ function ContentSettingsPanel(props: {
         </PanelBlock>
 
         <PanelBlock title={t('write.section.draft.title')}>
-          <div className="space-y-3 text-sm">
-            {props.availableDraft ? (
-              <div className="border border-border bg-surface-card p-3">
-                <div className="flex items-center gap-2 text-xs text-fg-subtle">
-                  <History aria-hidden="true" className="size-4" />
-                  <span>
-                    {t('write.section.draft.versionLine', {
-                      time: formatDateTime(
-                        props.availableDraft.updatedAt ??
-                          props.availableDraft.createdAt,
-                      ),
-                    })}
-                  </span>
-                </div>
-                <p className="mt-2 line-clamp-2 text-fg">
-                  {props.availableDraft.headRevision.title ||
-                    t('write.section.draft.untitled')}
-                </p>
-                <Button
-                  className="mt-3 w-full"
-                  onClick={() => props.onApplyDraft(props.availableDraft!)}
-                  type="button"
-                  variant="subtle"
-                >
-                  {t('write.section.draft.applyDraft')}
-                </Button>
+          {props.availableDraft ? (
+            <div className="border border-border bg-surface-card p-3 text-sm">
+              <div className="flex items-center gap-2 text-xs text-fg-subtle">
+                <History aria-hidden="true" className="size-4" />
+                <span>
+                  {t('write.section.draft.versionLine', {
+                    time: formatDateTime(
+                      props.availableDraft.updatedAt ??
+                        props.availableDraft.createdAt,
+                    ),
+                  })}
+                </span>
               </div>
-            ) : (
-              <p className="text-xs text-fg-subtle">
-                {t('write.section.draft.empty')}
+              <p className="mt-2 line-clamp-2 text-fg">
+                {props.availableDraft.headRevision.title ||
+                  t('write.section.draft.untitled')}
               </p>
-            )}
-
+              <Button
+                className="mt-3 w-full"
+                onClick={() => props.onApplyDraft(props.availableDraft!)}
+                type="button"
+                variant="subtle"
+              >
+                {t('write.section.draft.applyDraft')}
+              </Button>
+            </div>
+          ) : null}
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-xs text-fg-subtle">
+              {props.draftMutationData
+                ? t('write.section.draft.lastSaved', {
+                    time: formatDateTime(props.draftMutationData.updatedAt),
+                  })
+                : props.availableDraft
+                  ? null
+                  : t('write.section.draft.empty')}
+            </p>
             <Button
-              className="w-full"
+              className="shrink-0"
               disabled={props.draftMutationPending}
               onClick={props.onSaveDraft}
               type="button"
@@ -3196,43 +3203,43 @@ function ContentSettingsPanel(props: {
                   : 'write.section.draft.saveUnpublished',
               )}
             </Button>
-            {props.draftMutationData ? (
-              <p className="text-xs text-fg-subtle">
-                {t('write.section.draft.lastSaved', {
-                  time: formatDateTime(props.draftMutationData.updatedAt),
-                })}
-              </p>
-            ) : null}
           </div>
         </PanelBlock>
 
         <PanelBlock title={t('write.section.path.title')}>
-          <div className="contents" data-write-field="slug">
-            <TextInput
-              controlClassName="h-9 font-mono focus:border-border-strong"
-              label="Slug"
-              onChange={(value) => props.updateField('slug', value)}
-              required={props.kind !== 'note'}
-              value={props.state.slug}
-            />
+          <div data-write-field="slug">
+            <Field label="Slug" required={props.kind !== 'note'}>
+              <div className="relative">
+                <TextInput
+                  aria-label="Slug"
+                  controlClassName="h-9 pr-10 font-mono focus:border-border-strong"
+                  onChange={(value) => props.updateField('slug', value)}
+                  required={props.kind !== 'note'}
+                  value={props.state.slug}
+                />
+                <Button
+                  aria-label={generateSlugLabel}
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2"
+                  disabled={props.writerGeneratePending}
+                  iconOnly
+                  onClick={props.onGenerateTitleOrSlug}
+                  title={generateSlugLabel}
+                  type="button"
+                  variant="ghost"
+                >
+                  {props.writerGeneratePending ? (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <WandSparkles aria-hidden="true" className="size-4" />
+                  )}
+                </Button>
+              </div>
+            </Field>
           </div>
-          <Button
-            className="w-full"
-            disabled={props.writerGeneratePending}
-            onClick={props.onGenerateTitleOrSlug}
-            type="button"
-            variant="subtle"
-          >
-            {props.writerGeneratePending ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <WandSparkles aria-hidden="true" className="size-4" />
-            )}
-            {props.state.title.trim()
-              ? t('write.slugGenerate.haveTitle')
-              : t('write.slugGenerate.noTitle')}
-          </Button>
-          <p className="text-xs text-fg-subtle">{props.publicPath}</p>
+          <p className="break-all text-xs text-fg-subtle">{props.publicPath}</p>
         </PanelBlock>
 
         {props.postFields}
@@ -3705,7 +3712,7 @@ function PostFields(props: {
   return (
     <>
       <PanelBlock title={t('write.postFields.section.category')}>
-        <div className="contents" data-write-field="category">
+        <div data-write-field="category">
           <Field label={t('write.postFields.category')} required>
             <SelectField
               aria-label={t('write.postFields.category')}
@@ -4882,8 +4889,8 @@ function Field(props: {
   required?: boolean
 }) {
   return (
-    <label className="grid gap-1.5">
-      <span className="text-xs font-medium text-fg-subtle">
+    <label className="grid gap-1.5 text-sm">
+      <span className="font-medium text-fg">
         {props.label}
         {props.required ? <span className="ml-0.5 text-danger">*</span> : null}
       </span>
