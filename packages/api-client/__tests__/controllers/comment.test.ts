@@ -1,6 +1,7 @@
 import camelcaseKeys from 'camelcase-keys'
 
 import { mockRequestInstance } from '~/__tests__/helpers/instance'
+import { axiosAdaptor } from '~/adaptors/axios'
 import { mockResponse } from '~/__tests__/helpers/response'
 import { CommentController } from '~/controllers/comment'
 
@@ -126,6 +127,27 @@ describe('test note client', () => {
     })
 
     expect(data).toEqual({ id: '1', text: 'bar' })
+  })
+
+  it('sends the captcha token as a header for guest comments and replies', async () => {
+    mockResponse('/comments/guest/1', { id: '1' }, 'post')
+    await client.comment.guestComment(
+      '1',
+      { author: 'foo', text: 'bar', mail: 'xx@aa.com' },
+      { captchaToken: 'token' },
+    )
+    mockResponse('/comments/guest/reply/1', { id: '1' }, 'post')
+    await client.comment.guestReply(
+      '1',
+      { author: 'foo', text: 'bar', mail: 'xx@aa.com' },
+      { captchaToken: 'token-2' },
+    )
+
+    const [comment, reply] = vi.mocked(axiosAdaptor.post).mock.calls.slice(-2)
+    expect(comment[0]).toContain('/comments/guest/1')
+    expect(comment[1]).toMatchObject({ headers: { 'x-captcha-token': 'token' } })
+    expect(reply[0]).toContain('/comments/guest/reply/1')
+    expect(reply[1]).toMatchObject({ headers: { 'x-captcha-token': 'token-2' } })
   })
 
   it('should comment as reader successfully', async () => {

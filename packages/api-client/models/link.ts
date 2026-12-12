@@ -11,11 +11,6 @@ export enum LinkState {
   Reject,
 }
 
-export interface LinkApplyOptions {
-  can: boolean
-  turnstileSiteKey: string | null
-}
-
 export interface LinkModel {
   id: string
   createdAt: string

@@ -4,6 +4,7 @@ import type { PaginationParams } from '~/interfaces/params'
 import type { IRequestHandler } from '~/interfaces/request'
 import type { ReaderModel } from '~/models'
 import type { PaginateResult } from '~/models/base'
+import { type CaptchaRequestOptions, captchaHeaders } from '~/models/captcha'
 import type {
   CommentModel,
   CommentModerationStatus,
@@ -98,18 +99,28 @@ export class CommentController<ResponseWrapper> implements IController {
   /**
    * 评论
    */
-  guestComment(refId: string, data: AnonymousCommentDto) {
+  guestComment(
+    refId: string,
+    data: AnonymousCommentDto,
+    options?: CaptchaRequestOptions,
+  ) {
     return this.proxy.guest(refId).post<CommentModel>({
       data,
+      ...captchaHeaders(options),
     })
   }
 
   /**
    * 回复评论
    */
-  guestReply(commentId: string, data: AnonymousCommentDto) {
+  guestReply(
+    commentId: string,
+    data: AnonymousCommentDto,
+    options?: CaptchaRequestOptions,
+  ) {
     return this.proxy.guest.reply(commentId).post<CommentModel>({
       data,
+      ...captchaHeaders(options),
     })
   }
 

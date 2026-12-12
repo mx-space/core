@@ -1,3 +1,4 @@
+import type { CaptchaPublicConfig } from './captcha'
 import type { CategoryModel } from './category'
 import type { NoteModel } from './note'
 import type { PostModel } from './post'
@@ -25,6 +26,7 @@ export interface AggregateRoot {
    * @available 9.2.0
    */
   ai?: AggregateAIConfig
+  captcha?: CaptchaPublicConfig | null
 }
 
 export interface AggregateRootWithTheme<Theme = unknown> extends AggregateRoot {

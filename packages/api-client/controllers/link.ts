@@ -1,5 +1,9 @@
 import type { IRequestAdapter } from '~/interfaces/adapter'
-import type { LinkApplyOptions, LinkModel } from '~/models/link'
+import {
+  type CaptchaRequestOptions,
+  captchaHeaders,
+} from '~/models/captcha'
+import type { LinkModel } from '~/models/link'
 import { autoBind } from '~/utils/auto-bind'
 import type { HTTPClient } from '../core'
 import { BaseCrudController } from './base'
@@ -24,15 +28,9 @@ export class LinkController<ResponseWrapper> extends BaseCrudController<
   }
 
   // 是否可以申请友链
-  async canApplyLink() {
-    const { can } = await this.getApplyLinkOptions()
+  async canApplyLink(): Promise<boolean> {
+    const { can } = await this.proxy.audit.get<{ can: boolean }>()
     return can
-  }
-
-  async getApplyLinkOptions(): Promise<LinkApplyOptions> {
-    const { can, turnstileSiteKey } =
-      await this.proxy.audit.get<LinkApplyOptions>()
-    return { can, turnstileSiteKey: turnstileSiteKey ?? null }
   }
 
   // 申请友链
@@ -42,10 +40,13 @@ export class LinkController<ResponseWrapper> extends BaseCrudController<
       'avatar' | 'name' | 'description' | 'url' | 'email'
     > & {
       author: string
-      turnstileToken?: string
     },
+    options?: CaptchaRequestOptions,
   ) {
-    return await this.proxy.audit.post<never>({ data })
+    return await this.proxy.audit.post<never>({
+      data,
+      ...captchaHeaders(options),
+    })
   }
 
   name = ['link', 'friend']

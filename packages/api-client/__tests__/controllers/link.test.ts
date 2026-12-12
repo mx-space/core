@@ -1,6 +1,7 @@
 import camelcaseKeys from 'camelcase-keys'
 
 import { mockRequestInstance } from '~/__tests__/helpers/instance'
+import { axiosAdaptor } from '~/adaptors/axios'
 import { mockResponse } from '~/__tests__/helpers/response'
 import { LinkController } from '~/controllers'
 
@@ -79,16 +80,26 @@ describe('test link client, /links', () => {
     expect(allowed).toEqual(mocked.can)
   })
 
-  test('GET /audit exposes the Turnstile site key', async () => {
-    mockResponse('/links/audit', {
-      can: true,
-      turnstile_site_key: '0x4AAA',
+  test('POST /audit sends the captcha token as a header', async () => {
+    const payload = { author: 'a', name: 'n', url: 'https://x.test' }
+    mockResponse('/links/audit', 'OK', 'post', payload)
+
+    await client.link.applyLink(payload, { captchaToken: 'token' })
+
+    expect(vi.mocked(axiosAdaptor.post).mock.lastCall?.[1]).toMatchObject({
+      headers: { 'x-captcha-token': 'token' },
     })
+  })
 
-    const options = await client.link.getApplyLinkOptions()
+  test('POST /audit sends no captcha header without a token', async () => {
+    const payload = { author: 'a', name: 'n', url: 'https://x.test' }
+    mockResponse('/links/audit', 'OK', 'post', payload)
 
-    expect(options.can).toBe(true)
-    expect(options.turnstileSiteKey).toBe('0x4AAA')
+    await client.link.applyLink(payload)
+
+    expect(vi.mocked(axiosAdaptor.post).mock.lastCall?.[1]).not.toHaveProperty(
+      'headers',
+    )
   })
 
   test('POST /audit', async () => {
