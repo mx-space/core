@@ -87,7 +87,7 @@
     "@haklex/rich-collab-loro": "0.73.1",
     "loro-crdt": "^1.20.0",
     "tsdown": "0.23.9",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.3",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
