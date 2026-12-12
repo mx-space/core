@@ -1,3 +1,15 @@
+## [18.5.0](https://github.com/mx-space/core/compare/v18.4.3...v18.5.0) (2026-12-13)
+
+### Bug Fixes
+
+* **core:** cap public search page size at 20 ([e5be78a](https://github.com/mx-space/core/commit/e5be78a7510760bc5ef7c33266620bb230df8817))
+* **core:** hide the owner login email and last login time from visitors ([06650ca](https://github.com/mx-space/core/commit/06650caeb8fa390394b03e4f892a67d6ea77dd3e))
+* **core:** rate limit sign-in by the real client IP ([8f95430](https://github.com/mx-space/core/commit/8f954309eaa18eb21187c053dd4b8e6f283c39d4))
+
+### Features
+
+* **core:** guard friend link applications against scripted spam ([b685008](https://github.com/mx-space/core/commit/b6850082b6e73bb5dc09ebfc66bf00d81506d94d))
+
 ## [18.4.3](https://github.com/mx-space/core/compare/v18.4.2...v18.4.3) (2026-12-12)
 
 ### Bug Fixes
