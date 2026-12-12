@@ -181,7 +181,7 @@ export class PostService implements OnApplicationBootstrap {
     return this.postRepository.findAdjacent(direction, pivotDate, options)
   }
 
-  async create(post: PostModel) {
+  async create(post: PostModel, options: { silent?: boolean } = {}) {
     assertPaywallMetaValid(post.meta)
     this.lexicalService.normalizeContentForStorage(post)
 
@@ -255,15 +255,16 @@ export class PostService implements OnApplicationBootstrap {
         this.eventManager.emit(EventBusEvents.CleanAggregateCache, null, {
           scope: EventScope.TO_SYSTEM,
         }),
-        this.eventManager.emit(
-          BusinessEvents.POST_CREATE,
-          { id: doc.id },
-          {
-            scope: doc.isPublished
-              ? EventScope.TO_SYSTEM_VISITOR
-              : EventScope.TO_SYSTEM,
-          },
-        ),
+        !options.silent &&
+          this.eventManager.emit(
+            BusinessEvents.POST_CREATE,
+            { id: doc.id },
+            {
+              scope: doc.isPublished
+                ? EventScope.TO_SYSTEM_VISITOR
+                : EventScope.TO_SYSTEM,
+            },
+          ),
       ])
     })
 
@@ -366,6 +367,7 @@ export class PostService implements OnApplicationBootstrap {
       migration?: MarkdownToLexicalMigrationDescriptor
       migrationBranchId?: string
     },
+    options: { firstPublish?: boolean } = {},
   ) {
     assertPaywallMetaValid(data.meta)
     this.lexicalService.normalizeContentForStorage(data)
@@ -515,13 +517,16 @@ export class PostService implements OnApplicationBootstrap {
     }
 
     const wasPublished = oldDocument.isPublished
-    scheduleManager.schedule(() => this.afterUpdatePost(id, wasPublished))
+    const firstPublish = options.firstPublish ?? false
+    scheduleManager.schedule(() =>
+      this.afterUpdatePost(id, wasPublished, firstPublish),
+    )
     if (updated) this.enrichmentService.scheduleDocPrefetch(updated)
     return updated
   }
 
   afterUpdatePost = debounce(
-    async (id: string, wasPublished: boolean) => {
+    async (id: string, wasPublished: boolean, firstPublish = false) => {
       const doc = await this.findById(id)
       if (doc) {
         await this.fileReferenceService.updateReferencesForDocument(
@@ -548,9 +553,11 @@ export class PostService implements OnApplicationBootstrap {
           this.eventManager.emit(
             wasPublished === doc.isPublished
               ? BusinessEvents.POST_UPDATE
-              : doc.isPublished
-                ? BusinessEvents.POST_REPUBLISH
-                : BusinessEvents.POST_UNPUBLISH,
+              : !doc.isPublished
+                ? BusinessEvents.POST_UNPUBLISH
+                : firstPublish
+                  ? BusinessEvents.POST_CREATE
+                  : BusinessEvents.POST_REPUBLISH,
             { id: doc.id },
             {
               scope:

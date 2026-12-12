@@ -280,7 +280,10 @@ export class NoteService {
     return Object.is(password, stored)
   }
 
-  public async create(document: NoteCreateDocument) {
+  public async create(
+    document: NoteCreateDocument,
+    options: { silent?: boolean } = {},
+  ) {
     this.lexicalService.normalizeContentForStorage(document)
     const normalizedSlug = this.normalizeSlug(document.slug)
     await this.ensureSlugAvailable(normalizedSlug)
@@ -324,15 +327,16 @@ export class NoteService {
         this.eventManager.emit(EventBusEvents.CleanAggregateCache, null, {
           scope: EventScope.TO_SYSTEM,
         }),
-        this.eventManager.emit(
-          BusinessEvents.NOTE_CREATE,
-          { id: note.id },
-          {
-            scope: note.isPublished
-              ? EventScope.TO_SYSTEM_VISITOR
-              : EventScope.TO_SYSTEM,
-          },
-        ),
+        !options.silent &&
+          this.eventManager.emit(
+            BusinessEvents.NOTE_CREATE,
+            { id: note.id },
+            {
+              scope: note.isPublished
+                ? EventScope.TO_SYSTEM_VISITOR
+                : EventScope.TO_SYSTEM,
+            },
+          ),
         !normalizedSlug &&
           this.aiSlugBackfillService
             .createBackfillTaskForNotes([note.id])
@@ -376,6 +380,7 @@ export class NoteService {
       migration?: MarkdownToLexicalMigrationDescriptor
       migrationBranchId?: string
     },
+    options: { firstPublish?: boolean } = {},
   ) {
     this.lexicalService.normalizeContentForStorage(data)
     const oldDoc = await this.findById(id)
@@ -505,19 +510,25 @@ export class NoteService {
 
     this.enrichmentService.scheduleDocPrefetch(updated)
 
-    await this.broadcastNoteUpdateEvent(updated, oldDoc.isPublished)
+    await this.broadcastNoteUpdateEvent(
+      updated,
+      oldDoc.isPublished,
+      options.firstPublish ?? false,
+    )
     return updated
   }
 
   private broadcastNoteUpdateEvent = debounce(
-    async (updated: NoteRow, wasPublished: boolean) => {
+    async (updated: NoteRow, wasPublished: boolean, firstPublish = false) => {
       if (!updated) return
       this.eventManager.emit(
         wasPublished === updated.isPublished
           ? BusinessEvents.NOTE_UPDATE
-          : updated.isPublished
-            ? BusinessEvents.NOTE_REPUBLISH
-            : BusinessEvents.NOTE_UNPUBLISH,
+          : !updated.isPublished
+            ? BusinessEvents.NOTE_UNPUBLISH
+            : firstPublish
+              ? BusinessEvents.NOTE_CREATE
+              : BusinessEvents.NOTE_REPUBLISH,
         { id: updated.id },
         {
           scope:

@@ -403,3 +403,54 @@ describe('CreatePublishJobSchema aiResources', () => {
     expect(CreatePublishJobSchema.parse(base).rememberAiResources).toBe(true)
   })
 })
+
+describe('PublishService first publication', () => {
+  it('stages a new article silently and announces it once it goes live', async () => {
+    const { branch, create, posts, run } = harness()
+    branch.document.refId = null as never
+    branch.document.publishedRevisionId = null as never
+    posts.create.mockResolvedValue({ id: 'post-1', isPublished: false })
+
+    await create()
+    await run()
+
+    expect(posts.create).toHaveBeenCalledWith(
+      expect.objectContaining({ isPublished: false }),
+      { silent: true },
+    )
+    expect(posts.updateById).toHaveBeenLastCalledWith(
+      'post-1',
+      { isPublished: true },
+      { firstPublish: true },
+    )
+  })
+
+  it('treats a retry of a failed first publication as a first publication', async () => {
+    const { branch, create, payload, posts, run } = harness({ online: false })
+    branch.document.publishedRevisionId = null as never
+
+    await create()
+    await run()
+
+    expect(payload().operation).toBe('first-publish')
+    expect(posts.updateById).toHaveBeenLastCalledWith(
+      'post-1',
+      { isPublished: true },
+      { firstPublish: true },
+    )
+  })
+
+  it('republishes an article that was published before', async () => {
+    const { create, payload, posts, run } = harness({ online: false })
+
+    await create()
+    await run()
+
+    expect(payload().operation).toBe('republish')
+    expect(posts.updateById).toHaveBeenLastCalledWith(
+      'post-1',
+      { isPublished: true },
+      { firstPublish: false },
+    )
+  })
+})

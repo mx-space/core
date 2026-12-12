@@ -107,6 +107,19 @@ describe('SubscribeService public content mail', () => {
   })
 
   it.each([BusinessEvents.POST_REPUBLISH, BusinessEvents.NOTE_REPUBLISH])(
+    'does not mail subscribers again on %s',
+    async (event) => {
+      const service = createService()
+      await service.onModuleInit()
+      handler?.(event, { id: 'post-1' }, EventScope.TO_SYSTEM_VISITOR)
+
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(emailService.send).not.toHaveBeenCalled()
+      await service.onModuleDestroy()
+    },
+  )
+
+  it.each([BusinessEvents.POST_CREATE, BusinessEvents.NOTE_CREATE])(
     'sends newsletter mail on %s',
     async (event) => {
       const service = createService()

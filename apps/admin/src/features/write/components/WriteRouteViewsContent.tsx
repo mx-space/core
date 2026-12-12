@@ -137,6 +137,7 @@ import type {
 } from '~/features/write/utils/publish-label'
 import {
   getPublishButtonState,
+  getPublishOperation,
   isMetaPanelField,
 } from '~/features/write/utils/publish-label'
 import { SkillPicker } from '~/features/write/components/SkillPicker'
@@ -1554,11 +1555,11 @@ function WritePage(props: { kind: WriteKind }) {
     state.title !== publishedContent.title ||
     state.contentFormat !== (publishedContent.contentFormat ?? 'markdown') ||
     draftBodyKey !== publishedBodyKey
-  const publishOperation = !isEditing
-    ? 'first-publish'
-    : isPublished
-      ? 'online-update'
-      : 'republish'
+  const publishOperation = getPublishOperation({
+    isEditing,
+    isPublished,
+    publishedRevisionId: versionContextQuery.data?.document.publishedRevisionId,
+  })
   useBeforeUnload(
     (event) => {
       if (!draftSession.hasUnsavedChanges()) return

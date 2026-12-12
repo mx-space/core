@@ -17,6 +17,16 @@ const labelKeys: Record<PublishOperation, TranslationKey> = {
   republish: 'write.publishProcess.republish',
 }
 
+export function getPublishOperation(input: {
+  isEditing: boolean
+  isPublished: boolean
+  publishedRevisionId: string | null | undefined
+}): PublishOperation {
+  if (!input.isEditing) return 'first-publish'
+  if (input.isPublished) return 'online-update'
+  return input.publishedRevisionId === null ? 'first-publish' : 'republish'
+}
+
 const metaPanelFields = new Set<WriteIssueField>([
   'category',
   'order',

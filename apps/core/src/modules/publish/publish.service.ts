@@ -165,11 +165,12 @@ export class PublishService implements OnModuleInit {
       documentId: branch.documentId,
       expectedPublishedRevisionId: dto.expectedPublishedRevisionId,
       migration,
-      operation: !existing
-        ? 'first-publish'
-        : online
-          ? 'online-update'
-          : 'republish',
+      operation:
+        !existing || (!online && dto.expectedPublishedRevisionId === null)
+          ? 'first-publish'
+          : online
+            ? 'online-update'
+            : 'republish',
       refId: branch.document.refId,
       rememberAiResources: dto.rememberAiResources,
       refType: branch.document.refType,
@@ -225,7 +226,11 @@ export class PublishService implements OnModuleInit {
     throwIfAborted(context.signal)
     if (!committed.wasPublished) {
       await context.updateProgress(95, 'Publishing article', 1, 2)
-      await this.setPublished(payload.refType, committed.id)
+      await this.setPublished(
+        payload.refType,
+        committed.id,
+        payload.operation === 'first-publish',
+      )
       await this.commitPublicationPointer(payload)
       result.articleCommitted = true
     }
@@ -303,17 +308,17 @@ export class PublishService implements OnModuleInit {
     if (payload.refType === DraftRefType.Post) {
       saved = existing
         ? await this.posts.updateById(existing.id, data as Partial<PostModel>)
-        : await this.posts.create({
-            ...(data as PostModel),
-            isPublished: false,
-          })
+        : await this.posts.create(
+            { ...(data as PostModel), isPublished: false },
+            { silent: true },
+          )
     } else if (payload.refType === DraftRefType.Note) {
       saved = existing
         ? await this.notes.updateById(existing.id, data as Partial<NoteModel>)
-        : await this.notes.create({
-            ...(data as NoteModel),
-            isPublished: false,
-          })
+        : await this.notes.create(
+            { ...(data as NoteModel), isPublished: false },
+            { silent: true },
+          )
     } else if (existing) {
       await this.pages.updateById(existing.id, data as Partial<PageModel>)
       saved = await this.pages.findById(existing.id)
@@ -479,12 +484,24 @@ export class PublishService implements OnModuleInit {
     }
   }
 
-  private setPublished(refType: DraftRefType, refId: string) {
+  private setPublished(
+    refType: DraftRefType,
+    refId: string,
+    firstPublish: boolean,
+  ) {
     if (refType === DraftRefType.Post) {
-      return this.posts.updateById(refId, { isPublished: true })
+      return this.posts.updateById(
+        refId,
+        { isPublished: true },
+        { firstPublish },
+      )
     }
     if (refType === DraftRefType.Note) {
-      return this.notes.updateById(refId, { isPublished: true })
+      return this.notes.updateById(
+        refId,
+        { isPublished: true },
+        { firstPublish },
+      )
     }
     return Promise.resolve()
   }

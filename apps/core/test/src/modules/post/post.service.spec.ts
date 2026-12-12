@@ -15,6 +15,12 @@ import { FileReferenceType } from '~/modules/file/file-reference.enum'
 import type { PostRepository, PostRow } from '~/modules/post/post.repository'
 import { PostService } from '~/modules/post/post.service'
 import { ContentFormat } from '~/shared/types/content-format.type'
+import { scheduleManager } from '~/utils/schedule.util'
+
+const runScheduled = async () => {
+  const [callback] = vi.mocked(scheduleManager.schedule).mock.calls.at(-1)!
+  await callback()
+}
 
 const createPost = (overrides: Partial<PostRow> = {}): PostRow => ({
   id: 'post-1' as any,
@@ -320,6 +326,64 @@ describe('PostService', () => {
       BusinessEvents.POST_REPUBLISH,
       { id: 'post-1' },
       { scope: EventScope.TO_SYSTEM_VISITOR },
+    )
+  })
+
+  it('emits POST_CREATE when a post goes online for the first time', async () => {
+    vi.useFakeTimers()
+    const { eventManager, repository, service } = createService()
+    repository.findById.mockResolvedValue(createPost({ isPublished: true }))
+
+    service.afterUpdatePost('post-1', false, true)
+    await vi.advanceTimersByTimeAsync(1100)
+    vi.useRealTimers()
+
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.POST_CREATE,
+      { id: 'post-1' },
+      { scope: EventScope.TO_SYSTEM_VISITOR },
+    )
+    expect(eventManager.emit).not.toHaveBeenCalledWith(
+      BusinessEvents.POST_REPUBLISH,
+      expect.anything(),
+      expect.anything(),
+    )
+  })
+
+  it('announces a created post', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findBySlug.mockResolvedValue(null)
+    repository.create.mockResolvedValue(createPost({ isPublished: true }))
+
+    await service.create({
+      title: 'Post',
+      text: 'body',
+      categoryId: 'cat-1',
+    } as any)
+    await runScheduled()
+
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.POST_CREATE,
+      expect.anything(),
+      expect.anything(),
+    )
+  })
+
+  it('creates a silent post without announcing it', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findBySlug.mockResolvedValue(null)
+    repository.create.mockResolvedValue(createPost({ isPublished: false }))
+
+    await service.create(
+      { title: 'Post', text: 'body', categoryId: 'cat-1' } as any,
+      { silent: true },
+    )
+    await runScheduled()
+
+    expect(eventManager.emit).not.toHaveBeenCalledWith(
+      BusinessEvents.POST_CREATE,
+      expect.anything(),
+      expect.anything(),
     )
   })
 

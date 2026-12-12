@@ -174,9 +174,7 @@ export class SubscribeService implements OnModuleInit, OnModuleDestroy {
 
     const publicContentEvents = new Set<string>([
       BusinessEvents.NOTE_CREATE,
-      BusinessEvents.NOTE_REPUBLISH,
       BusinessEvents.POST_CREATE,
-      BusinessEvents.POST_REPUBLISH,
     ])
 
     return [

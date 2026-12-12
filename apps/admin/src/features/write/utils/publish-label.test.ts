@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { getPublishButtonState, isMetaPanelField } from './publish-label'
+import {
+  getPublishButtonState,
+  getPublishOperation,
+  isMetaPanelField,
+} from './publish-label'
 
 const ready = {
   canSubmit: true,
@@ -70,5 +74,57 @@ describe('isMetaPanelField', () => {
     expect(isMetaPanelField('category')).toBe(true)
     expect(isMetaPanelField('title')).toBe(false)
     expect(isMetaPanelField('text')).toBe(false)
+  })
+})
+
+describe('getPublishOperation', () => {
+  it('publishes a new article for the first time', () => {
+    expect(
+      getPublishOperation({
+        isEditing: false,
+        isPublished: false,
+        publishedRevisionId: null,
+      }),
+    ).toBe('first-publish')
+  })
+
+  it('treats an offline article that was never published as a first publication', () => {
+    expect(
+      getPublishOperation({
+        isEditing: true,
+        isPublished: false,
+        publishedRevisionId: null,
+      }),
+    ).toBe('first-publish')
+  })
+
+  it('republishes an offline article that was published before', () => {
+    expect(
+      getPublishOperation({
+        isEditing: true,
+        isPublished: false,
+        publishedRevisionId: 'revision-1',
+      }),
+    ).toBe('republish')
+  })
+
+  it('keeps republish while the published pointer is still loading', () => {
+    expect(
+      getPublishOperation({
+        isEditing: true,
+        isPublished: false,
+        publishedRevisionId: undefined,
+      }),
+    ).toBe('republish')
+  })
+
+  it('updates an online article', () => {
+    expect(
+      getPublishOperation({
+        isEditing: true,
+        isPublished: true,
+        publishedRevisionId: 'revision-1',
+      }),
+    ).toBe('online-update')
   })
 })

@@ -8,6 +8,12 @@ import { FileReferenceType } from '~/modules/file/file-reference.enum'
 import type { NoteRepository, NoteRow } from '~/modules/note/note.repository'
 import { NoteService } from '~/modules/note/note.service'
 import { ContentFormat } from '~/shared/types/content-format.type'
+import { scheduleManager } from '~/utils/schedule.util'
+
+const runScheduled = async () => {
+  const [callback] = vi.mocked(scheduleManager.schedule).mock.calls.at(-1)!
+  await callback()
+}
 
 const createNote = (overrides: Partial<NoteRow> = {}): NoteRow => ({
   id: 'note-1' as any,
@@ -126,6 +132,60 @@ describe('NoteService', () => {
     expect(repository.update).toHaveBeenCalledWith(
       'note-1',
       expect.objectContaining({ slug: 'new-note' }),
+    )
+  })
+
+  it('emits NOTE_CREATE when a note goes online for the first time', async () => {
+    vi.useFakeTimers()
+    const { eventManager, service } = createService()
+
+    ;(service as any).broadcastNoteUpdateEvent(
+      createNote({ isPublished: true }),
+      false,
+      true,
+    )
+    await vi.advanceTimersByTimeAsync(1100)
+    vi.useRealTimers()
+
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.NOTE_CREATE,
+      { id: 'note-1' },
+      { scope: EventScope.TO_SYSTEM_VISITOR },
+    )
+  })
+
+  it('announces a created note', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findBySlug.mockResolvedValue(null)
+    repository.create.mockResolvedValue(createNote({ isPublished: true }))
+
+    await service.create({ title: 'Hello', slug: 'hello', text: 'body' } as any)
+    await runScheduled()
+
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.NOTE_CREATE,
+      expect.anything(),
+      expect.anything(),
+    )
+  })
+
+  it('creates a silent note without announcing it', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findBySlug.mockResolvedValue(null)
+    repository.create.mockResolvedValue(createNote({ isPublished: false }))
+
+    await service.create(
+      { title: 'Hello', slug: 'hello', text: 'body' } as any,
+      {
+        silent: true,
+      },
+    )
+    await runScheduled()
+
+    expect(eventManager.emit).not.toHaveBeenCalledWith(
+      BusinessEvents.NOTE_CREATE,
+      expect.anything(),
+      expect.anything(),
     )
   })
 

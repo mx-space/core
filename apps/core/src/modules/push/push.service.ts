@@ -208,17 +208,11 @@ export class PushService implements OnModuleInit, OnModuleDestroy {
     }
 
     if ((scope & EventScope.TO_VISITOR) === 0) return
-    if (
-      event === BusinessEvents.POST_CREATE ||
-      event === BusinessEvents.POST_REPUBLISH
-    ) {
+    if (event === BusinessEvents.POST_CREATE) {
       await this.enqueueContentPublished(data, 'post')
       return
     }
-    if (
-      event === BusinessEvents.NOTE_CREATE ||
-      event === BusinessEvents.NOTE_REPUBLISH
-    ) {
+    if (event === BusinessEvents.NOTE_CREATE) {
       await this.enqueueContentPublished(data, 'note')
       return
     }

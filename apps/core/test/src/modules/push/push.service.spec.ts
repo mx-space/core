@@ -268,12 +268,12 @@ describe('PushService', () => {
 
   it.each([
     {
-      event: BusinessEvents.POST_REPUBLISH,
+      event: BusinessEvents.POST_CREATE,
       resolvedType: 'post',
       subject: 'post/post-1',
     },
     {
-      event: BusinessEvents.NOTE_REPUBLISH,
+      event: BusinessEvents.NOTE_CREATE,
       resolvedType: 'note',
       subject: 'note/post-1',
     },
@@ -302,6 +302,35 @@ describe('PushService', () => {
         id: `content.published:${resolvedType}:post-1`,
         subject,
       })
+      service.onModuleDestroy()
+    },
+  )
+
+  it.each([
+    { event: BusinessEvents.POST_REPUBLISH, resolvedType: 'post' },
+    { event: BusinessEvents.NOTE_REPUBLISH, resolvedType: 'note' },
+  ])(
+    'does not notify readers again on $event',
+    async ({ event, resolvedType }) => {
+      database.findGlobalById.mockResolvedValue({
+        type: resolvedType,
+        document: {
+          id: 'post-1',
+          title: 'Published later',
+          slug: 'published-later',
+          nid: 7,
+          isPublished: true,
+          hasPassword: false,
+          publicAt: null,
+          category: { slug: 'journal' },
+        },
+      })
+      const service = createService()
+      service.onModuleInit()
+      handler?.(event, { id: 'post-1' }, EventScope.TO_SYSTEM_VISITOR)
+
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(repository.enqueueDelivery).not.toHaveBeenCalled()
       service.onModuleDestroy()
     },
   )
