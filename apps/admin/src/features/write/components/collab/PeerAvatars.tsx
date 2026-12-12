@@ -2,8 +2,12 @@ import { type CSSProperties, useState } from 'react'
 
 import { useI18n } from '~/i18n'
 
-import type { RemotePresence } from '../../crdt/collab-presence'
+import {
+  isAgentPresence,
+  type RemotePresence,
+} from '../../crdt/collab-presence'
 import { type PeersSource, usePeers } from '../../crdt/peers-store'
+import { AgentVendorMark } from './AgentVendorMark'
 
 const VISIBLE = 4
 
@@ -48,7 +52,11 @@ export function PeerAvatars(props: { peers: PeersSource; selfId: string }) {
             }
             title={title}
           >
-            <PeerFace avatar={peer.user.avatar} name={name} />
+            {isAgentPresence(peer) ? (
+              <AgentVendorMark vendor={peer.agentVendor} />
+            ) : (
+              <PeerFace avatar={peer.user.avatar} name={name} />
+            )}
           </span>
         )
       })}

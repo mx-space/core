@@ -49,6 +49,11 @@ const TITLE = 'title'
 const CARET_DEBOUNCE_MS = 50
 const MAX_SELECTED_BLOCKS = 50
 
+export interface AgentIdentity {
+  label?: string
+  vendor?: string
+}
+
 export interface AgentTurn {
   apply: (target: SerializedEditorState, focusBlockId?: string) => void
   end: () => void
@@ -142,7 +147,7 @@ export interface CrdtDraftSession {
   fields: () => DocFields | undefined
   setFields: (patch: DocFieldsPatch) => void
   setTitle: (title: string) => void
-  startAgentTurn: (message: string) => AgentTurn
+  startAgentTurn: (message: string, identity?: AgentIdentity) => AgentTurn
   subscribePeers: (listener: (peers: RemotePresence[]) => void) => () => void
 }
 
@@ -323,14 +328,14 @@ export async function createCrdtDraftSession(
       text.update(title)
       doc.commit({ message: bindingOptions.commitMessage })
     },
-    startAgentTurn: (message) => {
+    startAgentTurn: (message, identity) => {
       const peer = randomPeer()
       const key = `agent:${peer}`
       let title = doc.getText(TITLE).toString()
       let view: Frontiers = doc.frontiers()
       let ended = false
       let writes = 0
-      presence.setExtra(key, { anchor: null, focus: null })
+      presence.setExtra(key, { ...identity, anchor: null, focus: null })
       return {
         apply: (target, focusBlockId) => {
           if (ended || disposed) {
@@ -352,6 +357,7 @@ export async function createCrdtDraftSession(
           const end = doc.oplogVersion().get(peer)
           if (end) view = [{ counter: end - 1, peer }]
           presence.setExtra(key, {
+            ...identity,
             anchor: null,
             focus: focusBlockId ? caretAtBlock(doc, focusBlockId) : null,
           })

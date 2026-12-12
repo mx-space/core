@@ -16,7 +16,10 @@ import { toast } from 'sonner'
 import type { ProviderModelsResponse } from '~/api/ai'
 import { getModels } from '~/api/ai'
 import { agentCommitMessage } from '~/features/write/crdt/agent-commit-message'
-import type { AgentTurn } from '~/features/write/crdt/crdt-draft-session'
+import type {
+  AgentIdentity,
+  AgentTurn,
+} from '~/features/write/crdt/crdt-draft-session'
 import type { AgentSessionMeta } from '~/hooks/use-agent-session-manager'
 import { useAgentSessionManager } from '~/hooks/use-agent-session-manager'
 import { useLocalStorageState } from '~/hooks/use-local-storage-state'
@@ -45,6 +48,7 @@ import {
 } from './composer-attachments'
 import type { SelectedAgentModel, UserChatBubble } from './types'
 import { useWriteEmbeds } from './use-write-embeds'
+import { resolveAgentVendor } from '../collab/agent-vendor'
 import { createWriteAgentRuntime } from './write-agent-runtime'
 
 export interface WriteAgentController {
@@ -89,6 +93,23 @@ function isSelectedAgentModelAvailable(
   return Boolean(provider?.models.some((item) => item.id === model.modelId))
 }
 
+function agentIdentityOf(
+  model: SelectedAgentModel | null,
+  providerGroups: ProviderModelsResponse[],
+): AgentIdentity | undefined {
+  if (!model) return undefined
+  const provider = providerGroups.find(
+    (group) => group.providerId === model.providerId,
+  )
+  const name = provider?.models.find((item) => item.id === model.modelId)?.name
+  const vendor = resolveAgentVendor({
+    modelId: model.modelId,
+    providerName: provider?.providerName ?? '',
+    providerType: model.providerType,
+  })
+  return { label: name || model.modelId, ...(vendor && { vendor }) }
+}
+
 function deriveDocumentSessionId(
   documentKind: 'note' | 'page' | 'post',
   documentId: string | undefined,
@@ -99,7 +120,10 @@ function deriveDocumentSessionId(
 
 export interface AgentDocument {
   active: boolean
-  startAgentTurn: (message: string) => AgentTurn | null
+  startAgentTurn: (
+    message: string,
+    identity?: AgentIdentity,
+  ) => AgentTurn | null
 }
 
 export function useWriteAgent(opts: {
@@ -336,7 +360,10 @@ export function useWriteAgent(opts: {
     documentBash.beginRun()
     const shared = documentRef.current
     const turn = shared?.active
-      ? shared.startAgentTurn(agentCommitMessage(message))
+      ? shared.startAgentTurn(
+          agentCommitMessage(message),
+          agentIdentityOf(selectedModel, providerGroups),
+        )
       : null
     turnRef.current = turn
     const promise = loop.run(message, attachments).then(

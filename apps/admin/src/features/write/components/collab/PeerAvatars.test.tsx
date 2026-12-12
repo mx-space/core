@@ -101,4 +101,29 @@ describe('PeerAvatars', () => {
     expect(container.querySelector('[data-peer] img')).toBeNull()
     expect(container.querySelector('[data-peer]')!.textContent).toBe('J')
   })
+
+  it('shows the provider mark for an agent instead of an initial', () => {
+    render([
+      {
+        ...peer('conn-a/agent:7', 'claude-opus-5-5', 'agent'),
+        agentVendor: 'anthropic',
+      },
+    ])
+
+    const avatar = container.querySelector('[data-peer]')!
+    expect(
+      avatar.querySelector('[data-agent-vendor="anthropic"]'),
+    ).not.toBeNull()
+    expect(avatar.textContent).toBe('')
+    expect(avatar.getAttribute('title')).toBe('claude-opus-5-5')
+  })
+
+  it('shows a generic agent mark when the vendor is unknown', () => {
+    render([peer('local/agent:7', 'AI', 'agent')])
+
+    expect(
+      container.querySelector('[data-peer] [data-agent-vendor="unknown"]'),
+    ).not.toBeNull()
+    expect(container.querySelector('[data-peer]')!.textContent).toBe('')
+  })
 })

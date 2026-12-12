@@ -40,9 +40,11 @@ export type PresenceCaret = {
   focus: CaretPoint | null
   label?: string
   selection?: PresenceSelection
+  vendor?: string
 }
 
 export type PresenceState = {
+  agentVendor?: string
   anchor: CaretPoint | null
   color: string
   focus: CaretPoint | null
@@ -75,6 +77,11 @@ const agentName = (label: unknown) =>
   typeof label === 'string' && label.trim()
     ? label.trim().slice(0, MAX_LABEL_LENGTH)
     : AGENT_NAME
+
+const vendorOf = (caret: PresenceCaret) =>
+  typeof caret.vendor === 'string' && caret.vendor
+    ? { agentVendor: caret.vendor }
+    : {}
 
 const samePoint = (left: CaretPoint | null, right: CaretPoint | null) =>
   left === right ||
@@ -130,6 +137,7 @@ export function createCollabPresence(options: {
 
   const remotes = (): RemotePresence[] => {
     const local = [...extras].map(([entry, caret]) => ({
+      ...vendorOf(caret),
       anchor: caret.anchor,
       color: colorOf(entry, entry),
       focus: caret.focus,
@@ -183,13 +191,15 @@ export function createCollabPresence(options: {
           .filter((peer) => peer.key !== key)
           .map((peer) => peer.color),
       )
+      const agent = frame.entry?.startsWith(AGENT_ENTRY) ?? false
       remote.set(key, {
+        ...(agent && vendorOf(frame.caret)),
         anchor: pointOf(frame.caret.anchor),
         color: remote.get(key)?.color ?? colorOf(key, frame.entry, taken),
         connectionId: frame.connectionId,
         focus: pointOf(frame.caret.focus),
         key,
-        user: frame.entry?.startsWith(AGENT_ENTRY)
+        user: agent
           ? { ...frame.user, name: agentName(frame.caret.label) }
           : frame.user,
       })

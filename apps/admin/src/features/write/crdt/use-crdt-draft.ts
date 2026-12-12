@@ -7,6 +7,7 @@ import { getDraftCrdt, postDraftCrdt } from '~/api/drafts'
 import { type CollabSocket, createCollabChannel } from './collab-channel'
 import type { CaretPoint } from './collab-presence'
 import {
+  type AgentIdentity,
   type AgentTurn,
   type CrdtDraftSession,
   createCrdtDraftSession,
@@ -30,7 +31,10 @@ export interface CrdtDraftController {
   resolveCaret: (point: CaretPoint) => { key: string; offset: number } | null
   setFields: (patch: DocFieldsPatch) => void
   setTitle: (title: string) => void
-  startAgentTurn: (message: string) => AgentTurn | null
+  startAgentTurn: (
+    message: string,
+    identity?: AgentIdentity,
+  ) => AgentTurn | null
   status: CrdtDraftStatus
 }
 
@@ -186,8 +190,8 @@ export function useCrdtDraft(options: {
       setFields: (patch: DocFieldsPatch) =>
         sessionRef.current?.setFields(patch),
       setTitle: (title: string) => sessionRef.current?.setTitle(title),
-      startAgentTurn: (message: string) =>
-        sessionRef.current?.startAgentTurn(message) ?? null,
+      startAgentTurn: (message: string, identity?: AgentIdentity) =>
+        sessionRef.current?.startAgentTurn(message, identity) ?? null,
     }),
     [],
   )

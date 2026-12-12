@@ -265,6 +265,28 @@ describe('createCollabPresence', () => {
     ])
   })
 
+  it('carries the agent vendor from the caret to every viewer', () => {
+    const { a, b, deliver } = pair()
+    a.presence.start()
+    b.presence.start()
+
+    a.presence.setExtra('agent:7', {
+      anchor: null,
+      focus: null,
+      vendor: 'anthropic',
+    })
+    deliver()
+
+    const local = a.presence
+      .remotes()
+      .find((peer) => peer.key === 'local/agent:7')
+    const remote = b.presence
+      .remotes()
+      .find((peer) => peer.key === 'conn-a/agent:7')
+    expect(local?.agentVendor).toBe('anthropic')
+    expect(remote?.agentVendor).toBe('anthropic')
+  })
+
   it('stays silent before it has joined a room', () => {
     const { a } = pair()
 

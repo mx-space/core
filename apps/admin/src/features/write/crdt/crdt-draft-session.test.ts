@@ -652,6 +652,37 @@ describe('createCrdtDraftSession agent turns', () => {
     session.dispose()
   })
 
+  it('keeps the agent model and vendor on its caret while it writes', async () => {
+    const server = seededServer('T', 'p1')
+    const session = await createCrdtDraftSession({
+      channel: (hooks) => ({
+        dispose: () => undefined,
+        live: () => true,
+        pull: async (since) => {
+          if (!since) hooks.onJoined?.('conn-1')
+          return transportFor(server).pull(since)
+        },
+        push: transportFor(server).push,
+        sendPresence: () => undefined,
+      }),
+      presence: true,
+    })
+    session.bindEditor(newEditor())
+
+    const turn = session.startAgentTurn('agent:x', {
+      label: 'claude-opus-5-5',
+      vendor: 'anthropic',
+    })
+    turn.apply(stateOf('p1', 'agent line'))
+
+    const agent = session
+      .peers()
+      .find((peer) => peer.user.name === 'claude-opus-5-5')
+    expect(agent?.agentVendor).toBe('anthropic')
+    turn.end()
+    session.dispose()
+  })
+
   it('leaves a title the human changed before the agent read it', async () => {
     const server = seededServer('Old', 'p1')
     const session = await createCrdtDraftSession({
