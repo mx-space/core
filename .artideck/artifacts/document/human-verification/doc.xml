@@ -148,6 +148,7 @@
     <li id="zTCH1TYp"><b>CORS</b>：<code>x-captcha-token</code> 必须加入允许的请求头，否则浏览器预检会拦下请求。线上响应里的 <code>Access-Control-Allow-Headers</code> 是一份显式列表（见 <code>allow-all-cors.interceptor.ts</code> 与 <code>bootstrap.ts</code> 的 CORS 设置）。</li>
   </ul>
   <p id="wa2GUEHc">校验失败的策略（我的判断）：Cloudflare 不可达时拒绝，与现有友链行为一致；代价是 Cloudflare 故障期间访客评论会暂时失败，这时可在后台关掉场景开关。</p>
+  <p id="fVHRXhFK"><ref verify="human-verification" to="MEYLXO574pQSGCLDi0vvW" /> 实现时未设 CaptchaService，守卫直接读配置，缺 token 的 403 附带 site key 供旧页面恢复。</p>
   <h2 id="Lw7MKxTi">api-client</h2>
   <ul id="lf9-FyCy">
     <li id="uY3yO6RU">aggregate 类型增加 <code>captcha</code> 字段。</li>
@@ -280,6 +281,26 @@
     <li id="Vh3H_IwZ">CaptchaService 与守卫放在哪个目录。</li>
     <li id="AJY2C3cw">「防护」分组的图标。</li>
     <li id="RZXBqJ9v">评论框里组件的具体位置。</li>
+  </ul>
+  <h2 id="H2cDJyy_">实现结论</h2>
+  <p id="4gjyuGMT"><ref verify="human-verification" to="MEYLXO574pQSGCLDi0vvW" /></p>
+  <p id="YQtmeMcn">与设计不同之处：</p>
+  <ul id="bwmZDwfo">
+    <li id="wT6jwgQA">未设 CaptchaService 与独立模块。守卫直接读全局的 ConfigsService，判定与校验改为 <code>captcha.util</code> 中的纯函数，这样承载评论或友链控制器的模块无需补 provider。若日后接第二家服务商，需在 util 层加分派。</li>
+    <li id="vSjZhsUw">缺 token 的 <code>CAPTCHA_REQUIRED</code> 附带 provider 与 siteKey，前端据此就地弹出验证组件，并保留已写内容。若宁可让旧页面直接报错，这条就是错的。</li>
+    <li id="txwYk8-3">旧字段 <code>thirdPartyServiceIntegration.turnstile</code> 用两层处理：数据迁移清掉库里的值；配置加载时也忽略这一路径，防止旧版本把它写回后新版本无法启动。</li>
+  </ul>
+  <p id="8R3ZXY4v">设计未定、实现时决定的：</p>
+  <ul id="8Ti5mvbw">
+    <li id="yd44RKfK">前端错误本地化覆盖评论框与友链表单会遇到的全部错误码。唯独昵称与站长重名仍显示服务端英文，因为它用的是通用参数错误码。</li>
+    <li id="nl4-8gJn">CORS 未改。生产的预检会照原样放行浏览器请求的头，已实测含 <code>x-captcha-token</code>。</li>
+  </ul>
+  <p id="1yjaHBq7">途中遇到的坑：</p>
+  <ul id="sNc4fmnK">
+    <li id="OOdekCTo">守卫起初注入 CaptchaService，导致各控制器测试模块无法解析依赖，于是改为只依赖全局的 ConfigsService。</li>
+    <li id="xcA7AoGc">配置加载器遇到未声明字段会拒绝启动。复审指出，若旧版本把字段写回，重跑迁移也救不回来，因此加载器加了退役路径白名单。</li>
+    <li id="HUvwk6j4">Turnstile 返回 <code>success:false</code> 时原本没有日志，填错 secret 会静默拦下所有访客。现已记录 Cloudflare 的错误码。</li>
+    <li id="UbpQrSpc">Yohaku 的 aggregate 缓存跨 dev 重启仍在，验证旧缓存路径时需清 <code>.next/dev/cache/fetch-cache</code> 并重启。</li>
   </ul>
   <h2 id="3SUX7q0O">相关文档</h2>
   <p id="BNTwILfs">本设计即为文档 <code>document/human-verification</code>（<code>.artideck/artifacts/document/human-verification/doc.xml</code>），第一轮的取舍都已写进上文「已定」。</p>
