@@ -132,7 +132,7 @@
     "mime-types": "^3.0.2",
     "mkdirp": "^3.0.1",
     "nanoid": "6.0.2",
-    "nodemailer": "10.6.4",
+    "nodemailer": "10.6.6",
     "octokit": "^5.0.5",
     "ofetch": "1.5.1",
     "p-limit": "^7.3.3",
