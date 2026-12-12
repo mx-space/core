@@ -1,5 +1,5 @@
 import type { IRequestAdapter } from '~/interfaces/adapter'
-import type { LinkModel } from '~/models/link'
+import type { LinkApplyOptions, LinkModel } from '~/models/link'
 import { autoBind } from '~/utils/auto-bind'
 import type { HTTPClient } from '../core'
 import { BaseCrudController } from './base'
@@ -29,11 +29,10 @@ export class LinkController<ResponseWrapper> extends BaseCrudController<
     return can
   }
 
-  async getApplyLinkOptions() {
-    return await this.proxy.audit.get<{
-      can: boolean
-      turnstileSiteKey: string | null
-    }>()
+  async getApplyLinkOptions(): Promise<LinkApplyOptions> {
+    const { can, turnstileSiteKey } =
+      await this.proxy.audit.get<LinkApplyOptions>()
+    return { can, turnstileSiteKey: turnstileSiteKey ?? null }
   }
 
   // 申请友链
