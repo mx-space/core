@@ -47,6 +47,7 @@ RUN SNOWFLAKE_WORKER_ID=0 \
     node -e "const fs=require('fs');Object.assign(globalThis,{isDev:false,cwd:process.cwd(),consola:console});const c=fs.readdirSync('./chunks').find(n=>n.startsWith('bootstrap-'));import('./chunks/'+c).then(()=>process.exit(0),e=>{console.warn('[warmup] skipped:',e.message);process.exit(0)})" \
     && du -sh /app/.compile-cache
 
+ENV NODE_ENV=production
 ENV TZ=Asia/Shanghai
 ENV MIGRATIONS_DIR=/app/migrations
 
