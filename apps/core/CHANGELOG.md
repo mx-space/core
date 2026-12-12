@@ -1,3 +1,9 @@
+## [18.6.1](https://github.com/mx-space/core/compare/v18.6.0...v18.6.1) (2026-12-13)
+
+### Bug Fixes
+
+* **core:** tolerate retired turnstile keys and log Turnstile rejections ([76352b0](https://github.com/mx-space/core/commit/76352b0716c5ae4f76faf3353f335d7e0de77c3d))
+
 ## [18.6.0](https://github.com/mx-space/core/compare/v18.5.0...v18.6.0) (2026-12-13)
 
 ### Features
