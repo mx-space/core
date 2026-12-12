@@ -1,3 +1,11 @@
+## [18.6.0](https://github.com/mx-space/core/compare/v18.5.0...v18.6.0) (2026-12-13)
+
+### Features
+
+* **core:** add a scene-based captcha guard ([6790027](https://github.com/mx-space/core/commit/6790027c47360a1c577cf4c7b21f29ad0043c12c))
+* **core:** add the human verification config section ([c0dec8d](https://github.com/mx-space/core/commit/c0dec8d92a61f8eae258972dd189ff52e9ab9d7d))
+* **core:** guard friend links and guest comments with the captcha scenes ([c76b5fd](https://github.com/mx-space/core/commit/c76b5fdfd9ae1dd13dfa61bd15890f5a058bbee5))
+
 ## [18.5.0](https://github.com/mx-space/core/compare/v18.4.3...v18.5.0) (2026-12-13)
 
 ### Bug Fixes
