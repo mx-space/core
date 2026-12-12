@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { ArrowRightLeft, BellOff, Pencil, Trash2 } from 'lucide-react'
 
 import type { TranslationKey } from '~/i18n/types'
 import type { LinkModel } from '~/models/link'
@@ -7,8 +7,10 @@ import type { ListAction } from '~/ui/list-actions'
 
 export interface FriendActionHandlers {
   approve: (link: LinkModel) => void
+  changeState: (link: LinkModel) => void
   edit: (link: LinkModel) => void
   reject: (link: LinkModel) => void
+  rejectSilently: (link: LinkModel) => void
   remove: (link: LinkModel) => Promise<void> | void
 }
 
@@ -42,6 +44,23 @@ export function buildFriendActions(
       label: t('friends.row.reject'),
       run: ([target]) => {
         if (target) deps.reject(target)
+      },
+    },
+    {
+      available: ([target]) => isPending(target),
+      icon: BellOff,
+      key: 'rejectSilently',
+      label: t('friends.row.rejectSilently'),
+      run: ([target]) => {
+        if (target) deps.rejectSilently(target)
+      },
+    },
+    {
+      icon: ArrowRightLeft,
+      key: 'changeState',
+      label: t('friends.row.changeState'),
+      run: ([target]) => {
+        if (target) deps.changeState(target)
       },
     },
     {

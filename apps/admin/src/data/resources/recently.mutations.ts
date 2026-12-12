@@ -1,5 +1,7 @@
 import type { RecentlyInput } from '~/api/recently'
 import { createRecently, updateRecently } from '~/api/recently'
+import type { BatchResult } from '~/data/resource/batch'
+import { settleEach } from '~/data/resource/batch'
 import { createTransaction } from '~/data/resource/transaction'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
@@ -28,6 +30,10 @@ export async function saveRecently(
 
 export function removeRecently(id: string): Promise<void> {
   return recentlies.delete(id)
+}
+
+export function removeRecentlies(ids: string[]): Promise<BatchResult> {
+  return settleEach(ids, removeRecently)
 }
 
 export function applyRecentlyEnrichment(

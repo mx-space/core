@@ -1,5 +1,7 @@
 import type { SayInput } from '~/api/says'
 import { createSay, updateSay } from '~/api/says'
+import type { BatchResult } from '~/data/resource/batch'
+import { settleEach } from '~/data/resource/batch'
 import { createTransaction } from '~/data/resource/transaction'
 import type { SayModel } from '~/models/say'
 
@@ -29,4 +31,8 @@ export async function saveSay(
 
 export function removeSay(id: string): Promise<void> {
   return says.delete(id)
+}
+
+export function removeSays(ids: string[]): Promise<BatchResult> {
+  return settleEach(ids, removeSay)
 }

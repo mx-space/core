@@ -33,7 +33,7 @@ export interface ListRowProps {
   /** Leading slot rendered before children — typically a checkbox column. */
   leading?: ReactNode
   /** Tag name. Defaults to article. */
-  as?: 'article' | 'div' | 'li'
+  as?: 'article' | 'div' | 'li' | 'tr'
   /**
    * Accessibility role. Pass `'option'` if hosted in role=listbox, `'row'`
    * if hosted in role=grid, otherwise leave unset.

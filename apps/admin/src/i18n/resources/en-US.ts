@@ -646,6 +646,13 @@ export const enUS = {
   'common.add': 'Add',
   'common.back': 'Back',
   'common.cancel': 'Cancel',
+  'common.batch.confirmDelete': 'Delete the {count} selected items?',
+  'common.batch.done': '{count} items done',
+  'common.batch.partial': 'Done: {success} succeeded, {failed} failed',
+  'common.selection.bulkDelete': 'Delete selected',
+  'common.selection.selectItem': 'Select "{name}"',
+  'common.selection.selectPage': 'Select page',
+  'common.selection.selectedCount': '{count} selected',
   'common.typeToConfirm': 'Type {text} to confirm',
   'common.undo': 'Undo',
   'unsaved.title': 'You have unsaved changes',
@@ -1476,6 +1483,11 @@ export const enUS = {
   'friends.audit.reasonPlaceholder': 'Enter a reason',
   'friends.audit.send': 'Send',
   'friends.audit.state': 'State',
+  'friends.audit.batchTitle': 'Update {count} friend links',
+  'friends.audit.notify': 'Email the applicant',
+  'friends.confirmApprove.batch':
+    'Approve the {count} selected links? Applicants with an email will be notified.',
+  'friends.confirmRemove.batch': 'Remove the {count} selected friend links?',
   'friends.editor.createTitle': 'New friend link',
   'friends.editor.editTitle': 'Edit: {name}',
   'friends.editor.field.avatar': 'Avatar',
@@ -1499,6 +1511,8 @@ export const enUS = {
   'comments.sidebar.viewReader': 'View reader',
   'comments.sidebar.banReader': 'Ban reader',
   'friends.row.reject': 'Reject',
+  'friends.row.changeState': 'Change state…',
+  'friends.row.rejectSilently': 'Reject without notifying',
   'readers.action.viewComments': 'View comments',
   'readers.detail.section.comments': 'Comments',
   'readers.comments.noEmail':
@@ -1519,8 +1533,6 @@ export const enUS = {
   'friends.table.description': 'Description',
   'friends.table.email': 'Email',
   'friends.table.name': 'Name',
-  'friends.table.type': 'Type',
-  'friends.table.url': 'URL',
   'friends.title': 'Friend links',
   'friends.toast.auditPass': 'Approved',
   'friends.toast.auditSent': 'Audit result sent',
@@ -1528,6 +1540,7 @@ export const enUS = {
   'friends.toast.healthDone': 'Health check finished',
   'friends.toast.migrated': 'Migration finished',
   'friends.toast.saved': 'Saved',
+  'friends.toast.stateUpdated': 'State updated',
 
   'markdown.confirm.message': 'About to import {count} entries into',
   'markdown.confirm.note':
@@ -2630,6 +2643,10 @@ export const enUS = {
   'settings.schema.featureList.emailSubscribe.title':
     'Enable email subscription',
   'settings.schema.featureList.title': 'Feature toggles',
+  'settings.schema.friendLinkOptions.aiReview.description':
+    'Screens new applications with the comment review model and rejects those judged as spam',
+  'settings.schema.friendLinkOptions.aiReview.title':
+    'AI review of applications',
   'settings.schema.friendLinkOptions.allowApply.title':
     'Allow friend link applications',
   'settings.schema.friendLinkOptions.allowSubPath.description':
@@ -2767,6 +2784,14 @@ export const enUS = {
     'Create API token',
   'settings.schema.thirdPartyServiceIntegration.browserRun.title':
     'Cloudflare Browser Run',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.description':
+    'When both keys are set, friend link applications must pass a Turnstile challenge',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.title':
+    'Secret key',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.siteKey.title':
+    'Site key',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.title':
+    'Cloudflare Turnstile',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     'Fetches Open Graph / oEmbed metadata as a link card fallback for URLs not handled by a dedicated provider',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':

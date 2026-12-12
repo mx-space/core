@@ -6,9 +6,13 @@ import { resolveEnrichment } from '~/api/enrichment'
 import { useI18n } from '~/i18n'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
-import type { ListAction } from '~/ui/list-actions'
-import { buildMenuItemsFromActions, RowActions } from '~/ui/list-actions'
-import { ContextMenuTrigger } from '~/ui/overlay/context-menu'
+import type { ListAction, ListRowSelectMode } from '~/ui/list-actions'
+import {
+  buildMenuItemsFromActions,
+  ListRow,
+  RowActions,
+} from '~/ui/list-actions'
+import { Checkbox } from '~/ui/primitives/checkbox'
 
 import { refTypeIcons, refTypeLabelKeys } from '../constants'
 import { formatDate } from '../utils/recently'
@@ -16,8 +20,12 @@ import { EnrichmentInlineCard, VoteSummary } from './RecentlyPrimitives'
 
 export function RecentlyListItem(props: {
   actions: ReadonlyArray<ListAction<RecentlyModel>>
+  cursor: boolean
   item: RecentlyModel
   onEnrichmentUpdate: (url: string, enrichment: EnrichmentResult) => void
+  onSelect: (mode: ListRowSelectMode) => void
+  onSelectedChange: () => void
+  selected: boolean
 }) {
   const { t } = useI18n()
   const [retryingUrls, setRetryingUrls] = useState<Set<string>>(() => new Set())
@@ -51,10 +59,26 @@ export function RecentlyListItem(props: {
   }
 
   return (
-    <ContextMenuTrigger
-      items={() => buildMenuItemsFromActions(props.actions, props.item)}
+    <ListRow
+      className="group flex gap-3 px-4 py-5 transition-colors hover:bg-surface-inset data-popup-open:bg-surface-inset data-selected:bg-surface-inset"
+      cursor={props.cursor}
+      dataId={props.item.id}
+      leading={
+        <Checkbox
+          aria-label={t('common.selection.selectItem', {
+            name: props.item.content.slice(0, 24),
+          })}
+          checked={props.selected}
+          className="mt-1.5"
+          cursor={props.cursor}
+          onCheckedChange={props.onSelectedChange}
+        />
+      }
+      menuItems={() => buildMenuItemsFromActions(props.actions, props.item)}
+      onSelect={props.onSelect}
+      selected={props.selected}
     >
-      <article className="group px-4 py-5 transition-colors hover:bg-surface-inset data-popup-open:bg-surface-inset">
+      <div className="min-w-0 flex-1">
         <p className="whitespace-pre-wrap break-words text-base leading-7 text-fg">
           {props.item.content}
         </p>
@@ -127,7 +151,7 @@ export function RecentlyListItem(props: {
 
           <RowActions actions={props.actions} target={props.item} />
         </footer>
-      </article>
-    </ContextMenuTrigger>
+      </div>
+    </ListRow>
   )
 }

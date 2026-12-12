@@ -20,6 +20,7 @@ export interface ContentListToolbarSelection {
   bulkActionDisabled?: boolean
   bulkActionIcon?: ReactNode
   bulkActionLabel: string
+  extraBulkActions?: ReactNode
   hasVisibleItems: boolean
   indeterminate: boolean
   onBulkAction: () => void
@@ -146,6 +147,42 @@ export function ContentListSelectionBar(props: {
   )
 }
 
+export function ContentListSelectionControls(props: {
+  selection: ContentListToolbarSelection
+}) {
+  return (
+    <ContentListToolbarSelectionControls
+      hasSelection={props.selection.selectedCount > 0}
+      selection={props.selection}
+    />
+  )
+}
+
+export function ContentListBulkButton(props: {
+  children: ReactNode
+  danger?: boolean
+  disabled?: boolean
+  icon?: ReactNode
+  onClick: () => void
+}) {
+  return (
+    <button
+      className={cn(
+        'outline-hidden inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border px-2 text-xs transition-colors focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:pointer-events-none disabled:opacity-50',
+        props.danger
+          ? 'border-danger bg-danger-soft text-danger hover:bg-danger-soft/70'
+          : 'border-border bg-surface-card text-fg hover:bg-surface-inset',
+      )}
+      disabled={props.disabled}
+      onClick={props.onClick}
+      type="button"
+    >
+      {props.icon}
+      <span>{props.children}</span>
+    </button>
+  )
+}
+
 export function ContentListSearch(props: {
   onSearch: (value: string) => void
   placeholder: string
@@ -201,8 +238,9 @@ function ContentListToolbarSelectionControls(props: {
         />
         <span>{selection.selectedLabel}</span>
       </label>
+      {selection.extraBulkActions}
       <button
-        className="outline-hidden inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-danger bg-danger-soft px-2 text-xs text-danger transition-colors hover:bg-danger-soft/70 focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:pointer-events-none disabled:opacity-50"
+        className="outline-hidden inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm border border-danger bg-danger-soft px-2 text-xs text-danger transition-colors hover:bg-danger-soft/70 focus-visible:ring-[3px] focus-visible:ring-accent/15 disabled:pointer-events-none disabled:opacity-50"
         disabled={selection.bulkActionDisabled}
         onClick={selection.onBulkAction}
         type="button"

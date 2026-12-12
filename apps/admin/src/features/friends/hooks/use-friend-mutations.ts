@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 import { toast } from 'sonner'
 
 import { checkLinksHealth, migrateLinkAvatars } from '~/api/links'
-import { auditPass, removeLink } from '~/data/resources/link.mutations'
+import { auditPass } from '~/data/resources/link.mutations'
 import { useI18n } from '~/i18n'
 
 import { friendsQueryKey } from '../constants'
@@ -21,14 +21,6 @@ export function useFriendMutations(options: UseFriendMutationsOptions = {}) {
   const invalidateFriends = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: friendsQueryKey })
   }, [queryClient])
-
-  const deleteMutation = useMutation({
-    mutationFn: removeLink,
-    onSuccess: async () => {
-      toast.success(t('friends.toast.deleted'))
-      await invalidateFriends()
-    },
-  })
 
   const auditPassMutation = useMutation({
     mutationFn: auditPass,
@@ -56,7 +48,6 @@ export function useFriendMutations(options: UseFriendMutationsOptions = {}) {
 
   return {
     auditPassMutation,
-    deleteMutation,
     healthMutation,
     invalidateFriends,
     migrateMutation,

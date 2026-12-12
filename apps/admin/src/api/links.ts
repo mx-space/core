@@ -60,7 +60,7 @@ export function auditLinkWithReason(
 }
 
 export function updateLinkState(id: string, state: number) {
-  return patchJson<LinkModel, { state: number }>(`/links/${id}`, { state })
+  return patchJson<void, { state: number }>(`/links/${id}`, { state })
 }
 
 export function checkLinksHealth() {

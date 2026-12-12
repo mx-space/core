@@ -4,7 +4,10 @@ import {
   auditPassLink,
   createLink,
   updateLink,
+  updateLinkState,
 } from '~/api/links'
+import type { BatchResult } from '~/data/resource/batch'
+import { settleEach } from '~/data/resource/batch'
 import { createTransaction } from '~/data/resource/transaction'
 import type { LinkModel } from '~/models/link'
 import { LinkState } from '~/models/link'
@@ -60,4 +63,35 @@ export function auditWithReason(
     draft.state = state
   })
   return tx.commit(() => auditLinkWithReason(id, { reason, state }))
+}
+
+export function setLinkState(id: string, state: number): Promise<void> {
+  const tx = createTransaction()
+  tx.update(links, id, (draft) => {
+    draft.state = state
+  })
+  return tx.commit(() => updateLinkState(id, state))
+}
+
+export function auditPassLinks(ids: string[]): Promise<BatchResult> {
+  return settleEach(ids, auditPass)
+}
+
+export function auditLinksWithReason(
+  ids: string[],
+  reason: string,
+  state: number,
+): Promise<BatchResult> {
+  return settleEach(ids, (id) => auditWithReason(id, reason, state))
+}
+
+export function setLinksState(
+  ids: string[],
+  state: number,
+): Promise<BatchResult> {
+  return settleEach(ids, (id) => setLinkState(id, state))
+}
+
+export function removeLinks(ids: string[]): Promise<BatchResult> {
+  return settleEach(ids, removeLink)
 }

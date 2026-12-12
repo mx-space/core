@@ -1,11 +1,18 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 
+import { useRef } from 'react'
+
+import { removeSays } from '~/data/resources/say.mutations'
+import { ListSelectionRow } from '~/features/_shared/components/list-selection-row'
+import { useBulkDelete } from '~/features/_shared/hooks/use-bulk-delete'
 import { useI18n } from '~/i18n'
 import type { SayModel } from '~/models/say'
 import { CompactPagination } from '~/ui/data/compact-pagination'
 import { confirmDialog } from '~/ui/feedback/confirm'
+import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
 import type { ListAction } from '~/ui/list-actions'
+import { useListKeyboard } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import { saysPageSize } from '../constants'
@@ -16,10 +23,20 @@ import { SayEmptyState } from './SayEmptyState'
 import { SayListItem } from './SayListItem'
 import { SayListSkeleton } from './SayListSkeleton'
 
+const FOCUS_SCOPE_ID = 'says-list'
+
 export function SaysRouteViewContent() {
   const { t } = useI18n()
   const { page, pagination, says, saysQuery, setPage } = useSaysList()
   const { deleteMutation, invalidateSays } = useSayMutations()
+  const selectionClearRef = useRef<(() => void) | null>(null)
+  const bulkDelete = useBulkDelete({
+    onSettled: async () => {
+      selectionClearRef.current?.()
+      await invalidateSays()
+    },
+    remove: removeSays,
+  })
 
   const openEditor = async (say: SayModel | null) => {
     const ok = await presentSayEditor(say)
@@ -51,8 +68,20 @@ export function SaysRouteViewContent() {
     },
   ]
 
+  const { selection } = useListKeyboard<SayModel>({
+    actions,
+    getId: (say) => say.id,
+    items: says,
+    resetOn: [page],
+    scopeId: FOCUS_SCOPE_ID,
+  })
+  selectionClearRef.current = selection.clear
+
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background">
+    <FocusScope
+      className="outline-hidden flex h-full min-h-0 flex-col bg-background"
+      id={FOCUS_SCOPE_ID}
+    >
       <PageHeader
         actions={[
           {
@@ -73,8 +102,27 @@ export function SaysRouteViewContent() {
           <SayEmptyState onCreate={() => void openEditor(null)} />
         ) : (
           <div className="mx-auto max-w-5xl">
+            <ListSelectionRow
+              deleting={bulkDelete.isPending}
+              getId={(say) => say.id}
+              items={says}
+              onDelete={(ids) => void bulkDelete.run(ids)}
+              selection={selection}
+            />
             {says.map((say) => (
-              <SayListItem actions={actions} key={say.id} say={say} />
+              <SayListItem
+                actions={actions}
+                cursor={selection.isCursor(say.id)}
+                key={say.id}
+                onSelect={(mode) => {
+                  if (mode === 'range') selection.selectRange(say.id)
+                  else if (mode === 'toggle') selection.toggleWithAnchor(say.id)
+                  else selection.setCursor(say.id)
+                }}
+                onSelectedChange={() => selection.toggleWithAnchor(say.id)}
+                say={say}
+                selected={selection.isSelected(say.id)}
+              />
             ))}
           </div>
         )}
@@ -92,6 +140,6 @@ export function SaysRouteViewContent() {
           />
         </div>
       ) : null}
-    </section>
+    </FocusScope>
   )
 }

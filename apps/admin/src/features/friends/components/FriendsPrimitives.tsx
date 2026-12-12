@@ -29,6 +29,9 @@ export function FriendsSkeletonRows() {
     <>
       {[1, 2, 3, 4, 5].map((index) => (
         <tr className="animate-pulse" key={index}>
+          <td className="w-px py-3 pl-4 pr-1">
+            <div className="size-4 rounded-xs bg-surface-inset" />
+          </td>
           <td className="px-4 py-3">
             <div className="flex items-center gap-3">
               <div className="size-9 rounded-full bg-surface-inset" />
@@ -37,12 +40,6 @@ export function FriendsSkeletonRows() {
           </td>
           <td className="px-4 py-3">
             <div className="h-4 w-40 rounded bg-surface-inset" />
-          </td>
-          <td className="px-4 py-3">
-            <div className="h-4 w-48 rounded bg-surface-inset" />
-          </td>
-          <td className="px-4 py-3">
-            <div className="h-4 w-12 rounded bg-surface-inset" />
           </td>
           <td className="px-4 py-3">
             <div className="h-4 w-28 rounded bg-surface-inset" />
@@ -63,7 +60,7 @@ export function FriendsEmptyRow() {
   const { t } = useI18n()
   return (
     <tr>
-      <td className="px-4 py-14 text-center" colSpan={7}>
+      <td className="px-4 py-14 text-center" colSpan={6}>
         <div className="flex flex-col items-center text-sm text-fg-subtle">
           <UserRound
             aria-hidden="true"

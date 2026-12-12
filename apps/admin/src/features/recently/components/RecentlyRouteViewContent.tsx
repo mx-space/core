@@ -12,14 +12,19 @@ import {
 import { recentlies } from '~/data/resources/recently'
 import {
   applyRecentlyEnrichment,
+  removeRecentlies,
   removeRecently,
 } from '~/data/resources/recently.mutations'
+import { ListSelectionRow } from '~/features/_shared/components/list-selection-row'
+import { useBulkDelete } from '~/features/_shared/hooks/use-bulk-delete'
 import { useI18n } from '~/i18n'
 import type { EnrichmentResult } from '~/models/enrichment'
 import type { RecentlyModel } from '~/models/recently'
 import { confirmDialog } from '~/ui/feedback/confirm'
+import { FocusScope } from '~/ui/focus-scope'
 import { PageHeader } from '~/ui/layout/page-layout'
 import type { ListAction } from '~/ui/list-actions'
+import { useListKeyboard } from '~/ui/list-actions'
 import { Scroll } from '~/ui/primitives/scroll'
 
 import {
@@ -35,6 +40,8 @@ import {
   RecentlyListSkeleton,
   RecentlyLoadMore,
 } from './RecentlyStates'
+
+const FOCUS_SCOPE_ID = 'recently-list'
 
 export function RecentlyRouteViewContent() {
   const { t } = useI18n()
@@ -69,6 +76,15 @@ export function RecentlyRouteViewContent() {
       toast.success(t('recently.deleteSuccess'))
       await queryClient.invalidateQueries({ queryKey: recentlyQueryKey })
     },
+  })
+
+  const selectionClearRef = useRef<(() => void) | null>(null)
+  const bulkDelete = useBulkDelete({
+    onSettled: async () => {
+      selectionClearRef.current?.()
+      await queryClient.invalidateQueries({ queryKey: recentlyQueryKey })
+    },
+    remove: removeRecentlies,
   })
 
   const openEditor = async (item: RecentlyModel | null) => {
@@ -122,6 +138,14 @@ export function RecentlyRouteViewContent() {
   const items = recentlyList.items
   const hasNextPage = Boolean(recentlyQuery.hasNextPage)
 
+  const { selection } = useListKeyboard<RecentlyModel>({
+    actions,
+    getId: (item) => item.id,
+    items,
+    scopeId: FOCUS_SCOPE_ID,
+  })
+  selectionClearRef.current = selection.clear
+
   useEffect(() => {
     const target = loadMoreRef.current
     const root = scrollContainerRef.current
@@ -150,7 +174,10 @@ export function RecentlyRouteViewContent() {
   ])
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background">
+    <FocusScope
+      className="outline-hidden flex h-full min-h-0 flex-col bg-background"
+      id={FOCUS_SCOPE_ID}
+    >
       <PageHeader
         actions={[
           {
@@ -183,14 +210,30 @@ export function RecentlyRouteViewContent() {
             className="mx-auto max-w-4xl divide-y divide-border"
             role="feed"
           >
+            <ListSelectionRow
+              deleting={bulkDelete.isPending}
+              getId={(item) => item.id}
+              items={items}
+              onDelete={(ids) => void bulkDelete.run(ids)}
+              selection={selection}
+            />
             {items.map((item) => (
               <RecentlyListItem
                 actions={actions}
+                cursor={selection.isCursor(item.id)}
                 item={item}
                 key={item.id}
                 onEnrichmentUpdate={(url, enrichment) =>
                   updateItemEnrichment(item.id, url, enrichment)
                 }
+                onSelect={(mode) => {
+                  if (mode === 'range') selection.selectRange(item.id)
+                  else if (mode === 'toggle')
+                    selection.toggleWithAnchor(item.id)
+                  else selection.setCursor(item.id)
+                }}
+                onSelectedChange={() => selection.toggleWithAnchor(item.id)}
+                selected={selection.isSelected(item.id)}
               />
             ))}
             <RecentlyLoadMore
@@ -202,6 +245,6 @@ export function RecentlyRouteViewContent() {
           </div>
         )}
       </Scroll>
-    </section>
+    </FocusScope>
   )
 }

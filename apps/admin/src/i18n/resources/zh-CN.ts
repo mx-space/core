@@ -623,6 +623,13 @@ export const zhCN = {
   'common.add': '新增',
   'common.back': '返回',
   'common.cancel': '取消',
+  'common.batch.confirmDelete': '确定删除选中的 {count} 项？',
+  'common.batch.done': '已处理 {count} 项',
+  'common.batch.partial': '完成：成功 {success}，失败 {failed}',
+  'common.selection.bulkDelete': '批量删除',
+  'common.selection.selectItem': '选择「{name}」',
+  'common.selection.selectPage': '选择当前页',
+  'common.selection.selectedCount': '已选 {count} 项',
   'common.typeToConfirm': '输入 {text} 以确认',
   'common.undo': '撤销',
   'unsaved.title': '有未保存的修改',
@@ -1436,6 +1443,11 @@ export const zhCN = {
   'friends.audit.reasonPlaceholder': '请输入原因',
   'friends.audit.send': '发送',
   'friends.audit.state': '状态',
+  'friends.audit.batchTitle': '处理 {count} 条友链',
+  'friends.audit.notify': '邮件通知对方',
+  'friends.confirmApprove.batch':
+    '通过选中的 {count} 条友链？有邮箱者将收到通知。',
+  'friends.confirmRemove.batch': '移除选中的 {count} 条友链？',
   'friends.editor.createTitle': '新增友链',
   'friends.editor.editTitle': '编辑: {name}',
   'friends.editor.field.avatar': '头像',
@@ -1459,6 +1471,8 @@ export const zhCN = {
   'comments.sidebar.viewReader': '查看读者',
   'comments.sidebar.banReader': '封禁读者',
   'friends.row.reject': '拒绝',
+  'friends.row.changeState': '更改状态…',
+  'friends.row.rejectSilently': '直接拒绝（不通知）',
   'readers.action.viewComments': '查看评论',
   'readers.detail.section.comments': '评论',
   'readers.comments.noEmail': '该读者没有邮箱，无法匹配评论。',
@@ -1478,8 +1492,6 @@ export const zhCN = {
   'friends.table.description': '描述',
   'friends.table.email': '邮箱',
   'friends.table.name': '名称',
-  'friends.table.type': '类型',
-  'friends.table.url': '网址',
   'friends.title': '友链',
   'friends.toast.auditPass': '审核通过',
   'friends.toast.auditSent': '已发送友链结果',
@@ -1487,6 +1499,7 @@ export const zhCN = {
   'friends.toast.healthDone': '检查完成',
   'friends.toast.migrated': '迁移完成',
   'friends.toast.saved': '操作成功',
+  'friends.toast.stateUpdated': '状态已更新',
 
   'markdown.confirm.message': '即将导入 {count} 条数据到',
   'markdown.confirm.note': '此操作会创建新的内容，请确认数据无误。',
@@ -2491,6 +2504,9 @@ export const zhCN = {
   'settings.schema.commentUploadOptions.title': '评论图片上传',
   'settings.schema.featureList.emailSubscribe.title': '启用邮件订阅',
   'settings.schema.featureList.title': '功能开关',
+  'settings.schema.friendLinkOptions.aiReview.description':
+    '使用评论审核模型筛查新申请，判定为垃圾内容的直接拒绝',
+  'settings.schema.friendLinkOptions.aiReview.title': 'AI 审核友链申请',
   'settings.schema.friendLinkOptions.allowApply.title': '允许友链申请',
   'settings.schema.friendLinkOptions.allowSubPath.description':
     '例如 /blog 这样的子路径',
@@ -2620,6 +2636,14 @@ export const zhCN = {
     '创建 API 令牌',
   'settings.schema.thirdPartyServiceIntegration.browserRun.title':
     'Cloudflare Browser Run',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.description':
+    '两项均填写后，友链申请须先通过 Turnstile 人机验证',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.title':
+    'Secret Key',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.siteKey.title':
+    'Site Key',
+  'settings.schema.thirdPartyServiceIntegration.turnstile.title':
+    'Cloudflare Turnstile',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     '为未由专用服务商处理的 URL 获取 Open Graph / oEmbed 元数据，作为链接卡片的回退',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
