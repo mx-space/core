@@ -61,7 +61,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261207.1",
     "@types/node": "26.6.12",
-    "tsdown": "0.23.9",
+    "tsdown": "0.23.10",
     "tsrs": "7.1.0-rc.1"
   }
 }
