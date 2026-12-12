@@ -24,6 +24,7 @@ import {
 } from './link.schema'
 import { LinkService } from './link.service'
 import { LinkState } from './link.types'
+import { Captcha } from '../captcha/captcha.decorator'
 import { LinkApplyGuardService } from './link-apply-guard.service'
 
 const paths = ['links', 'friends']
@@ -69,11 +70,7 @@ export class LinkController {
 
   @Get('/audit')
   async canApplyLink() {
-    const [can, turnstileSiteKey] = await Promise.all([
-      this.linkService.canApplyLink(),
-      this.linkApplyGuard.getTurnstileSiteKey(),
-    ])
-    return { can, turnstileSiteKey }
+    return { can: await this.linkService.canApplyLink() }
   }
 
   @Get('/state')
@@ -83,6 +80,7 @@ export class LinkController {
   }
 
   @Post('/audit')
+  @Captcha('friendLink')
   @Throttle({ default: { limit: 3, ttl: hours(1) } })
   @HTTPDecorators.Idempotence({
     expired: 20,
@@ -95,7 +93,7 @@ export class LinkController {
     if (!(await this.linkService.canApplyLink())) {
       throw createAppException(AppErrorCode.LINK_APPLY_DISABLED)
     }
-    await this.linkApplyGuard.assertRequestAllowed(ip, body.turnstileToken)
+    await this.linkApplyGuard.assertRequestAllowed(ip)
     await this.linkService.applyForLink(body as any)
     if (await this.linkApplyGuard.claimOwnerNotification()) {
       scheduleManager.schedule(async () => {

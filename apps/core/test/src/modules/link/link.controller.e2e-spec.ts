@@ -38,7 +38,7 @@ describe('LinkController', () => {
     const guard = {
       assertRequestAllowed: vi
         .fn()
-        .mockRejectedValue(new AppException('LINK_CAPTCHA_FAILED', 'x', 403)),
+        .mockRejectedValue(new AppException('LINK_APPLY_QUEUE_FULL', 'x', 429)),
       claimOwnerNotification: vi.fn().mockResolvedValue(true),
     }
     const controller = new LinkController(service as any, guard as any)
@@ -49,12 +49,11 @@ describe('LinkController', () => {
           url: 'https://example.com',
           name: 'Example',
           author: 'Alice',
-          turnstileToken: 'token',
         } as any,
         { ip: '1.1.1.1', agent: 'test' },
       ),
-    ).rejects.toMatchObject({ code: 'LINK_CAPTCHA_FAILED' })
-    expect(guard.assertRequestAllowed).toHaveBeenCalledWith('1.1.1.1', 'token')
+    ).rejects.toMatchObject({ code: 'LINK_APPLY_QUEUE_FULL' })
+    expect(guard.assertRequestAllowed).toHaveBeenCalledWith('1.1.1.1')
     expect(service.applyForLink).not.toHaveBeenCalled()
   })
 

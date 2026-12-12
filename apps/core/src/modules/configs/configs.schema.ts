@@ -806,14 +806,6 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
   }).optional(),
 })
 
-const TurnstileIntegrationSchema = section('Cloudflare Turnstile', {
-  siteKey: field.plain(z.string().optional(), 'Site key'),
-  secretKey: field.password(z.string().optional(), 'Secret key', {
-    description:
-      'When both keys are set, friend link applications must pass a Turnstile challenge',
-  }),
-})
-
 const BrowserRunIntegrationSchema = section('Cloudflare Browser Run', {
   accountId: field.plain(z.string().optional(), 'Account ID'),
   apiToken: field.password(z.string().optional(), 'API Token', {
@@ -839,7 +831,6 @@ export const ThirdPartyServiceIntegrationSchema = section(
     qqMusic: QQMusicIntegrationSchema.optional(),
     openGraph: OpenGraphIntegrationSchema.optional(),
     browserRun: BrowserRunIntegrationSchema.optional(),
-    turnstile: TurnstileIntegrationSchema.optional(),
     twelveData: TwelveDataIntegrationSchema.optional(),
     polygon: PolygonIntegrationSchema.optional(),
   },

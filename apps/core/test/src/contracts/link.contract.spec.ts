@@ -5,6 +5,7 @@ import {
   LinkController,
   LinkControllerCrud,
 } from '~/modules/link/link.controller'
+import { ConfigsService } from '~/modules/configs/configs.service'
 import { LinkRepository } from '~/modules/link/link.repository'
 import { LinkService } from '~/modules/link/link.service'
 import { LinkApplyGuardService } from '~/modules/link/link-apply-guard.service'
@@ -77,9 +78,22 @@ const linkServiceProvider = {
 
 const linkApplyGuardProvider = {
   provide: LinkApplyGuardService,
+  useValue: {},
+}
+
+const captchaOptions = {
+  enable: false,
+  provider: 'turnstile',
+  siteKey: 'site-key',
+  secretKey: 'secret-key',
+  scenes: { friendLink: true, guestComment: false },
+}
+
+const configsServiceProvider = {
+  provide: ConfigsService,
   useValue: {
-    async getTurnstileSiteKey() {
-      return 'site-key'
+    async get() {
+      return captchaOptions
     },
   },
 }
@@ -91,6 +105,7 @@ describe('LinkController contract (e2e)', () => {
       linkRepositoryProvider,
       linkServiceProvider,
       linkApplyGuardProvider,
+      configsServiceProvider,
       ...eventEmitterProvider,
     ],
   })
@@ -129,7 +144,27 @@ describe('LinkController contract (e2e)', () => {
     expect(res.statusCode).toBe(200)
     const body = res.json()
     assertNoLegacyKeys(body)
-    expect(typeof body.data.can).toBe('boolean')
-    expect(body.data.turnstile_site_key).toBe('site-key')
+    expect(body.data).toEqual({ can: expect.any(Boolean) })
+  })
+
+  test('POST /links/audit — asks for human verification once the scene is on', async () => {
+    captchaOptions.enable = true
+    try {
+      const res = await proxy.app.inject({
+        method: 'POST',
+        url: `${apiRoutePrefix}/links/audit`,
+        payload: { url: 'https://friend.example', name: 'Friend', author: 'A' },
+      })
+      expect(res.statusCode).toBe(403)
+      expect(res.json()).toEqual({
+        error: {
+          code: 'CAPTCHA_REQUIRED',
+          message: expect.any(String),
+          details: { provider: 'turnstile', siteKey: 'site-key' },
+        },
+      })
+    } finally {
+      captchaOptions.enable = false
+    }
   })
 })

@@ -17,9 +17,6 @@ const DAILY_APPLICATIONS_PER_IP = 5
 const MAX_PENDING_APPLICATIONS = 20
 const IP_WINDOW_SECONDS = 24 * 60 * 60
 const OWNER_NOTIFY_INTERVAL_SECONDS = 60 * 60
-const TURNSTILE_VERIFY_URL =
-  'https://challenges.cloudflare.com/turnstile/v0/siteverify'
-const TURNSTILE_TIMEOUT_MS = 10_000
 const AI_REVIEW_TIMEOUT_MS = 30_000
 
 export interface LinkApplication {
@@ -43,14 +40,7 @@ export class LinkApplyGuardService {
     private readonly aiService: AiService,
   ) {}
 
-  async getTurnstileSiteKey(): Promise<string | null> {
-    const turnstile = await this.getTurnstileKeys()
-    return turnstile?.siteKey ?? null
-  }
-
-  async assertRequestAllowed(ip: string, turnstileToken: string | undefined) {
-    await this.verifyTurnstile(ip, turnstileToken)
-
+  async assertRequestAllowed(ip: string) {
     const pending = await this.linkRepository.countByState(LinkState.Audit)
     if (pending >= MAX_PENDING_APPLICATIONS) {
       throw createAppException(AppErrorCode.LINK_APPLY_QUEUE_FULL)
@@ -91,41 +81,6 @@ export class LinkApplyGuardService {
         'NX',
       )
     return claimed === 'OK'
-  }
-
-  private async getTurnstileKeys() {
-    const { turnstile } = await this.configsService.get(
-      'thirdPartyServiceIntegration',
-    )
-    if (!turnstile?.siteKey || !turnstile.secretKey) return null
-    return { siteKey: turnstile.siteKey, secretKey: turnstile.secretKey }
-  }
-
-  private async verifyTurnstile(ip: string, token: string | undefined) {
-    const keys = await this.getTurnstileKeys()
-    if (!keys) return
-    if (!token) throw createAppException(AppErrorCode.LINK_CAPTCHA_FAILED)
-
-    let success = false
-    try {
-      const res = await fetch(TURNSTILE_VERIFY_URL, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          secret: keys.secretKey,
-          response: token,
-          remoteip: ip,
-        }),
-        signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
-      })
-      const result = (await res.json()) as { success?: boolean }
-      success = result.success === true
-    } catch (error) {
-      this.logger.warn(
-        `Turnstile verification failed: ${(error as Error).message}`,
-      )
-    }
-    if (!success) throw createAppException(AppErrorCode.LINK_CAPTCHA_FAILED)
   }
 
   private async consumeIpQuota(ip: string) {

@@ -5,6 +5,7 @@ import { migration as aiMetricsCoverage } from './20261108-ai-metrics-coverage'
 import { migration as canonicalConfig } from './20261109-canonical-config'
 import { migration as requiredSecretStorage } from './20261109-required-secret-storage'
 import { migration as credentialAccountIds } from './20261113-credential-account-ids'
+import { migration as retireTurnstileIntegration } from './20261213-retire-turnstile-integration'
 import type { AppMigration } from './types'
 
 /**
@@ -23,4 +24,5 @@ export const migrations: AppMigration[] = [
   canonicalConfig,
   requiredSecretStorage,
   credentialAccountIds,
+  retireTurnstileIntegration,
 ]

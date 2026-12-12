@@ -19,6 +19,7 @@ import {
 import { ActivityService } from '../activity/activity.service'
 import { TranslationEntryService } from '../ai/ai-translation/translation-entry.service'
 import { AnalyzeService } from '../analyze/analyze.service'
+import { toCaptchaPublicConfig } from '../captcha/captcha.util'
 import { ConfigsService } from '../configs/configs.service'
 import { DraftService } from '../draft/draft.service'
 import type { DraftBranchView } from '../draft/draft.types'
@@ -242,7 +243,7 @@ export class AggregateController {
       this.noteService.getLatestNoteId(),
       this.getThemeConfig(theme, lang),
     ])
-    const { url, seo, commentOptions, ai: aiConfig } = config
+    const { url, seo, commentOptions, ai: aiConfig, captchaOptions } = config
 
     return {
       user: OwnerModel.serialize(user),
@@ -259,6 +260,7 @@ export class AggregateController {
       ai: {
         enableSummary: aiConfig?.enableSummary ?? false,
       },
+      captcha: toCaptchaPublicConfig(captchaOptions),
     }
   }
 

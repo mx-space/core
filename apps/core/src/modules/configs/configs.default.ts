@@ -170,7 +170,6 @@ export const generateDefaultConfig: () => IConfig = () => ({
       },
     },
     browserRun: { accountId: '', apiToken: '' },
-    turnstile: { siteKey: '', secretKey: '' },
     twelveData: { enabled: false, apiKey: '' },
     polygon: { enabled: false, apiKey: '' },
   },

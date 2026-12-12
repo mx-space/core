@@ -1,6 +1,6 @@
 import type { ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { Captcha } from '~/modules/captcha/captcha.decorator'
 import { CaptchaGuard } from '~/modules/captcha/captcha.guard'
@@ -14,47 +14,65 @@ class Routes {
 
 function contextFor(
   handler: keyof Routes,
-  request: { headers: Record<string, string>; hasAdminAccess?: boolean; ip?: string },
+  request: {
+    headers: Record<string, string>
+    hasAdminAccess?: boolean
+    ip?: string
+  },
 ) {
   return {
     getType: () => 'http',
     getHandler: () => Routes.prototype[handler],
     getClass: () => Routes,
-    switchToHttp: () => ({ getRequest: () => request, getResponse: () => ({}) }),
+    switchToHttp: () => ({
+      getRequest: () => request,
+      getResponse: () => ({}),
+    }),
   } as unknown as ExecutionContext
 }
 
-function createGuard(options: { active: boolean; verified?: boolean }) {
-  const captchaService = {
-    verify: vi.fn(async () => options.verified ?? true),
-    getPublicConfig: vi.fn(async () =>
-      options.active
-        ? { provider: 'turnstile', siteKey: 'site', scenes: ['friendLink'] }
-        : null,
-    ),
-  }
+const enabled = {
+  enable: true,
+  provider: 'turnstile',
+  siteKey: 'site',
+  secretKey: 'secret',
+  scenes: { friendLink: true, guestComment: false },
+}
+
+function createGuard(captchaOptions: unknown, siteverify = { success: true }) {
+  const configsService = { get: vi.fn(async () => captchaOptions) }
+  const fetchMock = vi.fn(
+    async () =>
+      new Response(JSON.stringify(siteverify), {
+        headers: { 'content-type': 'application/json' },
+      }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
   return {
-    guard: new CaptchaGuard(new Reflector(), captchaService as any),
-    captchaService,
+    guard: new CaptchaGuard(new Reflector(), configsService as any),
+    configsService,
+    fetchMock,
   }
 }
 
 describe('CaptchaGuard', () => {
-  it('lets a route without a scene through untouched', async () => {
-    const { guard, captchaService } = createGuard({ active: true })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('lets a route without a scene through without reading config', async () => {
+    const { guard, configsService } = createGuard(enabled)
 
     await expect(
       guard.canActivate(contextFor('open', { headers: {} })),
     ).resolves.toBe(true)
-    expect(captchaService.getPublicConfig).not.toHaveBeenCalled()
+    expect(configsService.get).not.toHaveBeenCalled()
   })
 
-  it('lets requests through while only other scenes are active', async () => {
-    const { guard, captchaService } = createGuard({ active: true })
-    captchaService.getPublicConfig.mockResolvedValue({
-      provider: 'turnstile',
-      siteKey: 'site',
-      scenes: ['guestComment'],
+  it('lets requests through while the scene is off', async () => {
+    const { guard } = createGuard({
+      ...enabled,
+      scenes: { friendLink: false, guestComment: true },
     })
 
     await expect(
@@ -62,8 +80,8 @@ describe('CaptchaGuard', () => {
     ).resolves.toBe(true)
   })
 
-  it('lets requests through while the scene is inactive', async () => {
-    const { guard } = createGuard({ active: false })
+  it('lets requests through while the keys are missing', async () => {
+    const { guard } = createGuard({ ...enabled, secretKey: '' })
 
     await expect(
       guard.canActivate(contextFor('guarded', { headers: {} })),
@@ -71,18 +89,18 @@ describe('CaptchaGuard', () => {
   })
 
   it('never challenges the owner', async () => {
-    const { guard, captchaService } = createGuard({ active: true })
+    const { guard, fetchMock } = createGuard(enabled)
 
     await expect(
       guard.canActivate(
         contextFor('guarded', { headers: {}, hasAdminAccess: true }),
       ),
     ).resolves.toBe(true)
-    expect(captchaService.verify).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('rejects a missing token with CAPTCHA_REQUIRED and the public config to recover', async () => {
-    const { guard } = createGuard({ active: true })
+    const { guard } = createGuard(enabled)
 
     await expect(
       guard.canActivate(contextFor('guarded', { headers: {} })),
@@ -92,8 +110,8 @@ describe('CaptchaGuard', () => {
     })
   })
 
-  it('rejects a token that fails verification with CAPTCHA_FAILED', async () => {
-    const { guard } = createGuard({ active: true, verified: false })
+  it('rejects a token Cloudflare refuses with CAPTCHA_FAILED', async () => {
+    const { guard } = createGuard(enabled, { success: false })
 
     await expect(
       guard.canActivate(
@@ -102,8 +120,8 @@ describe('CaptchaGuard', () => {
     ).rejects.toMatchObject({ code: 'CAPTCHA_FAILED' })
   })
 
-  it('verifies the header token for the decorated scene', async () => {
-    const { guard, captchaService } = createGuard({ active: true })
+  it('verifies the header token with the secret and client IP', async () => {
+    const { guard, fetchMock } = createGuard(enabled)
 
     await expect(
       guard.canActivate(
@@ -113,6 +131,11 @@ describe('CaptchaGuard', () => {
         }),
       ),
     ).resolves.toBe(true)
-    expect(captchaService.verify).toHaveBeenCalledWith('good', '203.0.113.7')
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(init.body as string)).toEqual({
+      secret: 'secret',
+      response: 'good',
+      remoteip: '203.0.113.7',
+    })
   })
 })

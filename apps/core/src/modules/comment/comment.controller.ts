@@ -32,6 +32,7 @@ import { EventManagerService } from '~/processors/helper/helper.event.service'
 import { type EntityIdDto, EntityIdSchema } from '~/shared/dto/id.dto'
 import { type BasicPagerDto, BasicPagerSchema } from '~/shared/dto/pager.dto'
 
+import { Captcha } from '../captcha/captcha.decorator'
 import { ConfigsService } from '../configs/configs.service'
 import { EntitlementService } from '../membership/entitlement.service'
 import { ReaderService } from '../reader/reader.service'
@@ -425,6 +426,7 @@ export class CommentController {
   }
 
   @Post('/guest/:id')
+  @Captcha('guestComment')
   @HTTPDecorators.Idempotence({ expired: 20, errorMessage: idempotenceMessage })
   async guestComment(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,
@@ -465,6 +467,7 @@ export class CommentController {
   }
 
   @Post('/guest/reply/:id')
+  @Captcha('guestComment')
   @HTTPDecorators.Idempotence({ expired: 20, errorMessage: idempotenceMessage })
   async guestReplyByCid(
     @Param({ schema: EntityIdSchema }) params: EntityIdDto,

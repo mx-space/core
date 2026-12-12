@@ -618,10 +618,6 @@ export const APP_ERROR_DEFINITIONS = {
         : 'Avatar validation failed',
     details: (p) => (p?.reason ? { reason: p.reason } : undefined),
   },
-  [AppErrorCode.LINK_CAPTCHA_FAILED]: {
-    status: 403,
-    message: 'Captcha verification failed, please try again',
-  },
   [AppErrorCode.LINK_APPLY_RATE_LIMITED]: {
     status: 429,
     message: 'Too many link applications today, please try again tomorrow',

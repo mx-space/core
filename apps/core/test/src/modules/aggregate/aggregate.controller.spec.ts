@@ -185,6 +185,63 @@ describe('AggregateController', () => {
   })
 })
 
+describe('AggregateController.aggregate captcha', () => {
+  const build = (captchaOptions: unknown) =>
+    new AggregateController(
+      {} as any,
+      {
+        getConfig: vi.fn(async () => ({
+          url: { webUrl: 'https://x.test' },
+          seo: { title: 's', description: 'd' },
+          commentOptions: {},
+          ai: {},
+          captchaOptions,
+        })),
+      } as any,
+      {} as any,
+      { getLatestNoteId: vi.fn(async () => 17) } as any,
+      {
+        getCachedSnippet: vi.fn(async () => null),
+        getPublicSnippetByPath: vi.fn(async () => {
+          throw new Error('not found')
+        }),
+      } as any,
+      {
+        getOwner: vi.fn(async () => ({ id: '1', name: 'Owner', socialIds: {} })),
+      } as any,
+      {} as any,
+      {} as any,
+    )
+
+  it('publishes null while human verification is off', async () => {
+    const result = await build({
+      enable: false,
+      siteKey: 'site',
+      secretKey: 'secret',
+      scenes: { friendLink: true },
+    }).aggregate({} as any)
+
+    expect(result.captcha).toBeNull()
+  })
+
+  it('publishes the provider, site key and active scenes without the secret', async () => {
+    const result = await build({
+      enable: true,
+      provider: 'turnstile',
+      siteKey: 'site',
+      secretKey: 'secret',
+      scenes: { friendLink: false, guestComment: true },
+    }).aggregate({} as any)
+
+    expect(result.captcha).toEqual({
+      provider: 'turnstile',
+      siteKey: 'site',
+      scenes: ['guestComment'],
+    })
+    expect(JSON.stringify(result)).not.toContain('secret')
+  })
+})
+
 describe('AggregateController.aggregate theme fallback', () => {
   const buildController = (snippets: Record<string, unknown>) => {
     const getPublicSnippetByPath = vi.fn(async (path: string) => {

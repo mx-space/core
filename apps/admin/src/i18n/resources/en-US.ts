@@ -2784,14 +2784,6 @@ export const enUS = {
     'Create API token',
   'settings.schema.thirdPartyServiceIntegration.browserRun.title':
     'Cloudflare Browser Run',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.description':
-    'When both keys are set, friend link applications must pass a Turnstile challenge',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.title':
-    'Secret key',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.siteKey.title':
-    'Site key',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.title':
-    'Cloudflare Turnstile',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     'Fetches Open Graph / oEmbed metadata as a link card fallback for URLs not handled by a dedicated provider',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':

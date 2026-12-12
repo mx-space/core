@@ -10,7 +10,6 @@ vi.mock('~/global/env.global', async (importOriginal) => {
 import { LinkState } from '~/modules/link/link.types'
 
 type Options = {
-  turnstile?: { siteKey?: string; secretKey?: string }
   aiReview?: boolean
   pending?: number
   health?: { status: number | 'ERROR'; message?: string }
@@ -33,7 +32,6 @@ async function createGuard(options: Options = {}) {
       enableAvatarInternalization: true,
       aiReview: options.aiReview ?? false,
     },
-    thirdPartyServiceIntegration: { turnstile: options.turnstile },
   }
   const configsService = {
     get: vi.fn(async (key: keyof typeof configs) => configs[key]),
@@ -65,17 +63,6 @@ async function createGuard(options: Options = {}) {
   return { guard, generateStructured, linkHealthService }
 }
 
-function mockTurnstileResponse(body: unknown) {
-  const fetchMock = vi.fn(
-    async () =>
-      new Response(JSON.stringify(body), {
-        headers: { 'content-type': 'application/json' },
-      }),
-  )
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
 describe('LinkApplyGuardService', () => {
   beforeEach(async () => {
     const helper = await redisHelper
@@ -87,89 +74,18 @@ describe('LinkApplyGuardService', () => {
   })
 
   describe('request checks', () => {
-    it('accepts a request without a token when Turnstile is not configured', async () => {
-      const fetchMock = mockTurnstileResponse({ success: false })
-      const { guard } = await createGuard()
-
-      await expect(
-        guard.assertRequestAllowed('1.1.1.1', undefined),
-      ).resolves.toBeUndefined()
-      expect(fetchMock).not.toHaveBeenCalled()
-    })
-
-    it('requires a Turnstile token once both keys are configured', async () => {
-      const fetchMock = mockTurnstileResponse({ success: true })
-      const { guard } = await createGuard({
-        turnstile: { siteKey: 'site', secretKey: 'secret' },
-      })
-
-      await expect(
-        guard.assertRequestAllowed('1.1.1.1', undefined),
-      ).rejects.toMatchObject({ code: 'LINK_CAPTCHA_FAILED' })
-      expect(fetchMock).not.toHaveBeenCalled()
-    })
-
-    it('rejects a token Cloudflare does not accept', async () => {
-      mockTurnstileResponse({ success: false, 'error-codes': ['invalid-input-response'] })
-      const { guard } = await createGuard({
-        turnstile: { siteKey: 'site', secretKey: 'secret' },
-      })
-
-      await expect(
-        guard.assertRequestAllowed('1.1.1.1', 'bad-token'),
-      ).rejects.toMatchObject({ code: 'LINK_CAPTCHA_FAILED' })
-    })
-
-    it('sends the secret, token and client IP to siteverify', async () => {
-      const fetchMock = mockTurnstileResponse({ success: true })
-      const { guard } = await createGuard({
-        turnstile: { siteKey: 'site', secretKey: 'secret' },
-      })
-
-      await guard.assertRequestAllowed('1.1.1.1', 'good-token')
-
-      expect(fetchMock).toHaveBeenCalledTimes(1)
-      const [url, init] = fetchMock.mock.calls[0] as unknown as [
-        string,
-        RequestInit,
-      ]
-      expect(url).toBe(
-        'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      )
-      expect(JSON.parse(init.body as string)).toEqual({
-        secret: 'secret',
-        response: 'good-token',
-        remoteip: '1.1.1.1',
-      })
-    })
-
-    it('treats a siteverify network failure as a failed check', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => {
-          throw new TypeError('fetch failed')
-        }),
-      )
-      const { guard } = await createGuard({
-        turnstile: { siteKey: 'site', secretKey: 'secret' },
-      })
-
-      await expect(
-        guard.assertRequestAllowed('1.1.1.1', 'good-token'),
-      ).rejects.toMatchObject({ code: 'LINK_CAPTCHA_FAILED' })
-    })
 
     it('allows five applications per IP per day and rejects the sixth', async () => {
       const { guard } = await createGuard()
 
       for (let i = 0; i < 5; i++) {
-        await guard.assertRequestAllowed('2.2.2.2', undefined)
+        await guard.assertRequestAllowed('2.2.2.2')
       }
       await expect(
-        guard.assertRequestAllowed('2.2.2.2', undefined),
+        guard.assertRequestAllowed('2.2.2.2'),
       ).rejects.toMatchObject({ code: 'LINK_APPLY_RATE_LIMITED' })
       await expect(
-        guard.assertRequestAllowed('3.3.3.3', undefined),
+        guard.assertRequestAllowed('3.3.3.3'),
       ).resolves.toBeUndefined()
     })
 
@@ -177,7 +93,7 @@ describe('LinkApplyGuardService', () => {
       const helper = await redisHelper
       const { guard } = await createGuard()
 
-      await guard.assertRequestAllowed('2.2.2.2', undefined)
+      await guard.assertRequestAllowed('2.2.2.2')
 
       const keys = await helper.RedisService.getClient().keys('*link_apply_ip*')
       expect(keys).toHaveLength(1)
@@ -189,12 +105,12 @@ describe('LinkApplyGuardService', () => {
     it('stops accepting applications once 20 are awaiting review', async () => {
       const full = await createGuard({ pending: 20 })
       await expect(
-        full.guard.assertRequestAllowed('4.4.4.4', undefined),
+        full.guard.assertRequestAllowed('4.4.4.4'),
       ).rejects.toMatchObject({ code: 'LINK_APPLY_QUEUE_FULL' })
 
       const open = await createGuard({ pending: 19 })
       await expect(
-        open.guard.assertRequestAllowed('4.4.4.4', undefined),
+        open.guard.assertRequestAllowed('4.4.4.4'),
       ).resolves.toBeUndefined()
     })
 
@@ -202,13 +118,13 @@ describe('LinkApplyGuardService', () => {
       const full = await createGuard({ pending: 20 })
       for (let i = 0; i < 6; i++) {
         await full.guard
-          .assertRequestAllowed('5.5.5.5', undefined)
+          .assertRequestAllowed('5.5.5.5')
           .catch(() => undefined)
       }
 
       const open = await createGuard({ pending: 0 })
       await expect(
-        open.guard.assertRequestAllowed('5.5.5.5', undefined),
+        open.guard.assertRequestAllowed('5.5.5.5'),
       ).resolves.toBeUndefined()
     })
   })
@@ -319,17 +235,6 @@ describe('LinkApplyGuardService', () => {
       const ttl = await helper.RedisService.getClient().ttl(keys[0])
       expect(ttl).toBeGreaterThan(3_500)
       expect(ttl).toBeLessThanOrEqual(3_600)
-    })
-  })
-
-  describe('turnstile site key', () => {
-    it.each([
-      [undefined, null],
-      [{ siteKey: 'site' }, null],
-      [{ siteKey: 'site', secretKey: 'secret' }, 'site'],
-    ])('exposes the site key only when both keys are set (%o)', async (turnstile, expected) => {
-      const { guard } = await createGuard({ turnstile })
-      await expect(guard.getTurnstileSiteKey()).resolves.toBe(expected)
     })
   })
 })

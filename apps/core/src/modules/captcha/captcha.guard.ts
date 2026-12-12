@@ -9,18 +9,19 @@ import {
 } from '~/transformers/get-req.transformer'
 import { getIp } from '~/utils/ip.util'
 
+import { ConfigsService } from '../configs/configs.service'
 import {
   CAPTCHA_SCENE_METADATA,
   CAPTCHA_TOKEN_HEADER,
   type CaptchaScene,
 } from './captcha.constants'
-import { CaptchaService } from './captcha.service'
+import { toCaptchaPublicConfig, verifyTurnstileToken } from './captcha.util'
 
 @Injectable()
 export class CaptchaGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly captchaService: CaptchaService,
+    private readonly configsService: ConfigsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -35,7 +36,8 @@ export class CaptchaGuard implements CanActivate {
     const request = getNestExecutionContextRequest(context)
     if (request.hasAdminAccess) return true
 
-    const config = await this.captchaService.getPublicConfig()
+    const options = await this.configsService.get('captchaOptions')
+    const config = toCaptchaPublicConfig(options)
     if (!config?.scenes.includes(scene)) return true
 
     const header = request.headers[CAPTCHA_TOKEN_HEADER]
@@ -47,7 +49,7 @@ export class CaptchaGuard implements CanActivate {
       })
     }
 
-    if (!(await this.captchaService.verify(token, getIp(request)))) {
+    if (!(await verifyTurnstileToken(options.secretKey, token, getIp(request)))) {
       throw createAppException(AppErrorCode.CAPTCHA_FAILED)
     }
     return true

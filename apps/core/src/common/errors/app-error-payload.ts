@@ -188,7 +188,6 @@ export type AppErrorPayloadMap = {
   [AppErrorCode.SUBPATH_LINK_DISABLED]: undefined
   [AppErrorCode.DUPLICATE_LINK]: undefined
   [AppErrorCode.LINK_AVATAR_VALIDATION_FAILED]: { reason?: string } | undefined
-  [AppErrorCode.LINK_CAPTCHA_FAILED]: undefined
   [AppErrorCode.LINK_APPLY_RATE_LIMITED]: undefined
   [AppErrorCode.LINK_APPLY_QUEUE_FULL]: undefined
   [AppErrorCode.LINK_SITE_UNREACHABLE]: { reason?: string } | undefined

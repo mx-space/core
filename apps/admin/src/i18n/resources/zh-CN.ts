@@ -2636,14 +2636,6 @@ export const zhCN = {
     '创建 API 令牌',
   'settings.schema.thirdPartyServiceIntegration.browserRun.title':
     'Cloudflare Browser Run',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.description':
-    '两项均填写后，友链申请须先通过 Turnstile 人机验证',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.secretKey.title':
-    'Secret Key',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.siteKey.title':
-    'Site Key',
-  'settings.schema.thirdPartyServiceIntegration.turnstile.title':
-    'Cloudflare Turnstile',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.description':
     '为未由专用服务商处理的 URL 获取 Open Graph / oEmbed 元数据，作为链接卡片的回退',
   'settings.schema.thirdPartyServiceIntegration.openGraph.enabled.title':
