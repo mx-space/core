@@ -25,8 +25,15 @@ export class LinkController<ResponseWrapper> extends BaseCrudController<
 
   // 是否可以申请友链
   async canApplyLink() {
-    const { can } = await this.proxy.audit.get<{ can: boolean }>()
+    const { can } = await this.getApplyLinkOptions()
     return can
+  }
+
+  async getApplyLinkOptions() {
+    return await this.proxy.audit.get<{
+      can: boolean
+      turnstileSiteKey: string | null
+    }>()
   }
 
   // 申请友链
@@ -36,6 +43,7 @@ export class LinkController<ResponseWrapper> extends BaseCrudController<
       'avatar' | 'name' | 'description' | 'url' | 'email'
     > & {
       author: string
+      turnstileToken?: string
     },
   ) {
     return await this.proxy.audit.post<never>({ data })

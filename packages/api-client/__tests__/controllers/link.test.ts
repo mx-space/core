@@ -79,6 +79,18 @@ describe('test link client, /links', () => {
     expect(allowed).toEqual(mocked.can)
   })
 
+  test('GET /audit exposes the Turnstile site key', async () => {
+    mockResponse('/links/audit', {
+      can: true,
+      turnstile_site_key: '0x4AAA',
+    })
+
+    const options = await client.link.getApplyLinkOptions()
+
+    expect(options.can).toBe(true)
+    expect(options.turnstileSiteKey).toBe('0x4AAA')
+  })
+
   test('POST /audit', async () => {
     const payload = {
       author: '',
