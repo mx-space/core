@@ -1,4 +1,7 @@
-import { createAuthNodeRequest } from './auth-node-request'
+import {
+  AUTH_CLIENT_IP_HEADER,
+  createAuthNodeRequest,
+} from './auth-node-request'
 import type { ServerResponse } from 'node:http'
 import { IncomingMessage } from 'node:http'
 
@@ -29,6 +32,10 @@ import { API_VERSION, CROSS_DOMAIN, SECURITY } from '~/app.config'
 import { db } from '~/processors/database/postgres.provider'
 
 import { APPLE_ORIGIN } from './apple-client-secret'
+import {
+  AUTH_RATE_LIMIT_RULES,
+  createRedisRateLimitStorage,
+} from './auth-rate-limit'
 import {
   DEVICE_AUTHORIZATION_CLIENT_IDS,
   HASHED_API_KEY_CONFIG_ID,
@@ -206,6 +213,7 @@ export async function CreateAuth(
   serverUrl?: string,
   idGenerator?: SnowflakeGenerator,
   getCredentialSignInGate?: () => Promise<CredentialSignInGate>,
+  rateLimitStorage?: ReturnType<typeof createRedisRateLimitStorage>,
 ) {
   const deviceVerificationPath = isDev
     ? '/device'
@@ -287,8 +295,18 @@ export async function CreateAuth(
     // Better Auth's default ids are mixed-case random strings, which get
     // mangled when used as record keys by the snake_case response transform.
     // Digit-only Snowflake ids survive both server and client case passes.
-    advanced: idGenerator
-      ? { database: { generateId: () => idGenerator.nextId() } }
+    advanced: {
+      ...(idGenerator
+        ? { database: { generateId: () => idGenerator.nextId() } }
+        : {}),
+      ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
+    },
+    rateLimit: rateLimitStorage
+      ? {
+          enabled: true,
+          customStorage: rateLimitStorage,
+          customRules: AUTH_RATE_LIMIT_RULES,
+        }
       : undefined,
     appName: 'mx-core',
     secret: SECURITY.jwtSecret,
@@ -364,9 +382,7 @@ export async function CreateAuth(
 
         const userId = newSession?.user?.id
         const headers = ctx.headers
-        const loginIpRaw =
-          headers?.get('x-forwarded-for') || headers?.get('x-real-ip') || ''
-        const loginIp = loginIpRaw.split(',')[0]?.trim()
+        const loginIp = headers?.get(AUTH_CLIENT_IP_HEADER) || ''
 
         if (
           userId &&

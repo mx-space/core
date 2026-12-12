@@ -7,11 +7,13 @@ import {
   ConfigVersionScopes,
   ConfigVersionService,
 } from '~/processors/redis/config-version.service'
+import { RedisService } from '~/processors/redis/redis.service'
 import { SnowflakeService } from '~/shared/id/snowflake.service'
 
 import { ConfigsService } from '../configs/configs.service'
 import { AuthInstanceInjectKey } from './auth.constant'
 import { CreateAuth } from './auth.implement'
+import { createRedisRateLimitStorage } from './auth-rate-limit'
 import type { InjectAuthInstance } from './auth.interface'
 import { ReviewDemoService } from './review-demo.service'
 import { buildSocialProviders } from './social-providers'
@@ -37,6 +39,7 @@ export class AuthMiddleware implements NestMiddleware, OnModuleInit {
     private readonly authInstance: InjectAuthInstance,
     private readonly snowflakeService: SnowflakeService,
     private readonly reviewDemoService: ReviewDemoService,
+    private readonly redisService: RedisService,
   ) {}
 
   async onModuleInit() {
@@ -90,6 +93,7 @@ export class AuthMiddleware implements NestMiddleware, OnModuleInit {
         urls.serverUrl,
         this.snowflakeService,
         () => this.reviewDemoService.getCredentialSignInGate(),
+        createRedisRateLimitStorage(() => this.redisService.getClient()),
       )
       this.authHandler = handler
 
