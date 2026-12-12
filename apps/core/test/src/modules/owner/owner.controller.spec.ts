@@ -23,6 +23,10 @@ describe('test OwnerController', () => {
           const base = {
             id: '1',
             name: 'owner',
+            mail: 'contact@example.com',
+            email: 'login@example.com',
+            lastLoginTime: new Date('2026-12-01T00:00:00.000Z'),
+            socialIds: { github: 'owner' },
           } as any
           if (getLoginIp) {
             base.lastLoginIp = '1.1.1.1'
@@ -52,6 +56,25 @@ describe('test OwnerController', () => {
     expect(res.lastLoginIp).toBeUndefined()
   })
 
+  it('getOwnerInfo hides the login email and last login time from visitors', async () => {
+    const request = {
+      hasAdminAccess: false,
+      hasReaderIdentity: false,
+      isAuthenticated: false,
+      isGuest: true,
+    } as BizIncomingMessage
+    const response = {} as ServerResponse
+
+    const res = await RequestContext.run(new RequestContext(request, response), () =>
+      controller.getOwnerInfo(),
+    )
+
+    expect(res).not.toHaveProperty('email')
+    expect(res).not.toHaveProperty('lastLoginTime')
+    expect(res.mail).toBe('contact@example.com')
+    expect(res.socialIds).toEqual({ github: 'owner' })
+  })
+
   it('getOwnerInfo should show loginIp for authenticated', async () => {
     const request = {
       hasAdminAccess: true,
@@ -67,5 +90,7 @@ describe('test OwnerController', () => {
     )
 
     expect(res.lastLoginIp).toBe('1.1.1.1')
+    expect(res.email).toBe('login@example.com')
+    expect(res.lastLoginTime).toEqual(new Date('2026-12-01T00:00:00.000Z'))
   })
 })

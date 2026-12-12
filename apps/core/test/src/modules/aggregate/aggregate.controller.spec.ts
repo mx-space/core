@@ -808,3 +808,46 @@ describe('AggregateController.getTopArticles', () => {
     expect(Array.isArray(res)).toBe(true)
   })
 })
+
+describe('AggregateController.aggregate owner exposure', () => {
+  it('omits the login email and login footprint from the public owner', async () => {
+    const controller = new AggregateController(
+      {} as any,
+      {
+        getConfig: vi.fn(async () => ({
+          url: { webUrl: 'https://x.test' },
+          seo: { title: 's', description: 'd' },
+          commentOptions: {},
+          ai: {},
+        })),
+      } as any,
+      {} as any,
+      { getLatestNoteId: vi.fn(async () => 1) } as any,
+      {
+        getCachedSnippetByPath: vi.fn(async () => null),
+        getPublicSnippetByPath: vi.fn(async () => null),
+      } as any,
+      {
+        getOwner: vi.fn(async () => ({
+          id: '1',
+          name: 'o',
+          mail: 'contact@example.com',
+          email: 'login@example.com',
+          lastLoginTime: new Date('2026-12-01T00:00:00.000Z'),
+          socialIds: { github: 'o' },
+        })),
+      } as any,
+      {} as any,
+      {} as any,
+    )
+
+    const res = await controller.aggregate({} as any)
+
+    expect(res.user).not.toHaveProperty('email')
+    expect(res.user).not.toHaveProperty('lastLoginTime')
+    expect(res.user).toMatchObject({
+      mail: 'contact@example.com',
+      socialIds: { github: 'o' },
+    })
+  })
+})

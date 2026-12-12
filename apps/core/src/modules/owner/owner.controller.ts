@@ -9,6 +9,7 @@ import { AuthService } from '../auth/auth.service'
 import { ConfigsService } from '../configs/configs.service'
 import { type OwnerPatchDto, OwnerPatchSchema } from './owner.schema'
 import { OwnerService } from './owner.service'
+import { OwnerModel } from './owner.types'
 
 @ApiController(['owner', 'user'])
 export class OwnerController {
@@ -20,7 +21,9 @@ export class OwnerController {
 
   @Get()
   async getOwnerInfo() {
-    return await this.ownerService.getOwnerInfo(RequestContext.hasAdminAccess())
+    const hasAdminAccess = RequestContext.hasAdminAccess()
+    const owner = await this.ownerService.getOwnerInfo(hasAdminAccess)
+    return hasAdminAccess ? owner : OwnerModel.serialize(owner)
   }
 
   @Patch()

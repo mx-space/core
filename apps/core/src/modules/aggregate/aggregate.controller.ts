@@ -24,6 +24,7 @@ import { DraftService } from '../draft/draft.service'
 import type { DraftBranchView } from '../draft/draft.types'
 import { NoteService } from '../note/note.service'
 import { OwnerService } from '../owner/owner.service'
+import { OwnerModel } from '../owner/owner.types'
 import { SnippetService } from '../snippet/snippet.service'
 import {
   type AggregateQueryDto,
@@ -244,7 +245,7 @@ export class AggregateController {
     const { url, seo, commentOptions, ai: aiConfig } = config
 
     return {
-      user,
+      user: OwnerModel.serialize(user),
       seo: resolveSeo(seo, lang),
       url: url ? omit(url, ['adminUrl']) : url,
       commentOptions: commentOptions

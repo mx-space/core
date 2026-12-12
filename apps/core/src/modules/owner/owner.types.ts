@@ -1,6 +1,7 @@
 import { omit } from 'es-toolkit/compat'
 
 export const securityKeys = [
+  'email',
   'lastLoginTime',
   'lastLoginIp',
   'password',
