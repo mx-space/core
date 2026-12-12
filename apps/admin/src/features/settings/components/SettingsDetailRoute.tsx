@@ -87,7 +87,7 @@ export function SettingsDetailRoute() {
           ) : null}
         </div>
 
-        <Scroll className="flex-1" innerClassName="max-w-160 px-5 py-4">
+        <Scroll className="flex-1" innerClassName="mx-auto w-full max-w-3xl px-5 py-4">
           {activeGroup.type === 'user' ? (
             <OwnerSettings
               onSaved={async () => {
