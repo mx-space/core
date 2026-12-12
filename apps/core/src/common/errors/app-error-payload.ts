@@ -194,6 +194,10 @@ export type AppErrorPayloadMap = {
   [AppErrorCode.LINK_SITE_UNREACHABLE]: { reason?: string } | undefined
   [AppErrorCode.LINK_APPLY_REJECTED]: undefined
 
+  // captcha
+  [AppErrorCode.CAPTCHA_REQUIRED]: { provider: string; siteKey: string }
+  [AppErrorCode.CAPTCHA_FAILED]: undefined
+
   // meta preset
   [AppErrorCode.META_PRESET_KEY_EXISTS]: { key?: string } | undefined
   [AppErrorCode.META_PRESET_NOT_FOUND]: WithId

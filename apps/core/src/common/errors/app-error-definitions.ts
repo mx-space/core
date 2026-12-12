@@ -643,6 +643,17 @@ export const APP_ERROR_DEFINITIONS = {
     message: 'Your link application was rejected by the automated review',
   },
 
+  // captcha
+  [AppErrorCode.CAPTCHA_REQUIRED]: {
+    status: 403,
+    message: 'Please complete the human verification first',
+    details: (p) => ({ provider: p.provider, siteKey: p.siteKey }),
+  },
+  [AppErrorCode.CAPTCHA_FAILED]: {
+    status: 403,
+    message: 'Human verification failed, please try again',
+  },
+
   // meta preset
   [AppErrorCode.META_PRESET_KEY_EXISTS]: {
     status: 400,

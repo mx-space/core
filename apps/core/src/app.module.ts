@@ -44,6 +44,7 @@ import { FileModule } from './modules/file/file.module'
 import { HealthModule } from './modules/health/health.module'
 import { HelperModule as BizHelperModule } from './modules/helper/helper.module'
 import { InitModule } from './modules/init/init.module'
+import { CaptchaModule } from './modules/captcha/captcha.module'
 import { LinkModule } from './modules/link/link.module'
 import { MarkdownModule } from './modules/markdown/markdown.module'
 import { MembershipModule } from './modules/membership/membership.module'
@@ -114,6 +115,7 @@ import { SampleResponseInterceptor } from './shared/sample/sample-response.inter
     FeedModule,
     FileModule,
     HealthModule,
+    CaptchaModule,
     LinkModule,
     MarkdownModule,
     MembershipModule,
