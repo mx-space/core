@@ -10,6 +10,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShieldCheck,
   Sparkles,
   User,
 } from 'lucide-react'
@@ -41,6 +42,7 @@ const groupIconMap: Record<string, typeof User> = {
   search: Search,
   settings: Settings,
   shield: Shield,
+  'shield-check': ShieldCheck,
   sparkles: Sparkles,
   user: User,
 }

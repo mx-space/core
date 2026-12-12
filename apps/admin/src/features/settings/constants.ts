@@ -39,6 +39,10 @@ export const systemGroupTranslationKeys: Record<
     descriptionKey: 'settings.group.notification.description',
     titleKey: 'settings.group.notification.title',
   },
+  protection: {
+    descriptionKey: 'settings.group.protection.description',
+    titleKey: 'settings.group.protection.title',
+  },
   search: {
     descriptionKey: 'settings.group.search.description',
     titleKey: 'settings.group.search.title',

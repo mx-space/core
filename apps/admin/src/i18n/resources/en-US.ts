@@ -2476,6 +2476,8 @@ export const enUS = {
   'settings.group.metaPreset.title': 'Meta presets',
   'settings.group.notification.description': 'Email, Bark push',
   'settings.group.notification.title': 'Notifications',
+  'settings.group.protection.description': 'Human verification',
+  'settings.group.protection.title': 'Protection',
   'settings.group.search.description': 'Search engines, full-text search',
   'settings.group.search.title': 'Search push',
   'settings.group.site.description': 'Site URL, SEO',
@@ -2553,6 +2555,29 @@ export const enUS = {
   'settings.schema.bingSearchOptions.enable.title': 'Enable push',
   'settings.schema.bingSearchOptions.title': 'Bing push settings',
   'settings.schema.bingSearchOptions.token.title': 'Bing API key',
+  'settings.schema.captchaOptions.description':
+    'Adds a Cloudflare Turnstile check in front of public forms to stop scripted submissions. The owner and signed-in readers are never challenged.',
+  'settings.schema.captchaOptions.enable.description':
+    'Adds a Cloudflare Turnstile check in front of public forms to stop scripted submissions. The owner and signed-in readers are never challenged.',
+  'settings.schema.captchaOptions.enable.title': 'Enable human verification',
+  'settings.schema.captchaOptions.provider.option.turnstile':
+    'Cloudflare Turnstile',
+  'settings.schema.captchaOptions.provider.title': 'Provider',
+  'settings.schema.captchaOptions.scenes.friendLink.description':
+    'Require verification before submitting a friend link application',
+  'settings.schema.captchaOptions.scenes.friendLink.title':
+    'Friend link applications',
+  'settings.schema.captchaOptions.scenes.guestComment.description':
+    'Require verification before a signed-out visitor posts a comment or reply',
+  'settings.schema.captchaOptions.scenes.guestComment.title': 'Guest comments',
+  'settings.schema.captchaOptions.scenes.title': 'Scenes',
+  'settings.schema.captchaOptions.secretKey.description':
+    'Private key, used only for server-side verification',
+  'settings.schema.captchaOptions.secretKey.title': 'Secret key',
+  'settings.schema.captchaOptions.siteKey.description':
+    'Public key, sent to the site frontend',
+  'settings.schema.captchaOptions.siteKey.title': 'Site key',
+  'settings.schema.captchaOptions.title': 'Human verification',
   'settings.schema.commentOptions.aiReview.title': 'Enable AI review',
   'settings.schema.commentOptions.decisionReview.title':
     'Prefer decision model',

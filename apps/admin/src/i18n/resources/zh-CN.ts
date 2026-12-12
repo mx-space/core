@@ -2356,6 +2356,8 @@ export const zhCN = {
   'settings.group.metaPreset.title': 'Meta 预设',
   'settings.group.notification.description': '邮件、Bark 推送',
   'settings.group.notification.title': '通知',
+  'settings.group.protection.description': '人机验证',
+  'settings.group.protection.title': '防护',
   'settings.group.search.description': '搜索引擎、全文搜索',
   'settings.group.search.title': '搜索推送',
   'settings.group.site.description': '站点地址、SEO',
@@ -2427,6 +2429,28 @@ export const zhCN = {
   'settings.schema.bingSearchOptions.enable.title': '启用推送',
   'settings.schema.bingSearchOptions.title': 'Bing 推送设置',
   'settings.schema.bingSearchOptions.token.title': 'Bing API 密钥',
+  'settings.schema.captchaOptions.description':
+    '在公开入口前加一道 Cloudflare Turnstile 验证，拦住脚本批量提交。主人与已登录读者不受影响。',
+  'settings.schema.captchaOptions.enable.description':
+    '在公开入口前加一道 Cloudflare Turnstile 验证，拦住脚本批量提交。主人与已登录读者不受影响。',
+  'settings.schema.captchaOptions.enable.title': '启用人机验证',
+  'settings.schema.captchaOptions.provider.option.turnstile':
+    'Cloudflare Turnstile',
+  'settings.schema.captchaOptions.provider.title': '服务商',
+  'settings.schema.captchaOptions.scenes.friendLink.description':
+    '提交友链申请前需通过验证',
+  'settings.schema.captchaOptions.scenes.friendLink.title': '友链申请',
+  'settings.schema.captchaOptions.scenes.guestComment.description':
+    '未登录访客发表评论或回复前需通过验证',
+  'settings.schema.captchaOptions.scenes.guestComment.title': '访客评论',
+  'settings.schema.captchaOptions.scenes.title': '验证场景',
+  'settings.schema.captchaOptions.secretKey.description':
+    '私密密钥，仅用于服务端校验',
+  'settings.schema.captchaOptions.secretKey.title': 'Secret Key',
+  'settings.schema.captchaOptions.siteKey.description':
+    '公开密钥，会下发到前端页面',
+  'settings.schema.captchaOptions.siteKey.title': 'Site Key',
+  'settings.schema.captchaOptions.title': '人机验证',
   'settings.schema.commentOptions.aiReview.title': '启用 AI 审核',
   'settings.schema.commentOptions.decisionReview.title': '优先使用决策模型',
   'settings.schema.commentOptions.decisionConfidence.title': '决策置信度阈值',
