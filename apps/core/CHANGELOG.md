@@ -1,3 +1,13 @@
+## [18.4.3](https://github.com/mx-space/core/compare/v18.4.2...v18.4.3) (2026-12-12)
+
+### Bug Fixes
+
+* **core:** announce draft first-publish as create, notify only once ([26525e4](https://github.com/mx-space/core/commit/26525e4260f97a533ac1d868fe84d78b9545f4bb))
+
+### Performance Improvements
+
+* **core:** accelerate dev and prod server startup ([75aea91](https://github.com/mx-space/core/commit/75aea9105c550a093fb8cf023add8c998312fe20))
+
 ## [18.4.2](https://github.com/mx-space/core/compare/v18.4.1...v18.4.2) (2026-12-09)
 
 ### Bug Fixes
