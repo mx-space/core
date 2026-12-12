@@ -11,7 +11,12 @@ const langField = z
   .transform((val) => canonicalizeLanguageTag(val))
   .optional()
 
+const MAX_PUBLIC_SEARCH_SIZE = 20
+
 export const SearchSchema = BasicPagerSchema.extend({
+  size: BasicPagerSchema.shape.size.transform((size) =>
+    Math.min(size, MAX_PUBLIC_SEARCH_SIZE),
+  ),
   keyword: zNonEmptyString,
   orderBy: zNonEmptyString.optional(),
   order: z.preprocess(
