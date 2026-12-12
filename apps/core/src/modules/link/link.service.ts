@@ -13,6 +13,7 @@ import { ConfigsService } from '../configs/configs.service'
 import { OwnerService } from '../owner/owner.service'
 import { LinkRepository } from './link.repository'
 import { type LinkRow, LinkState, LinkType } from './link.types'
+import { LinkApplyGuardService } from './link-apply-guard.service'
 import { LinkAvatarService } from './link-avatar.service'
 import { LinkHealthService } from './link-health.service'
 import { LinkApplyEmailType } from './link-mail.enum'
@@ -37,6 +38,7 @@ export class LinkService {
     private readonly eventManager: EventManagerService,
     private readonly linkHealthService: LinkHealthService,
     private readonly linkAvatarService: LinkAvatarService,
+    private readonly linkApplyGuard: LinkApplyGuardService,
   ) {}
 
   public get repository() {
@@ -82,6 +84,7 @@ export class LinkService {
         }
         case LinkState.Reject:
         case LinkState.Outdate: {
+          await this.linkApplyGuard.assertSiteAcceptable(input)
           nextLink = await this.linkRepository.updateState(
             existed.id,
             LinkState.Audit,
@@ -95,6 +98,7 @@ export class LinkService {
       if (pathname !== '/' && !allowSubPath) {
         throw createAppException(AppErrorCode.SUBPATH_LINK_DISABLED)
       }
+      await this.linkApplyGuard.assertSiteAcceptable(input)
       nextLink = await this.linkRepository.create({
         name: input.name,
         url: allowSubPath ? `${url.origin}${url.pathname}` : url.origin,

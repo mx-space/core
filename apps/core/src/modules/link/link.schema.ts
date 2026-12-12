@@ -33,6 +33,7 @@ export const LinkSchema = z.object({
  */
 export const LinkWithAuthorSchema = LinkSchema.extend({
   author: zMaxLengthString(20, 'Your name is too long'),
+  turnstileToken: z.string().max(2048).optional(),
 })
 
 export type LinkDto = z.infer<typeof LinkWithAuthorSchema>

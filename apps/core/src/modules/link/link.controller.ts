@@ -1,8 +1,10 @@
 import { Body, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
+import { hours, Throttle } from '@nestjs/throttler'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
 import { Auth } from '~/common/decorators/auth.decorator'
 import { HTTPDecorators } from '~/common/decorators/http.decorator'
+import { IpLocation, type IpRecord } from '~/common/decorators/ip.decorator'
 import { HasAdminAccess } from '~/common/decorators/role.decorator'
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { OK_DATA, withMeta } from '~/common/response/envelope.types'
@@ -22,6 +24,7 @@ import {
 } from './link.schema'
 import { LinkService } from './link.service'
 import { LinkState } from './link.types'
+import { LinkApplyGuardService } from './link-apply-guard.service'
 
 const paths = ['links', 'friends']
 
@@ -59,12 +62,18 @@ export class LinkControllerCrud extends BasePgCrudFactory({
 
 @ApiController(paths)
 export class LinkController {
-  constructor(private readonly linkService: LinkService) {}
+  constructor(
+    private readonly linkService: LinkService,
+    private readonly linkApplyGuard: LinkApplyGuardService,
+  ) {}
 
   @Get('/audit')
   async canApplyLink() {
-    const can = await this.linkService.canApplyLink()
-    return { can }
+    const [can, turnstileSiteKey] = await Promise.all([
+      this.linkService.canApplyLink(),
+      this.linkApplyGuard.getTurnstileSiteKey(),
+    ])
+    return { can, turnstileSiteKey }
   }
 
   @Get('/state')
@@ -74,18 +83,25 @@ export class LinkController {
   }
 
   @Post('/audit')
+  @Throttle({ default: { limit: 3, ttl: hours(1) } })
   @HTTPDecorators.Idempotence({
     expired: 20,
     errorMessage: 'Oh, you have already submitted this friend link',
   })
-  async applyForLink(@Body({ schema: LinkWithAuthorSchema }) body: LinkDto) {
+  async applyForLink(
+    @Body({ schema: LinkWithAuthorSchema }) body: LinkDto,
+    @IpLocation() { ip }: IpRecord,
+  ) {
     if (!(await this.linkService.canApplyLink())) {
       throw createAppException(AppErrorCode.LINK_APPLY_DISABLED)
     }
+    await this.linkApplyGuard.assertRequestAllowed(ip, body.turnstileToken)
     await this.linkService.applyForLink(body as any)
-    scheduleManager.schedule(async () => {
-      await this.linkService.sendToOwner(body.author, body as any)
-    })
+    if (await this.linkApplyGuard.claimOwnerNotification()) {
+      scheduleManager.schedule(async () => {
+        await this.linkService.sendToOwner(body.author, body as any)
+      })
+    }
     return OK_DATA
   }
 

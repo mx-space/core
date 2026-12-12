@@ -13,15 +13,48 @@ describe('LinkController', () => {
       applyForLink: vi.fn(),
       sendToOwner: vi.fn(),
     }
-    const controller = new LinkController(service as any)
+    const guard = { assertRequestAllowed: vi.fn() }
+    const controller = new LinkController(service as any, guard as any)
 
     await expect(
-      controller.applyForLink({
-        url: 'https://example.com',
-        name: 'Example',
-        author: 'Alice',
-      } as any),
+      controller.applyForLink(
+        {
+          url: 'https://example.com',
+          name: 'Example',
+          author: 'Alice',
+        } as any,
+        { ip: '1.1.1.1', agent: 'test' },
+      ),
     ).rejects.toThrow(AppException)
+    expect(service.applyForLink).not.toHaveBeenCalled()
+  })
+
+  it('does not store an application the request guard rejects', async () => {
+    const service = {
+      canApplyLink: vi.fn().mockResolvedValue(true),
+      applyForLink: vi.fn(),
+      sendToOwner: vi.fn(),
+    }
+    const guard = {
+      assertRequestAllowed: vi
+        .fn()
+        .mockRejectedValue(new AppException('LINK_CAPTCHA_FAILED', 'x', 403)),
+      claimOwnerNotification: vi.fn().mockResolvedValue(true),
+    }
+    const controller = new LinkController(service as any, guard as any)
+
+    await expect(
+      controller.applyForLink(
+        {
+          url: 'https://example.com',
+          name: 'Example',
+          author: 'Alice',
+          turnstileToken: 'token',
+        } as any,
+        { ip: '1.1.1.1', agent: 'test' },
+      ),
+    ).rejects.toMatchObject({ code: 'LINK_CAPTCHA_FAILED' })
+    expect(guard.assertRequestAllowed).toHaveBeenCalledWith('1.1.1.1', 'token')
     expect(service.applyForLink).not.toHaveBeenCalled()
   })
 
@@ -33,7 +66,7 @@ describe('LinkController', () => {
       }),
       sendToCandidate: vi.fn(),
     }
-    const controller = new LinkController(service as any)
+    const controller = new LinkController(service as any, {} as any)
 
     await expect(controller.approveLink('link-1')).resolves.toEqual({
       link: { id: 'link-1', email: null },

@@ -65,6 +65,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
     allowApply: true,
     allowSubPath: false,
     enableAvatarInternalization: true,
+    aiReview: false,
   },
   backupOptions: {
     encryptionEnabled: false,
@@ -162,6 +163,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
       },
     },
     browserRun: { accountId: '', apiToken: '' },
+    turnstile: { siteKey: '', secretKey: '' },
     twelveData: { enabled: false, apiKey: '' },
     polygon: { enabled: false, apiKey: '' },
   },

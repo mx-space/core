@@ -42,6 +42,10 @@ export enum RedisKeys {
   WsConns = 'ws_conns',
   WsRoom = 'ws_room',
   WsRooms = 'ws_rooms',
+
+  LinkApplyIp = 'link_apply_ip',
+  LinkApplyOwnerNotify = 'link_apply_owner_notify',
+  AuthRateLimit = 'auth_rate_limit',
 }
 export const API_CACHE_PREFIX = 'mx-api-cache:'
 export enum CacheKeys {

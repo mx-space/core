@@ -589,6 +589,10 @@ export const FriendLinkOptionsSchema = section('Friend link settings', {
         'After approval, the friend link avatar is downloaded and converted to an internal link. Only common image formats are supported; other formats are not converted',
     },
   ),
+  aiReview: field.toggle(z.boolean().optional(), 'AI review of applications', {
+    description:
+      'Screens new applications with the comment review model and rejects those judged as spam',
+  }),
 })
 
 // ==================== Bark Options ====================
@@ -773,6 +777,14 @@ const OpenGraphIntegrationSchema = section('Open Graph / oEmbed fallback', {
   }).optional(),
 })
 
+const TurnstileIntegrationSchema = section('Cloudflare Turnstile', {
+  siteKey: field.plain(z.string().optional(), 'Site key'),
+  secretKey: field.password(z.string().optional(), 'Secret key', {
+    description:
+      'When both keys are set, friend link applications must pass a Turnstile challenge',
+  }),
+})
+
 const BrowserRunIntegrationSchema = section('Cloudflare Browser Run', {
   accountId: field.plain(z.string().optional(), 'Account ID'),
   apiToken: field.password(z.string().optional(), 'API Token', {
@@ -798,6 +810,7 @@ export const ThirdPartyServiceIntegrationSchema = section(
     qqMusic: QQMusicIntegrationSchema.optional(),
     openGraph: OpenGraphIntegrationSchema.optional(),
     browserRun: BrowserRunIntegrationSchema.optional(),
+    turnstile: TurnstileIntegrationSchema.optional(),
     twelveData: TwelveDataIntegrationSchema.optional(),
     polygon: PolygonIntegrationSchema.optional(),
   },

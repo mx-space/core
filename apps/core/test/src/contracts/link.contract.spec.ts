@@ -7,6 +7,7 @@ import {
 } from '~/modules/link/link.controller'
 import { LinkRepository } from '~/modules/link/link.repository'
 import { LinkService } from '~/modules/link/link.service'
+import { LinkApplyGuardService } from '~/modules/link/link-apply-guard.service'
 import { LinkState, LinkType } from '~/modules/link/link.types'
 
 import { assertNoLegacyKeys, assertPgTimestamps } from '../../helper/api-shape'
@@ -74,12 +75,22 @@ const linkServiceProvider = {
   },
 }
 
+const linkApplyGuardProvider = {
+  provide: LinkApplyGuardService,
+  useValue: {
+    async getTurnstileSiteKey() {
+      return 'site-key'
+    },
+  },
+}
+
 describe('LinkController contract (e2e)', () => {
   const proxy = createE2EApp({
     controllers: [LinkControllerCrud, LinkController],
     providers: [
       linkRepositoryProvider,
       linkServiceProvider,
+      linkApplyGuardProvider,
       ...eventEmitterProvider,
     ],
   })
@@ -119,5 +130,6 @@ describe('LinkController contract (e2e)', () => {
     const body = res.json()
     assertNoLegacyKeys(body)
     expect(typeof body.data.can).toBe('boolean')
+    expect(body.data.turnstile_site_key).toBe('site-key')
   })
 })

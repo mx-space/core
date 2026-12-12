@@ -618,6 +618,30 @@ export const APP_ERROR_DEFINITIONS = {
         : 'Avatar validation failed',
     details: (p) => (p?.reason ? { reason: p.reason } : undefined),
   },
+  [AppErrorCode.LINK_CAPTCHA_FAILED]: {
+    status: 403,
+    message: 'Captcha verification failed, please try again',
+  },
+  [AppErrorCode.LINK_APPLY_RATE_LIMITED]: {
+    status: 429,
+    message: 'Too many link applications today, please try again tomorrow',
+  },
+  [AppErrorCode.LINK_APPLY_QUEUE_FULL]: {
+    status: 429,
+    message: 'Too many link applications are awaiting review, please try again later',
+  },
+  [AppErrorCode.LINK_SITE_UNREACHABLE]: {
+    status: 422,
+    message: (p) =>
+      p?.reason
+        ? `Your site could not be reached: ${p.reason}`
+        : 'Your site could not be reached',
+    details: (p) => (p?.reason ? { reason: p.reason } : undefined),
+  },
+  [AppErrorCode.LINK_APPLY_REJECTED]: {
+    status: 422,
+    message: 'Your link application was rejected by the automated review',
+  },
 
   // meta preset
   [AppErrorCode.META_PRESET_KEY_EXISTS]: {
