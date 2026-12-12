@@ -1,0 +1,287 @@
+<doc>
+  <h1 id="IFhL-aKl">人机验证：从友链扩展为独立的通用能力</h1>
+  <p id="77YGzrGd">这是收敛后的设计。读完请在文末选择通过或修改；也可以直接在任意段落上评论。</p>
+  <h2 id="B7ln8kC0">意图</h2>
+  <p id="yFAFSwPt">友链刚被脚本刷过一轮，现有的 Turnstile 只挂在友链上：key 放在「第三方集成」，后端校验写在 <code>LinkApplyGuardService</code> 里，前端组件也只在友链弹窗里。评论区同样会被未登录的脚本刷，以后可能还有别的入口。人机验证应当是一项独立能力：一处配置、按场景开关，新增场景时不用再复制一套实现。线上两个 key 至今没填，因此可以直接推倒重来，不需要数据迁移。</p>
+  <h2 id="3kD4C84W">目标与边界</h2>
+  <ul id="tM3bc4NU">
+    <li id="J99ac1HT"><b>目标</b>：后台有独立的「人机验证」设置；第一批场景是友链申请和未登录访客的评论/回复；新增场景只需加一个场景值、一个开关、一处接口标注和一次前端接入。</li>
+    <li id="Pqzq4Zfu"><b>目标</b>：后台文案、前端提示和错误信息统一重写，中文站点不再弹出英文报错。</li>
+    <li id="mw-7hWTc"><b>不做</b>：Turnstile 以外的提供方（只在配置里预留 provider 字段）；登录页验证；把友链的待审上限、IP 限额、站点探测、AI 审核搬进这套能力。</li>
+    <li id="a3GY8IKM"><b>不能出现</b>：主人或已登录读者被验证打断；未配置 key 时任何场景开始拦人。</li>
+  </ul>
+  <h2 id="xwEe4w-8">已定</h2>
+  <ul id="UNrrXJzs">
+    <li id="I-CkMw8O">独立配置，不放在「第三方集成」下（你）</li>
+    <li id="yARIYaf6">按场景启用，第一批为友链与评论，可扩展（你）</li>
+    <li id="6JNH6Z0p">文案和逻辑整体重做（你）</li>
+    <li id="aLt_HmT3">一套 provider、site key、secret key，下设各场景开关（你，采纳推荐）</li>
+    <li id="tNgscNeF">评论只验证未登录访客，登录读者与主人跳过（你，采纳推荐）</li>
+    <li id="UpD6bCnV">后台新建「防护」分组，人机验证为其中一节（你，采纳推荐）</li>
+    <li id="fnovrlt2">前端从 <code>/aggregate</code> 获取验证配置（你，采纳推荐）</li>
+    <li id="Py9ZsJdS">token 走统一请求头 <code>x-captcha-token</code>（你，采纳推荐）</li>
+    <li id="LMXFObOq">提供方只做 Cloudflare Turnstile（我的判断）</li>
+    <li id="evdjHKBR">前端只有一个通用验证组件，各场景复用（我的判断）</li>
+    <li id="5nqbd2e7">文案三处一起重写，草稿见「文案」一节（我的判断，你未指明具体哪处）</li>
+    <li id="9EqNCaG-">第一批之外暂不加场景（我的判断，你未列出其他场景）</li>
+  </ul>
+  <h2 id="TzOc5xoh">整体结构</h2>
+  <mermaid id="IVMo26Sk">flowchart LR
+  admin[&quot;后台「防护」分组&lt;br/&gt;captchaOptions&quot;] --&gt; cfg[(&quot;配置&quot;)]
+  cfg --&gt; agg[&quot;GET /aggregate&lt;br/&gt;captcha 公开配置&quot;]
+  agg --&gt; widget[&quot;Yohaku 通用验证组件&quot;]
+  widget --&gt;|&quot;x-captcha-token&quot;| guard[&quot;CaptchaGuard&lt;br/&gt;@Captcha 场景&quot;]
+  guard --&gt;|&quot;siteverify&quot;| cf[&quot;Cloudflare&quot;]
+  guard --&gt; link[&quot;POST /links/audit&quot;]
+  guard --&gt; guest[&quot;POST /comments/guest/*&quot;]</mermaid>
+  <h2 id="fpU7oCLk">配置</h2>
+  <p id="KQB_FBu7">新增配置节 <code>captchaOptions</code>（后台标题「人机验证」），挂在新分组 <code>protection</code>（「防护」）下。</p>
+  <table id="OsH1GVX6">
+    <tr>
+      <th>
+        <p>字段</p>
+      </th>
+      <th>
+        <p>类型</p>
+      </th>
+      <th>
+        <p>默认</p>
+      </th>
+      <th>
+        <p>说明</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p><code>enable</code></p>
+      </td>
+      <td>
+        <p>开关</p>
+      </td>
+      <td>
+        <p>关</p>
+      </td>
+      <td>
+        <p>总开关；关闭时所有场景都不验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>provider</code></p>
+      </td>
+      <td>
+        <p>选择</p>
+      </td>
+      <td>
+        <p><code>turnstile</code></p>
+      </td>
+      <td>
+        <p>目前只有一个选项</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>siteKey</code></p>
+      </td>
+      <td>
+        <p>文本</p>
+      </td>
+      <td>
+        <p>空</p>
+      </td>
+      <td>
+        <p>公开下发给前端</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>secretKey</code></p>
+      </td>
+      <td>
+        <p>密码，加密存储</p>
+      </td>
+      <td>
+        <p>空</p>
+      </td>
+      <td>
+        <p>只在服务端使用，不出现在任何响应中</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>scenes.friendLink</code></p>
+      </td>
+      <td>
+        <p>开关</p>
+      </td>
+      <td>
+        <p>关</p>
+      </td>
+      <td>
+        <p>友链申请</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p><code>scenes.guestComment</code></p>
+      </td>
+      <td>
+        <p>开关</p>
+      </td>
+      <td>
+        <p>关</p>
+      </td>
+      <td>
+        <p>未登录访客发表评论与回复</p>
+      </td>
+    </tr>
+  </table>
+  <p id="Gq6C0M_B">某场景生效的条件：<code>enable</code> 打开、该场景开关打开、两个 key 都已填写。任一不满足即视为未启用，请求照常放行。</p>
+  <p id="8Wt93wys">刚上线的 <code>thirdPartyServiceIntegration.turnstile</code> 和后台对应文案一并删除；已保存的配置里如残留该字段，解析时须忽略而非报错。<code>captchaOptions</code> 加入 <code>aggregateConfigKeys</code>，保存后自动清除 aggregate 缓存。</p>
+  <h2 id="ZTIHgH-T">服务端</h2>
+  <ul id="ek7xASu7">
+    <li id="vYaLuHCf"><b>CaptchaService</b>：读配置、判断某场景是否生效、调用 Cloudflare siteverify（带客户端 IP，10 秒超时）、生成公开配置。</li>
+    <li id="loZdFkaw"><b>@Captcha(scene) 与 CaptchaGuard</b>：接口上标注场景名即可接入。守卫从请求头 <code>x-captcha-token</code> 取 token；场景未生效直接放行；主人（管理员权限）始终放行；缺 token 返回 <code>CAPTCHA_REQUIRED</code>，校验失败或 Cloudflare 不可达返回 <code>CAPTCHA_FAILED</code>，均为 403。</li>
+    <li id="S_7RhkSm"><b>友链</b>：<code>POST /links/audit</code> 标注 <code>@Captcha(&apos;friendLink&apos;)</code>；从 <code>LinkApplyGuardService</code> 删去 Turnstile 校验，从请求体 schema 删去 <code>turnstileToken</code>；<code>GET /links/audit</code> 不再返回 <code>turnstile_site_key</code>；删除 <code>LINK_CAPTCHA_FAILED</code>。</li>
+    <li id="1lZo9O2l"><b>评论</b>：<code>POST /comments/guest/:id</code> 与 <code>POST /comments/guest/reply/:id</code> 标注 <code>@Captcha(&apos;guestComment&apos;)</code>；<code>/comments/reader/*</code> 与主人回复接口不标注。</li>
+    <li id="gYNvMUsc"><b>aggregate</b>：返回体增加 <code>captcha</code>：生效时为 <code>{ provider, siteKey, scenes: [...] }</code>，<code>scenes</code> 只列出已生效的场景；未生效时为 <code>null</code>。</li>
+    <li id="zTCH1TYp"><b>CORS</b>：<code>x-captcha-token</code> 必须加入允许的请求头，否则浏览器预检会拦下请求。线上响应里的 <code>Access-Control-Allow-Headers</code> 是一份显式列表（见 <code>allow-all-cors.interceptor.ts</code> 与 <code>bootstrap.ts</code> 的 CORS 设置）。</li>
+  </ul>
+  <p id="wa2GUEHc">校验失败的策略（我的判断）：Cloudflare 不可达时拒绝，与现有友链行为一致；代价是 Cloudflare 故障期间访客评论会暂时失败，这时可在后台关掉场景开关。</p>
+  <h2 id="Lw7MKxTi">api-client</h2>
+  <ul id="lf9-FyCy">
+    <li id="uY3yO6RU">aggregate 类型增加 <code>captcha</code> 字段。</li>
+    <li id="_vIwe_We"><code>link.applyLink</code>、<code>comment.guestComment</code>、<code>comment.guestReply</code> 增加可选参数 <code>{ captchaToken }</code>，有值时写入请求头 <code>x-captcha-token</code>。</li>
+    <li id="-or9obE0">删除 6.2.x 刚加入的 <code>getApplyLinkOptions</code> 与 <code>turnstileToken</code>，发 6.3.0（我的判断：这两项上线不到一天、只有 Yohaku 在用，不值得为它们发大版本）。</li>
+  </ul>
+  <h2 id="B4BXeVxw">Yohaku</h2>
+  <ul id="7SVs5tX5">
+    <li id="iLE8vlcB"><b>useCaptcha(scene)</b>：从 aggregate 读配置，返回 <code>{ required, token, reset, widget }</code>；未生效时 <code>required</code> 为 false，不加载 Cloudflare 脚本。</li>
+    <li id="zDjYiQq8"><b>通用组件</b>：沿用现在的 Turnstile 组件（flexible、interaction-only、跟随站点主题与语言），改为按场景使用。</li>
+    <li id="4k60mBg6"><b>友链表单</b>：改用 <code>useCaptcha(&apos;friendLink&apos;)</code>，回到 <code>canApplyLink()</code>。</li>
+    <li id="v87fMdGG"><b>评论框</b>：只在访客模式下渲染组件；token 未就绪时发送按钮不可点；提交失败后重置组件（token 只能用一次）；登录读者路径不受影响。</li>
+    <li id="LmfRuf7j"><b>错误本地化</b>：按错误码映射到本地化文案，覆盖 <code>CAPTCHA_*</code>、<code>LINK_*</code> 和限流错误，没有映射的再显示服务端原文。</li>
+  </ul>
+  <h2 id="2v6rKxwA">文案（草稿）</h2>
+  <table id="AsIW2MjO">
+    <tr>
+      <th>
+        <p>位置</p>
+      </th>
+      <th>
+        <p>中文</p>
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <p>后台分组</p>
+      </td>
+      <td>
+        <p>防护 · 人机验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>配置节说明</p>
+      </td>
+      <td>
+        <p>在公开入口前加一道 Cloudflare Turnstile 验证，拦住脚本批量提交。主人与已登录读者不受影响。</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>总开关</p>
+      </td>
+      <td>
+        <p>启用人机验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Site Key 说明</p>
+      </td>
+      <td>
+        <p>公开密钥，会下发到前端页面</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>Secret Key 说明</p>
+      </td>
+      <td>
+        <p>私密密钥，仅用于服务端校验</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>友链场景</p>
+      </td>
+      <td>
+        <p>友链申请 · 提交友链申请前需通过验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>评论场景</p>
+      </td>
+      <td>
+        <p>访客评论 · 未登录访客发表评论或回复前需通过验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>前端：缺少验证</p>
+      </td>
+      <td>
+        <p>请先完成人机验证</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>前端：验证失败</p>
+      </td>
+      <td>
+        <p>验证未通过，请重试</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <p>前端：组件加载失败</p>
+      </td>
+      <td>
+        <p>人机验证加载失败，请刷新后重试</p>
+      </td>
+    </tr>
+  </table>
+  <p id="iCULSLk4">友链表单现有的古风语气（如「已呈，恭候回音」）保留；只重写验证与错误相关的语句。英、日、韩、繁中由实现时按中文草稿翻译。</p>
+  <h2 id="ksmErHrO">新增场景的步骤</h2>
+  <ol id="3NQBtJ2W">
+    <li id="GvEC1UYF">在 <code>scenes</code> 中加一个开关和场景值。</li>
+    <li id="CZ2xVc2U">在对应接口上标注 <code>@Captcha(&apos;新场景&apos;)</code>。</li>
+    <li id="vh7u06tg">前端在对应表单中调用 <code>useCaptcha(&apos;新场景&apos;)</code>，并把 token 传给 api-client。</li>
+    <li id="MQCcmT_A">补齐后台与前端文案。</li>
+  </ol>
+  <h2 id="Fuk5i2yD">发布顺序</h2>
+  <ol id="T1aLgF4T">
+    <li id="7Aa-ko3_">core 发版：新配置与守卫上线，所有场景默认关闭，对线上没有影响。</li>
+    <li id="S9AHPMqw">api-client 6.3.0。</li>
+    <li id="z6tRlqYN">Yohaku 接入并部署。</li>
+    <li id="Xh3C_ipk">在后台填 key、打开场景开关。前端未部署前不要打开，否则访客请求会因缺少 token 被拒。</li>
+  </ol>
+  <h2 id="vcffm-At">测试</h2>
+  <ul id="Wu4ytwaE">
+    <li id="y1lVrJgg">守卫：场景未生效时放行；缺 token、token 无效、Cloudflare 不可达时分别返回对应错误码；主人始终放行；siteverify 请求带上 secret、token 与 IP。</li>
+    <li id="3e1AXFNp">aggregate：未生效时 <code>captcha</code> 为 null；生效时只列出已开启的场景，且不含 secret。</li>
+    <li id="K16ljA9_">评论：访客接口受守卫保护，读者接口不受影响。</li>
+    <li id="Idv7Kpm_">Yohaku：错误码映射；访客评论与友链两条路径用 Cloudflare 测试密钥在本地跑通。</li>
+  </ul>
+  <h2 id="g9kvDf1E">留给实现者</h2>
+  <ul id="Y6ZUvhaY">
+    <li id="Vh3H_IwZ">CaptchaService 与守卫放在哪个目录。</li>
+    <li id="AJY2C3cw">「防护」分组的图标。</li>
+    <li id="RZXBqJ9v">评论框里组件的具体位置。</li>
+  </ul>
+  <h2 id="3SUX7q0O">相关文档</h2>
+  <p id="BNTwILfs">本设计即为文档 <code>document/human-verification</code>（<code>.artideck/artifacts/document/human-verification/doc.xml</code>），第一轮的取舍都已写进上文「已定」。</p>
+</doc>
+

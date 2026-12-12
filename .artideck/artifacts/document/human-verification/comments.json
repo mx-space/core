@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "hAji8xoSXW",
+      "anchor": {
+        "blockId": "*",
+        "quote": "",
+        "submit": true,
+        "asks": [
+          "config-shape",
+          "comment-who",
+          "settings-place",
+          "client-config",
+          "token-transport",
+          "copy-pain",
+          "future-scenes"
+        ]
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:31:17.663Z",
+      "statusBy": "human",
+      "messages": [
+        {
+          "id": "IoKD7Bxyow",
+          "author": "human",
+          "name": "Innei",
+          "avatar": "/api/avatar/user/QsSaALhSa6MolxMA4wGu",
+          "text": "Submitted the answers",
+          "at": "2026-12-12T17:31:17.663Z"
+        }
+      ]
+    },
+    {
+      "id": "8IIcxG_lcZ",
+      "anchor": {
+        "blockId": "rIPfmYxT",
+        "quote": "",
+        "ask": "config-shape",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:05.165Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "xysY5IwdRd",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已采纳：一套 provider/site key/secret key，下设各场景开关。写入设计「配置」一节。",
+          "at": "2026-12-12T17:32:05.165Z"
+        }
+      ]
+    },
+    {
+      "id": "dp8d4Fq6zm",
+      "anchor": {
+        "blockId": "QBUKFjsM",
+        "quote": "",
+        "ask": "comment-who",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:05.430Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "AJ2ZGvOiFo",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已采纳：评论场景只验证未登录访客的评论与回复；登录读者与主人跳过。",
+          "at": "2026-12-12T17:32:05.430Z"
+        }
+      ]
+    },
+    {
+      "id": "3aq4T123eX",
+      "anchor": {
+        "blockId": "hLgKmAQT",
+        "quote": "",
+        "ask": "settings-place",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:05.680Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "cIuyCu4EXe",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已采纳：后台新增「防护」分组，人机验证为其中一节。",
+          "at": "2026-12-12T17:32:05.680Z"
+        }
+      ]
+    },
+    {
+      "id": "FS-3x1TLyS",
+      "anchor": {
+        "blockId": "s0S-ggHx",
+        "quote": "",
+        "ask": "client-config",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:05.932Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "pR3UVYqydW",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已采纳：验证配置随 /aggregate 下发；友链接口上的 turnstile_site_key 删除。",
+          "at": "2026-12-12T17:32:05.932Z"
+        }
+      ]
+    },
+    {
+      "id": "Uax6XEaJD3",
+      "anchor": {
+        "blockId": "1I9s6HS1",
+        "quote": "",
+        "ask": "token-transport",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:06.193Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "pPBNO0E72g",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "已采纳：统一请求头 x-captcha-token，后端按场景装饰器校验；需同时加入 CORS 允许头。",
+          "at": "2026-12-12T17:32:06.193Z"
+        }
+      ]
+    },
+    {
+      "id": "NY93HF4BZ1",
+      "anchor": {
+        "blockId": "DAXi23j5",
+        "quote": "",
+        "ask": "copy-pain",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:06.447Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "za7j1Q8End",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "未作答。按我的判断处理：后台设置项标题与说明、前端提示、以及服务端英文报错在前端按错误码本地化，三处一起重写；草稿列在设计「文案」一节供审阅。",
+          "at": "2026-12-12T17:32:06.447Z"
+        }
+      ]
+    },
+    {
+      "id": "tNFBIdLwsC",
+      "anchor": {
+        "blockId": "e17rmhN0",
+        "quote": "",
+        "ask": "future-scenes",
+        "note": true
+      },
+      "status": "open",
+      "statusAt": "2026-12-12T17:32:06.692Z",
+      "statusBy": "agent",
+      "messages": [
+        {
+          "id": "NiXaa2SL-z",
+          "author": "agent",
+          "name": "Claude Code",
+          "text": "未作答。第一批只做友链与访客评论；新增场景只需加一个场景值、一个开关、一处接口标注和前端一次接入，设计里写明扩展步骤。",
+          "at": "2026-12-12T17:32:06.692Z"
+        }
+      ]
+    }
+  ]
+}
