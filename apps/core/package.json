@@ -181,7 +181,7 @@
     "fast-check": "^4.11.0",
     "nodemon": "^3.1.14",
     "redis-memory-server": "^0.17.1",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "sharp": "0.35.6",
     "testcontainers": "^12.2.2",
     "tsrs": "7.1.0-rc.1",
