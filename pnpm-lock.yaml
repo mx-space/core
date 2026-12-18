@@ -442,7 +442,7 @@ importers:
         version: 0.54.0(typescript@6.0.3)
       '@lobehub/streamdown':
         specifier: ^1.4.7
-        version: 1.4.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
+        version: 1.4.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
       '@monaco-editor/react':
         specifier: 4.7.0
         version: 4.7.0(monaco-editor@0.58.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3733,8 +3733,8 @@ packages:
       oxlint-tsgolint:
         optional: true
 
-  '@lobehub/streamdown@1.4.7':
-    resolution: {integrity: sha512-CUsz3EBU/JjOLhXuWsEbWRRutdRFQL8CGUpQV/8obFB+QUkXWCdh1iJ+/O/CH8/ZqOJA+ww6dv2nYJql8ZkZmQ==}
+  '@lobehub/streamdown@1.4.8':
+    resolution: {integrity: sha512-ZJVDj1sgu1ITbPpm6Ri8x6dXg15eL17LVg9c7iiq3VShSUYPAPx321BDTdIGdUQhNXwlHi3ScNS+pYR3oh3Tyw==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       react: ^19.0.0
@@ -13212,7 +13212,7 @@ snapshots:
     dependencies:
       oxlint: 1.97.0
 
-  '@lobehub/streamdown@1.4.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)':
+  '@lobehub/streamdown@1.4.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)':
     dependencies:
       '@types/hast': 3.0.5
       hast-util-to-jsx-runtime: 2.3.7(supports-color@10.2.2)
