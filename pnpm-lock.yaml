@@ -312,8 +312,8 @@ importers:
         specifier: 0.73.14
         version: 0.73.14(@haklex/rich-editor@0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.14)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
       '@haklex/rich-collab-loro':
-        specifier: 0.73.2
-        version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
+        specifier: 0.73.14
+        version: 0.73.14(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
       '@haklex/rich-compose':
         specifier: 0.73.2
         version: 0.73.2(564561a480cfdc757d6a3cd37147254c)
@@ -691,8 +691,8 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.1)(zod@4.6.7)
       '@haklex/rich-collab-loro':
-        specifier: 0.73.2
-        version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
+        specifier: 0.73.14
+        version: 0.73.14(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
       '@haklex/rich-headless':
         specifier: 0.73.2
         version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
@@ -1174,8 +1174,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
       '@haklex/rich-collab-loro':
-        specifier: 0.73.2
-        version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
+        specifier: 0.73.14
+        version: 0.73.14(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
       '@haklex/rich-headless':
         specifier: 0.73.2
         version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
@@ -1348,8 +1348,8 @@ importers:
         version: 0.54.0(typescript@6.0.3)
     devDependencies:
       '@haklex/rich-collab-loro':
-        specifier: 0.73.2
-        version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
+        specifier: 0.73.14
+        version: 0.73.14(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
       loro-crdt:
         specifier: ^1.20.0
         version: 1.20.0
@@ -2607,8 +2607,8 @@ packages:
       '@haklex/rich-editor': ^0.73.2
       lexical: 0.54.0
 
-  '@haklex/rich-collab-loro@0.73.2':
-    resolution: {integrity: sha512-TUck/OF9OgwcNNrQs6UOXhBl7qNmubJIYVpVXZ+7qQPDFrXnjDLqmvRmtq59Gh+RxAbA+GeyG6tavEquNmfZOQ==}
+  '@haklex/rich-collab-loro@0.73.14':
+    resolution: {integrity: sha512-5wDjIriNXt9mALESduws9GuswpkAdv9q81bK2i9NDR2MuE21uU8QRpEJUalllHwwvfb1Jj9nnOATNESU+GTQDg==}
     peerDependencies:
       lexical: 0.54.0
       loro-crdt: ^1.16.0
@@ -12043,7 +12043,7 @@ snapshots:
       - typescript
       - use-sync-external-store
 
-  '@haklex/rich-collab-loro@0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)':
+  '@haklex/rich-collab-loro@0.73.14(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)':
     dependencies:
       lexical: 0.54.0(typescript@6.0.3)
       loro-crdt: 1.20.0

@@ -18,7 +18,7 @@
     "@better-auth/passkey": "1.7.30",
     "@excalidraw/excalidraw": "^0.18.1",
     "@haklex/rich-agent-core": "0.73.14",
-    "@haklex/rich-collab-loro": "0.73.2",
+    "@haklex/rich-collab-loro": "0.73.14",
     "@haklex/rich-compose": "0.73.2",
     "@haklex/rich-diff": "0.73.2",
     "@haklex/rich-editor": "0.73.2",
