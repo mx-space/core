@@ -800,7 +800,7 @@ importers:
         version: 1.0.5
       dodopayments:
         specifier: ^2.64.0
-        version: 2.64.0
+        version: 2.67.0
       dotenv:
         specifier: ^18.0.5
         version: 18.0.10
@@ -6875,8 +6875,8 @@ packages:
     resolution: {integrity: sha512-avsq/xk4YPIrn0CgleX5bjT9Y8IT1p9PxrNQ++RBQ2WEyFfHCTDsT9kmyxz+H/axnjAwg8wJWEIuPGOUuNupiA==}
     engines: {node: '>= 14.17'}
 
-  dodopayments@2.64.0:
-    resolution: {integrity: sha512-v0sJqh8TpyaauGhAkL+SBfkM+1YANWk4IL8z+bdcGwX/q5i5nrMmTIZumIbQ+xJ7+SgShpgMykJL36wzSkwR2Q==}
+  dodopayments@2.67.0:
+    resolution: {integrity: sha512-u/zO26/xStcpyxXXw4LOSbNT2+kB9c/t6C5ZKey+4CO5aC2liJnaPj1QoDTXix59OtoXGBuKhe+uEqAe8Q9+3A==}
     hasBin: true
 
   dom-serializer@2.0.0:
@@ -16250,7 +16250,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  dodopayments@2.64.0:
+  dodopayments@2.67.0:
     dependencies:
       standardwebhooks: 1.4.2
 
