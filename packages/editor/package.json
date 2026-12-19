@@ -76,23 +76,23 @@
     "typecheck": "tsrs -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@haklex/rich-headless": "0.73.2",
-    "@haklex/rich-litexml": "0.73.2",
+    "@haklex/rich-headless": "0.74.0",
+    "@haklex/rich-litexml": "0.74.0",
     "@lexical/headless": "^0.53.0",
     "@lexical/markdown": "^0.54.0",
     "@noble/hashes": "2.5.0",
     "lexical": "^0.54.0"
   },
   "devDependencies": {
-    "@haklex/rich-collab-loro": "0.73.2",
-    "loro-crdt": "^1.20.0",
+    "@haklex/rich-collab-loro": "0.74.0",
+    "loro-crdt": "^1.21.2",
     "tsdown": "0.23.10",
     "tsrs": "7.1.0-rc.5",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "@haklex/rich-collab-loro": "0.73.2",
-    "loro-crdt": "^1.19.1"
+    "@haklex/rich-collab-loro": "0.74.0",
+    "loro-crdt": "^1.21.2"
   },
   "peerDependenciesMeta": {
     "@haklex/rich-collab-loro": {

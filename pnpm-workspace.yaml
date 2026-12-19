@@ -119,5 +119,6 @@ minimumReleaseAgeExclude:
   - '@innei/message-engine@0.5.0'
   - '@innei/pretty-logger-nestjs@1.0.0-beta.1'
   - pele@1.7.0
+  - loro-crdt@1.21.2
   - '@pierre/highlights@0.2.0'
   - ryugi-detect-agent@0.1.0
