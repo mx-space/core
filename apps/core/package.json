@@ -149,7 +149,7 @@
     "slugify": "1.6.9",
     "standardwebhooks": "^1.4.2",
     "thumbhash": "0.1.1",
-    "typebox": "1.4.8",
+    "typebox": "1.4.10",
     "ua-parser-js": "2.0.11",
     "undici": "^8.14.0",
     "wildcard-match": "5.1.6",
