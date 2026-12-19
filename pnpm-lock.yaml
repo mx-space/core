@@ -309,8 +309,8 @@ importers:
         specifier: ^0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-agent-core':
-        specifier: 0.73.2
-        version: 0.73.2(@haklex/rich-editor@0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.14)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
+        specifier: 0.73.14
+        version: 0.73.14(@haklex/rich-editor@0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.14)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
       '@haklex/rich-collab-loro':
         specifier: 0.73.2
         version: 0.73.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.20.0)
@@ -2595,6 +2595,12 @@ packages:
   '@haklex/cm-editor@0.73.2':
     resolution: {integrity: sha512-rQkMwCGuiC3YIgRQnF5QME4Kq3ZcGjqJXxqgo22BDGlm/0yQZehtK/zJRKoDo57x5nwByYZRlnsh788myLfaQQ==}
 
+  '@haklex/rich-agent-core@0.73.14':
+    resolution: {integrity: sha512-0Suz1YA3FYQ5edDMVL1yX1lrM3mIvnQUb5VklLkc+flLt5H/GDQi+o8iyjd31XCaQwOL84V+dsjn3t7Cf/O5pA==}
+    peerDependencies:
+      '@haklex/rich-editor': ^0.73.14
+      lexical: 0.54.0
+
   '@haklex/rich-agent-core@0.73.2':
     resolution: {integrity: sha512-Db9A9Y5/p9top5lFMKy2r8hCzyqv4nMlRXKrsfEFqTte4/Vw8kn+P8p5amEdn3oiaduJ139Mqh4nAnCUhX8sUA==}
     peerDependencies:
@@ -2817,6 +2823,9 @@ packages:
     resolution: {integrity: sha512-bUqw/tiLoNozZw2gUlFIppn8F2bV2u282HPLuGIYTqAL+7cMdqSj2OJgPEiU7DtPMeUw8nNxYFhAE3Vk+hZiWQ==}
     peerDependencies:
       lexical: 0.54.0
+
+  '@haklex/rich-litexml@0.73.14':
+    resolution: {integrity: sha512-XIJKBNJmkCHtEQ517FiK/fKdyHmc9ZSgWjHTM8D23IwvQjWJ05IiSTaZm/Kw9NlfRCNbHEvtSXuvMR9r598vAA==}
 
   '@haklex/rich-litexml@0.73.2':
     resolution: {integrity: sha512-AKa89QJi5Gi83Q2i1QOXkCRKFXjwHHZ7Q6RRugFlFEf9H1urL/c2EE4mbr5DMFXxsLRNNEg+vdIdAhjbL4C4XQ==}
@@ -12004,6 +12013,21 @@ snapshots:
       '@codemirror/theme-one-dark': 6.1.3
       '@codemirror/view': 6.44.3
 
+  '@haklex/rich-agent-core@0.73.14(@haklex/rich-editor@0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.14)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))':
+    dependencies:
+      '@haklex/rich-editor': 0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-litexml': 0.73.14(typescript@6.0.3)
+      lexical: 0.54.0(typescript@6.0.3)
+      nanoid: 6.0.2
+      zustand: 5.1.0(@types/react@19.3.4)(immer@11.2.14)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
+    transitivePeerDependencies:
+      - '@types/react'
+      - canvas
+      - immer
+      - react
+      - typescript
+      - use-sync-external-store
+
   '@haklex/rich-agent-core@0.73.2(@haklex/rich-editor@0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.14)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
       '@haklex/rich-editor': 0.73.2(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -12308,6 +12332,15 @@ snapshots:
       '@lexical/table': 0.54.0(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
     transitivePeerDependencies:
+      - typescript
+
+  '@haklex/rich-litexml@0.73.14(typescript@6.0.3)':
+    dependencies:
+      lexical: 0.54.0(typescript@6.0.3)
+      linkedom: 0.18.15
+      nanoid: 6.0.2
+    transitivePeerDependencies:
+      - canvas
       - typescript
 
   '@haklex/rich-litexml@0.73.2(typescript@6.0.3)':
