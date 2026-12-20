@@ -44,7 +44,7 @@
     "build": "tsdown",
     "prepublishOnly": "tsdown",
     "test": "vitest run",
-    "typecheck": "tsrs -p tsconfig.json --noEmit"
+    "typecheck": "tsrs --fast -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

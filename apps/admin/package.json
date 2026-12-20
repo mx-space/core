@@ -10,7 +10,7 @@
     "lint:fix": "oxlint src --fix",
     "lint:colors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-raw-colors.ts",
     "test": "vitest --run",
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --fast --noEmit"
   },
   "dependencies": {
     "@6over3/zeroperl-ts": "^1.0.10",

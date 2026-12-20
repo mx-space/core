@@ -33,7 +33,7 @@
     "start:prod": "cross-env NODE_ENV=production node dist/src/main",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",
-    "typecheck": "tsrs -p tsconfig.json --noEmit",
+    "typecheck": "tsrs --fast -p tsconfig.json --noEmit",
     "prod": "cross-env NODE_ENV=production pm2-runtime start ecosystem.config.cjs",
     "prod:pm2": "cross-env NODE_ENV=production pm2 restart ecosystem.config.cjs",
     "prod:stop": "pm2 stop ecosystem.config.cjs",
