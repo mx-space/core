@@ -101,7 +101,7 @@
     "bcryptjs": "^3.0.3",
     "better-auth": "^1.7.29",
     "busboy": "1.6.0",
-    "cache-manager": "7.2.9",
+    "cache-manager": "7.2.12",
     "commander": "15.1.0",
     "dayjs": "1.11.23",
     "diff": "9.0.0",
