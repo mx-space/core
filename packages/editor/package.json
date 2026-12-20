@@ -73,7 +73,7 @@
     "clean": "rm -rf dist",
     "prepublishOnly": "tsdown",
     "test": "vitest run",
-    "typecheck": "tsrs -p tsconfig.json --noEmit"
+    "typecheck": "tsrs --fast -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@haklex/rich-headless": "0.74.0",

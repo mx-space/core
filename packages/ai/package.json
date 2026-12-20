@@ -89,7 +89,7 @@
     "clean": "rm -rf dist",
     "prepublishOnly": "tsdown",
     "test": "vitest run",
-    "typecheck": "tsrs -p tsconfig.json --noEmit"
+    "typecheck": "tsrs --fast -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@earendil-works/pi-agent-core": "1.8.0",

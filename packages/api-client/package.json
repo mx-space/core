@@ -58,7 +58,7 @@
     "prepackage": "rm -rf dist",
     "test": "vitest",
     "dev": "vitest",
-    "typecheck": "tsrs --noEmit --project tsconfig.consumer-types.json",
+    "typecheck": "tsrs --fast --noEmit --project tsconfig.consumer-types.json",
     "smoke:diff": "node scripts/smoke-diff.mjs"
   },
   "devDependencies": {

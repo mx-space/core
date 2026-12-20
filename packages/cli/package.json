@@ -57,7 +57,7 @@
     "setup:local-bin": "node scripts/setup-local-bin.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsrs -p tsconfig.json --noEmit"
+    "typecheck": "tsrs --fast -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@haklex/rich-litexml": "0.74.0",
