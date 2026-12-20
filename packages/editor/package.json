@@ -86,7 +86,7 @@
   "devDependencies": {
     "@haklex/rich-collab-loro": "0.74.0",
     "loro-crdt": "^1.21.2",
-    "tsdown": "0.23.10",
+    "tsdown": "0.23.11",
     "tsrs": "7.1.0",
     "vitest": "5.1.2"
   },
