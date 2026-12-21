@@ -128,7 +128,7 @@
     "linkedom": "0.18.15",
     "loro-crdt": "^1.21.2",
     "lru-cache": "11.5.4",
-    "marked": "18.4.1",
+    "marked": "18.4.2",
     "mime-types": "^3.0.2",
     "mkdirp": "^3.0.1",
     "nanoid": "6.0.2",
