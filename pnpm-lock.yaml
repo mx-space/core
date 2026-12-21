@@ -258,8 +258,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       lint-staged:
-        specifier: 17.7.0
-        version: 17.7.0
+        specifier: 17.7.1
+        version: 17.7.1
       oxlint:
         specifier: 1.97.0
         version: 1.97.0
@@ -8060,8 +8060,8 @@ packages:
       canvas:
         optional: true
 
-  lint-staged@17.7.0:
-    resolution: {integrity: sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==}
+  lint-staged@17.7.1:
+    resolution: {integrity: sha512-JdwpDBcnWeHQY1XLVQVErxcpt5ty2s0u4gAEQ36n8GuJIa32R6w9FDg6uRJlPHt9jPigKHpM/TQkpWqkTvxj5Q==}
     engines: {node: '>=22.22.1'}
     hasBin: true
 
@@ -17456,11 +17456,11 @@ snapshots:
       htmlparser2: 10.1.0
       uhyphen: 0.2.0
 
-  lint-staged@17.7.0:
+  lint-staged@17.7.1:
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.4.0
-      tinyexec: 1.4.0
+      tinyexec: 1.5.1
     optionalDependencies:
       yaml: 2.9.1
 
