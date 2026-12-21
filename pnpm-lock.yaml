@@ -540,8 +540,8 @@ importers:
         specifier: 6.21.0
         version: 6.21.0(@types/react@19.3.4)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
       marked:
-        specifier: 18.4.1
-        version: 18.4.1
+        specifier: 18.4.2
+        version: 18.4.2
       monaco-editor:
         specifier: 0.58.0
         version: 0.58.0
@@ -865,8 +865,8 @@ importers:
         specifier: 11.5.4
         version: 11.5.4
       marked:
-        specifier: 18.4.1
-        version: 18.4.1
+        specifier: 18.4.2
+        version: 18.4.2
       mime-types:
         specifier: ^3.0.2
         version: 3.0.2
@@ -8213,6 +8213,11 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
+  marked@18.4.2:
+    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
+    engines: {node: '>= 20'}
+    hasBin: true
+
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
@@ -13289,7 +13294,7 @@ snapshots:
       hast-util-to-jsx-runtime: 2.3.7(supports-color@10.2.2)
       html-url-attributes: 3.0.1
       katex: 0.18.10
-      marked: 18.4.1
+      marked: 18.4.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-markdown: 10.1.0(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
@@ -17604,6 +17609,8 @@ snapshots:
   marked@16.4.2: {}
 
   marked@18.4.1: {}
+
+  marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
 
