@@ -309,119 +309,119 @@ importers:
         specifier: ^0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(immer@11.2.15)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-agent-core':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
       '@haklex/rich-collab-loro':
-        specifier: 0.74.1
-        version: 0.74.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
       '@haklex/rich-compose':
-        specifier: 0.74.0
-        version: 0.74.0(c3b708d4d0acc1ffba6b273940a48e8d)
+        specifier: 0.75.1
+        version: 0.75.1(70b47e7f4f0a30331bbd9172cf196229)
       '@haklex/rich-diff':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-compose@0.74.0(c3b708d4d0acc1ffba6b273940a48e8d))(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.74.0(react@19.3.1))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-compose@0.75.1(70b47e7f4f0a30331bbd9172cf196229))(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.75.1(react@19.3.1))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-editor':
-        specifier: 0.74.0
-        version: 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@haklex/rich-editor-ui':
-        specifier: 0.74.0
-        version: 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-ext-ai-agent':
-        specifier: 0.74.0
-        version: 0.74.0(2588685b3c2436c2da18176f4239783c)
+        specifier: 0.75.1
+        version: 0.75.1(58a261b3ba09a8605fa74b3df9bde906)
       '@haklex/rich-ext-chart':
-        specifier: 0.74.0
-        version: 0.74.0(3fc55a93ffff47448119630c51357905)
+        specifier: 0.75.1
+        version: 0.75.1(51a33c7b758e01b19dc27a7dcfccaa96)
       '@haklex/rich-ext-chat':
-        specifier: 0.74.0
-        version: 0.74.0(3971bd40901cc7be8ef44d067454d61f)
+        specifier: 0.75.1
+        version: 0.75.1(4a4ed3758e3e1fa36a295dfb8e8e4a59)
       '@haklex/rich-ext-code-snippet':
-        specifier: 0.74.0
-        version: 0.74.0(610b5f1f2496187faa35d354cb51bdf4)
+        specifier: 0.75.1
+        version: 0.75.1(6b84cf824ef9544ed98113c5b097cb4e)
       '@haklex/rich-ext-dynamic':
-        specifier: 0.74.0
-        version: 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
+        specifier: 0.75.1
+        version: 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
       '@haklex/rich-ext-embed':
-        specifier: 0.74.0
-        version: 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
+        specifier: 0.75.1
+        version: 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
       '@haklex/rich-ext-gallery':
-        specifier: 0.74.0
-        version: 0.74.0(71bcd2db7d36fdd3a8da99377053b512)
+        specifier: 0.75.1
+        version: 0.75.1(a5c3885adb2c4fb3eb6743eb2b12a895)
       '@haklex/rich-ext-nested-doc':
-        specifier: 0.74.0
-        version: 0.74.0(9a11d5e85e0740f60cecb60745a6b27a)
+        specifier: 0.75.1
+        version: 0.75.1(4b8fb24955e8984199863e4469c681af)
       '@haklex/rich-ext-poll':
-        specifier: 0.74.0
-        version: 0.74.0(e5602c25393ab5886993e55743a0b2ed)
+        specifier: 0.75.1
+        version: 0.75.1(35370699732f04ae8e16984dbafa6a13)
       '@haklex/rich-ext-steps':
-        specifier: 0.74.0
-        version: 0.74.0(9657daaf5b69bf4450108841a018c0d6)
+        specifier: 0.75.1
+        version: 0.75.1(653a02959f3ceda4bb1627d8bde25760)
       '@haklex/rich-ext-whiteboard':
-        specifier: 0.74.0
-        version: 0.74.0(b0cab94970d996c1ce6685e2593f0e43)
+        specifier: 0.75.1
+        version: 0.75.1(18341e024a283f6a62956cec28dff472)
       '@haklex/rich-plugin-agent-stream':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-plugin-block-handle':
-        specifier: 0.74.0
-        version: 0.74.0(1a11b114f28594881a975a74a339d27e)
+        specifier: 0.75.1
+        version: 0.75.1(a48d483dc7c5598ad1069f11a21bce86)
       '@haklex/rich-plugin-floating-toolbar':
-        specifier: 0.74.0
-        version: 0.74.0(7a9db6dd3b7e558594ce53362c7db37d)
+        specifier: 0.75.1
+        version: 0.75.1(ef4e0371773cf01262f962851e5b21fd)
       '@haklex/rich-plugin-image-editor':
-        specifier: 0.74.0
-        version: 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
+        specifier: 0.75.1
+        version: 0.75.1(14ef29867f326cdc425187b51b074ae0)
       '@haklex/rich-plugin-link-edit':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-editor-ui@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-editor-ui@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-plugin-litexml-paste':
-        specifier: 0.74.0
-        version: 0.74.0(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@haklex/rich-plugin-mention':
-        specifier: 0.74.0
-        version: 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
+        specifier: 0.75.1
+        version: 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
       '@haklex/rich-plugin-slash-menu':
-        specifier: 0.74.0
-        version: 0.74.0(f3a69d17d64d2e42dbe75dedda90b0f7)
+        specifier: 0.75.1
+        version: 0.75.1(9a99cf00385bbfb4d07681e7af3da01d)
       '@haklex/rich-plugin-table':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-editor-ui@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-editor-ui@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-plugin-toolbar':
-        specifier: 0.74.0
-        version: 0.74.0(086929e7f417b93ac64fe91049ceeb5f)
+        specifier: 0.75.1
+        version: 0.75.1(fc6f302e05814742f24b258a94fc729e)
       '@haklex/rich-renderer-alert':
-        specifier: 0.74.0
-        version: 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
+        specifier: 0.75.1
+        version: 0.75.1(14ef29867f326cdc425187b51b074ae0)
       '@haklex/rich-renderer-banner':
-        specifier: 0.74.0
-        version: 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
+        specifier: 0.75.1
+        version: 0.75.1(14ef29867f326cdc425187b51b074ae0)
       '@haklex/rich-renderer-codeblock':
-        specifier: 0.74.0
-        version: 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
+        specifier: 0.75.1
+        version: 0.75.1(14ef29867f326cdc425187b51b074ae0)
       '@haklex/rich-renderer-file':
-        specifier: 0.74.0
-        version: 0.74.0(041367edcff043fddd9e11ead4829208)
+        specifier: 0.75.1
+        version: 0.75.1(a9fab855e156432394be98b7e81b0a4f)
       '@haklex/rich-renderer-image':
-        specifier: 0.74.0
-        version: 0.74.0(24f83a111aed5ffe16be3cc513deb7dc)
+        specifier: 0.75.1
+        version: 0.75.1(af35a556fab672b41bdc41cdfd3527f2)
       '@haklex/rich-renderer-katex':
-        specifier: 0.74.0
-        version: 0.74.0(db689de31e7c83b9d57e5769f2201cd7)
+        specifier: 0.75.1
+        version: 0.75.1(f7f4447997c84f2d7303f98c2e691eea)
       '@haklex/rich-renderer-linkcard':
-        specifier: 0.74.0
-        version: 0.74.0(ec7cdf05c45fd1138956f2b9a0f921b9)
+        specifier: 0.75.1
+        version: 0.75.1(e4c277fe30af30c315d84e2ae3cb32e0)
       '@haklex/rich-renderer-mention':
-        specifier: 0.74.0
-        version: 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
+        specifier: 0.75.1
+        version: 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
       '@haklex/rich-renderer-mermaid':
-        specifier: 0.74.0
-        version: 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
+        specifier: 0.75.1
+        version: 0.75.1(14ef29867f326cdc425187b51b074ae0)
       '@haklex/rich-renderer-ruby':
-        specifier: 0.74.0
-        version: 0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.74.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.75.1
+        version: 0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.75.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@haklex/rich-renderer-video':
-        specifier: 0.74.0
-        version: 0.74.0(041367edcff043fddd9e11ead4829208)
+        specifier: 0.75.1
+        version: 0.75.1(a9fab855e156432394be98b7e81b0a4f)
       '@lexical/link':
         specifier: 0.54.0
         version: 0.54.0(typescript@6.0.3)
@@ -691,11 +691,11 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.1)(zod@4.6.7)
       '@haklex/rich-collab-loro':
-        specifier: 0.74.1
-        version: 0.74.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
       '@haklex/rich-headless':
-        specifier: 0.74.0
-        version: 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
       '@innei/message-engine':
         specifier: 0.5.0
         version: 0.5.0(@earendil-works/pi-agent-core@1.8.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.1)(zod@4.6.7))(react@19.3.1)
@@ -1070,8 +1070,8 @@ importers:
         specifier: 1.8.0
         version: 1.8.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.0)(zod@4.6.7)
       '@haklex/rich-headless':
-        specifier: 0.74.0
-        version: 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
       '@innei/message-engine':
         specifier: 0.5.0
         version: 0.5.0(@earendil-works/pi-agent-core@1.8.0(@smithy/signature-v4@5.7.5)(google-auth-library@10.9.1(supports-color@10.2.2))(supports-color@10.2.2)(undici@8.14.1)(ws@8.23.0)(zod@4.6.7))(react@19.3.1)
@@ -1158,8 +1158,8 @@ importers:
   packages/cli:
     dependencies:
       '@haklex/rich-litexml':
-        specifier: 0.74.0
-        version: 0.74.0(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(typescript@6.0.3)
       loro-crdt:
         specifier: ^1.21.2
         version: 1.21.2
@@ -1174,11 +1174,11 @@ importers:
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
       '@haklex/rich-collab-loro':
-        specifier: 0.74.1
-        version: 0.74.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
       '@haklex/rich-headless':
-        specifier: 0.74.0
-        version: 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
       '@lexical/headless':
         specifier: 0.54.0
         version: 0.54.0(typescript@6.0.3)
@@ -1329,11 +1329,11 @@ importers:
   packages/editor:
     dependencies:
       '@haklex/rich-headless':
-        specifier: 0.74.0
-        version: 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
       '@haklex/rich-litexml':
-        specifier: 0.74.0
-        version: 0.74.0(typescript@6.0.3)
+        specifier: 0.75.1
+        version: 0.75.1(typescript@6.0.3)
       '@lexical/headless':
         specifier: 0.54.0
         version: 0.54.0(typescript@6.0.3)
@@ -1348,8 +1348,8 @@ importers:
         version: 0.54.0(typescript@6.0.3)
     devDependencies:
       '@haklex/rich-collab-loro':
-        specifier: 0.74.1
-        version: 0.74.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
+        specifier: 0.75.1
+        version: 0.75.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
       loro-crdt:
         specifier: ^1.21.2
         version: 1.21.2
@@ -2592,26 +2592,26 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  '@haklex/cm-editor@0.74.0':
-    resolution: {integrity: sha512-udHKT7DFoXJGgiWaQ1E3VZpImGNB0Bq+W3O5tDWScLcB5xAUGGsBI41S7Xe9S2ZHWpkYdrn3u5Cl41kgEx1KnQ==}
+  '@haklex/cm-editor@0.75.1':
+    resolution: {integrity: sha512-9mLo0ieKZKscGLilUaOXmFQSmdEQQaUGnBTfr1l4FjLP0bJZGpgAR8PIYlnfxGvnwEyQLUuHIN2JTpxWEsVwMQ==}
 
-  '@haklex/rich-agent-core@0.74.0':
-    resolution: {integrity: sha512-/mcVPcMGNqU6EDyZ9dVJc5L6VEGkB+kZVK/gHgTt1+R0Mp/uejKXGw4u0KSPYM8b/AUY6PZloX6gLnELLehJvg==}
+  '@haklex/rich-agent-core@0.75.1':
+    resolution: {integrity: sha512-jiVhcVP5ffIFdPSFci8NzmotkDj4+Dc9NoqjuJSjzEecsKFIcte32Dl/Rop9E5FaGvmXhVaAY18za5s5BjE06A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
       lexical: 0.54.0
 
-  '@haklex/rich-collab-loro@0.74.1':
-    resolution: {integrity: sha512-VKHRHlDBrvHMWUWfbkk5SUUEumzkwtwYSwSVs5pyn7pQn4OrykvED0bkwTtgwo81fLcz4eKCZTfyMX0PZpvJZQ==}
+  '@haklex/rich-collab-loro@0.75.1':
+    resolution: {integrity: sha512-MiPKKLkIO6MOFOCq/1Y25k+cGEb8Rya6thDKkcM8snpbWLCqRncAixDFK+PpgwpxucyMQr/niaBu7ucmwRzGpQ==}
     peerDependencies:
       lexical: 0.54.0
       loro-crdt: ^1.21.2
 
-  '@haklex/rich-compose@0.74.0':
-    resolution: {integrity: sha512-dksReWxt0wjYgcft7SvB0eEjqOp8sZygSCyUv4aGWv5D2AaKpKY/77j/g6Cj2ZQnBvVOyDD98WSAhv1V8dzdfg==}
+  '@haklex/rich-compose@0.75.1':
+    resolution: {integrity: sha512-qV+Vo2W+aWZMb9lqM6S1/uEvG4y/5GUiSFuruBcc7MsdeNL+zqpvrlLZRgthd2dp7l/DdRL/nT89M1EKfHsfjw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-ext-dynamic': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-ext-dynamic': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
@@ -2621,22 +2621,22 @@ packages:
       '@haklex/rich-ext-dynamic':
         optional: true
 
-  '@haklex/rich-diff-core@0.74.0':
-    resolution: {integrity: sha512-+xrMyQf51mTp+cvsFbHLzEK7ecmcAlNUMOzFMhZiexqcGIFFWIdwoTRPp36tEkK/8JNelv4SP1FzP7VgwqQg5A==}
+  '@haklex/rich-diff-core@0.75.1':
+    resolution: {integrity: sha512-iJSmC06qo/RqE+S4lyI6nxgFb3EbmdUb0o14bRky4AQLMr1Oo7yVKsdfvGCU/YV1o6tkYsUVHewo1Rirez5i+w==}
     peerDependencies:
       lexical: 0.54.0
 
-  '@haklex/rich-diff@0.74.0':
-    resolution: {integrity: sha512-mIyB2fnifsgfcPNyRwLOuyjknnCUzn78u4QXaOj1vxsRav1bTbZ/gpUMZ8IPQpizNK/uofxbb9x7xz7mFQ0qXA==}
+  '@haklex/rich-diff@0.75.1':
+    resolution: {integrity: sha512-SuR+92lWOa1EY3W2OznICc5PaEJekFdRD2xtX9bv+ZlyTB0eIUxHEX0OCatKn1CLhOOo4/Tl081EJpJoSnhLNg==}
     peerDependencies:
-      '@haklex/rich-compose': ^0.74.0
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-compose': ^0.75.1
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-dynamic-protocol@0.74.0':
-    resolution: {integrity: sha512-DFVvm9MTCGk5MflD35FQed9Q49+YSzcjXArbSwkAfci1TQVuMJK4kenLewWWtyG2YT8CNx1J6Ct7cWNIe5iSiQ==}
+  '@haklex/rich-dynamic-protocol@0.75.1':
+    resolution: {integrity: sha512-eK4+WtNmKTYfQycEIllzTbbTcH4FWzxqxkgUixvgniGz0RLBEKFi57yVdRhRs/hsUsmR7JURWbGqZJ+pFe0Nww==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
@@ -2646,8 +2646,8 @@ packages:
       react-dom:
         optional: true
 
-  '@haklex/rich-editor-ui@0.74.0':
-    resolution: {integrity: sha512-9B/InMzH+9N321xn/QusDtZI5X5pJmaXLjV/w6mWdcOqjNsYbKCmhK/toFte1EviHGVU1iDgTXjCwvPllYuCsA==}
+  '@haklex/rich-editor-ui@0.75.1':
+    resolution: {integrity: sha512-ZWEe0YQcgRuGaZzV2eB39/vv5QHYLHgaAeck7X7JmT3gQ+QCpp3KpUe7uDgBzjK1J1cSXKCEVNWTC/te6VO/wg==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
       '@lexical/react': 0.54.0
@@ -2661,8 +2661,8 @@ packages:
       lexical:
         optional: true
 
-  '@haklex/rich-editor@0.74.0':
-    resolution: {integrity: sha512-cJ7scBtXnyns7074bf9ZEIwaDU7qybR54Rm0WIM6OgVNgt1n00YqbctNL8WoI+poG6jPdFV6RvoI/09zcgMwug==}
+  '@haklex/rich-editor@0.75.1':
+    resolution: {integrity: sha512-DGs0Tw4v5uFZG16eBQkPDgvl41/Ex7SPz7UK4BhDQTUvWpGNRHR8fXUmuiM/D71WNjjQ0SKvtpYBqK9SP1CKIw==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
       '@lexical/extension': 0.54.0
@@ -2681,94 +2681,94 @@ packages:
       katex:
         optional: true
 
-  '@haklex/rich-ext-ai-agent@0.74.0':
-    resolution: {integrity: sha512-d5vcj/7UhQoePN/mz/pDyr3M5lctOeOyAPg0C7BL06hwLwuw3VGQbh2ldD69zjLz1OBqoeMs6/Z/7yZUUmdIhw==}
+  '@haklex/rich-ext-ai-agent@0.75.1':
+    resolution: {integrity: sha512-i09ENYlxEArctCvwk9C0kWqAaa84mZLGajIToct4r00IPTB29benzUKixKmS1kxJ8OOu84NlRSLpKz6Pa10lPA==}
     peerDependencies:
-      '@haklex/rich-compose': ^0.74.0
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-compose': ^0.75.1
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-ext-chart@0.74.0':
-    resolution: {integrity: sha512-Up0ENX99ShimMWIXb0igm7a+YAm5ThgjHYdMRloS6sS+t/i5n0SRqd1KNy3UduBsz70ddAczW2Fm4/FXSowfUQ==}
+  '@haklex/rich-ext-chart@0.75.1':
+    resolution: {integrity: sha512-MCY+zT+sLU8QjpDxrhnToJPwAYpS+Pk+l73JXQCpE/xbMH+5zVIpAK7tZIijLZEyULGvbVbondjuubNK7ghM3A==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-ext-chat@0.74.0':
-    resolution: {integrity: sha512-skNe4AqpRhcPEUyNVky8Bi5/UMKlg9xUmA6vNySgn6rNqoHiPOFd338lFTyFt0ydPplIuPSiYWsMeoz/BzIbIg==}
+  '@haklex/rich-ext-chat@0.75.1':
+    resolution: {integrity: sha512-6ZmbFHQum434Qx+0CADoEvSPqCdAJXHDONWqpXqaLzecvVo6kBZQtTSLCNNvnLEPGhtkxUkFlstDMMtyxAGJ7g==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
 
-  '@haklex/rich-ext-code-snippet@0.74.0':
-    resolution: {integrity: sha512-xSmHcDYQmrXN+RRhT9L7qV+JoxbI681jhwTkeVfLQ0IkgSunK+kNmqB51c1APHlxsZEqKGEp9jmK7ekMxTpE6g==}
+  '@haklex/rich-ext-code-snippet@0.75.1':
+    resolution: {integrity: sha512-Sp2nmQlubC41u5//x2n/iX2kNNtkX8KNO0wnUxWifsqIYjTWtlM6eeYyEnQMGjGCcY/3r4Gu3QVTdpSXglgYRw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
 
-  '@haklex/rich-ext-dynamic@0.74.0':
-    resolution: {integrity: sha512-axgPcpVbsvZq4LswjJH0SnFGOHtc27I082H9f549Q7cmqgaGjpYF8wY5LXkrt5vL8R8gjUe6K3ishCuywLkJ8Q==}
+  '@haklex/rich-ext-dynamic@0.75.1':
+    resolution: {integrity: sha512-hr+TW+50Mz6U34+zm919kitjrvyGwBPGXHB6qvunMFHWWcvTXlqjKbJwhCaQg4qbz4LmZz+/Awh/3YbgzLFu0w==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
-      '@lexical/react': 0.54.0
-      lexical: 0.54.0
-      lucide-react: 1.89.0
-      react: '>=19'
-      react-dom: '>=19'
-
-  '@haklex/rich-ext-embed@0.74.0':
-    resolution: {integrity: sha512-ht6K47MUvuWxu7OeHOXc8LKKFKGwHKS+uzuByw+88RIeq8FuJjbXAQ5simrtiZ657/0/Mb9IEX8JuKIzdG9v4A==}
-    peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-ext-gallery@0.74.0':
-    resolution: {integrity: sha512-ZwflHUBfca1WKe/8Bn5Enz+ssC2BY1rs2N5yt6BI8xI75Wqdr1m33OeTguu/FVb4T/HMlu/k1G3tmkjYJgzvqA==}
+  '@haklex/rich-ext-embed@0.75.1':
+    resolution: {integrity: sha512-poLMXNbPig+No7YJImqbRWAazTYCDK0h5yTaaxj1w0qayqWm8e3ppA2GxwtN4QZ4tafw8vSn5gSUwwE+c+BQEQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
+      '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-ext-nested-doc@0.74.0':
-    resolution: {integrity: sha512-9swaT3kgpnsKFRi33nwNa+Uuyxyt/6PLCN/aQtpGGdEnp0JVi13cgMLXvKu9jAPM0CZFvkVBYeuRR6annyN5aw==}
+  '@haklex/rich-ext-gallery@0.75.1':
+    resolution: {integrity: sha512-wzAL/bsjY2sGjTFSsezyx9BGIUnJzeP3L5K9mfPL7mUikttl0NTJZqjLtTfqtHOvCQJrjqtmE2Hof2Ep8Mi3Ag==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
+      lexical: 0.54.0
+      lucide-react: 1.89.0
+      react: '>=19'
+      react-dom: '>=19'
+
+  '@haklex/rich-ext-nested-doc@0.75.1':
+    resolution: {integrity: sha512-/UFr/M5k4C08pkwyMNsgBBAi3z/Cv25uIKJ6eyyhCCMFwv7s3wMKNSkibWr1O11p0WR5wue4cvXcVfR9tX+8SA==}
+    peerDependencies:
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/markdown': 0.54.0
       '@lexical/react': 0.54.0
       lexical: 0.54.0
@@ -2776,33 +2776,33 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-ext-poll@0.74.0':
-    resolution: {integrity: sha512-cLezl616+1s1tnWCrVY1V4f6Z+xzkEgAF9+GGNjRHLWAdrX8E0GAE/8hvyw+BT4oqIqsqkR2+b7iys0NrcA7Vw==}
+  '@haklex/rich-ext-poll@0.75.1':
+    resolution: {integrity: sha512-yEzPZ3MiRp54sdCYOUXYorEIAB8Babr2J8hdYnP2iDJFvtxRamylMUHa43MlOPIx3BxbwxkKAyU0ogWdlTJUCw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
 
-  '@haklex/rich-ext-steps@0.74.0':
-    resolution: {integrity: sha512-i6PQUieOZ7pEntD9/D3WRc06uBIZBu9vSIQDCz9FYnNcyAf+9e/91PynSL97nCOdlMGU41P/c+g90F9zsimcFQ==}
+  '@haklex/rich-ext-steps@0.75.1':
+    resolution: {integrity: sha512-1UHDfi6nvg71uNaZP3UYGe6Fw7q4B6rVqtblUALcnWqAbOhVs0wUbPnN4dHJCQhzzGK60zVcTz7BfBcMdFDtFA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
 
-  '@haklex/rich-ext-whiteboard@0.74.0':
-    resolution: {integrity: sha512-UZFyHRU2TUND0BLv37dqqaKADl4LaDzER/l/EtnXfeYu4ZkMXTlcE3Hbq6wiS9P1fMzj3rsqpogjIqUV2gw+Iw==}
+  '@haklex/rich-ext-whiteboard@0.75.1':
+    resolution: {integrity: sha512-FeKva2Y3pq1Ldtp/Q+RJsqTUdlGKtzE0hIsHPb1TJfeEZX0ii9zoPwt7VEQhmggeg4bGQC2kHHnA0PM2v/+27Q==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/link': 0.54.0
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
@@ -2813,30 +2813,30 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-headless@0.74.0':
-    resolution: {integrity: sha512-3FcAKQhxcGczy3oXUlNh/wzdTQ7jczkIum8vE3mq7j2RhL2tsctAYA/zsuVOnOiwAVCs3lX8JsMO1PA6RRnP+A==}
+  '@haklex/rich-headless@0.75.1':
+    resolution: {integrity: sha512-fDoDrvm3SEcm0C7aNwEllGX724MjyCFs4mY2OTeTHAQrugQMuS77jG3uLR43pXnNPRj98oRUkabl5lCpvk2H+g==}
     peerDependencies:
       lexical: 0.54.0
 
-  '@haklex/rich-litexml@0.74.0':
-    resolution: {integrity: sha512-ON8Govg6DYqziP/YRLgu+R4AWKpNQDkg9V8riik/1Bm/hQidGX0p7cuT7FbseohY21Qh3gJPs4zE+qIMfc4tgQ==}
+  '@haklex/rich-litexml@0.75.1':
+    resolution: {integrity: sha512-mDK3R1Fx6lKWXFPQoEsEuqSgOoE17D+BEpUQSoOaRaMnwEsVNOS1maErA6vVQbpH1snxUwIBZ5MoIzhj6fPYbQ==}
 
-  '@haklex/rich-plugin-agent-stream@0.74.0':
-    resolution: {integrity: sha512-QsXTJaKT1fACwAqE/PWGluz3mt/BLWvHKk5mcGRoPHgJH9ThputcluZiMGoSDwoQK8/apyhfbkEtggGFjipnDQ==}
+  '@haklex/rich-plugin-agent-stream@0.75.1':
+    resolution: {integrity: sha512-RNtBAkqALD5j8hDmQrQTxKH+WKzTf+FkLRz7eeveIACqvCyhgsFQbjR51rGILxsgq9p0MxbAFhmpXei2d5f3lQ==}
     peerDependencies:
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       '@lexical/rich-text': 0.54.0
       lexical: 0.54.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-block-handle@0.74.0':
-    resolution: {integrity: sha512-azna9JIqbMdJFkaWd3sD0QpIGafZfdD8Hu/8nYKSa76wIwNevB2bdlkbFVw/dhyb/oQj6/iKs2PLvOV/86heiQ==}
+  '@haklex/rich-plugin-block-handle@0.75.1':
+    resolution: {integrity: sha512-p6T0c4pbX63ykGTQhtEjQO0+1vGAVpIuoLCjY21Hxh8PEo2hsOb7NsjLJvkMgWsugRYVBgWKi8Qh26rlIdn6Ng==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/html': 0.54.0
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
@@ -2847,12 +2847,12 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-floating-toolbar@0.74.0':
-    resolution: {integrity: sha512-dWAE5L6dmNli24USstV0AqqIOLRW/gFUMTwku0zqQxVN/BpEvh+ETk9Gd7ry/+pe8MFNMfli7EbxC6xj6cTfhw==}
+  '@haklex/rich-plugin-floating-toolbar@0.75.1':
+    resolution: {integrity: sha512-s2XBrWU42WyoI506o1HYBvHiN2ZezsnZAUCOWt7HATLGfsewY1xrdwCIuHEQDIyDJFh09CUrOlyoSCB5VYT6QQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/link': 0.54.0
       '@lexical/react': 0.54.0
       '@lexical/selection': 0.54.0
@@ -2861,21 +2861,21 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-image-editor@0.74.0':
-    resolution: {integrity: sha512-oMnwa9ZWEvcALZEwo36XDFpRtytLcX+gv5btQNrJPmhL3TYqknd++zc7S0eOfI7giuR1NQtmAuR/m9UjAhLsdw==}
+  '@haklex/rich-plugin-image-editor@0.75.1':
+    resolution: {integrity: sha512-2frqEORb9oEIPMrgVrjuNLY7kp+tdSEgtOgmf14OL4W8yNIgYkhB0VJbAUD4fqTJqMA/L6WqPnXsGLyGFTffoQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-link-edit@0.74.0':
-    resolution: {integrity: sha512-FS7zzfoKn8ijlRMjZx8jvZSEyBEuylv/SCSOQaHbICb4ZXpT2z34zJ+o+X6Iba7FhxAjqwieTOHK0KtEoK9F6A==}
+  '@haklex/rich-plugin-link-edit@0.75.1':
+    resolution: {integrity: sha512-Nq6QILiUrEF5shoBRgOoxzZQJBz1tvhjRF7Uhv5ETdh8TVJjew4I5kwCdl2AiDLhfx2oVZ72oJk4ssQ3JDOtPQ==}
     peerDependencies:
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/link': 0.54.0
       '@lexical/react': 0.54.0
       lexical: 0.54.0
@@ -2883,30 +2883,30 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-litexml-paste@0.74.0':
-    resolution: {integrity: sha512-W6/6mU6MoVizBte6ElH33n2as03g/BJPDryiP6D9iIs5nrZz02Znc6TMAERLG4UjW58LWDPf8dmGEGNX2P5Y+Q==}
+  '@haklex/rich-plugin-litexml-paste@0.75.1':
+    resolution: {integrity: sha512-+7yQmYo4iIndrCJ3wNQXXFkkVZkrfk30xYNkOWvqTjWyX1XfFfQD+Dr7j3/EUlzNm/T59BuUZUCErYz7+JqAiQ==}
     peerDependencies:
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-mention@0.74.0':
-    resolution: {integrity: sha512-LkUYcjhcD8rrn3cl2uiw2t1k/ybCLYazkH//vazPM+4eUdpmNHEWm/sq+gFoLPMjpiAPVDRWMXqcfIvmruLlPg==}
+  '@haklex/rich-plugin-mention@0.75.1':
+    resolution: {integrity: sha512-77pd1E+v7ED1zuxVmSKKlzO26xMxzgg1AZEk2gAQffjXpBVa1c/Sy/3M8ZQom4iukxIm907yM6osCmTJqKW2vg==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-slash-menu@0.74.0':
-    resolution: {integrity: sha512-HkYct5V86ntlBDPAiiiBZIhInSlzb1SJiYy6onYbcShjwrwf8pX8VZD1w7NNHWufCp5lJi5U6SPH3XPRPCLQwQ==}
+  '@haklex/rich-plugin-slash-menu@0.75.1':
+    resolution: {integrity: sha512-QfR4K/yz188TaxVCduCsL8c/Hen35AVe5MDagZRX873hH7II6CG8SteCQHTD9wl6xRgBhjyd7czWpyYZ5pcziA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
       '@lexical/rich-text': 0.54.0
@@ -2917,11 +2917,11 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-table@0.74.0':
-    resolution: {integrity: sha512-PiccDtqZ3+xP1UoHCJnCROZLdlujerhOux6quln/itpzzlS51ouYUeUcpZ/FkhknOiABtMXShnN2YrOZzN9kYA==}
+  '@haklex/rich-plugin-table@0.75.1':
+    resolution: {integrity: sha512-ixSWQ7IIf1TlWIiyE/O1rcec1wYdHXsITN+MrbqWn4MPARomCbzB0cOgVntWLwGGp8yOsNyDUM6qWS30TGfjmQ==}
     peerDependencies:
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       '@lexical/table': 0.54.0
       lexical: 0.54.0
@@ -2929,13 +2929,13 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-plugin-toolbar@0.74.0':
-    resolution: {integrity: sha512-ifoHMu0owVb8ZX9rbdD/9ZwfnyQ0NS5qs4U1FubtoKDBOFSkEx1Gxszm3TomFDYFe3hOW7FU1Q8lIrdU8U3YcQ==}
+  '@haklex/rich-plugin-toolbar@0.75.1':
+    resolution: {integrity: sha512-zhLihduK6CEVfQ6wNpwjMnQnrtYeyA77zCz/vEmHIaHRtfs2aW8XgAdYwMBreyA0GSPrbmqub7fytbbnJ74V7w==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-plugin-slash-menu': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-plugin-slash-menu': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/list': 0.54.0
       '@lexical/react': 0.54.0
       '@lexical/rich-text': 0.54.0
@@ -2946,55 +2946,55 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-alert@0.74.0':
-    resolution: {integrity: sha512-U4jYIckFYnAvXShqFT1rx/8ehlt208WBRtePsOo1ElvViwVzOFV2oI/ylEacuMCuZukNuORdN+LF5oTrUtnVKw==}
+  '@haklex/rich-renderer-alert@0.75.1':
+    resolution: {integrity: sha512-Gu+eA+xyfOGKoHJI9K5pvv7XDdGXpryUzeU5PSles4EtapNStfZ/kJ+P7b1zmmPpcoX14b0KnJ5acmBvNsNp7g==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-banner@0.74.0':
-    resolution: {integrity: sha512-2E6NXk6U/M3p/9GairXitR+aCeYT0LJ8zOHl3Bv4bQVkdMGjOIiTTbSmrtzbSfLgA4kLKXrFsL3n9tQixDXbAg==}
+  '@haklex/rich-renderer-banner@0.75.1':
+    resolution: {integrity: sha512-SdSnS2yz7hEOR9Db5PM9vJQ/kQpY52I3Bo8r1mwrtqQMo6R3FgtvBtbSwkUNkzE1I2fgDj1O9mOohnR68fiQVQ==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-codeblock@0.74.0':
-    resolution: {integrity: sha512-x8RNKeIr7Tb1wjWdYo/uUQwHzSxJX2vjtc8FYAPW+J917PwXf+mSzi/KcU+Gg6xZqME2aI11hb6r3XNYmw53ew==}
+  '@haklex/rich-renderer-codeblock@0.75.1':
+    resolution: {integrity: sha512-hQniOPgnq3V0zT7DSCo9yOJWVlqdZjvuR2sbUJmze+wf43f0N6/+u9chFo8tCX7M1BNG1el6uCm49LmlBXcYuA==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-file@0.74.0':
-    resolution: {integrity: sha512-Sims/gSYT6ZjRNL1pvVUUPc4EoCVeNjeM7oUFDhuIQ7xVtvkh3x9D2JS7tCwjsWQKHpTmVThVy9C1dEHidydfw==}
+  '@haklex/rich-renderer-file@0.75.1':
+    resolution: {integrity: sha512-BGAFbycJMHprv+SvxIWBzcucFWUPpSCzj19L894xwNAIZHe8C7Kxvinbk0GQF3Br5szLKKEnklihijsOR/6LBg==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-image@0.74.0':
-    resolution: {integrity: sha512-Uh3ErYMX98keF9+FOXrsC2dEzt4Bc50a5z/J1cki8kuzKUK74AZMfQXEydDuiCgs99HfD187tjuU8qMmpldWyA==}
+  '@haklex/rich-renderer-image@0.75.1':
+    resolution: {integrity: sha512-0Togrsl/VqyDDtkAkSeH+buvyh9cBNuIVDJ2mAKphzjeM4726GV4OpN0E//5qLdx2ELvW0XA3jan/JWXwOJuyg==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       jotai: '>=2'
       lexical: 0.54.0
@@ -3002,12 +3002,12 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-katex@0.74.0':
-    resolution: {integrity: sha512-jZAkWBZ0gFaadbJAm0YME3hT0cmROsNL3O+OfBBzSOWtOsjb0Sdl/9YpV6CpaCBDfyuRQoecKNONgKfU6qeiRg==}
+  '@haklex/rich-renderer-katex@0.75.1':
+    resolution: {integrity: sha512-GjRqPXjEhTe3SBuoOcpwhAfHhjS86p5fDzvPaFS0hfhcj0+qtBdY5bTy0gS8cLueIkXImg1EB57/B4YAYMbS9Q==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       katex: '>=0.16.0'
       lexical: 0.54.0
@@ -3018,12 +3018,12 @@ packages:
       katex:
         optional: true
 
-  '@haklex/rich-renderer-linkcard@0.74.0':
-    resolution: {integrity: sha512-pUCZx/DeekTUqQPFIv54XtThwkZVzywbJHQK0m5gMQk5l8EzCA4JM04iLvZ6KT1q4fWRs+YoppArHDAfl2JUTw==}
+  '@haklex/rich-renderer-linkcard@0.75.1':
+    resolution: {integrity: sha512-Em5/9drknAmHUJwvcn5H53OJDuOzxbJdIFaABCQLlLmA7XsHOcoxWrrUY+1IgQQKgjYUWyZzT7w0neXdjF0dmw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/link': 0.54.0
       '@lexical/react': 0.54.0
       lexical: 0.54.0
@@ -3031,51 +3031,51 @@ packages:
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-mention@0.74.0':
-    resolution: {integrity: sha512-nawga5uxHvHkhjuV9RpDnyqRDMiCbMwhJGtHYxKVbse5NscBIxoY7lzZEuRRFs5gQff8G9DX1HXV9hF+jPogWA==}
+  '@haklex/rich-renderer-mention@0.75.1':
+    resolution: {integrity: sha512-WRhw+Yc6XHwyldQwqTw9r8G+OTtA1KzqlsqUEDLR7KaybZUvpNutLGttpRqEC5DkNytd8FfcDPtnM3mW0Qpaug==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-mermaid@0.74.0':
-    resolution: {integrity: sha512-x4/YpsP1j/lbBc8RNRo+PSBbRbcHfz7o8xMyFeyowL206T8qBKriUhR4X8yYMxTKa1+NCi1U7iozGfNAEASGfw==}
+  '@haklex/rich-renderer-mermaid@0.75.1':
+    resolution: {integrity: sha512-H2dZByVC6h0Iw+yBNeXCw4IWTrHZRLiPD4lF7o7OrDQT+kXtg7iSAYhcTK9hpWWJaAi9/8VkDK5IRP6R6lcyIw==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-ruby@0.74.0':
-    resolution: {integrity: sha512-knLTUuTZNnFVyaglbiw/tOWavZ2whkMntYnkLmKqS5bRA3zgMEay9AUEUNsMUg3FGMSbuu2UZ4/eykZmg6nfig==}
+  '@haklex/rich-renderer-ruby@0.75.1':
+    resolution: {integrity: sha512-6RRbsVdKt4qQYfv1BUhGkU/1vqn5cAgrM2IXTPKK45fB7OsCMwYQm2SiysyQDmqnEA9tEovoDiNKTBl9oTtMug==}
     peerDependencies:
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-renderer-video@0.74.0':
-    resolution: {integrity: sha512-LgEgTQYwY1X9+uESC4yDH5kOpfuMJdmazy2v9v5wnLm9fR0BaEBknxTGnQliWjdOmg0R5+D9N0XleJOTwhkEgQ==}
+  '@haklex/rich-renderer-video@0.75.1':
+    resolution: {integrity: sha512-EYw6E7ItMyzxIswWxQ71GJ+F+M1H8dZzFbhU/JFvYru1Jnlw049DSi445BfqCTuObkhW0+JQKQ9tPH77+vJ88A==}
     peerDependencies:
       '@base-ui/react': '>=1.5.0'
-      '@haklex/rich-editor': ^0.74.0
-      '@haklex/rich-editor-ui': ^0.74.0
-      '@haklex/rich-style-token': ^0.74.0
+      '@haklex/rich-editor': ^0.75.1
+      '@haklex/rich-editor-ui': ^0.75.1
+      '@haklex/rich-style-token': ^0.75.1
       '@lexical/react': 0.54.0
       lexical: 0.54.0
       lucide-react: 1.89.0
       react: '>=19'
       react-dom: '>=19'
 
-  '@haklex/rich-style-token@0.74.0':
-    resolution: {integrity: sha512-aQ/IJaOK83spXmAX7ZcIy4bA12qVUdZClAK56ghlpkwWpUwm5cQ/I4xkFx3pQwU2VYEPLXHhPnkrnhJ4ki7wMw==}
+  '@haklex/rich-style-token@0.75.1':
+    resolution: {integrity: sha512-Vmspoy7VU8uvyoZSM/k0Xm60zwuPFooaXTOG28eJHBPT7OgCVfIRzWQg615BsNRG9fFOa3SKfACGDPS9ycgFbQ==}
     peerDependencies:
       react: '>=19'
 
@@ -8208,11 +8208,6 @@ packages:
     engines: {node: '>= 20'}
     hasBin: true
 
-  marked@18.4.1:
-    resolution: {integrity: sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==}
-    engines: {node: '>= 20'}
-    hasBin: true
-
   marked@18.4.2:
     resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
     engines: {node: '>= 20'}
@@ -12002,7 +11997,7 @@ snapshots:
       protobufjs: 7.6.6
       yargs: 17.7.3
 
-  '@haklex/cm-editor@0.74.0':
+  '@haklex/cm-editor@0.75.1':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/language-data': 6.5.2
@@ -12010,10 +12005,10 @@ snapshots:
       '@codemirror/theme-one-dark': 6.1.3
       '@codemirror/view': 6.44.3
 
-  '@haklex/rich-agent-core@0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))':
+  '@haklex/rich-agent-core@0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-litexml': 0.74.0(typescript@6.0.3)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-litexml': 0.75.1(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       nanoid: 6.0.2
       zustand: 5.1.0(@types/react@19.3.4)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -12025,36 +12020,36 @@ snapshots:
       - typescript
       - use-sync-external-store
 
-  '@haklex/rich-collab-loro@0.74.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)':
+  '@haklex/rich-collab-loro@0.75.1(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)':
     dependencies:
       lexical: 0.54.0(typescript@6.0.3)
       loro-crdt: 1.21.2
 
-  '@haklex/rich-compose@0.74.0(c3b708d4d0acc1ffba6b273940a48e8d)':
+  '@haklex/rich-compose@0.75.1(70b47e7f4f0a30331bbd9172cf196229)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-ext-chart': 0.74.0(3fc55a93ffff47448119630c51357905)
-      '@haklex/rich-ext-chat': 0.74.0(3971bd40901cc7be8ef44d067454d61f)
-      '@haklex/rich-ext-code-snippet': 0.74.0(610b5f1f2496187faa35d354cb51bdf4)
-      '@haklex/rich-ext-embed': 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
-      '@haklex/rich-ext-gallery': 0.74.0(71bcd2db7d36fdd3a8da99377053b512)
-      '@haklex/rich-ext-nested-doc': 0.74.0(9a11d5e85e0740f60cecb60745a6b27a)
-      '@haklex/rich-ext-poll': 0.74.0(e5602c25393ab5886993e55743a0b2ed)
-      '@haklex/rich-ext-steps': 0.74.0(9657daaf5b69bf4450108841a018c0d6)
-      '@haklex/rich-ext-whiteboard': 0.74.0(b0cab94970d996c1ce6685e2593f0e43)
-      '@haklex/rich-plugin-slash-menu': 0.74.0(f3a69d17d64d2e42dbe75dedda90b0f7)
-      '@haklex/rich-renderer-alert': 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
-      '@haklex/rich-renderer-banner': 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
-      '@haklex/rich-renderer-codeblock': 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
-      '@haklex/rich-renderer-file': 0.74.0(041367edcff043fddd9e11ead4829208)
-      '@haklex/rich-renderer-image': 0.74.0(24f83a111aed5ffe16be3cc513deb7dc)
-      '@haklex/rich-renderer-katex': 0.74.0(db689de31e7c83b9d57e5769f2201cd7)
-      '@haklex/rich-renderer-linkcard': 0.74.0(ec7cdf05c45fd1138956f2b9a0f921b9)
-      '@haklex/rich-renderer-mention': 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
-      '@haklex/rich-renderer-mermaid': 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
-      '@haklex/rich-renderer-ruby': 0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.74.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-renderer-video': 0.74.0(041367edcff043fddd9e11ead4829208)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-ext-chart': 0.75.1(51a33c7b758e01b19dc27a7dcfccaa96)
+      '@haklex/rich-ext-chat': 0.75.1(4a4ed3758e3e1fa36a295dfb8e8e4a59)
+      '@haklex/rich-ext-code-snippet': 0.75.1(6b84cf824ef9544ed98113c5b097cb4e)
+      '@haklex/rich-ext-embed': 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
+      '@haklex/rich-ext-gallery': 0.75.1(a5c3885adb2c4fb3eb6743eb2b12a895)
+      '@haklex/rich-ext-nested-doc': 0.75.1(4b8fb24955e8984199863e4469c681af)
+      '@haklex/rich-ext-poll': 0.75.1(35370699732f04ae8e16984dbafa6a13)
+      '@haklex/rich-ext-steps': 0.75.1(653a02959f3ceda4bb1627d8bde25760)
+      '@haklex/rich-ext-whiteboard': 0.75.1(18341e024a283f6a62956cec28dff472)
+      '@haklex/rich-plugin-slash-menu': 0.75.1(9a99cf00385bbfb4d07681e7af3da01d)
+      '@haklex/rich-renderer-alert': 0.75.1(14ef29867f326cdc425187b51b074ae0)
+      '@haklex/rich-renderer-banner': 0.75.1(14ef29867f326cdc425187b51b074ae0)
+      '@haklex/rich-renderer-codeblock': 0.75.1(14ef29867f326cdc425187b51b074ae0)
+      '@haklex/rich-renderer-file': 0.75.1(a9fab855e156432394be98b7e81b0a4f)
+      '@haklex/rich-renderer-image': 0.75.1(af35a556fab672b41bdc41cdfd3527f2)
+      '@haklex/rich-renderer-katex': 0.75.1(f7f4447997c84f2d7303f98c2e691eea)
+      '@haklex/rich-renderer-linkcard': 0.75.1(e4c277fe30af30c315d84e2ae3cb32e0)
+      '@haklex/rich-renderer-mention': 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
+      '@haklex/rich-renderer-mermaid': 0.75.1(14ef29867f326cdc425187b51b074ae0)
+      '@haklex/rich-renderer-ruby': 0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.75.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-renderer-video': 0.75.1(a9fab855e156432394be98b7e81b0a4f)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/headless': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12062,7 +12057,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@haklex/rich-ext-dynamic': 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
+      '@haklex/rich-ext-dynamic': 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
     transitivePeerDependencies:
       - '@base-ui/react'
       - '@haklex/rich-editor-ui'
@@ -12080,30 +12075,30 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@haklex/rich-diff-core@0.74.0(lexical@0.54.0(typescript@6.0.3))':
+  '@haklex/rich-diff-core@0.75.1(lexical@0.54.0(typescript@6.0.3))':
     dependencies:
       lexical: 0.54.0(typescript@6.0.3)
 
-  '@haklex/rich-diff@0.74.0(@haklex/rich-compose@0.74.0(c3b708d4d0acc1ffba6b273940a48e8d))(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.74.0(react@19.3.1))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-diff@0.75.1(@haklex/rich-compose@0.75.1(70b47e7f4f0a30331bbd9172cf196229))(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.75.1(react@19.3.1))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@haklex/rich-compose': 0.74.0(c3b708d4d0acc1ffba6b273940a48e8d)
-      '@haklex/rich-diff-core': 0.74.0(lexical@0.54.0(typescript@6.0.3))
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-compose': 0.75.1(70b47e7f4f0a30331bbd9172cf196229)
+      '@haklex/rich-diff-core': 0.75.1(lexical@0.54.0(typescript@6.0.3))
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - lexical
 
-  '@haklex/rich-dynamic-protocol@0.74.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-dynamic-protocol@0.75.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-editor-ui@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-editor-ui@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@pierre/highlights': 0.2.0
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
@@ -12112,12 +12107,12 @@ snapshots:
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
 
-  '@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-headless': 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-headless': 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/code-core': 0.54.0(typescript@6.0.3)
       '@lexical/extension': 0.54.0(typescript@6.0.3)
       '@lexical/link': 0.54.0(typescript@6.0.3)
@@ -12137,14 +12132,14 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@haklex/rich-ext-ai-agent@0.74.0(2588685b3c2436c2da18176f4239783c)':
+  '@haklex/rich-ext-ai-agent@0.75.1(58a261b3ba09a8605fa74b3df9bde906)':
     dependencies:
-      '@haklex/rich-agent-core': 0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
-      '@haklex/rich-compose': 0.74.0(c3b708d4d0acc1ffba6b273940a48e8d)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-litexml': 0.74.0(typescript@6.0.3)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-agent-core': 0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@types/react@19.3.4)(immer@11.2.15)(lexical@0.54.0(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))
+      '@haklex/rich-compose': 0.75.1(70b47e7f4f0a30331bbd9172cf196229)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-litexml': 0.75.1(typescript@6.0.3)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
@@ -12157,11 +12152,11 @@ snapshots:
       - typescript
       - use-sync-external-store
 
-  '@haklex/rich-ext-chart@0.74.0(3fc55a93ffff47448119630c51357905)':
+  '@haklex/rich-ext-chart@0.75.1(51a33c7b758e01b19dc27a7dcfccaa96)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@visx/scale': 4.0.0
       '@visx/shape': 4.0.0(@types/react@19.3.4)(react@19.3.1)
@@ -12172,11 +12167,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@haklex/rich-ext-chat@0.74.0(3971bd40901cc7be8ef44d067454d61f)':
+  '@haklex/rich-ext-chat@0.75.1(4a4ed3758e3e1fa36a295dfb8e8e4a59)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
@@ -12187,7 +12182,7 @@ snapshots:
       - react-dom
       - supports-color
 
-  '@haklex/rich-ext-code-snippet@0.74.0(610b5f1f2496187faa35d354cb51bdf4)':
+  '@haklex/rich-ext-code-snippet@0.75.1(6b84cf824ef9544ed98113c5b097cb4e)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/state': 6.7.6
@@ -12195,12 +12190,12 @@ snapshots:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@haklex/cm-editor': 0.74.0
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-headless': 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
-      '@haklex/rich-renderer-codeblock': 0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/cm-editor': 0.75.1
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-headless': 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+      '@haklex/rich-renderer-codeblock': 0.75.1(14ef29867f326cdc425187b51b074ae0)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
@@ -12209,23 +12204,23 @@ snapshots:
       - react-dom
       - typescript
 
-  '@haklex/rich-ext-dynamic@0.74.0(f66232b56dacb2e43ec89cb78db6b212)':
+  '@haklex/rich-ext-dynamic@0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)':
     dependencies:
-      '@haklex/rich-dynamic-protocol': 0.74.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-dynamic-protocol': 0.75.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-ext-embed@0.74.0(f66232b56dacb2e43ec89cb78db6b212)':
+  '@haklex/rich-ext-embed@0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@icons-pack/react-simple-icons': 13.15.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12234,25 +12229,25 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-tweet: '@innei/react-tweet@4.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
 
-  '@haklex/rich-ext-gallery@0.74.0(71bcd2db7d36fdd3a8da99377053b512)':
+  '@haklex/rich-ext-gallery@0.75.1(a5c3885adb2c4fb3eb6743eb2b12a895)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-intersection-observer: 11.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@haklex/rich-ext-nested-doc@0.74.0(9a11d5e85e0740f60cecb60745a6b27a)':
+  '@haklex/rich-ext-nested-doc@0.75.1(4b8fb24955e8984199863e4469c681af)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/markdown': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12260,34 +12255,34 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-ext-poll@0.74.0(e5602c25393ab5886993e55743a0b2ed)':
+  '@haklex/rich-ext-poll@0.75.1(35370699732f04ae8e16984dbafa6a13)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       nanoid: 6.0.2
       react: 19.3.1
 
-  '@haklex/rich-ext-steps@0.74.0(9657daaf5b69bf4450108841a018c0d6)':
+  '@haklex/rich-ext-steps@0.75.1(653a02959f3ceda4bb1627d8bde25760)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       nanoid: 6.0.2
       react: 19.3.1
 
-  '@haklex/rich-ext-whiteboard@0.74.0(b0cab94970d996c1ce6685e2593f0e43)':
+  '@haklex/rich-ext-whiteboard@0.75.1(18341e024a283f6a62956cec28dff472)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-headless': 0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-headless': 0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/link': 0.54.0(typescript@6.0.3)
       '@lexical/list': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
@@ -12303,7 +12298,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@haklex/rich-headless@0.74.0(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)':
+  '@haklex/rich-headless@0.75.1(lexical@0.54.0(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
       '@lexical/code-core': 0.54.0(typescript@6.0.3)
       '@lexical/extension': 0.54.0(typescript@6.0.3)
@@ -12316,7 +12311,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@haklex/rich-litexml@0.74.0(typescript@6.0.3)':
+  '@haklex/rich-litexml@0.75.1(typescript@6.0.3)':
     dependencies:
       lexical: 0.54.0(typescript@6.0.3)
       linkedom: 0.18.15
@@ -12325,20 +12320,20 @@ snapshots:
       - canvas
       - typescript
 
-  '@haklex/rich-plugin-agent-stream@0.74.0(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-plugin-agent-stream@0.75.1(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@lexical/rich-text': 0.54.0(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-plugin-block-handle@0.74.0(1a11b114f28594881a975a74a339d27e)':
+  '@haklex/rich-plugin-block-handle@0.75.1(a48d483dc7c5598ad1069f11a21bce86)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/code-core': 0.54.0(typescript@6.0.3)
       '@lexical/html': 0.54.0(typescript@6.0.3)
       '@lexical/list': 0.54.0(typescript@6.0.3)
@@ -12352,11 +12347,11 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@haklex/rich-plugin-floating-toolbar@0.74.0(7a9db6dd3b7e558594ce53362c7db37d)':
+  '@haklex/rich-plugin-floating-toolbar@0.75.1(ef4e0371773cf01262f962851e5b21fd)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/link': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@lexical/selection': 0.54.0(typescript@6.0.3)
@@ -12365,21 +12360,21 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-plugin-image-editor@0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)':
+  '@haklex/rich-plugin-image-editor@0.75.1(14ef29867f326cdc425187b51b074ae0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@markerjs/markerjs3': 3.10.0
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-image-crop: 11.1.2(react@19.3.1)
 
-  '@haklex/rich-plugin-link-edit@0.74.0(@haklex/rich-editor-ui@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-plugin-link-edit@0.75.1(@haklex/rich-editor-ui@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/link': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12387,9 +12382,9 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-plugin-litexml-paste@0.74.0(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@haklex/rich-plugin-litexml-paste@0.75.1(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
-      '@haklex/rich-litexml': 0.74.0(typescript@6.0.3)
+      '@haklex/rich-litexml': 0.75.1(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       react: 19.3.1
@@ -12398,12 +12393,12 @@ snapshots:
       - canvas
       - typescript
 
-  '@haklex/rich-plugin-mention@0.74.0(f66232b56dacb2e43ec89cb78db6b212)':
+  '@haklex/rich-plugin-mention@0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)':
     dependencies:
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-renderer-mention': 0.74.0(f66232b56dacb2e43ec89cb78db6b212)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-renderer-mention': 0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       react: 19.3.1
@@ -12412,12 +12407,12 @@ snapshots:
       - '@haklex/rich-editor-ui'
       - lucide-react
 
-  '@haklex/rich-plugin-slash-menu@0.74.0(f3a69d17d64d2e42dbe75dedda90b0f7)':
+  '@haklex/rich-plugin-slash-menu@0.75.1(9a99cf00385bbfb4d07681e7af3da01d)':
     dependencies:
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/list': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@lexical/rich-text': 0.54.0(typescript@6.0.3)
@@ -12428,10 +12423,10 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-plugin-table@0.74.0(@haklex/rich-editor-ui@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.74.0(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-plugin-table@0.75.1(@haklex/rich-editor-ui@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@haklex/rich-style-token@0.75.1(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@lexical/table': 0.54.0(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12439,12 +12434,12 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-plugin-toolbar@0.74.0(086929e7f417b93ac64fe91049ceeb5f)':
+  '@haklex/rich-plugin-toolbar@0.75.1(fc6f302e05814742f24b258a94fc729e)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-plugin-slash-menu': 0.74.0(f3a69d17d64d2e42dbe75dedda90b0f7)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-plugin-slash-menu': 0.75.1(9a99cf00385bbfb4d07681e7af3da01d)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/list': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@lexical/rich-text': 0.54.0(typescript@6.0.3)
@@ -12455,56 +12450,56 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-alert@0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)':
+  '@haklex/rich-renderer-alert@0.75.1(14ef29867f326cdc425187b51b074ae0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-banner@0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)':
+  '@haklex/rich-renderer-banner@0.75.1(14ef29867f326cdc425187b51b074ae0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-codeblock@0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)':
+  '@haklex/rich-renderer-codeblock@0.75.1(14ef29867f326cdc425187b51b074ae0)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.44.3
-      '@haklex/cm-editor': 0.74.0
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/cm-editor': 0.75.1
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@iconify-json/material-icon-theme': 1.2.77
       '@iconify/utils': 3.1.7
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-file@0.74.0(041367edcff043fddd9e11ead4829208)':
+  '@haklex/rich-renderer-file@0.75.1(a9fab855e156432394be98b7e81b0a4f)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-image@0.74.0(24f83a111aed5ffe16be3cc513deb7dc)':
+  '@haklex/rich-renderer-image@0.75.1(af35a556fab672b41bdc41cdfd3527f2)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       jotai: 3.1.0(@types/react@19.3.4)(react@19.3.1)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12512,11 +12507,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-katex@0.74.0(db689de31e7c83b9d57e5769f2201cd7)':
+  '@haklex/rich-renderer-katex@0.75.1(f7f4447997c84f2d7303f98c2e691eea)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
@@ -12525,11 +12520,11 @@ snapshots:
     optionalDependencies:
       katex: 0.19.1
 
-  '@haklex/rich-renderer-linkcard@0.74.0(ec7cdf05c45fd1138956f2b9a0f921b9)':
+  '@haklex/rich-renderer-linkcard@0.75.1(e4c277fe30af30c315d84e2ae3cb32e0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/link': 0.54.0(typescript@6.0.3)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12538,11 +12533,11 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-intersection-observer: 11.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@haklex/rich-renderer-mention@0.74.0(f66232b56dacb2e43ec89cb78db6b212)':
+  '@haklex/rich-renderer-mention@0.75.1(6c0f61d7d49ece4abf567f97dd7996c0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@icons-pack/react-simple-icons': 13.15.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
@@ -12550,37 +12545,37 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-mermaid@0.74.0(ebc3460c8998ae674ecdbc41dce9ee98)':
+  '@haklex/rich-renderer-mermaid@0.75.1(14ef29867f326cdc425187b51b074ae0)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       pele: 1.7.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-zoom-pan-pinch: 4.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@haklex/rich-renderer-ruby@0.74.0(@haklex/rich-editor@0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.74.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@haklex/rich-renderer-ruby@0.75.1(@haklex/rich-editor@0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@haklex/rich-style-token@0.75.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-renderer-video@0.74.0(041367edcff043fddd9e11ead4829208)':
+  '@haklex/rich-renderer-video@0.75.1(a9fab855e156432394be98b7e81b0a4f)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-editor': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
-      '@haklex/rich-editor-ui': 0.74.0(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@haklex/rich-style-token': 0.74.0(react@19.3.1)
+      '@haklex/rich-editor': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/extension@0.54.0(typescript@6.0.3))(@lexical/link@0.54.0(typescript@6.0.3))(@lexical/list@0.54.0(typescript@6.0.3))(@lexical/markdown@0.54.0(typescript@6.0.3))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(@lexical/rich-text@0.54.0(typescript@6.0.3))(@lexical/table@0.54.0(typescript@6.0.3))(katex@0.19.1)(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+      '@haklex/rich-editor-ui': 0.75.1(@base-ui/react@1.9.0(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@lexical/react@0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(lexical@0.54.0(typescript@6.0.3))(lucide-react@1.89.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@haklex/rich-style-token': 0.75.1(react@19.3.1)
       '@lexical/react': 0.54.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       lexical: 0.54.0(typescript@6.0.3)
       lucide-react: 1.89.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@haklex/rich-style-token@0.74.0(react@19.3.1)':
+  '@haklex/rich-style-token@0.75.1(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
@@ -17608,8 +17603,6 @@ snapshots:
 
   marked@16.4.2: {}
 
-  marked@18.4.1: {}
-
   marked@18.4.2: {}
 
   math-intrinsics@1.1.0: {}
@@ -19313,7 +19306,7 @@ snapshots:
       clsx: 2.1.1
       hast-util-to-jsx-runtime: 2.3.7(supports-color@10.2.2)
       html-url-attributes: 3.0.1
-      marked: 18.4.1
+      marked: 18.4.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       rehype-harden: 1.1.9
