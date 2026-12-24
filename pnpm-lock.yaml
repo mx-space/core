@@ -928,8 +928,8 @@ importers:
         specifier: 0.1.1
         version: 0.1.1
       typebox:
-        specifier: 1.4.8
-        version: 1.4.8
+        specifier: 1.4.12
+        version: 1.4.12
       ua-parser-js:
         specifier: 2.0.11
         version: 2.0.11
@@ -1088,8 +1088,8 @@ importers:
         specifier: ^3.15.0
         version: 3.15.0
       typebox:
-        specifier: 1.4.8
-        version: 1.4.8
+        specifier: 1.4.12
+        version: 1.4.12
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -9970,8 +9970,8 @@ packages:
     resolution: {integrity: sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==}
     engines: {node: '>= 18'}
 
-  typebox@1.4.8:
-    resolution: {integrity: sha512-f+JRzrqPeTFAPWt7V8GA5T42MZHOIpjLVAqZYo/wQ4Wze/hjd3xz4Vul2ps53Bky1Ko+fees1Pe7CWH121Rhaw==}
+  typebox@1.4.12:
+    resolution: {integrity: sha512-zHVc+dPJxfHkGwU5A04vR4cVxp2VYfsKGoio2ULDfQqj3/gFqk+ywQC2LGwF9r3IRdjxdb8irqf5KT2p3vOcWA==}
 
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
@@ -19697,7 +19697,7 @@ snapshots:
       media-typer: 1.1.1
       mime-types: 3.0.2
 
-  typebox@1.4.8: {}
+  typebox@1.4.12: {}
 
   typescript@6.0.3: {}
 
