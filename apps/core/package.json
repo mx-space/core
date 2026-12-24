@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=26.0.0"
   },
-  "license": "AGPLv3",
+  "license": "MIT",
   "homepage": "https://github.com/mx-space/core/tree/master/apps/core#readme",
   "repository": {
     "directory": "mx-space/core",

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Versioned, privacy-preserving protocol shared by mx-core and Push Relay",
-  "license": "AGPLv3",
+  "license": "MIT",
   "author": "Innei <https://innei.in>",
   "files": [
     "dist",
