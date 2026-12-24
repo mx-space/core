@@ -1171,8 +1171,8 @@ importers:
         specifier: 4.2.2
         version: 4.2.2(effect@4.2.1)(redis@6.4.0)
       '@effect/vitest':
-        specifier: 4.2.1
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.2)
+        specifier: 4.2.2
+        version: 4.2.2(effect@4.2.1)(vitest@5.1.2)
       '@haklex/rich-collab-loro':
         specifier: 0.75.2
         version: 0.75.2(lexical@0.54.0(typescript@6.0.3))(loro-crdt@1.21.2)
@@ -2174,10 +2174,10 @@ packages:
       effect: ^4.2.2
       redis: '>=5.1.0 <7.0.0'
 
-  '@effect/vitest@4.2.1':
-    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       vitest: '>=5.0.0 <6.0.0'
 
   '@emnapi/runtime@1.11.3':
@@ -11709,7 +11709,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.2)':
+  '@effect/vitest@4.2.2(effect@4.2.1)(vitest@5.1.2)':
     dependencies:
       effect: 4.2.1
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
