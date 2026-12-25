@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Drizzle schema, EntityId, Snowflake generator and shared DB enums for mx-space",
-  "license": "AGPLv3",
+  "license": "MIT",
   "author": "Innei <https://innei.in>",
   "files": [
     "dist",

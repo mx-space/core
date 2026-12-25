@@ -739,4 +739,4 @@ Anything else (exit codes, JSON envelopes, output-mode rendering, write-gate ref
 
 ## License
 
-AGPL-3.0.
+MIT — see the [repository license](../../LICENSE).
