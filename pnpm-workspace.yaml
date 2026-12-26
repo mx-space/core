@@ -89,7 +89,7 @@ overrides:
   dompurify: 3.5.2
   'fast-uri@>=3.0.0 <3.1.4': 3.1.9
   'fast-uri@>=4.0.0 <4.2.3': 4.2.4
-  fast-xml-parser: 5.12.1
+  fast-xml-parser: 5.12.2
   find-my-way: 9.10.2
   immutable: 4.3.9
   'isomorphic-fetch>node-fetch': 2.7.0
