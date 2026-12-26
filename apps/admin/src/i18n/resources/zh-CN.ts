@@ -4314,6 +4314,21 @@ export const zhCN = {
     '已脱离预设，当前文本将直接用于生成。',
   'write.coverGeneration.modelLabel': '模型',
   'write.coverGeneration.needTitleHint': '请先填写标题与正文，才能生成提示词。',
+  'write.coverGeneration.preset.signalGeometry.name': '几何',
+  'write.coverGeneration.preset.signalGeometry.description':
+    '线、点与节点组成的抽象几何，偏理性，适合技术文。',
+  'write.coverGeneration.preset.inkField.name': '墨韵',
+  'write.coverGeneration.preset.inkField.description':
+    '宣纸上的一处墨迹，靠浓淡干湿表达情绪，只出浅色。',
+  'write.coverGeneration.preset.lightStudy.name': '光影',
+  'write.coverGeneration.preset.lightStudy.description':
+    '素墙上的一束光或一片影，明暗随文章的心境。',
+  'write.coverGeneration.preset.paperRelief.name': '纸刻',
+  'write.coverGeneration.preset.paperRelief.description':
+    '单色剪纸浮雕，用层叠与切口表现文章结构。',
+  'write.coverGeneration.preset.mistHorizon.name': '雾景',
+  'write.coverGeneration.preset.mistHorizon.description':
+    '雾中海平线上的一点，安静，大片留白。',
   'write.coverGeneration.presetLabel': '风格预设',
   'write.coverGeneration.presetsEmpty': '暂无可用预设',
   'write.coverGeneration.presetsLoading': '预设加载中…',

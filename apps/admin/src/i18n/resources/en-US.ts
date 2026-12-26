@@ -4535,6 +4535,21 @@ export const enUS = {
   'write.coverGeneration.modelLabel': 'Model',
   'write.coverGeneration.needTitleHint':
     'Add a title and some content first so a prompt can be drafted.',
+  'write.coverGeneration.preset.signalGeometry.name': 'Signal Geometry',
+  'write.coverGeneration.preset.signalGeometry.description':
+    'Sparse lines, dots and nodes as abstract geometry. Analytical; suits technical posts.',
+  'write.coverGeneration.preset.inkField.name': 'Ink Field',
+  'write.coverGeneration.preset.inkField.description':
+    'One ink gesture on xuan paper; mood carried by density and wetness. Light only.',
+  'write.coverGeneration.preset.lightStudy.name': 'Light Study',
+  'write.coverGeneration.preset.lightStudy.description':
+    'A fall of light or shadow on a bare wall, light or dark to match the mood.',
+  'write.coverGeneration.preset.paperRelief.name': 'Paper Relief',
+  'write.coverGeneration.preset.paperRelief.description':
+    'Monochrome cut-paper relief; layers and cuts express the structure of the post.',
+  'write.coverGeneration.preset.mistHorizon.name': 'Mist Horizon',
+  'write.coverGeneration.preset.mistHorizon.description':
+    'One small presence on a misty horizon. Quiet, with wide empty space.',
   'write.coverGeneration.presetLabel': 'Style preset',
   'write.coverGeneration.presetsEmpty': 'No presets available',
   'write.coverGeneration.presetsLoading': 'Loading presets...',
