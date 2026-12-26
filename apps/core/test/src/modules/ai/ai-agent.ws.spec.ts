@@ -14,7 +14,11 @@ import { AdminWsHandlerRegistry } from '~/processors/gateway/admin/admin-ws-hand
 
 const system = ['You edit documents.']
 const tools: AgentToolSchema[] = [
-  { name: 'bash', description: 'Run bash', parameters: { type: 'object' } },
+  {
+    name: 'repl',
+    description: 'Run JavaScript',
+    parameters: { type: 'object' },
+  },
 ]
 const doc1 = '<doc>\n  <p>one</p>\n</doc>'
 const doc2 = '<doc>\n  <p>two</p>\n</doc>'
@@ -40,11 +44,15 @@ function setup() {
     }),
   }
   let nextId = 100
+  const transcripts = new Map<string, unknown>()
   const repository = {
     create: vi.fn(async (input: { sessionId: string }) => ({
       id: String(nextId++),
       ...input,
     })),
+    findWithTranscript: vi.fn(async (id: string) =>
+      transcripts.has(id) ? { transcript: transcripts.get(id) } : null,
+    ),
   }
   const handler = new AiAgentWsHandler(
     registry,
@@ -69,6 +77,7 @@ function setup() {
     runs,
     sent,
     repository,
+    transcripts,
     finishAll: async () => {
       for (const finish of finishers.splice(0)) finish()
       await new Promise((resolve) => setTimeout(resolve, 0))
@@ -96,6 +105,36 @@ async function runPayload(overrides: Record<string, unknown> = {}) {
 const torn: Array<() => void> = []
 afterEach(() => {
   while (torn.length) torn.pop()!()
+})
+
+describe('AiAgentWsHandler code mode', () => {
+  it('runs a server function for the active run and acks its outcome', async () => {
+    const ctx = setup()
+    torn.push(() => ctx.handler.onModuleDestroy())
+    await ctx.dispatch(AgentWsEvents.run, await runPayload())
+    const call = vi.fn(async () => ({ content: 'hits', isError: false }))
+    ctx.runs[0].options.onFunctions?.(call)
+
+    const ack = await ctx.dispatch(AgentWsEvents.functionCall, {
+      runId: 'run-1',
+      name: 'search_articles',
+      arguments: [{ keyword: 'x' }],
+    })
+
+    expect(ack).toEqual({ ok: true, content: 'hits', isError: false })
+    expect(call).toHaveBeenCalledWith('search_articles', [{ keyword: 'x' }])
+  })
+
+  it('refuses a function call for a run this connection does not have', async () => {
+    const ctx = setup()
+    torn.push(() => ctx.handler.onModuleDestroy())
+    const ack = await ctx.dispatch(AgentWsEvents.functionCall, {
+      runId: 'nope',
+      name: 'search_articles',
+      arguments: [],
+    })
+    expect(ack).toEqual({ ok: false, code: 'RUN_ENDED' })
+  })
 })
 
 describe('AiAgentWsHandler', () => {
@@ -172,7 +211,11 @@ describe('AiAgentWsHandler', () => {
     const t = setup()
     torn.push(() => t.handler.onModuleDestroy())
     const clientTools = [
-      { description: 'Run bash', name: 'bash', parameters: { type: 'object' } },
+      {
+        description: 'Run JavaScript',
+        name: 'repl',
+        parameters: { type: 'object' },
+      },
     ]
 
     const ack = await t.dispatch(
@@ -222,7 +265,7 @@ describe('AiAgentWsHandler', () => {
     await t.dispatch(AgentWsEvents.run, await runPayload())
     const pending = t.runs[0].options.sink.callClientTool({
       toolCallId: 'call-1',
-      name: 'bash',
+      name: 'repl',
       arguments: {},
     })
 
@@ -255,7 +298,7 @@ describe('AiAgentWsHandler', () => {
     await t.dispatch(AgentWsEvents.run, await runPayload())
     const pending = t.runs[0].options.sink.callClientTool({
       toolCallId: 'call-1',
-      name: 'bash',
+      name: 'repl',
       arguments: {},
     })
 
@@ -282,7 +325,7 @@ describe('AiAgentWsHandler', () => {
     torn.push(() => t.handler.onModuleDestroy())
     await t.dispatch(AgentWsEvents.run, await runPayload())
     void t.runs[0].options.sink
-      .callClientTool({ toolCallId: 'call-1', name: 'bash', arguments: {} })
+      .callClientTool({ toolCallId: 'call-1', name: 'repl', arguments: {} })
       .catch(() => {})
 
     const stale = {

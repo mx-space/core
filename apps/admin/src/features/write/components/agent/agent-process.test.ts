@@ -102,16 +102,6 @@ describe('summarizeProcess', () => {
       >[0]).active,
     ).toBe(true)
   })
-
-  it('collects replayable tool items across groups', () => {
-    const op = JSON.stringify({ op: { blockId: 'b1', op: 'delete' } })
-    const summary = summarizeProcess([
-      group(tool('completed', op), tool('completed', 'plain')),
-      group(tool('completed', op)),
-    ] as Parameters<typeof summarizeProcess>[0])
-
-    expect(summary.replayable).toHaveLength(2)
-  })
 })
 
 describe('thoughtPreview', () => {

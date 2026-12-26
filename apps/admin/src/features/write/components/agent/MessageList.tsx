@@ -1,4 +1,4 @@
-import type { AgentStore, ToolCallGroupItem } from '@haklex/rich-agent-core'
+import type { AgentStore } from '@haklex/rich-agent-core'
 import { agentStoreSelectors } from '@haklex/rich-agent-core'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -19,7 +19,6 @@ interface MessageListProps {
   onAcceptBatch: (batchId: string) => void
   onRejectBatch: (batchId: string) => void
   onReapplyBatch: (batchId: string) => void
-  onReapplyToolGroup: (items: ToolCallGroupItem[]) => void
 }
 
 export function MessageList(props: MessageListProps) {
@@ -139,8 +138,6 @@ export function MessageList(props: MessageListProps) {
                   <ProcessTrace
                     bubbles={segment.entries.map((entry) => entry.bubble)}
                     live={position === liveIndex}
-                    onReapply={props.onReapplyToolGroup}
-                    reapplyDisabled={actionsLocked}
                   />
                 </div>
               )

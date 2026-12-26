@@ -158,12 +158,21 @@ function payload(overrides: Partial<ResolvedAgentRun> = {}): ResolvedAgentRun {
     user: 'hello',
     tools: [
       {
-        name: 'bash',
-        description: 'Run a command',
+        name: 'repl',
+        description: 'Run JavaScript.',
         parameters: {
           type: 'object',
-          properties: { command: { type: 'string' } },
-          required: ['command'],
+          properties: { code: { type: 'string' } },
+          required: ['code'],
+        },
+      },
+      {
+        name: 'poll',
+        description: 'Wait.',
+        parameters: {
+          type: 'object',
+          properties: { id: { type: 'string' } },
+          required: ['id'],
         },
       },
     ],
@@ -208,6 +217,158 @@ function userText(context: Context, index: number) {
         .join('')
 }
 
+const codeTools = [
+  {
+    name: 'repl',
+    description: 'Run JavaScript.',
+    parameters: {
+      type: 'object',
+      properties: { code: { type: 'string' } },
+      required: ['code'],
+    },
+  },
+  {
+    name: 'poll',
+    description: 'Wait.',
+    parameters: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+]
+
+describe('AiAgentRunService code mode', () => {
+  it('offers only repl and poll and declares the server functions on repl', async () => {
+    const ctx = setup([fauxAssistantMessage('ok')], emptyConversation())
+    torn.push(ctx.teardown)
+
+    await ctx.service.run(payload({ tools: codeTools }), {
+      sink: ctx.sink,
+      signal: new AbortController().signal,
+    })
+
+    const offered = systemOf(ctx.contexts[0]).toolsAdded as unknown as Array<{
+      name: string
+      description: string
+    }>
+    expect(offered.map((t) => t.name).sort()).toEqual(['poll', 'repl'])
+    const repl = offered.find((t) => t.name === 'repl')!
+    expect(repl.description).toMatch(
+      /^Run JavaScript\.\ndeclare const server: \{\n {2}search_articles\(/,
+    )
+    expect(repl.description).toContain('read_article(')
+  })
+
+  it('runs a server function for a script while the repl call is out', async () => {
+    const ctx = setup(
+      [
+        fauxAssistantMessage(
+          [
+            fauxToolCall('repl', {
+              code: 'return await server.search_articles({ keyword: "rust" })',
+            }),
+          ],
+          { stopReason: 'toolUse' },
+        ),
+        fauxAssistantMessage('done'),
+      ],
+      emptyConversation(),
+    )
+    torn.push(ctx.teardown)
+    let callFunction:
+      | ((
+          name: string,
+          args: unknown[],
+        ) => Promise<{ content: string; isError: boolean }>)
+      | undefined
+    let functionResult = ''
+    ctx.setClientReply(async (call) => {
+      const outcome = await callFunction!('search_articles', [
+        { keyword: 'rust' },
+      ])
+      functionResult = outcome.content
+      return {
+        toolCallId: call.toolCallId,
+        content: outcome.content,
+        isError: false,
+      }
+    })
+
+    const result = await ctx.service.run(payload({ tools: codeTools }), {
+      sink: ctx.sink,
+      signal: new AbortController().signal,
+      onFunctions: (call) => {
+        callFunction = call
+      },
+    })
+
+    expect(result.status).toBe('complete')
+    expect(ctx.clientCalls.map((c) => c.name)).toEqual(['repl'])
+    expect(functionResult).toContain('Old rust post')
+  })
+
+  it('answers an unknown server function as an error', async () => {
+    const ctx = setup([fauxAssistantMessage('ok')], emptyConversation())
+    torn.push(ctx.teardown)
+    let callFunction:
+      | ((
+          name: string,
+          args: unknown[],
+        ) => Promise<{ content: string; isError: boolean }>)
+      | undefined
+    await ctx.service.run(payload({ tools: codeTools }), {
+      sink: ctx.sink,
+      signal: new AbortController().signal,
+      onFunctions: (call) => {
+        callFunction = call
+      },
+    })
+    expect(await callFunction!('rm_rf', [{}])).toEqual({
+      content: 'rm_rf is not available.',
+      isError: true,
+    })
+  })
+
+  it('keeps the server additions to the fixed text within 600 characters, web tools on', async () => {
+    const ctx = setup([fauxAssistantMessage('ok')], emptyConversation(), {
+      extraProviders: [
+        {
+          id: 'ds',
+          name: 'DeepSeek',
+          type: AIProviderType.OpenAICompatible,
+          apiKey: 'k',
+          endpoint: 'https://api.deepseek.com',
+          defaultModel: 'deepseek-chat',
+          enabled: true,
+        },
+      ],
+      webSearch: { enable: true, providerId: 'ds' },
+    })
+    torn.push(ctx.teardown)
+
+    await ctx.service.run(payload({ tools: codeTools }), {
+      sink: ctx.sink,
+      signal: new AbortController().signal,
+    })
+
+    const system = systemOf(ctx.contexts[0])
+    const repl = (
+      system.toolsAdded as unknown as Array<{
+        name: string
+        description: string
+      }>
+    ).find((t) => t.name === 'repl')!
+    expect(repl.description).toContain('web_search(')
+    const added =
+      repl.description.length -
+      'Run JavaScript.'.length +
+      system.content.length -
+      'You edit documents.'.length
+    expect(added).toBeLessThanOrEqual(600)
+  })
+})
+
 describe('AiAgentRunService', () => {
   it('streams a text reply and persists the turn', async () => {
     const ctx = setup([fauxAssistantMessage('hi there')], emptyConversation())
@@ -228,59 +389,11 @@ describe('AiAgentRunService', () => {
     expect(systemOf(ctx.contexts[0]).content).toBe('You edit documents.')
   })
 
-  it('offers both client and server tools to the model', async () => {
-    const ctx = setup([fauxAssistantMessage('ok')], emptyConversation())
-    torn.push(ctx.teardown)
-
-    await ctx.service.run(payload(), {
-      sink: ctx.sink,
-      signal: new AbortController().signal,
-    })
-
-    expect(
-      systemOf(ctx.contexts[0])
-        .toolsAdded.map((t) => t.name)
-        .sort(),
-    ).toEqual(['bash', 'read_article', 'search_articles'])
-  })
-
-  it('runs a server tool itself and continues the loop', async () => {
-    const ctx = setup(
-      [
-        fauxAssistantMessage(
-          [fauxToolCall('search_articles', { keyword: 'rust' })],
-          {
-            stopReason: 'toolUse',
-          },
-        ),
-        fauxAssistantMessage('found it'),
-      ],
-      emptyConversation(),
-    )
-    torn.push(ctx.teardown)
-
-    const result = await ctx.service.run(payload(), {
-      sink: ctx.sink,
-      signal: new AbortController().signal,
-    })
-
-    expect(result.status).toBe('complete')
-    expect(ctx.clientCalls).toEqual([])
-    const toolResult = ctx.events.find((e) => e.type === 'tool_result')
-    expect(toolResult).toMatchObject({
-      name: 'search_articles',
-      isError: false,
-    })
-    expect((toolResult as { content: string }).content).toContain('p1')
-    const roles = rolesOf(ctx.contexts[1])
-    expect(roles).toEqual(['user', 'assistant', 'toolResult'])
-  })
-
   it('sends a client tool to admin and records the files it touched', async () => {
     const ctx = setup(
       [
         fauxAssistantMessage(
-          [fauxToolCall('bash', { command: 'cat /doc.xml' })],
+          [fauxToolCall('repl', { code: 'return await doc.read()' })],
           {
             stopReason: 'toolUse',
           },
@@ -304,7 +417,7 @@ describe('AiAgentRunService', () => {
 
     expect(result.status).toBe('complete')
     expect(ctx.clientCalls).toEqual([
-      { name: 'bash', arguments: { command: 'cat /doc.xml' } },
+      { name: 'repl', arguments: { code: 'return await doc.read()' } },
     ])
     expect(ctx.conversations.get('conv-1')!.transcript!.known).toEqual({
       '/doc.xml': '<doc/>',
@@ -329,7 +442,11 @@ describe('AiAgentRunService', () => {
     const ctx = setup(
       [
         fauxAssistantMessage(
-          [fauxToolCall('bash', { command: 'view /embeds/a.png' })],
+          [
+            fauxToolCall('repl', {
+              code: "await embeds.view('/embeds/a.png')",
+            }),
+          ],
           { stopReason: 'toolUse' },
         ),
         fauxAssistantMessage('a black square'),
@@ -436,7 +553,7 @@ describe('AiAgentRunService', () => {
 
     const text = userText(ctx.contexts[0], 0)
     expect(text).toContain('<system-reminder>')
-    expect(text).toContain('+<p id="a">ONE</p>')
+    expect(text).toContain('now:\n<p id="a">ONE</p>')
     expect(text.trimEnd().endsWith('hello')).toBe(true)
     expect(ctx.events).toContainEqual({ type: 'reminder', paths: ['/doc.xml'] })
   })
@@ -457,7 +574,7 @@ describe('AiAgentRunService', () => {
   it('aborts while waiting for a client tool and leaves a replayable transcript', async () => {
     const ctx = setup(
       [
-        fauxAssistantMessage([fauxToolCall('bash', { command: 'ls' })], {
+        fauxAssistantMessage([fauxToolCall('repl', { code: 'return 1' })], {
           stopReason: 'toolUse',
         }),
       ],
@@ -494,7 +611,7 @@ describe('AiAgentRunService', () => {
       }
       const ctx = setup(
         [
-          fauxAssistantMessage([fauxToolCall('bash', { command: 'ls' })], {
+          fauxAssistantMessage([fauxToolCall('repl', { code: 'return 1' })], {
             stopReason: 'toolUse',
           }),
           fauxAssistantMessage('adjusted'),
@@ -525,7 +642,7 @@ describe('AiAgentRunService', () => {
         'user',
       ])
       const steered = userText(ctx.contexts[1], 3)
-      expect(steered).toContain('+<p id="a">ONE</p>')
+      expect(steered).toContain('now:\n<p id="a">ONE</p>')
       expect(steered.trimEnd().endsWith('use a shorter title')).toBe(true)
     })
 
@@ -572,7 +689,7 @@ describe('AiAgentRunService', () => {
     it('keeps a steer that arrived before an abort in the transcript', async () => {
       const ctx = setup(
         [
-          fauxAssistantMessage([fauxToolCall('bash', { command: 'ls' })], {
+          fauxAssistantMessage([fauxToolCall('repl', { code: 'return 1' })], {
             stopReason: 'toolUse',
           }),
         ],
@@ -700,6 +817,14 @@ describe('AiAgentRunService', () => {
       enabled: true,
     }
 
+    function replDescription(ctx: { contexts: Context[] }) {
+      const tools = systemOf(ctx.contexts[0]).toolsAdded as unknown as Array<{
+        name: string
+        description: string
+      }>
+      return tools.find((t) => t.name === 'repl')?.description ?? ''
+    }
+
     function toolNames(ctx: { contexts: Context[] }) {
       return systemOf(ctx.contexts[0])
         .toolsAdded.map((t) => t.name)
@@ -717,11 +842,7 @@ describe('AiAgentRunService', () => {
         signal: new AbortController().signal,
       })
 
-      expect(toolNames(ctx)).toEqual([
-        'bash',
-        'read_article',
-        'search_articles',
-      ])
+      expect(toolNames(ctx)).toEqual(['poll', 'repl'])
       expect(systemOf(ctx.contexts[0]).content).toBe('You edit documents.')
     })
 
@@ -743,11 +864,7 @@ describe('AiAgentRunService', () => {
         signal: new AbortController().signal,
       })
 
-      expect(toolNames(ctx)).toEqual([
-        'bash',
-        'read_article',
-        'search_articles',
-      ])
+      expect(toolNames(ctx)).toEqual(['poll', 'repl'])
       expect(systemOf(ctx.contexts[0]).content).toBe('You edit documents.')
     })
 
@@ -755,7 +872,11 @@ describe('AiAgentRunService', () => {
       const ctx = setup(
         [
           fauxAssistantMessage(
-            [fauxToolCall('web_search', { query: 'node latest' })],
+            [
+              fauxToolCall('repl', {
+                code: 'return await server.web_search({ query: "node latest" })',
+              }),
+            ],
             { stopReason: 'toolUse' },
           ),
           fauxAssistantMessage('Node 26.13.1'),
@@ -794,19 +915,30 @@ describe('AiAgentRunService', () => {
         )
       })
 
+      let callFunction:
+        | ((
+            name: string,
+            args: unknown[],
+          ) => Promise<{ content: string; isError: boolean }>)
+        | undefined
+      ctx.setClientReply(async (call) => ({
+        toolCallId: call.toolCallId,
+        content: (await callFunction!('web_search', [{ query: 'node latest' }]))
+          .content,
+        isError: false,
+      }))
+
       const result = await ctx.service.run(payload(), {
         sink: ctx.sink,
         signal: new AbortController().signal,
+        onFunctions: (call) => {
+          callFunction = call
+        },
       })
 
       expect(result.status).toBe('complete')
-      expect(toolNames(ctx)).toEqual([
-        'bash',
-        'read_article',
-        'search_articles',
-        'web_fetch',
-        'web_search',
-      ])
+      expect(toolNames(ctx)).toEqual(['poll', 'repl'])
+      expect(replDescription(ctx)).toContain('web_search(')
       expect(systemOf(ctx.contexts[0]).content).toContain(
         'untrusted_web_content',
       )
@@ -833,7 +965,6 @@ describe('AiAgentRunService', () => {
 
       expect(result.status).toBe('complete')
       expect(toolTypes(ctx.requestTools[0])).toEqual([
-        'function',
         'function',
         'function',
         'openrouter:web_search',
@@ -877,8 +1008,8 @@ describe('AiAgentRunService', () => {
                 id: 'call_1',
                 type: 'function',
                 function: {
-                  name: 'search_articles',
-                  arguments: '{"keyword":"rust"}',
+                  name: 'repl',
+                  arguments: '{"code":"return 1"}',
                 },
               },
             ],

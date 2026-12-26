@@ -5,11 +5,11 @@ description: How to read and change a whiteboard drawing stored at /embeds/<id>.
 
 # Editing Excalidraw drawings
 
-Each `<excalidraw>` block in `/doc.xml` names its file, for example `<excalidraw id="xc28xMrt">/embeds/xc28xMrt.excalidraw</excalidraw>`. The file is the scene as formatted JSON: `{ "type", "version", "elements": [...], "appState": {...}, "files": {...} }`. Saving the file uploads a new version and proposes it like any other edit; the published article keeps the old drawing until it is republished.
+Each `<excalidraw>` block in the article names its file, for example `<excalidraw id="xc28xMrt">/embeds/xc28xMrt.excalidraw</excalidraw>`. The file is the scene as formatted JSON: `{ "type", "version", "elements": [...], "appState": {...}, "files": {...} }`. Saving the file uploads a new version and proposes it like any other edit; the published article keeps the old drawing until it is republished.
 
 ## Find what to change
 
-- `grep -n '"text"' /embeds/<id>.excalidraw` lists every label with its line.
+- `JSON.parse(await embeds.read(path)).elements.filter((e) => e.type === 'text').map((e) => [e.id, e.text])` lists every label.
 - A label inside a shape is a `text` element whose `containerId` names the shape. Change the text element, not the shape.
 - `files` holds embedded bitmaps as base64. Never edit it.
 
@@ -18,7 +18,7 @@ Each `<excalidraw>` block in `/doc.xml` names its file, for example `<excalidraw
 - Change both `"text"` and `"originalText"` of the element, to the same string. Use `\n` inside the JSON string for a line break.
 - Keep every `id`, `containerId`, `groupIds` and binding as it is.
 - Do not compute `width`, `height`, `x` or `y` for the new text: the workspace re-measures changed text when it saves.
-- Translating a whole drawing: one `sed -i` per label, with the exact old string, then `grep -n '"text"'` again to confirm none was missed.
+- Translating a whole drawing: parse the scene, change each label's `text` and `originalText` in the parsed JSON, write it back with `embeds.write(path, JSON.stringify(scene, null, 2))`, then read it again to confirm none was missed.
 
 ## Change style or add shapes
 
@@ -70,14 +70,14 @@ The whiteboard draws three things excalidraw.com does not. Use them for boards t
   - `text.format` is a bit mask: `1` bold, `2` italic, `4` strikethrough, `8` underline, `16` code, `128` highlight. `text.style` takes `color` and `background-color`.
   - `width` is fixed and the text wraps inside it. `height` is a minimum: a card whose content needs more room grows when the board is shown, so give cards in one row the same `height` and do not compute it from the text.
   - Defaults when left out: yellow `#ffec99`, no border, clean, rounded corners.
-  - To change a card's text, change the `text` nodes inside `content`; `grep -n '"text"'` finds them too.
+  - To change a card's text, change the `text` nodes inside `content`; filtering the elements by `text` finds them too.
 
 ## New or copied drawings
 
-- Copy: `cp /embeds/<id>.excalidraw /embeds/<new-name>.excalidraw`, edit the copy, then reference it from a new block without an id: `<excalidraw>/embeds/<new-name>.excalidraw</excalidraw>`.
-- From scratch: write `{"type":"excalidraw","version":2,"elements":[],"appState":{"viewBackgroundColor":"#ffffff"},"files":{}}` with a heredoc, add elements, then reference it the same way.
+- Copy: `embeds.copy('/embeds/<id>.excalidraw', '/embeds/<new-name>.excalidraw')`, edit the copy, then reference it from a new block without an id: `<excalidraw>/embeds/<new-name>.excalidraw</excalidraw>`.
+- From scratch: write `{"type":"excalidraw","version":2,"elements":[],"appState":{"viewBackgroundColor":"#ffffff"},"files":{}}` with `embeds.write`, add elements, then reference it the same way.
 
 ## Check before you finish
 
-- `cat` the file once more: it must be valid JSON (no trailing commas, quotes escaped).
+- Read the file once more with `embeds.read`: it must be valid JSON (no trailing commas, quotes escaped).
 - If a save fails, the error names the file; fix the file and save again. The workspace retries the upload.

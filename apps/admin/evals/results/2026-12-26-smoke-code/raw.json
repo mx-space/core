@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-26T15:48:56.004Z",
+  "arm": "code",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "fixedText": {
+    "system": 829,
+    "tools": 2149,
+    "total": 2978
+  },
+  "results": [
+    {
+      "task": "typo",
+      "pass": true,
+      "reason": "typos fixed",
+      "status": "complete",
+      "usage": {
+        "calls": 6,
+        "input": 2406,
+        "output": 692,
+        "cacheRead": 7040,
+        "cacheWrite": 0
+      },
+      "toolCalls": 5,
+      "calls": [
+        {
+          "name": "repl",
+          "arguments": {
+            "code": "const out = await doc.outline();\nconsole.log(out);\nconsole.log('---');\nconsole.log(await doc.read());"
+          },
+          "isError": false,
+          "content": "Script completed\nLogs:\nt h1 Release notes\na paragraph This release fixes teh login bug that many users reported.\nb paragraph You will recieve an email when the upgrade finishes.\nc paragraph Thanks to everyone who tested the beta.\n---\n<h1 id=\"t\">Release notes</h1>\n<p id=\"a\">This release fixes teh login bug that many users reported.</p>\n<p id=\"b\">You will recieve an email when the upgrade finishes.</p>\n<p id=\"c\">Thanks to everyone who tested the beta.</p>\n"
+        },
+        {
+          "name": "repl",
+          "arguments": {
+            "code": "doc.edit('a', 'teh', 'the');\ndoc.edit('b', 'recieve', 'receive');\nconsole.log(await doc.read(['a','b','c']));\nconsole.log('---');\nconsole.log(await doc.review());"
+          },
+          "isError": false,
+          "content": "Script completed\nLogs:\n<p id=\"a\">This release fixes teh login bug that many users reported.</p>\n<p id=\"b\">You will recieve an email when the upgrade finishes.</p>\n<p id=\"c\">Thanks to everyone who tested the beta.</p>\n\n---\n\nDocument: replaced b."
+        },
+        {
+          "name": "repl",
+          "arguments": {
+            "code": "console.log(await doc.review());\nconsole.log('---');\nconsole.log(await doc.read());"
+          },
+          "isError": false,
+          "content": "Script completed\nLogs:\n\n---\n<h1 id=\"t\">Release notes</h1>\n<p id=\"a\">This release fixes teh login bug that many users reported.</p>\n<p id=\"b\">You will receive an email when the upgrade finishes.</p>\n<p id=\"c\">Thanks to everyone who tested the beta.</p>\n"
+        },
+        {
+          "name": "repl",
+          "arguments": {
+            "code": "doc.edit('a', 'fixes teh login', 'fixes the login');\nconsole.log(await doc.read());\nconsole.log('--- review:', await doc.review());"
+          },
+          "isError": false,
+          "content": "Script completed\nLogs:\n<h1 id=\"t\">Release notes</h1>\n<p id=\"a\">This release fixes teh login bug that many users reported.</p>\n<p id=\"b\">You will receive an email when the upgrade finishes.</p>\n<p id=\"c\">Thanks to everyone who tested the beta.</p>\n\n--- review: \nDocument: replaced a."
+        },
+        {
+          "name": "repl",
+          "arguments": {
+            "code": "console.log(await doc.read());\nconsole.log('--- review:', await doc.review());"
+          },
+          "isError": false,
+          "content": "Script completed\nLogs:\n<h1 id=\"t\">Release notes</h1>\n<p id=\"a\">This release fixes the login bug that many users reported.</p>\n<p id=\"b\">You will receive an email when the upgrade finishes.</p>\n<p id=\"c\">Thanks to everyone who tested the beta.</p>\n\n--- review: "
+        }
+      ],
+      "reply": "Both fixes applied and accepted. Final text:\n\n- **t**: Release notes (unchanged)\n- **a**: \"This release fixes **the** login bug that many users reported.\"\n- **b**: \"You will **receive** an email when the upgrade finishes.\"\n- **c**: unchanged\n\nOnly the two spelling errors were corrected; nothing else in the article was touched.",
+      "ms": 11800
+    }
+  ],
+  "totals": {
+    "passed": 1,
+    "tasks": 1,
+    "modelCalls": 6,
+    "promptTokens": 9446,
+    "cacheRead": 7040,
+    "output": 692,
+    "cacheReadShare": 0.7452890112216811
+  }
+}

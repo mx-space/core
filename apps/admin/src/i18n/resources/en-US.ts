@@ -3842,7 +3842,6 @@ export const enUS = {
   'write.agent.process.error': 'Error',
   'write.agent.process.failed': '{count} failed',
   'write.agent.process.params': 'Params',
-  'write.agent.process.reapply': 'Reapply {count}',
   'write.agent.process.result': 'Result',
   'write.agent.process.thinking': 'Thinking',
   'write.agent.process.thought': 'Thought',
@@ -3906,15 +3905,10 @@ export const enUS = {
     'Partially applied: {success} succeeded, {conflict} conflict, {error} failed',
   'write.agent.toast.exportEmpty': 'Conversation is empty, nothing to export',
   'write.agent.toast.exportSuccess': 'Conversation JSON exported',
-  'write.agent.toast.reapplyFailed': 'Reapply failed',
-  'write.agent.toast.reapplyPartial':
-    'Reapply done: {success} succeeded, {conflict} conflict, {error} failed',
   'write.agent.toast.sessionSyncFailed':
     'Conversation could not be saved; this turn will be lost on reload',
-  'write.agent.toast.reapplySuccess': 'Reapplied {count} tool result(s)',
   'write.agent.toast.suggestionApplied': 'Suggestion applied',
   'write.agent.toast.suggestionReapplied': 'Suggestion reapplied',
-  'write.agent.toolResults.empty': 'No reapplyable tool results',
   'write.confirmLeave.description':
     'Current content is not saved as a draft. Leave?',
   'write.confirmLeave.title': 'Leave this page?',

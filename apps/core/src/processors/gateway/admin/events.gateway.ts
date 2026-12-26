@@ -104,6 +104,14 @@ export class AdminEventsGateway
     return this.dispatchExtension(AgentWsEvents.steer, envelope, ws)
   }
 
+  @SubscribeMessage(AgentWsEvents.functionCall)
+  handleAgentFunctionCall(
+    @MessageBody() envelope: WsEnvelope,
+    @ConnectedSocket() ws: WebSocket,
+  ) {
+    return this.dispatchExtension(AgentWsEvents.functionCall, envelope, ws)
+  }
+
   @SubscribeMessage(CollabEvents.join)
   handleCollabJoin(
     @MessageBody() envelope: WsEnvelope,

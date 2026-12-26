@@ -32,11 +32,11 @@ The six ways it fails:
 
 ## Files
 
-- Each `<dynamic>` block in `/doc.xml` names its source, for example `<dynamic id="5rIpK5hR" url="/embeds/5rIpK5hR.js" initial-height="320">`. Props stay on the block as JSON; `initial-height` stays on the block.
+- Each `<dynamic>` block in the article names its source, for example `<dynamic id="5rIpK5hR" url="/embeds/5rIpK5hR.js" initial-height="320">`. Props stay on the block as JSON; `initial-height` stays on the block.
 - `/embeds/<id>.meta.json` holds `name`, `description` (what it shows and when to use it) and `propsSchema` (a JSON Schema object; string, enum, number, integer and boolean properties with title, description and default become a form writers fill in). Keep every post-specific value in props, with sensible defaults, so the component can be reused.
 - Revising: edit `/embeds/<id>.js` (and its `.meta.json` if the props change). Saving uploads a new version and proposes it; the user accepts or rejects it like any other edit, and the published article keeps the old version until it is republished. Accepted versions join the component catalog.
 - Changing only `.meta.json` updates the catalog entry directly.
-- A new component: write `/embeds/<name>.js` and `/embeds/<name>.meta.json` with a heredoc, then add `<dynamic url="/embeds/<name>.js" initial-height="320">{...props}</dynamic>` to `/doc.xml`. Reuse a catalog component instead, by its listed URL, whenever one fits.
+- A new component: write `/embeds/<name>.js` and `/embeds/<name>.meta.json` with `embeds.write`, then add `<dynamic url="/embeds/<name>.js" initial-height="320">{...props}</dynamic>` with `doc.insert`. Reuse a catalog component instead, by its listed URL, whenever one fits.
 - Source must be a standalone browser ES module: plain JavaScript, no JSX or TypeScript, no bare or relative imports. Default export: `{ mount(container, { props, host: { theme } }) { … return { update(input) {}, unmount() {} } } }`. Styles live inside `container` (it is in a Shadow DOM); support light and dark themes and any width.
 
 ## Revising a component
@@ -44,7 +44,7 @@ The six ways it fails:
 A rewrite changes presentation, not content. Before writing:
 
 1. List every fact in the old component (each number, series, comparison and named item) and what each one tells the reader.
-2. Read the article around the block in `/doc.xml`. A fact may be dropped only if the prose already states it right next to the figure; everything else stays.
+2. Read the blocks around it with `doc.read`. A fact may be dropped only if the prose already states it right next to the figure; everything else stays.
 3. Choose the lead from what the surrounding prose talks about, then place every other fact in the quieter layers.
 4. In your reply, list any fact you dropped and why. If you would drop more than one, or the article gives no context, ask the user before dropping.
 

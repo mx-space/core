@@ -1,9 +1,4 @@
-import type {
-  AgentOperation,
-  AgentStore,
-  AgentToolConfig,
-  ToolCallGroupItem,
-} from '@haklex/rich-agent-core'
+import type { AgentStore, AgentToolConfig } from '@haklex/rich-agent-core'
 import {
   $captureSelection,
   projectAgentDiffNodesToFactualState,
@@ -26,20 +21,26 @@ import { useLocalStorageState } from '~/hooks/use-local-storage-state'
 import { useI18n } from '~/i18n'
 import { adminQueryKeys } from '~/query/keys'
 import { getAdminSocket } from '~/socket/SocketBridge'
-import { bundledAgentSkillFiles } from '~/vendor/rich-editor/agent-skills/bundled'
+import { bundledAgentSkills } from '~/vendor/rich-editor/agent-skills/bundled'
 import type {
   AgentLoopHandle,
   AgentRuntime,
   AgentUserAttachments,
 } from '~/vendor/rich-editor/types'
 import {
+  createCodeModeAgent,
+  POLL_TOOL,
+  REPL_TOOL,
+} from '~/vendor/rich-editor/utils/code-mode'
+import { createWorkerCodeHost } from '~/vendor/rich-editor/utils/code-mode/sandbox/worker-host'
+import {
   buildProposedState,
   buildReviewXml,
   buildSelectionXml,
-  createDocumentBashWorkspace,
-} from '~/vendor/rich-editor/utils/document-bash'
+} from '~/vendor/rich-editor/utils/document-code'
+import { buildImageFunctions } from '~/vendor/rich-editor/utils/image-tools'
+import type { MetaFieldsSchema } from '~/vendor/rich-editor/utils/meta-tools'
 
-import { extractAgentOperationFromToolItem } from './agent-operations'
 import { createManagedAgentStore } from './agent-store'
 import {
   type ComposerAttachment,
@@ -49,7 +50,10 @@ import {
 import type { SelectedAgentModel, UserChatBubble } from './types'
 import { useWriteEmbeds } from './use-write-embeds'
 import { resolveAgentVendor } from '../collab/agent-vendor'
-import { createWriteAgentRuntime } from './write-agent-runtime'
+import {
+  type AgentFunctionCall,
+  createWriteAgentRuntime,
+} from './write-agent-runtime'
 
 export interface WriteAgentController {
   addEmbedFile: (url: string, name: string) => Promise<string>
@@ -77,8 +81,19 @@ export interface WriteAgentController {
   acceptBatch: (batchId: string) => void
   rejectBatch: (batchId: string) => void
   reapplyBatch: (batchId: string) => void
-  reapplyToolGroup: (items: ToolCallGroupItem[]) => void
-  documentBashTool: AgentToolConfig
+  /** repl and poll: the only tools the model gets. */
+  agentTools: AgentToolConfig[]
+}
+
+export interface WriteAgentMetaOptions {
+  schema: MetaFieldsSchema
+  getFields: () => Record<string, unknown>
+  setFields: (updates: Record<string, unknown>) => Promise<void> | void
+}
+
+export interface WriteAgentImageOptions {
+  refId?: string
+  getDraftId?: () => string | undefined
 }
 
 function isSelectedAgentModelAvailable(
@@ -133,6 +148,10 @@ export function useWriteAgent(opts: {
   documentKind: 'note' | 'page' | 'post'
   draftId?: string
   ensureDocument?: () => Promise<boolean>
+  /** Meta form fields the agent may read and write; absent when the form has none. */
+  meta?: WriteAgentMetaOptions
+  /** Present when image generation is enabled. */
+  image?: WriteAgentImageOptions
 }): WriteAgentController {
   const { t } = useI18n()
 
@@ -191,58 +210,89 @@ export function useWriteAgent(opts: {
     draftId: opts.draftId,
     lexicalEditorRef,
   })
-  const documentBash = useMemo(
+  const metaRef = useRef(opts.meta)
+  metaRef.current = opts.meta
+  const imageRef = useRef(opts.image)
+  imageRef.current = opts.image
+  const functionCallRef = useRef<AgentFunctionCall | null>(null)
+  const metaSchema = opts.meta?.schema
+  const imageEnabled = Boolean(opts.image)
+  const imageRefId = opts.image?.refId
+  const codeAgent = useMemo(
     () =>
-      createDocumentBashWorkspace({
-        applyDocument: (target, focusBlockId) => {
-          if (!turnRef.current) throw new Error('No agent turn is open')
-          turnRef.current.apply(target, focusBlockId)
-          registerDynamics(target.root)
-        },
-        ownsWrites: () => turnRef.current !== null,
-        onSeed: () => turnRef.current?.markView(),
-        getBaseState: () => {
-          const editor = lexicalEditorRef.current
-          if (!editor) return null
-          return projectAgentDiffNodesToFactualState(
-            editor.getEditorState().toJSON(),
-          )
-        },
-        getEditorState: () => {
-          const editor = lexicalEditorRef.current
-          if (!editor) return null
-          return buildProposedState(
-            projectAgentDiffNodesToFactualState(
+      createCodeModeAgent({
+        skills: bundledAgentSkills,
+        host: () => createWorkerCodeHost(),
+        forward: (name, args) =>
+          functionCallRef.current
+            ? functionCallRef.current(name, args)
+            : Promise.reject(new Error('No agent run is active.')),
+        meta: metaSchema
+          ? {
+              schema: metaSchema,
+              getFields: () => metaRef.current?.getFields() ?? {},
+              setFields: (updates) => metaRef.current?.setFields(updates),
+            }
+          : undefined,
+        image: imageEnabled
+          ? (saveToWorkspace) =>
+              buildImageFunctions({
+                refId: imageRefId,
+                getDraftId: () => imageRef.current?.getDraftId?.(),
+                saveToWorkspace,
+              })
+          : undefined,
+        workspace: {
+          applyDocument: (target, focusBlockId) => {
+            if (!turnRef.current) throw new Error('No agent turn is open')
+            turnRef.current.apply(target, focusBlockId)
+            registerDynamics(target.root)
+          },
+          ownsWrites: () => turnRef.current !== null,
+          onSeed: () => turnRef.current?.markView(),
+          getBaseState: () => {
+            const editor = lexicalEditorRef.current
+            if (!editor) return null
+            return projectAgentDiffNodesToFactualState(
               editor.getEditorState().toJSON(),
-            ),
-            store.getState().reviewState,
-          )
-        },
-        getReviewXml: () =>
-          buildReviewXml(store.getState().reviewState, embeds.viewNode),
-        embeds,
-        readonlyFiles: bundledAgentSkillFiles,
-        getSelectionXml: () => {
-          const editor = lexicalEditorRef.current
-          if (!editor) return ''
-          const { liveSelection, pinnedSelection } = store.getState()
-          const selection =
-            pinnedSelection ??
-            liveSelection ??
-            editor.getEditorState().read(() => $captureSelection())
-          return buildSelectionXml(
-            embeds.toView(
+            )
+          },
+          getEditorState: () => {
+            const editor = lexicalEditorRef.current
+            if (!editor) return null
+            return buildProposedState(
               projectAgentDiffNodesToFactualState(
                 editor.getEditorState().toJSON(),
               ),
-              { remember: false },
-            ).state,
-            selection,
-          )
+              store.getState().reviewState,
+            )
+          },
+          getReviewXml: () =>
+            buildReviewXml(store.getState().reviewState, embeds.viewNode),
+          embeds,
+          getSelectionXml: () => {
+            const editor = lexicalEditorRef.current
+            if (!editor) return ''
+            const { liveSelection, pinnedSelection } = store.getState()
+            const selection =
+              pinnedSelection ??
+              liveSelection ??
+              editor.getEditorState().read(() => $captureSelection())
+            return buildSelectionXml(
+              embeds.toView(
+                projectAgentDiffNodesToFactualState(
+                  editor.getEditorState().toJSON(),
+                ),
+                { remember: false },
+              ).state,
+              selection,
+            )
+          },
         },
       }),
-    [store],
+    [store, metaSchema, imageEnabled, imageRefId],
   )
+  useEffect(() => () => codeAgent.dispose(), [codeAgent])
   const [agentReady, setAgentReady] = useState(false)
   const activeRunRef = useRef<Promise<void> | null>(null)
 
@@ -270,9 +320,7 @@ export function useWriteAgent(opts: {
   }
 
   const describeToolCall = (name: string, params: Record<string, unknown>) => {
-    const tool = [documentBash.tool].find(
-      (candidate) => candidate.name === name,
-    )
+    const tool = codeAgent.tools.find((candidate) => candidate.name === name)
     try {
       return tool?.describeCall?.(params) ?? describeFirstParam(params)
     } catch {
@@ -302,10 +350,17 @@ export function useWriteAgent(opts: {
       sessionId: providerSessionId,
       connectionLostMessage: t('write.agent.connectionLost'),
       socketUnavailableMessage: t('write.agent.socketUnavailable'),
+      bindFunctions: (call) => {
+        functionCallRef.current = call
+      },
       store,
-      workspace: documentBash,
+      workspace: {
+        toolNames: [REPL_TOOL, POLL_TOOL],
+        snapshotFiles: codeAgent.workspace.snapshotFiles,
+        touchedFiles: codeAgent.workspace.touchedFiles,
+      },
     })
-  }, [documentBash, providerSessionId, selectedModel, store, t])
+  }, [codeAgent, providerSessionId, selectedModel, store, t])
 
   const sendMessage = (
     message: string,
@@ -357,7 +412,7 @@ export function useWriteAgent(opts: {
     message: string,
     attachments?: AgentUserAttachments,
   ) => {
-    documentBash.beginRun()
+    codeAgent.beginRun()
     const shared = documentRef.current
     const turn = shared?.active
       ? shared.startAgentTurn(
@@ -377,6 +432,7 @@ export function useWriteAgent(opts: {
     )
     activeRunRef.current = promise
     void promise.then(() => {
+      codeAgent.endRun()
       if (activeRunRef.current === promise) activeRunRef.current = null
       if (turn) {
         turn.end()
@@ -447,60 +503,10 @@ export function useWriteAgent(opts: {
     store.getState().rejectReviewBatch(batchId)
   }
 
-  const reapplyToolGroup = (items: ToolCallGroupItem[]) => {
-    const editor = lexicalEditorRef.current
-    if (!editor) {
-      toast.error(t('write.agent.editorNotReady'))
-      return
-    }
-
-    const operations = items
-      .map(extractAgentOperationFromToolItem)
-      .filter((op): op is AgentOperation => Boolean(op))
-    if (operations.length === 0) {
-      toast.error(t('write.agent.toolResults.empty'))
-      return
-    }
-
-    const run = async () => {
-      const { applyAgentOperation } =
-        await import('~/vendor/rich-editor/utils/apply-agent-review-batch')
-      const summary = { conflict: 0, error: 0, success: 0 }
-
-      for (const operation of operations) {
-        const result = applyAgentOperation(editor, operation)
-        summary[result.status] += 1
-      }
-
-      if (summary.error || summary.conflict) {
-        toast.warning(
-          t('write.agent.toast.reapplyPartial', {
-            conflict: summary.conflict,
-            error: summary.error,
-            success: summary.success,
-          }),
-        )
-        return
-      }
-
-      toast.success(
-        t('write.agent.toast.reapplySuccess', { count: summary.success }),
-      )
-    }
-
-    void run().catch((error: unknown) => {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t('write.agent.toast.reapplyFailed'),
-      )
-    })
-  }
-
   return {
     abort,
     acceptBatch,
-    addEmbedFile: documentBash.addEmbedFile,
+    addEmbedFile: codeAgent.workspace.addEmbedFile,
     activeSessionId: sessionManager.activeSessionId,
     agentReady,
     createSession: sessionManager.createSession,
@@ -512,10 +518,9 @@ export function useWriteAgent(opts: {
     onAgentLoopReady,
     onEditorReady,
     agentRuntime,
-    documentBashTool: documentBash.tool,
+    agentTools: codeAgent.tools,
     providerGroups,
     reapplyBatch,
-    reapplyToolGroup,
     rejectBatch,
     renameSession: sessionManager.renameSession,
     retryLoadSessions: sessionManager.loadSessions,

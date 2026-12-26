@@ -74,6 +74,91 @@ async function flush() {
   }
 }
 
+describe('createServerAgentRunner functions', () => {
+  it('forwards a script function call for the active run and returns its text', async () => {
+    const fake = createFakeSocket(undefined, {
+      'agent.function.call': {
+        ok: true,
+        content: 'hits',
+        isError: false,
+      } as never,
+    })
+    const runner = createServerAgentRunner({
+      socket: fake.socket,
+      store: createAgentStore(),
+      tools: [tool()],
+    })
+    void runner.run(input)
+    await flush()
+    const runId = fake.requested[0].payload.runId
+
+    await expect(
+      runner.callFunction('search_articles', [{ keyword: 'x' }]),
+    ).resolves.toBe('hits')
+    expect(fake.requested.at(-1)).toEqual({
+      event: 'agent.function.call',
+      payload: {
+        runId,
+        name: 'search_articles',
+        arguments: [{ keyword: 'x' }],
+      },
+    })
+  })
+
+  it('throws the server tool error into the script', async () => {
+    const fake = createFakeSocket(undefined, {
+      'agent.function.call': {
+        ok: true,
+        content: 'No articles found.',
+        isError: true,
+      } as never,
+    })
+    const runner = createServerAgentRunner({
+      socket: fake.socket,
+      store: createAgentStore(),
+      tools: [tool()],
+    })
+    void runner.run(input)
+    await flush()
+    await expect(runner.callFunction('read_article', [{}])).rejects.toThrow(
+      'No articles found.',
+    )
+  })
+
+  it('waits longer for a server function than the slowest server tool', async () => {
+    const fake = createFakeSocket(undefined, {
+      'agent.function.call': {
+        ok: true,
+        content: 'page',
+        isError: false,
+      } as never,
+    })
+    const request = vi.spyOn(fake.socket, 'request')
+    const runner = createServerAgentRunner({
+      socket: fake.socket,
+      store: createAgentStore(),
+      tools: [tool()],
+    })
+    void runner.run(input)
+    await flush()
+    await runner.callFunction('web_fetch', [{ url: 'https://x.test' }])
+    const options = request.mock.calls.at(-1)?.[2] as
+      { timeout?: number } | undefined
+    expect(options?.timeout).toBeGreaterThan(30_000)
+  })
+
+  it('refuses a function call outside a run', async () => {
+    const runner = createServerAgentRunner({
+      socket: createFakeSocket().socket,
+      store: createAgentStore(),
+      tools: [],
+    })
+    await expect(runner.callFunction('search_articles', [])).rejects.toThrow(
+      /No agent run/,
+    )
+  })
+})
+
 describe('createServerAgentRunner', () => {
   it('sends the run with the tool schemas and streams text into an assistant bubble', async () => {
     const fake = createFakeSocket()

@@ -1,4 +1,3 @@
-import type { AgentToolSchema } from '@mx-space/ai'
 import { serializeMxLexicalToLitexml } from '@mx-space/editor'
 import { z } from 'zod'
 
@@ -42,8 +41,11 @@ export interface AgentServerToolOutcome {
   isError: boolean
 }
 
+/** A function scripts call as server.<name>(args); the server runs it for the active run. */
 export interface AgentServerTool {
-  schema: AgentToolSchema
+  name: string
+  /** One TypeScript method line under server.*, with an optional note; it is what the model reads. */
+  signature: string
   execute: (
     args: unknown,
     context: AgentServerToolContext,
@@ -74,30 +76,9 @@ export function createAgentServerTools(
 ): AgentServerTool[] {
   return [
     {
-      schema: {
-        name: 'search_articles',
-        description:
-          "Search the author's published and draft articles (posts, notes, pages) by keyword. Returns ids to pass to read_article. The article currently being edited is excluded.",
-        parameters: {
-          type: 'object',
-          additionalProperties: false,
-          properties: {
-            keyword: { type: 'string', description: 'Search keywords' },
-            type: {
-              type: 'string',
-              enum: ['post', 'note', 'page'],
-              description: 'Limit to one article type',
-            },
-            limit: {
-              type: 'integer',
-              minimum: 1,
-              maximum: MAX_SEARCH_LIMIT,
-              description: `Maximum hits, default ${DEFAULT_SEARCH_LIMIT}`,
-            },
-          },
-          required: ['keyword'],
-        },
-      },
+      signature:
+        "search_articles(args: { keyword: string; type?: 'post' | 'note' | 'page'; limit?: number }): Promise<string> // ids for read_article",
+      name: 'search_articles',
       execute: async (args, context) => {
         const parsed = searchArgs.safeParse(args)
         if (!parsed.success) return invalid(parsed.error)
@@ -127,30 +108,9 @@ export function createAgentServerTools(
       },
     },
     {
-      schema: {
-        name: 'read_article',
-        description:
-          'Read one article found by search_articles. Lexical articles come back as LiteXML (same format as /doc.xml), older ones as Markdown. Long bodies are paged by characters.',
-        parameters: {
-          type: 'object',
-          additionalProperties: false,
-          properties: {
-            type: { type: 'string', enum: ['post', 'note', 'page'] },
-            id: { type: 'string' },
-            offset: {
-              type: 'integer',
-              minimum: 0,
-              description: 'Character offset into the body, default 0',
-            },
-            limit: {
-              type: 'integer',
-              minimum: 1,
-              description: `Characters to return, default ${DEFAULT_READ_LIMIT}`,
-            },
-          },
-          required: ['type', 'id'],
-        },
-      },
+      signature:
+        "read_article(args: { type: 'post' | 'note' | 'page'; id: string; offset?: number }): Promise<string> // paged",
+      name: 'read_article',
       execute: async (args) => {
         const parsed = readArgs.safeParse(args)
         if (!parsed.success) return invalid(parsed.error)

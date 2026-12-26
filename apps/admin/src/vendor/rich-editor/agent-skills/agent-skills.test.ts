@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  buildAgentSkillSystemMessages,
-  buildLoadSkillTool,
-  parseAgentSkills,
-} from './agent-skills'
+import { parseAgentSkills } from './agent-skills'
 import { bundledAgentSkills } from './bundled'
 
 const chartSkill = `---
@@ -48,41 +44,6 @@ describe('parseAgentSkills', () => {
     expect(() =>
       parseAgentSkills({ './chart/SKILL.md': '---\nname: chart\n---\nBody\n' }),
     ).toThrow(/description/)
-  })
-})
-
-describe('buildLoadSkillTool', () => {
-  it('returns the body and lists the files to read with cat', async () => {
-    const tool = buildLoadSkillTool(parseAgentSkills(modules))
-    const result = await tool.execute({ name: 'chart' })
-    expect(result.ok).toBe(true)
-    if (!result.ok) return
-    expect(result.content).toContain('Use one accent color.')
-    expect(result.content).not.toContain('description: Draw charts')
-    expect(result.content).toContain('/skills/chart/references/color.md')
-  })
-
-  it('names the available skills when the name is unknown', async () => {
-    const tool = buildLoadSkillTool(parseAgentSkills(modules))
-    const result = await tool.execute({ name: 'nope' })
-    expect(result.ok).toBe(false)
-    if (result.ok) return
-    expect(result.error.message).toContain('chart')
-  })
-})
-
-describe('buildAgentSkillSystemMessages', () => {
-  it('indexes each skill by name and description', () => {
-    const [message] = buildAgentSkillSystemMessages(parseAgentSkills(modules))
-    if (message.role !== 'system') throw new Error('expected a system message')
-    expect(message.content).toContain('load_skill')
-    expect(message.content).toContain(
-      '- chart: Draw charts that read at a glance.',
-    )
-  })
-
-  it('adds nothing when there are no skills', () => {
-    expect(buildAgentSkillSystemMessages([])).toEqual([])
   })
 })
 

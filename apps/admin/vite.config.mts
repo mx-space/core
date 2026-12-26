@@ -63,6 +63,9 @@ export default ({ mode }) => {
       },
     },
 
+    // The code-mode worker loads its wasm through import.meta.url, which an iife worker lacks.
+    worker: { format: 'es' },
+
     build: {
       chunkSizeWarningLimit: 2500,
       target: 'esnext',

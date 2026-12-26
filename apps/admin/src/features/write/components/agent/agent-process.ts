@@ -1,6 +1,4 @@
-import type { ChatBubble, ToolCallGroupItem } from '@haklex/rich-agent-core'
-
-import { isReplayableToolItem } from './agent-operations'
+import type { ChatBubble } from '@haklex/rich-agent-core'
 
 export type ProcessBubble = Extract<
   ChatBubble,
@@ -14,7 +12,6 @@ export type BubbleSegment<T extends { bubble: ChatBubble }> =
 export interface ProcessSummary {
   active: boolean
   failed: number
-  replayable: ToolCallGroupItem[]
   thoughts: number
   tools: number
 }
@@ -44,7 +41,6 @@ export function summarizeProcess(bubbles: ProcessBubble[]): ProcessSummary {
   const summary: ProcessSummary = {
     active: false,
     failed: 0,
-    replayable: [],
     thoughts: 0,
     tools: 0,
   }
@@ -59,7 +55,6 @@ export function summarizeProcess(bubbles: ProcessBubble[]): ProcessSummary {
       if (item.status === 'error') summary.failed++
       if (item.status === 'running' || item.status === 'pending')
         summary.active = true
-      if (isReplayableToolItem(item)) summary.replayable.push(item)
     }
   }
   return summary

@@ -24,11 +24,7 @@ export {
   buildRichEditorProps,
   type BuildRichEditorPropsInput,
 } from './utils/build-rich-editor-props'
-export {
-  applyAgentOperation,
-  applyAgentReviewBatch,
-  type AgentOperationApplyResult,
-} from './utils/apply-agent-review-batch'
+export { applyAgentReviewBatch } from './utils/apply-agent-review-batch'
 
 export {
   mountRichEditor,

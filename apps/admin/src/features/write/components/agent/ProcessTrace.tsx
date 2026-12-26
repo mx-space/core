@@ -1,5 +1,5 @@
 import type { ToolCallGroupItem } from '@haklex/rich-agent-core'
-import { Check, ChevronRight, Loader2, RotateCcw, X } from 'lucide-react'
+import { Check, ChevronRight, Loader2, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 
@@ -17,8 +17,6 @@ type ThinkingBubble = Extract<ProcessBubble, { type: 'thinking' }>
 interface ProcessTraceProps {
   bubbles: ProcessBubble[]
   live: boolean
-  reapplyDisabled: boolean
-  onReapply: (items: ToolCallGroupItem[]) => void
 }
 
 export function ProcessTrace(props: ProcessTraceProps) {
@@ -86,25 +84,6 @@ export function ProcessTrace(props: ProcessTraceProps) {
               ))}
             </span>
           </button>
-          {summary.replayable.length > 0 ? (
-            <button
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-sm px-2 text-sm text-fg-muted transition-colors hover:bg-surface-inset hover:text-fg disabled:pointer-events-none disabled:opacity-50"
-              disabled={props.reapplyDisabled}
-              onClick={() =>
-                props.onReapply(
-                  bubbles.flatMap((bubble) =>
-                    bubble.type === 'tool_call_group' ? bubble.items : [],
-                  ),
-                )
-              }
-              type="button"
-            >
-              <RotateCcw aria-hidden="true" className="size-3" />
-              {t('write.agent.process.reapply', {
-                count: summary.replayable.length,
-              })}
-            </button>
-          ) : null}
         </div>
       )}
 

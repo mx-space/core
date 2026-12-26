@@ -1,6 +1,7 @@
-import type { AgentToolConfig, ChatMessage } from '@haklex/rich-agent-core'
 import { load } from 'js-yaml'
 import { z } from 'zod'
+
+import type { CodeFunction } from '../utils/code-mode/functions'
 
 export const SKILLS_ROOT = '/skills'
 export const LOAD_SKILL_TOOL = 'load_skill'
@@ -62,58 +63,35 @@ export function parseAgentSkills(
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export function agentSkillFiles(skills: AgentSkill[]): Record<string, string> {
-  return Object.assign({}, ...skills.map((skill) => skill.files))
-}
-
-export function buildAgentSkillSystemMessages(
-  skills: AgentSkill[],
-): ChatMessage[] {
-  if (skills.length === 0) return []
-  const index = skills
-    .map((skill) => `- ${skill.name}: ${skill.description}`)
-    .join('\n')
-  return [
-    {
-      role: 'system',
-      content: `## Skills\n\nSkills are instructions for specific kinds of work. When the task matches a skill below, call ${LOAD_SKILL_TOOL} with its name before you start, and follow what it says. A skill's other files are read-only under ${SKILLS_ROOT}/<name>/; read them with cat when the skill points you to them.\n\n${index}`,
-    },
-  ]
-}
-
-export function buildLoadSkillTool(skills: AgentSkill[]): AgentToolConfig {
+/** load_skill for code mode: the skill's instructions, or one of its files. */
+export function buildLoadSkillFunction(skills: AgentSkill[]): CodeFunction {
   const byName = new Map(skills.map((skill) => [skill.name, skill]))
   return {
     name: LOAD_SKILL_TOOL,
-    description: `Load a skill's instructions by name, from the Skills list in the system prompt. Call it before starting work the skill covers.`,
-    parameters: {
-      type: 'object',
-      additionalProperties: false,
-      properties: {
-        name: { type: 'string', description: 'Skill name' },
-      },
-      required: ['name'],
-    },
-    execute: async (params) => {
-      const name = (params as { name?: unknown } | null)?.name
+    signature: `load_skill(name: ${skills.map((skill) => `'${skill.name}'`).join(' | ') || 'string'}, file?: string): Promise<string>`,
+    note: 'follow it before work it covers',
+    run: ([name, file]) => {
       const skill = typeof name === 'string' ? byName.get(name) : undefined
       if (!skill)
-        return {
-          ok: false,
-          error: {
-            error: 'unknown_skill',
-            message: `No skill named ${String(name)}. Available: ${[...byName.keys()].join(', ')}`,
-          },
-        }
+        throw new Error(
+          `No skill named ${String(name)}. Skills: ${[...byName.keys()].join(', ')}`,
+        )
       const references = Object.keys(skill.files).filter(
         (path) => !path.endsWith('/SKILL.md'),
       )
+      if (file !== undefined) {
+        const path = `${SKILLS_ROOT}/${skill.name}/${String(file).replace(/^\/+/, '')}`
+        const content = skill.files[path]
+        if (content === undefined)
+          throw new Error(
+            `${skill.name} has no file ${String(file)}. Files: ${references.map((ref) => ref.slice(SKILLS_ROOT.length + skill.name.length + 2)).join(', ')}`,
+          )
+        return content
+      }
       const footer = references.length
-        ? `\n\n---\nFiles of this skill (read with cat):\n${references.map((path) => `- ${path}`).join('\n')}`
+        ? `\n\n---\nFiles (load_skill(name, file)): ${references.map((ref) => ref.slice(SKILLS_ROOT.length + skill.name.length + 2)).join(', ')}`
         : ''
-      return { ok: true, content: `${skill.body.trimEnd()}${footer}` }
+      return `${skill.body.trimEnd()}${footer}`
     },
-    describeCall: (params) =>
-      String((params as { name?: string })?.name ?? LOAD_SKILL_TOOL),
   }
 }

@@ -12,7 +12,7 @@ import type { RefObject } from 'react'
 import { useEffect, useMemo, useRef } from 'react'
 
 import type { AgentLoopHandle, AgentRuntime } from '../types'
-import { supersedePendingBatches } from '../utils/document-bash'
+import { supersedePendingBatches } from '../utils/document-code'
 
 interface AgentLoopCaptureInnerProps {
   agentRuntime: AgentRuntime

@@ -45,8 +45,6 @@ function render(bubbles: ProcessBubble[], live = false) {
       createElement(ProcessTrace, {
         bubbles,
         live,
-        onReapply: () => {},
-        reapplyDisabled: false,
       }),
     )
   })

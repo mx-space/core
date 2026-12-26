@@ -2,11 +2,11 @@ import { createAgentStore } from '@haklex/rich-agent-core'
 import type { WsClient } from '@mx-space/ws-client'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { DocumentBashWorkspace } from '~/vendor/rich-editor/utils/document-bash'
-
 import { createWriteAgentRuntime } from './write-agent-runtime'
 
-function setup() {
+function setup(
+  agentRun: Record<string, unknown> = { ok: true, conversationId: 'conv-1' },
+) {
   const handlers = new Map<string, Set<(payload: any) => void>>()
   const requested: Array<{ event: string; payload: any }> = []
   const socket = {
@@ -20,9 +20,13 @@ function setup() {
     send: vi.fn(),
     request: vi.fn(async (event: string, payload: unknown) => {
       requested.push({ event, payload })
-      return event === 'agent.run'
-        ? { ok: true, conversationId: 'conv-1' }
-        : { ok: true }
+      const reply = event === 'agent.run' ? agentRun : { ok: true }
+      if (!reply.ok)
+        throw Object.assign(new Error('rejected'), {
+          ack: reply,
+          code: reply.code,
+        })
+      return reply
     }),
   }
   const deliver = (event: string, payload: unknown) => {
@@ -32,6 +36,7 @@ function setup() {
   const onConversation = vi.fn()
   const onReviewBatch = vi.fn()
   const store = createAgentStore()
+  const bound: Array<unknown> = []
   let conversationId: string | null = null
   const runtime = createWriteAgentRuntime({
     connectionLostMessage: 'lost',
@@ -45,14 +50,16 @@ function setup() {
     model: { modelId: 'm', providerId: 'p' } as any,
     sessionId: 'post:1',
     socketUnavailableMessage: 'unavailable',
+    bindFunctions: (call) => bound.push(call),
     store,
     workspace: {
       snapshotFiles: () => files,
-      tool: { name: 'bash' },
-      touchedFiles: () => [],
-    } as unknown as DocumentBashWorkspace,
+      toolNames: ['repl', 'poll'],
+      touchedFiles: () => [{ content: '<doc/>', path: '/doc.xml' }],
+    },
   })
   return {
+    bound,
     deliver,
     files,
     onConversation,
@@ -76,6 +83,53 @@ const runRequest = () => ({
   systemMessages: [],
   tools: [],
   userInput: 'hello',
+})
+
+describe('createWriteAgentRuntime code mode', () => {
+  it("binds the run's function call while it runs and unbinds it after", async () => {
+    const { bound, deliver, requested, runtime } = setup()
+    const done = runtime.run(runRequest() as never)
+    await flush()
+    expect(typeof bound[0]).toBe('function')
+    deliver('agent.done', {
+      runId: requested[0].payload.runId,
+      status: 'complete',
+    })
+    await done
+    expect(bound.at(-1)).toBeNull()
+  })
+})
+
+describe('createWriteAgentRuntime files', () => {
+  it('reports the touched files with a script delivered through poll', async () => {
+    const { deliver, requested, runtime } = setup()
+    const done = runtime.run({
+      ...runRequest(),
+      tools: [
+        {
+          description: 'wait',
+          execute: async () => ({ content: 'done', ok: true as const }),
+          name: 'poll',
+          parameters: {},
+        },
+      ],
+    } as never)
+    await flush()
+    const runId = requested[0].payload.runId
+    deliver('agent.tool.call', {
+      runId,
+      toolCallId: 'c1',
+      name: 'poll',
+      arguments: { id: '1' },
+    })
+    await flush()
+    deliver('agent.done', { runId, status: 'complete' })
+    await done
+    const result = requested.find((item) => item.event === 'agent.tool.result')
+    expect(
+      result?.payload.files.map((file: { path: string }) => file.path),
+    ).toEqual(['/doc.xml'])
+  })
 })
 
 describe('createWriteAgentRuntime steer', () => {

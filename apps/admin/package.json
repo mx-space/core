@@ -10,6 +10,7 @@
     "lint:fix": "oxlint src --fix",
     "lint:colors": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-raw-colors.ts",
     "test": "vitest --run",
+    "eval": "vitest --run --config evals/vitest.config.mts",
     "typecheck": "tsrs --fast --noEmit"
   },
   "dependencies": {
@@ -55,6 +56,7 @@
     "@haklex/rich-renderer-mermaid": "0.76.1",
     "@haklex/rich-renderer-ruby": "0.76.1",
     "@haklex/rich-renderer-video": "0.76.1",
+    "@jitl/quickjs-ng-wasmfile-release-sync": "0.32.0",
     "@lexical/link": "^0.54.0",
     "@lexical/list": "^0.54.0",
     "@lexical/markdown": "^0.54.0",
@@ -86,7 +88,6 @@
     "js-yaml": "5.5.1",
     "json5": "2.2.3",
     "jsondiffpatch": "0.7.7",
-    "just-bash": "^3.6.0",
     "katex": "^0.19.0",
     "klinecharts": "10.1.1",
     "lexical": "^0.54.0",
@@ -99,6 +100,7 @@
     "motion": "15.0.2",
     "os-browserify": "0.3.0",
     "path-browserify": "1.0.1",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-is": "19.3.1",

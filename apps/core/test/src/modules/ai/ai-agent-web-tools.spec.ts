@@ -153,7 +153,7 @@ describe('DeepSeek web tools', () => {
       throw new Error('expected function profile')
     const list = profile.createTools(createWebToolBudget(limit))
     const byName = (name: string): AgentServerTool => {
-      const tool = list.find((t) => t.schema.name === name)
+      const tool = list.find((t) => t.name === name)
       if (!tool) throw new Error(`missing ${name}`)
       return tool
     }

@@ -205,22 +205,13 @@ import { FormSwitch } from '~/ui/primitives/switch'
 import { TextArea, TextInput } from '~/ui/primitives/text-field'
 import { cn } from '~/utils/cn'
 import { getDayOfYear } from '~/utils/time'
-import {
-  bundledAgentSkillSystemMessages,
-  bundledLoadSkillTool,
-} from '~/vendor/rich-editor/agent-skills/bundled'
 import type {
   RichEditorWithAgentProps,
   RichEditorWithAgentRef,
 } from '~/vendor/rich-editor/components/RichEditorWithAgent'
-import { buildDocumentBashSystemMessages } from '~/vendor/rich-editor/utils/document-bash'
+import { buildDocumentCodeSystemMessages } from '~/vendor/rich-editor/utils/code-mode'
 import { useDynamicCatalogSystemMessages } from '~/vendor/rich-editor/utils/dynamic-catalog'
-import { buildImageTools } from '~/vendor/rich-editor/utils/image-tools'
 import type { MetaFieldsSchema } from '~/vendor/rich-editor/utils/meta-tools'
-import {
-  buildMetaSystemMessages,
-  buildMetaTools,
-} from '~/vendor/rich-editor/utils/meta-tools'
 
 import { useDraftUploads } from '../draft-uploads'
 import {
@@ -5543,6 +5534,7 @@ function RichWriteSurface(props: {
   const imageGenerationEnabled = Boolean(
     imageGenerationOptionsQuery.data?.imageGeneration?.enable,
   )
+  const draftUploads = useDraftUploads(props.draftId)
   const agent = useWriteAgent({
     agentVisible: Boolean(props.agentVisible),
     document: props.crdt,
@@ -5550,8 +5542,18 @@ function RichWriteSurface(props: {
     documentKind: props.kind,
     draftId: props.draftId,
     ensureDocument: props.ensureDocument,
+    meta:
+      props.metaFieldsSchema && props.getMetaFields && props.onMetaFieldsUpdate
+        ? {
+            getFields: props.getMetaFields,
+            schema: props.metaFieldsSchema,
+            setFields: props.onMetaFieldsUpdate,
+          }
+        : undefined,
+    image: imageGenerationEnabled
+      ? { getDraftId: draftUploads.getDraftId, refId: props.refId }
+      : undefined,
   })
-  const draftUploads = useDraftUploads(props.draftId)
   const [loadedContent] = useState(createLoadedContentTracker)
   const latestCallbacks = useRef({
     onContentChange: props.onContentChange,
@@ -5591,35 +5593,12 @@ function RichWriteSurface(props: {
     fileUpload: draftUploads.fileUpload,
     initialValue: parseSerializedEditorState(props.content),
     systemMessages: [
-      ...buildDocumentBashSystemMessages({
+      ...buildDocumentCodeSystemMessages({
         shared: Boolean(props.crdt?.active),
       }),
-      ...bundledAgentSkillSystemMessages,
       ...dynamicCatalogMessages,
-      ...(props.metaFieldsSchema
-        ? buildMetaSystemMessages(props.metaFieldsSchema)
-        : []),
     ],
-    tools: [
-      agent.documentBashTool,
-      bundledLoadSkillTool,
-      ...(props.metaFieldsSchema &&
-      props.getMetaFields &&
-      props.onMetaFieldsUpdate
-        ? buildMetaTools({
-            getFields: props.getMetaFields,
-            schema: props.metaFieldsSchema,
-            setFields: props.onMetaFieldsUpdate,
-          })
-        : []),
-      ...(imageGenerationEnabled
-        ? buildImageTools({
-            getDraftId: draftUploads.getDraftId,
-            refId: props.refId,
-            saveToWorkspace: agent.addEmbedFile,
-          })
-        : []),
-    ],
+    tools: agent.agentTools,
     onAgentLoopReady: agent.onAgentLoopReady,
     onChange: (value) => {
       const content = JSON.stringify(value)

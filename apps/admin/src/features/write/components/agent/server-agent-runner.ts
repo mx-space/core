@@ -11,6 +11,7 @@ import {
   type AgentDonePayload,
   type AgentEventPayload,
   type AgentFileSnapshot,
+  type AgentFunctionCallPayload,
   type AgentRunPayload,
   type AgentServerEvent,
   type AgentSteerPayload,
@@ -33,10 +34,17 @@ import {
 } from './agent-wire-client'
 import type { AssistantChatBubble } from './types'
 
+/** Longer than the slowest server tool (web_fetch waits 30 s), so the script never gives up on a call the server still runs. */
+const FUNCTION_CALL_TIMEOUT_MS = 45_000
+
 export interface AgentSocketPort {
   on: (event: string, handler: (payload: any) => void) => () => void
   send: (event: string, payload: unknown) => void
-  request: (event: string, payload: unknown) => Promise<WsAckPayload>
+  request: (
+    event: string,
+    payload: unknown,
+    options?: { timeout?: number },
+  ) => Promise<WsAckPayload>
 }
 
 export interface ServerAgentRunInput {
@@ -288,7 +296,27 @@ export function createServerAgentRunner(config: ServerAgentRunnerConfig) {
     }
   }
 
-  return { run, steer }
+  /** Runs a server.* function for the active run's script; the server tool's error is thrown into the script. */
+  async function callFunction(name: string, args: unknown[]) {
+    const current = active
+    if (!current) throw new Error('No agent run is active.')
+    const ack = (await socket.request(
+      AgentWsEvents.functionCall,
+      {
+        runId: current.runId,
+        name,
+        arguments: args,
+      } satisfies AgentFunctionCallPayload,
+      { timeout: FUNCTION_CALL_TIMEOUT_MS },
+    )) as unknown as {
+      content: string
+      isError: boolean
+    }
+    if (ack.isError) throw new Error(ack.content)
+    return ack.content
+  }
+
+  return { run, steer, callFunction }
 }
 
 function createBubbleView(

@@ -31,7 +31,6 @@ function render(store = createAgentStore()) {
           isHydrating,
           onAcceptBatch: () => {},
           onReapplyBatch: () => {},
-          onReapplyToolGroup: () => {},
           onRejectBatch: () => {},
           store,
         }),

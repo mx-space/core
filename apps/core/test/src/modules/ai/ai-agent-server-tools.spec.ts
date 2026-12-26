@@ -71,7 +71,7 @@ function setup(overrides: Partial<AgentArticleSource> = {}) {
     ...overrides,
   }
   const tools = createAgentServerTools(source)
-  const byName = (name: string) => tools.find((t) => t.schema.name === name)!
+  const byName = (name: string) => tools.find((t) => t.name === name)!
   return { source, byName }
 }
 

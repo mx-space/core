@@ -10,6 +10,7 @@ export const AgentWsEvents = {
   event: 'agent.event',
   toolCall: 'agent.tool.call',
   done: 'agent.done',
+  functionCall: 'agent.function.call',
 } as const
 
 export interface AgentToolSchema {
@@ -83,6 +84,16 @@ export interface AgentSteerPayload {
   files: AgentFileFrame[]
   images?: AgentToolImage[]
 }
+
+/** A code-mode script calling one of the server's functions (server.* in the sandbox) during a run. */
+export interface AgentFunctionCallPayload {
+  runId: string
+  name: string
+  arguments: unknown[]
+}
+
+export type AgentFunctionCallAck =
+  { ok: true; content: string; isError: boolean } | { ok: false; code: string }
 
 export interface AgentCancelPayload {
   runId: string

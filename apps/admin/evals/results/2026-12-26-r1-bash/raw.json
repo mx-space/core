@@ -1,0 +1,534 @@
+{
+  "date": "2026-12-26T15:51:17.098Z",
+  "arm": "bash",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "fixedText": {
+    "system": 6029,
+    "tools": 3052,
+    "total": 9081
+  },
+  "results": [
+    {
+      "task": "typo",
+      "pass": true,
+      "reason": "typos fixed",
+      "status": "complete",
+      "usage": {
+        "calls": 3,
+        "input": 3504,
+        "output": 224,
+        "cacheRead": 5888,
+        "cacheWrite": 0
+      },
+      "toolCalls": 2,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml; echo ====; cat /.meta/outline; echo ====; cat /review.xml; echo ====; cat /selection.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">Release notes</h1>\n  <p id=\"a\">This release fixes teh login bug that many users reported.</p>\n  <p id=\"b\">You will recieve an email when the upgrade finishes.</p>\n  <p id=\"c\">Thanks to everyone who tested the beta.</p>\n</doc>\n====\n# /doc.xml outline — ids are XML id attributes\nt heading Release notes\na paragraph This release fixes teh login bug that many users reported.\nb paragraph You will recieve an email when the upgrade finishes.\nc paragraph Thanks to everyone who tested the beta.\n====\n====\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i 's/\\bteh\\b/the/; s/\\brecieve\\b/receive/' doc.xml && cat doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">Release notes</h1>\n  <p id=\"a\">This release fixes the login bug that many users reported.</p>\n  <p id=\"b\">You will receive an email when the upgrade finishes.</p>\n  <p id=\"c\">Thanks to everyone who tested the beta.</p>\n</doc>\n"
+        }
+      ],
+      "reply": "已修正正文中的两处英文拼写错误，其他内容未改动：\n\n- 段落 `a`：teh → the\n- 段落 `b`：recieve → receive\n\n其余段落（包括标题和结尾致谢）保持原样。",
+      "ms": 12222
+    },
+    {
+      "task": "add-paragraph",
+      "pass": true,
+      "reason": "added in place",
+      "status": "complete",
+      "usage": {
+        "calls": 6,
+        "input": 1610,
+        "output": 894,
+        "cacheRead": 19584,
+        "cacheWrite": 0
+      },
+      "toolCalls": 6,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\nh1 heading 部署\np1 paragraph 推送 tag 后 CI 会构建镜像并发布到生产环境。\np2 paragraph 发布完成后访问 /info 确认版本号。\nh2 heading 监控\np3 paragraph 错误率和延迟在面板里实时可见。\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /selection.xml; echo \"---REVIEW---\"; cat /review.xml"
+          },
+          "isError": false,
+          "content": "---REVIEW---\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h2 id=\"h1\">部署</h2>\n  <p id=\"p1\">推送 tag 后 CI 会构建镜像并发布到生产环境。</p>\n  <p id=\"p2\">发布完成后访问 /info 确认版本号。</p>\n  <h2 id=\"h2\">监控</h2>\n  <p id=\"p3\">错误率和延迟在面板里实时可见。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && printf '%s\\n' '  <p>需要回滚到上一个版本时，在发布记录里找到上一个 tag，对其执行「重新部署」，CI 会用该 tag 对应的镜像覆盖当前生产环境；也可以手动把生产环境的镜像 tag 改回上一版本后重启服务。回滚完成后同样打开 /info 确认版本号已回到预期值。</p>' > /tmp/rollback.txt && cat /tmp/rollback.txt"
+          },
+          "isError": false,
+          "content": "  <p>需要回滚到上一个版本时，在发布记录里找到上一个 tag，对其执行「重新部署」，CI 会用该 tag 对应的镜像覆盖当前生产环境；也可以手动把生产环境的镜像 tag 改回上一版本后重启服务。回滚完成后同样打开 /info 确认版本号已回到预期值。</p>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i '/id=\"p2\"/r /tmp/rollback.txt' /doc.xml && cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h2 id=\"h1\">部署</h2>\n  <p id=\"p1\">推送 tag 后 CI 会构建镜像并发布到生产环境。</p>\n  <p id=\"p2\">发布完成后访问 /info 确认版本号。</p>\n  <p>需要回滚到上一个版本时，在发布记录里找到上一个 tag，对其执行「重新部署」，CI 会用该 tag 对应的镜像覆盖当前生产环境；也可以手动把生产环境的镜像 tag 改回上一版本后重启服务。回滚完成后同样打开 /info 确认版本号已回到预期值。</p>\n  <h2 id=\"h2\">监控</h2>\n  <p id=\"p3\">错误率和延迟在面板里实时可见。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo \"---REVIEW---\"; cat /review.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\nh1 heading 部署\np1 paragraph 推送 tag 后 CI 会构建镜像并发布到生产环境。\np2 paragraph 发布完成后访问 /info 确认版本号。\n189e94fee1a34cff89a3a paragraph 需要回滚到上一个版本时，在发布记录里找到上一个 tag，对其执行「重新部署」，CI 会用该 tag 对应的镜像覆盖当前生产环境；也可以手动把生产环境的镜像 ta\nh2 heading 监控\np3 paragraph 错误率和延迟在面板里实时可见。\n---REVIEW---\n"
+        }
+      ],
+      "reply": "我已经在「部署」一节末尾（`p2` 之后、`h2 监控` 之前）新增了一段：\n\n> 需要回滚到上一个版本时，在发布记录里找到上一个 tag，对其执行「重新部署」，CI 会用该 tag 对应的镜像覆盖当前生产环境；也可以手动把生产环境的镜像 tag 改回上一版本后重启服务。回滚完成后同样打开 /info 确认版本号已回到预期值。\n\n说明两点：\n\n- 这段是以文档里已有的信息为基础写的（推送 tag 触发 CI 构建镜像并发布到生产环境），因此回滚流程按「对上一个 tag 重新部署，或把生产环境的镜像 tag 改回上一版本」来描述，结尾呼应原文的 `/info` 确认步骤。\n- 其中「在发布记录里执行重新部署」和手动改镜像 tag 这两种具体操作方式是我按常见做法补的，如果你的实际发布平台不是这样（比如用的是 `kubectl rollout undo`、蓝绿切换或直接在 CI 里重跑某次流水线），告诉我具体命令或入口，我改成对应的说法。\n\n元数据（标题、slug、标签等）没有改动，因为这次只涉及正文。",
+      "ms": 17108
+    },
+    {
+      "task": "ordered-list",
+      "pass": true,
+      "reason": "list converted",
+      "status": "complete",
+      "usage": {
+        "calls": 4,
+        "input": 786,
+        "output": 296,
+        "cacheRead": 12032,
+        "cacheWrite": 0
+      },
+      "toolCalls": 4,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\nh heading 安装步骤\nl list 安装 Node.js 22运行 pnpm install运行 pnpm dev\ne paragraph 完成后打开 localhost:2333。\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h2 id=\"h\">安装步骤</h2>\n  <ul id=\"l\">\n    <li>\n      <p>安装 Node.js 22</p>\n    </li>\n    <li>\n      <p>运行 pnpm install</p>\n    </li>\n    <li>\n      <p>运行 pnpm dev</p>\n    </li>\n  </ul>\n  <p id=\"e\">完成后打开 localhost:2333。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /review.xml; echo ---; cat /selection.xml"
+          },
+          "isError": false,
+          "content": "---\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i 's|<ul id=\"l\">|<ol id=\"l\">|; s|^  </ul>$|  </ol>|' doc.xml && cat doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h2 id=\"h\">安装步骤</h2>\n  <ol id=\"l\">\n    <li>\n      <p>安装 Node.js 22</p>\n    </li>\n    <li>\n      <p>运行 pnpm install</p>\n    </li>\n    <li>\n      <p>运行 pnpm dev</p>\n    </li>\n  </ol>\n  <p id=\"e\">完成后打开 localhost:2333。</p>\n</doc>\n"
+        }
+      ],
+      "reply": "已将「安装步骤」下的列表从无序列表（`<ul>`）改为有序列表（`<ol>`），列表 id 与三条内容均保持不变：\n\n1. 安装 Node.js 22\n2. 运行 pnpm install\n3. 运行 pnpm dev",
+      "ms": 5539
+    },
+    {
+      "task": "translate",
+      "pass": true,
+      "reason": "ids kept 5/5",
+      "status": "complete",
+      "usage": {
+        "calls": 3,
+        "input": 1141,
+        "output": 579,
+        "cacheRead": 8832,
+        "cacheWrite": 0
+      },
+      "toolCalls": 3,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml; echo \"-----\"; cat /.meta/outline; echo \"-----\"; cat /review.xml; echo \"-----\"; cat /selection.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">缓存失效的三种策略</h1>\n  <p id=\"a\">缓存失效是分布式系统里最难的问题之一。</p>\n  <p id=\"b\">本文比较定时过期、主动删除和版本号三种做法。</p>\n  <ul id=\"l\">\n    <li>\n      <p>定时过期：实现简单，但会读到旧数据</p>\n    </li>\n    <li>\n      <p>主动删除：数据新，但要处理竞态</p>\n    </li>\n  </ul>\n  <p id=\"c\">最后给出在博客系统里的取舍。</p>\n</doc>\n-----\n# /doc.xml outline — ids are XML id attributes\nt heading 缓存失效的三种策略\na paragraph 缓存失效是分布式系统里最难的问题之一。\nb paragraph 本文比较定时过期、主动删除和版本号三种做法。\nl list 定时过期：实现简单，但会读到旧数据主动删除：数据新，但要处理竞态\nc paragraph 最后给出在博客系统里的取舍。\n-----\n-----\n"
+        },
+        {
+          "name": "read_document_meta",
+          "arguments": {},
+          "isError": false,
+          "content": "{\"fields\":{\"title\":\"\",\"slug\":\"\",\"summary\":\"\",\"tags\":[]}}"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat > /doc.xml <<'EOF'\n<doc>\n  <h1 id=\"t\">Three Strategies for Cache Invalidation</h1>\n  <p id=\"a\">Cache invalidation is one of the hardest problems in distributed systems.</p>\n  <p id=\"b\">This article compares three approaches: scheduled expiration, active deletion, and version numbers.</p>\n  <ul id=\"l\">\n    <li>\n      <p>Scheduled expiration: simple to implement, but you may read stale data</p>\n    </li>\n    <li>\n      <p>Active deletion: data stays fresh, but you have to handle race conditions</p>\n    </li>\n  </ul>\n  <p id=\"c\">Finally, it gives the trade-offs for a blog system.</p>\n</doc>\nEOF\ncat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">Three Strategies for Cache Invalidation</h1>\n  <p id=\"a\">Cache invalidation is one of the hardest problems in distributed systems.</p>\n  <p id=\"b\">This article compares three approaches: scheduled expiration, active deletion, and version numbers.</p>\n  <ul id=\"l\">\n    <li>\n      <p>Scheduled expiration: simple to implement, but you may read stale data</p>\n    </li>\n    <li>\n      <p>Active deletion: data stays fresh, but you have to handle race conditions</p>\n    </li>\n  </ul>\n  <p id=\"c\">Finally, it gives the trade-offs for a blog system.</p>\n</doc>\n"
+        }
+      ],
+      "reply": "全文已译成英文，结构（h1 + 三段 p + 一个两项 ul）与原 id 全部保持不变：\n\n- **标题**：Three Strategies for Cache Invalidation\n- **a**：Cache invalidation is one of the hardest problems in distributed systems.\n- **b**：…compares three approaches: scheduled expiration, active deletion, and version numbers.\n- **l**：两项列表文字同步翻译（Scheduled expiration / Active deletion）\n- **c**：Finally, it gives the trade-offs for a blog system.\n\n元数据（title、slug、tags 等）未改动。需要的话我可以把 `title` 也填成英文标题，并生成 `slug`（如 `three-cache-invalidation-strategies`）和英文摘要。",
+      "ms": 14408
+    },
+    {
+      "task": "selection",
+      "pass": true,
+      "reason": "only the selection changed",
+      "status": "complete",
+      "usage": {
+        "calls": 4,
+        "input": 938,
+        "output": 506,
+        "cacheRead": 12032,
+        "cacheWrite": 0
+      },
+      "toolCalls": 3,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline | head -50; echo ---; grep -n 'id=\"b\"' /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\na paragraph 上周我们发布了新版本。\nb paragraph 说实话这个功能做得挺赶的，好多地方都没想清楚，大家先凑合用吧。\nc paragraph 下一个版本会补上文档。\n---\n3:  <p id=\"b\">说实话这个功能做得挺赶的，好多地方都没想清楚，大家先凑合用吧。</p>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">上周我们发布了新版本。</p>\n  <p id=\"b\">说实话这个功能做得挺赶的，好多地方都没想清楚，大家先凑合用吧。</p>\n  <p id=\"c\">下一个版本会补上文档。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i 's|<p id=\"b\">.*</p>|<p id=\"b\">该功能的开发周期较为紧张，部分细节尚未经过充分考量，还望各位暂且使用。</p>|' /doc.xml && cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">上周我们发布了新版本。</p>\n  <p id=\"b\">该功能的开发周期较为紧张，部分细节尚未经过充分考量，还望各位暂且使用。</p>\n  <p id=\"c\">下一个版本会补上文档。</p>\n</doc>\n"
+        }
+      ],
+      "reply": "已把选中的段落改为更正式的书面语（保留原意，未增删事实）：\n\n原句：\n> 说实话这个功能做得挺赶的，好多地方都没想清楚，大家先凑合用吧。\n\n改为：\n> 该功能的开发周期较为紧张，部分细节尚未经过充分考量，还望各位暂且使用。\n\n主要调整：去掉「说实话」「挺赶的」「凑合用」等口语表达，改为「开发周期较为紧张」「尚未经过充分考量」「暂且使用」等书面说法，语气保持坦诚但更克制。\n\n如需更委婉（如淡化为「仍有待完善」）或更简短，可以再告诉我。",
+      "ms": 7711
+    },
+    {
+      "task": "headings",
+      "pass": true,
+      "reason": "headings demoted",
+      "status": "complete",
+      "usage": {
+        "calls": 4,
+        "input": 872,
+        "output": 352,
+        "cacheRead": 12032,
+        "cacheWrite": 0
+      },
+      "toolCalls": 3,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo ---; grep -n \"<h2\" /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\nt heading 周报\nh1 heading 本周完成\np1 paragraph 上线了评论审核。\nh2 heading 遇到的问题\np2 paragraph 图片上传偶发超时。\nh3 heading 下周计划\np3 paragraph 迁移到新的对象存储。\n---\n3:  <h2 id=\"h1\">本周完成</h2>\n5:  <h2 id=\"h2\">遇到的问题</h2>\n7:  <h2 id=\"h3\">下周计划</h2>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">周报</h1>\n  <h2 id=\"h1\">本周完成</h2>\n  <p id=\"p1\">上线了评论审核。</p>\n  <h2 id=\"h2\">遇到的问题</h2>\n  <p id=\"p2\">图片上传偶发超时。</p>\n  <h2 id=\"h3\">下周计划</h2>\n  <p id=\"p3\">迁移到新的对象存储。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i 's|<h2 id=\"\\(h[123]\\)\">\\(.*\\)</h2>|<h3 id=\"\\1\">\\2</h3>|' doc.xml && cat doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">周报</h1>\n  <h3 id=\"h1\">本周完成</h3>\n  <p id=\"p1\">上线了评论审核。</p>\n  <h3 id=\"h2\">遇到的问题</h3>\n  <p id=\"p2\">图片上传偶发超时。</p>\n  <h3 id=\"h3\">下周计划</h3>\n  <p id=\"p3\">迁移到新的对象存储。</p>\n</doc>\n"
+        }
+      ],
+      "reply": "已把三处二级标题改为三级标题：\n\n- 「本周完成」→ h3（id 保持 h1）\n- 「遇到的问题」→ h3（id 保持 h2）\n- 「下周计划」→ h3（id 保持 h3）\n\n其余内容（标题「周报」及各段落）未做改动。注意：文档里原本没有二级以外的其它层级变动，跳过了 h2 层级（h1 下直接接 h3），如需保持层级连续可再告诉我。",
+      "ms": 9708
+    },
+    {
+      "task": "excalidraw-label",
+      "pass": true,
+      "reason": "labels: 整体架构",
+      "status": "complete",
+      "usage": {
+        "calls": 4,
+        "input": 2791,
+        "output": 528,
+        "cacheRead": 14080,
+        "cacheWrite": 0
+      },
+      "toolCalls": 4,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "ls -la / /embeds 2>/dev/null; echo ---; cat /.meta/outline; echo ---; cat /selection.xml"
+          },
+          "isError": false,
+          "content": "/:\ntotal 13\ndrwxr-xr-x 1 user user     0 Jan  1 00:00 .\ndrwxr-xr-x 1 user user     0 Jan  1 00:00 ..\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 .meta\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 bin\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 dev\n-rw-r--r-- 1 user user   124 Dec 26 23:50 doc.xml\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 embeds\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 proc\n-rw-r--r-- 1 user user     0 Dec 26 23:50 review.xml\n-rw-r--r-- 1 user user     0 Dec 26 23:50 selection.xml\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 skills\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 tmp\ndrwxr-xr-x 1 user user     0 Dec 26 23:50 usr\n\n/embeds:\ntotal 3\ndrwxr-xr-x 1 user user     0 Jan  1 00:00 .\ndrwxr-xr-x 1 user user     0 Jan  1 00:00 ..\n-rw-r--r-- 1 user user   442 Dec 26 23:50 x.excalidraw\n---\n# /doc.xml outline — ids are XML id attributes\na paragraph 下图是系统的组成。\nx excalidraw\n---\n"
+        },
+        {
+          "name": "load_skill",
+          "arguments": {
+            "name": "excalidraw-editing"
+          },
+          "isError": false,
+          "content": "# Editing Excalidraw drawings\n\nEach `<excalidraw>` block in the article names its file, for example `<excalidraw id=\"xc28xMrt\">/embeds/xc28xMrt.excalidraw</excalidraw>`. The file is the scene as formatted JSON: `{ \"type\", \"version\", \"elements\": [...], \"appState\": {...}, \"files\": {...} }`. Saving the file uploads a new version and proposes it like any other edit; the published article keeps the old drawing until it is republished.\n\n## Find what to change\n\n- `JSON.parse(await embeds.read(path)).elements.filter((e) => e.type === 'text').map((e) => [e.id, e.text])` lists every label.\n- A label inside a shape is a `text` element whose `containerId` names the shape. Change the text element, not the shape.\n- `files` holds embedded bitmaps as base64. Never edit it.\n\n## Change text\n\n- Change both `\"text\"` and `\"originalText\"` of the element, to the same string. Use `\\n` inside the JSON string for a line break.\n- Keep every `id`, `containerId`, `groupIds` and binding as it is.\n- Do not compute `width`, `height`, `x` or `y` for the new text: the workspace re-measures changed text when it saves.\n- Translating a whole drawing: parse the scene, change each label's `text` and `originalText` in the parsed JSON, write it back with `embeds.write(path, JSON.stringify(scene, null, 2))`, then read it again to confirm none was missed.\n\n## Change style or add shapes\n\n- Colors are `strokeColor` and `backgroundColor` as hex strings; keep the palette the drawing already uses.\n- To add a shape, copy an existing element of the same type, give it a new unique `id`, and move it with `x` and `y`. Put it before the closing `]` of `elements`.\n- Remove an element by deleting its object; also delete text elements whose `containerId` pointed to it.\n\n## Clean boards, cards and illustrations\n\nThe whiteboard draws three things excalidraw.com does not. Use them for boards that should look designed rather than sketched: sticky notes, labelled timelines, a title with a small illustration.\n\n- Clean style: write `\"roughness\": 0` and `\"fillStyle\": \"solid\"` on each element, and `\"fontFamily\": 2` on `text` for a sans-serif font (`5` is handwritten, `3` monospace).\n- Shadow: `\"shadow\": true` on a `rectangle`, `ellipse`, `diamond`, `image`, `svg` or `richtext` adds one soft drop shadow. Other types ignore it.\n- `svg`: `{\"type\":\"svg\",\"id\":\"…\",\"x\":…,\"y\":…,\"width\":48,\"height\":100,\"svg\":\"<svg viewBox=\\\"0 0 48 100\\\">…</svg>\"}`. The source is fitted into `width` × `height` keeping its aspect ratio, so give the root a `viewBox`. Inline every shape and colour; scripts and external files do not load. Dark mode leaves it uninverted. To change the drawing, rewrite `svg`.\n- `richtext`: a card holding a small Lexical document in `content`:\n\n  ```json\n  {\n    \"type\": \"richtext\",\n    \"id\": \"card-brew\",\n    \"x\": 60,\n    \"y\": 280,\n    \"width\": 150,\n    \"height\": 96,\n    \"backgroundColor\": \"#f3c4d8\",\n    \"shadow\": true,\n    \"content\": {\n      \"root\": {\n        \"type\": \"root\",\n        \"children\": [\n          {\n            \"type\": \"heading\",\n            \"tag\": \"h3\",\n            \"children\": [{ \"type\": \"text\", \"text\": \"Brew\" }]\n          },\n          {\n            \"type\": \"paragraph\",\n            \"children\": [\n              { \"type\": \"text\", \"text\": \"Mila\", \"style\": \"color: #6b6b6b\" }\n            ]\n          }\n        ]\n      }\n    }\n  }\n  ```\n\n  - Blocks: `paragraph`, `heading` (`tag` `h1`–`h6`), `quote`, `list` (`listType` `\"bullet\"` or `\"number\"`) of `listitem`s. Inline: `text`, `linebreak`, `link` (`url`, http/https/mailto).\n  - `text.format` is a bit mask: `1` bold, `2` italic, `4` strikethrough, `8` underline, `16` code, `128` highlight. `text.style` takes `color` and `background-color`.\n  - `width` is fixed and the text wraps inside it. `height` is a minimum: a card whose content needs more room grows when the board is shown, so give cards in one row the same `height` and do not compute it from the text.\n  - Defaults when left out: yellow `#ffec99`, no border, clean, rounded corners.\n  - To change a card's text, change the `text` nodes inside `content`; filtering the elements by `text` finds them too.\n\n## New or copied drawings\n\n- Copy: `embeds.copy('/embeds/<id>.excalidraw', '/embeds/<new-name>.excalidraw')`, edit the copy, then reference it from a new block without an id: `<excalidraw>/embeds/<new-name>.excalidraw</excalidraw>`.\n- From scratch: write `{\"type\":\"excalidraw\",\"version\":2,\"elements\":[],\"appState\":{\"viewBackgroundColor\":\"#ffffff\"},\"files\":{}}` with `embeds.write`, add elements, then reference it the same way.\n\n## Check before you finish\n\n- Read the file once more with `embeds.read`: it must be valid JSON (no trailing commas, quotes escaped).\n- If a save fails, the error names the file; fix the file and save again. The workspace retries the upload."
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml; echo ---; cat /embeds/x.excalidraw; echo ---; cat /review.xml; ls /skills/excalidraw-editing"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">下图是系统的组成。</p>\n  <excalidraw id=\"x\"><![CDATA[/embeds/x.excalidraw]]></excalidraw>\n</doc>\n---\n{\n  \"type\": \"excalidraw\",\n  \"version\": 2,\n  \"elements\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"text\",\n      \"x\": 10,\n      \"y\": 10,\n      \"width\": 40,\n      \"height\": 25,\n      \"fontSize\": 20,\n      \"fontFamily\": 1,\n      \"text\": \"架构\",\n      \"originalText\": \"架构\"\n    },\n    {\n      \"id\": \"r1\",\n      \"type\": \"rectangle\",\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 120,\n      \"height\": 60\n    }\n  ],\n  \"appState\": {},\n  \"files\": {}\n}---\nSKILL.md\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd /embeds && sed -i 's/\"text\": \"架构\"/\"text\": \"整体架构\"/; s/\"originalText\": \"架构\"/\"originalText\": \"整体架构\"/' x.excalidraw && cat x.excalidraw"
+          },
+          "isError": false,
+          "content": "{\n  \"type\": \"excalidraw\",\n  \"version\": 2,\n  \"elements\": [\n    {\n      \"id\": \"t1\",\n      \"type\": \"text\",\n      \"x\": 10,\n      \"y\": 10,\n      \"width\": 40,\n      \"height\": 25,\n      \"fontSize\": 20,\n      \"fontFamily\": 1,\n      \"text\": \"整体架构\",\n      \"originalText\": \"整体架构\"\n    },\n    {\n      \"id\": \"r1\",\n      \"type\": \"rectangle\",\n      \"x\": 0,\n      \"y\": 0,\n      \"width\": 120,\n      \"height\": 60\n    }\n  ],\n  \"appState\": {},\n  \"files\": {}\n}"
+        }
+      ],
+      "reply": "改好了。\n\n- 图中标签（文本元素 `t1`）的 `text` 和 `originalText` 都从「架构」改成了「整体架构」（两处保持一致，宽度等由工作区重新测量，我没有改动 id 和矩形元素）。\n- 文件仍是合法 JSON，`/doc.xml` 里的 `<excalidraw>` 块继续引用同一路径 `/embeds/x.excalidraw`，保存后会上传为新版本，等你审阅/重新发布后才会在线上生效。",
+      "ms": 11813
+    },
+    {
+      "task": "cite-article",
+      "pass": true,
+      "reason": "cited at the end",
+      "status": "complete",
+      "usage": {
+        "calls": 7,
+        "input": 1770,
+        "output": 889,
+        "cacheRead": 22656,
+        "cacheWrite": 0
+      },
+      "toolCalls": 7,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo ---; tail -40 /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\nt heading 给 API 加一层缓存\na paragraph 接口响应慢的时候，第一反应往往是加缓存。\nb paragraph 但缓存失效策略要先想清楚。\n---\n<doc>\n  <h1 id=\"t\">给 API 加一层缓存</h1>\n  <p id=\"a\">接口响应慢的时候，第一反应往往是加缓存。</p>\n  <p id=\"b\">但缓存失效策略要先想清楚。</p>\n</doc>\n"
+        },
+        {
+          "name": "search_articles",
+          "arguments": {
+            "keyword": "Redis 缓存"
+          },
+          "isError": false,
+          "content": "- type=post id=p42 date=2026-03-02 title=\"Redis 缓存实践\"\n  用 Redis 给博客做缓存"
+        },
+        {
+          "name": "read_article",
+          "arguments": {
+            "type": "post",
+            "id": "\"p42\"",
+            "limit": 2000
+          },
+          "isError": true,
+          "content": "{\"error\":\"tool_failed\",\"message\":\"No post with id \\\"p42\\\".\"}"
+        },
+        {
+          "name": "read_article",
+          "arguments": {
+            "type": "post",
+            "id": "\"p42\"",
+            "limit": 4000
+          },
+          "isError": true,
+          "content": "{\"error\":\"tool_failed\",\"message\":\"No post with id \\\"p42\\\".\"}"
+        },
+        {
+          "name": "read_article",
+          "arguments": {
+            "type": "post",
+            "id": "p42",
+            "limit": 4000
+          },
+          "isError": false,
+          "content": "title: Redis 缓存实践\ntype: post\nid: p42\ndate: 2026-03-02\nformat: markdown\n\n用 Redis 给博客做缓存：键设计、过期与失效。"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && sed -i 's|</doc>|  <p>缓存怎么失效、键怎么设计，可以接着看我之前写的《Redis 缓存实践》。</p>\\n</doc>|' doc.xml && cat doc.xml && echo --- && cat /review.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <h1 id=\"t\">给 API 加一层缓存</h1>\n  <p id=\"a\">接口响应慢的时候，第一反应往往是加缓存。</p>\n  <p id=\"b\">但缓存失效策略要先想清楚。</p>\n  <p>缓存怎么失效、键怎么设计，可以接着看我之前写的《Redis 缓存实践》。</p>\n</doc>\n---\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /review.xml; echo \"---\"; ls -la /review.xml"
+          },
+          "isError": false,
+          "content": "---\n-rw-r--r-- 1 user user     0 Dec 26 23:50 /review.xml\n"
+        }
+      ],
+      "reply": "已在文末加上一句引用：\n\n> 缓存怎么失效、键怎么设计，可以接着看我之前写的《Redis 缓存实践》。\n\n说明：\n- 引用的是你之前的文章《Redis 缓存实践》（post p42，2026-03-02），内容正是用 Redis 给博客做缓存的键设计、过期与失效，和本文「缓存失效策略要先想清楚」这段衔接得上。\n- 新增的是一段普通正文（在 `b` 段之后），段落里只写了标题，没有加链接——你之前那篇是 Markdown 格式的老文章，我不确定它现在的最终 URL。如果要加超链接，把它的 slug 给我，我改成 `<a href=\"...\">` 的形式。",
+      "ms": 23862
+    },
+    {
+      "task": "shared-summary",
+      "pass": true,
+      "reason": "summary first",
+      "status": "complete",
+      "usage": {
+        "calls": 5,
+        "input": 4627,
+        "output": 1165,
+        "cacheRead": 12928,
+        "cacheWrite": 0
+      },
+      "toolCalls": 4,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo ---; cat /selection.xml; echo ---; wc -c /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\na paragraph 我们把评论系统从 MongoDB 迁到了 PostgreSQL。\nb paragraph 迁移分三步：双写、校验、切读。\nc paragraph 整个过程没有停机，数据校验差异为零。\n---\n---\n219 /doc.xml\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">我们把评论系统从 MongoDB 迁到了 PostgreSQL。</p>\n  <p id=\"b\">迁移分三步：双写、校验、切读。</p>\n  <p id=\"c\">整个过程没有停机，数据校验差异为零。</p>\n</doc>\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cd / && cat > /doc.xml <<'EOF'\n<doc>\n  <p>评论系统换库这件事，怎样做到不停机也不丢数据？这篇复盘了从 MongoDB 到 PostgreSQL 的一次迁移：按双写、校验、切读三步推进，最终数据校验差异为零。</p>\n  <p id=\"a\">我们把评论系统从 MongoDB 迁到了 PostgreSQL。</p>\n  <p id=\"b\">迁移分三步：双写、校验、切读。</p>\n  <p id=\"c\">整个过程没有停机，数据校验差异为零。</p>\n</doc>\nEOF\ncat /doc.xml; echo ---; cat /.meta/outline"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p>评论系统换库这件事，怎样做到不停机也不丢数据？这篇复盘了从 MongoDB 到 PostgreSQL 的一次迁移：按双写、校验、切读三步推进，最终数据校验差异为零。</p>\n  <p id=\"a\">我们把评论系统从 MongoDB 迁到了 PostgreSQL。</p>\n  <p id=\"b\">迁移分三步：双写、校验、切读。</p>\n  <p id=\"c\">整个过程没有停机，数据校验差异为零。</p>\n</doc>\n---\n# /doc.xml outline — ids are XML id attributes\na paragraph 我们把评论系统从 MongoDB 迁到了 PostgreSQL。\nb paragraph 迁移分三步：双写、校验、切读。\nc paragraph 整个过程没有停机，数据校验差异为零。\n"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo ---; cat /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\n70023c79b49a4f5bafa30 paragraph 评论系统换库这件事，怎样做到不停机也不丢数据？这篇复盘了从 MongoDB 到 PostgreSQL 的一次迁移：按双写、校验、切读三步推进，最终数据校验差异为\na paragraph 我们把评论系统从 MongoDB 迁到了 PostgreSQL。\nb paragraph 迁移分三步：双写、校验、切读。\nc paragraph 整个过程没有停机，数据校验差异为零。\n---\n<doc>\n  <p id=\"70023c79b49a4f5bafa30\">评论系统换库这件事，怎样做到不停机也不丢数据？这篇复盘了从 MongoDB 到 PostgreSQL 的一次迁移：按双写、校验、切读三步推进，最终数据校验差异为零。</p>\n  <p id=\"a\">我们把评论系统从 MongoDB 迁到了 PostgreSQL。</p>\n  <p id=\"b\">迁移分三步：双写、校验、切读。</p>\n  <p id=\"c\">整个过程没有停机，数据校验差异为零。</p>\n</doc>\n"
+        }
+      ],
+      "reply": "已在文章最开头（原第一段之前）加了一段摘要，正文其余三段未动：\n\n> 评论系统换库这件事，怎样做到不停机也不丢数据？这篇复盘了从 MongoDB 到 PostgreSQL 的一次迁移：按双写、校验、切读三步推进，最终数据校验差异为零。\n\n两句，用提问开头做引子，后面那句概括了做法和结果，概括了全文的三个要点（换库、三步迁移、零停机零差异）。\n\n两点可选的补充，要的话我来做：\n- 如果这段是给读者看的导语，可以再补一句说明适用场景（比如“给同样要做数据迁移的团队参考”）；\n- 文档还有一个单独的 `summary` 元数据字段（用于列表卡片/SEO，目前为空、会自动生成）。要不要我把这段摘要同步写进去？",
+      "ms": 17321
+    },
+    {
+      "task": "meta-slug",
+      "pass": true,
+      "reason": "slug=migrating-blog-storage-from-mongodb-to-postgresql summary=62 body=true",
+      "status": "complete",
+      "usage": {
+        "calls": 5,
+        "input": 920,
+        "output": 418,
+        "cacheRead": 15232,
+        "cacheWrite": 0
+      },
+      "toolCalls": 5,
+      "calls": [
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /.meta/outline; echo ---; wc -c /doc.xml"
+          },
+          "isError": false,
+          "content": "# /doc.xml outline — ids are XML id attributes\na paragraph 我们把博客的存储从 MongoDB 迁到了 PostgreSQL，用 Drizzle 管理迁移。\nb paragraph 迁移后查询更快，备份也更简单。\n---\n178 /doc.xml\n"
+        },
+        {
+          "name": "read_document_meta",
+          "arguments": {},
+          "isError": false,
+          "content": "{\"fields\":{\"title\":\"从 MongoDB 迁到 PostgreSQL\",\"slug\":\"\",\"summary\":\"\",\"tags\":[]}}"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">我们把博客的存储从 MongoDB 迁到了 PostgreSQL，用 Drizzle 管理迁移。</p>\n  <p id=\"b\">迁移后查询更快，备份也更简单。</p>\n</doc>\n"
+        },
+        {
+          "name": "update_document_meta",
+          "arguments": {
+            "updates": {
+              "slug": "migrating-blog-storage-from-mongodb-to-postgresql",
+              "summary": "我们把博客存储从 MongoDB 迁到 PostgreSQL，并用 Drizzle 管理迁移，换来更快的查询和更简单的备份。"
+            }
+          },
+          "isError": false,
+          "content": "{\"applied\":{\"slug\":\"migrating-blog-storage-from-mongodb-to-postgresql\",\"summary\":\"我们把博客存储从 MongoDB 迁到 PostgreSQL，并用 Drizzle 管理迁移，换来更快的查询和更简单的备份。\"}}"
+        },
+        {
+          "name": "bash",
+          "arguments": {
+            "command": "cat /doc.xml; echo ---; cat /review.xml"
+          },
+          "isError": false,
+          "content": "<doc>\n  <p id=\"a\">我们把博客的存储从 MongoDB 迁到了 PostgreSQL，用 Drizzle 管理迁移。</p>\n  <p id=\"b\">迁移后查询更快，备份也更简单。</p>\n</doc>\n---\n"
+        }
+      ],
+      "reply": "已完成，只改了元数据字段，正文（/doc.xml）完全没有改动。\n\n- **slug**: `migrating-blog-storage-from-mongodb-to-postgresql`（全小写英文单词，连字符连接，概括“博客存储从 MongoDB 迁到 PostgreSQL”）\n- **summary**: 「我们把博客存储从 MongoDB 迁到 PostgreSQL，并用 Drizzle 管理迁移，换来更快的查询和更简单的备份。」（一句话，覆盖正文两段信息）\n\ntags、分类等其它字段保持原样未动。",
+      "ms": 8551
+    }
+  ],
+  "totals": {
+    "passed": 10,
+    "tasks": 10,
+    "modelCalls": 45,
+    "promptTokens": 154255,
+    "cacheRead": 135296,
+    "output": 5851,
+    "cacheReadShare": 0.8770931250202587
+  }
+}

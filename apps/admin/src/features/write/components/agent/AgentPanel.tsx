@@ -79,7 +79,6 @@ export function AgentPanel({ agent }: AgentPanelProps) {
         isHydrating={agent.isHydrating}
         onAcceptBatch={agent.acceptBatch}
         onReapplyBatch={agent.reapplyBatch}
-        onReapplyToolGroup={agent.reapplyToolGroup}
         onRejectBatch={agent.rejectBatch}
         store={agent.store}
       />

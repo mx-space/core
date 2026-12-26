@@ -1,7 +1,7 @@
 import type {
   DynamicMeta,
   PendingDynamic,
-} from '~/vendor/rich-editor/utils/document-bash/embed-mount'
+} from '~/vendor/rich-editor/utils/document-code/embed-mount'
 import {
   type DynamicCatalogEntry,
   registerDynamicComponent,

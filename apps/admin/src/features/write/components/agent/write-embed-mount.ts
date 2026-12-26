@@ -3,8 +3,8 @@ import {
   createEmbedMount,
   type EmbedMountOptions,
   type EmbedUpload,
-} from '~/vendor/rich-editor/utils/document-bash/embed-mount'
-import { remeasureScene } from '~/vendor/rich-editor/utils/document-bash/excalidraw-remeasure'
+} from '~/vendor/rich-editor/utils/document-code/embed-mount'
+import { remeasureScene } from '~/vendor/rich-editor/utils/document-code/excalidraw-remeasure'
 import { isOwnStorageUrl } from '~/vendor/rich-editor/utils/own-storage-hosts'
 
 const FETCH_TIMEOUT_MS = 15_000

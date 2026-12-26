@@ -18,12 +18,9 @@ allowBuilds:
   ssh2: false
   workerd: true
 overrides:
-  # just-bash ships a typescript dependency it never imports at runtime (checked
-  # its dist), and lexical/tsconfck/tsdown only declare optional typescript
-  # peers. Typechecks and code generation run on tsrs. Only api-client's bundled
+  # lexical/tsconfck/tsdown only declare optional typescript peers. Typechecks and code generation run on tsrs. Only api-client's bundled
   # d.ts still needs the classic compiler (its chunk graph resolves the package
   # root through `exports`), so its devDependency is the single remaining copy.
-  'just-bash>typescript': '-'
   'run>typescript': '-'
   'tsconfck>typescript': '-'
   'vite-plugin-checker>typescript': '-'

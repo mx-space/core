@@ -97,29 +97,9 @@ function createTools(apiKey: string, budget: WebToolBudget): AgentServerTool[] {
 
   return [
     {
-      schema: {
-        name: 'web_search',
-        description:
-          'Search the public web. Returns titles, URLs, dates and summaries; open a result with web_fetch when the summary is not enough. Supports site:, -site: and "quoted phrase" operators.',
-        parameters: {
-          type: 'object',
-          additionalProperties: false,
-          properties: {
-            query: {
-              type: 'string',
-              maxLength: 128,
-              description: 'Search query, at most 128 characters',
-            },
-            count: {
-              type: 'integer',
-              minimum: 1,
-              maximum: MAX_SEARCH_COUNT,
-              description: `Number of results, default ${DEFAULT_SEARCH_COUNT}`,
-            },
-          },
-          required: ['query'],
-        },
-      },
+      signature:
+        'web_search(args: { query: string; count?: number }): Promise<string>',
+      name: 'web_search',
       execute: async (args, context) => {
         const parsed = searchArgs.safeParse(args)
         if (!parsed.success) return invalid(parsed.error)
@@ -155,24 +135,9 @@ function createTools(apiKey: string, budget: WebToolBudget): AgentServerTool[] {
       },
     },
     {
-      schema: {
-        name: 'web_fetch',
-        description:
-          'Read one web page as Markdown, e.g. a web_search result or a link the user gave. Long pages are paged by characters.',
-        parameters: {
-          type: 'object',
-          additionalProperties: false,
-          properties: {
-            url: { type: 'string', description: 'http(s) URL to read' },
-            offset: {
-              type: 'integer',
-              minimum: 0,
-              description: 'Character offset into the page, default 0',
-            },
-          },
-          required: ['url'],
-        },
-      },
+      signature:
+        'web_fetch(args: { url: string; offset?: number }): Promise<string> // Markdown, paged',
+      name: 'web_fetch',
       execute: async (args, context) => {
         const parsed = fetchArgs.safeParse(args)
         if (!parsed.success) return invalid(parsed.error)

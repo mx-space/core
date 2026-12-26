@@ -42,17 +42,46 @@ describe('reconcileFiles', () => {
     expect(result.reminder).toBeNull()
   })
 
-  it('injects a unified diff when a read file changed', () => {
+  it('lists the article blocks someone else changed, as they are now', () => {
     const next = DOC.replace('two', 'TWO')
     const result = reconcileFiles({ '/doc.xml': DOC }, [
       { path: '/doc.xml', content: next },
     ])
 
     expect(result.reminder).toMatch(/^<system-reminder>/)
-    expect(result.reminder).toContain('-<p id="b">two</p>')
-    expect(result.reminder).toContain('+<p id="b">TWO</p>')
+    expect(result.reminder).toContain(
+      '- changed b, was:\n<p id="b">two</p>\nnow:\n<p id="b">TWO</p>',
+    )
+    expect(result.reminder).not.toContain('<p id="a">')
     expect(result.known['/doc.xml']).toBe(next)
     expect(result.paths).toEqual(['/doc.xml'])
+  })
+
+  it('names blocks added and removed in the article', () => {
+    const next = DOC.replace('<p id="b">two</p>', '<p id="n">new</p>')
+    const result = reconcileFiles({ '/doc.xml': DOC }, [
+      { path: '/doc.xml', content: next },
+    ])
+
+    expect(result.reminder).toContain('- added after a:\n<p id="n">new</p>')
+    expect(result.reminder).toContain('- removed b')
+  })
+
+  it('still diffs other files line by line', () => {
+    const result = reconcileFiles({ '/selection.xml': 'one\n' }, [
+      { path: '/selection.xml', content: 'two\n' },
+    ])
+
+    expect(result.reminder).toContain('-one')
+    expect(result.reminder).toContain('+two')
+  })
+
+  it('points at embeds.read for an embedded file that changed', () => {
+    const result = reconcileFiles({ '/embeds/x.excalidraw': 'v1' }, [
+      { path: '/embeds/x.excalidraw', content: 'v2' },
+    ])
+    expect(result.reminder).toContain('embeds.read')
+    expect(result.reminder).not.toContain('cat ')
   })
 
   it('reports a new version of an embedded file in one line, without a diff', () => {

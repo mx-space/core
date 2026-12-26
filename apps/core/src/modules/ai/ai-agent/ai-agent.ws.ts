@@ -22,6 +22,7 @@ import { RedisService } from '~/processors/redis/redis.service'
 import { AiAgentConversationRepository } from './ai-agent-conversation.repository'
 import {
   type AgentClientToolResult,
+  type AgentFunctionOutcome,
   AiAgentRunService,
 } from './ai-agent-run.service'
 import { acquireConversationRunLock } from './ai-agent-run-lock'
@@ -96,6 +97,12 @@ const toolResultSchema = z.object({
 
 const cancelSchema = z.object({ runId: z.string().min(1) })
 
+const functionCallSchema = z.object({
+  runId: z.string().min(1),
+  name: z.string().min(1).max(128),
+  arguments: z.array(z.unknown()).max(16),
+})
+
 const steerSchema = z.object({
   runId: z.string().min(1),
   user: z.string().min(1),
@@ -114,6 +121,10 @@ interface ActiveRun {
   controller: AbortController
   pending: Map<string, PendingToolCall>
   inbox: AgentSteerInbox
+  callFunction?: (
+    name: string,
+    args: unknown[],
+  ) => Promise<AgentFunctionOutcome>
 }
 
 interface ConnectionState {
@@ -151,6 +162,9 @@ export class AiAgentWsHandler implements OnModuleInit, OnModuleDestroy {
       ),
       this.registry.register(AgentWsEvents.steer, (ctx, payload) =>
         this.handleSteer(ctx, payload),
+      ),
+      this.registry.register(AgentWsEvents.functionCall, (ctx, payload) =>
+        this.handleFunctionCall(ctx, payload),
       ),
       this.registry.onDisconnect((connectionId) =>
         this.dropConnection(connectionId),
@@ -265,6 +279,9 @@ export class AiAgentWsHandler implements OnModuleInit, OnModuleDestroy {
         {
           signal: run.controller.signal,
           inbox: run.inbox,
+          onFunctions: (call) => {
+            run.callFunction = call
+          },
           sink: {
             emit: (event) =>
               ctx.send(AgentWsEvents.event, {
@@ -325,6 +342,25 @@ export class AiAgentWsHandler implements OnModuleInit, OnModuleDestroy {
     run.pending.delete(result.toolCallId)
     pending.resolve(files ? { ...result, files } : result)
     return { ok: true }
+  }
+
+  private async handleFunctionCall(
+    ctx: AdminWsContext,
+    raw: unknown,
+  ): Promise<WsAckPayload> {
+    const parsed = functionCallSchema.safeParse(raw)
+    if (!parsed.success) return { ok: false, code: 'VALIDATION_FAILED' }
+    const run = this.connections
+      .get(ctx.connectionId)
+      ?.runs.get(parsed.data.runId)
+    if (!run || run.controller.signal.aborted)
+      return { ok: false, code: 'RUN_ENDED' }
+    if (!run.callFunction) return { ok: false, code: 'UNKNOWN_FUNCTION' }
+    const outcome = await run.callFunction(
+      parsed.data.name,
+      parsed.data.arguments,
+    )
+    return { ok: true, ...outcome }
   }
 
   private handleCancel(ctx: AdminWsContext, raw: unknown): WsAckPayload {

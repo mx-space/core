@@ -113,6 +113,8 @@ function assignMissingIds(
 export function diffDocumentStates(
   base: SerializedEditorState,
   next: SerializedEditorState,
+  /** Ids came from functions that assign them (code mode), not from a rewritten file, so dropped ids are real removals. */
+  { trustIds = false }: { trustIds?: boolean } = {},
 ): DiffDocumentResult {
   const baseNodes = rootChildren(base)
   const rawNextNodes = rootChildren(next)
@@ -128,6 +130,7 @@ export function diffDocumentStates(
     Math.max(2, Math.ceil(baseNodes.length * 0.2))
 
   if (
+    !trustIds &&
     originalIds.length >= 2 &&
     similarLength &&
     kept / originalIds.length < 0.5

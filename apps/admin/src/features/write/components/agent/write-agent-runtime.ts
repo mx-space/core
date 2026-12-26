@@ -1,12 +1,25 @@
 import type { AgentStore } from '@haklex/rich-agent-core'
+import type { AgentFileSnapshot } from '@mx-space/ai'
 import type { WsClient } from '@mx-space/ws-client'
 
 import type { AgentRuntime } from '~/vendor/rich-editor/types'
-import type { DocumentBashWorkspace } from '~/vendor/rich-editor/utils/document-bash'
 
 import { createAgentWireClient } from './agent-wire-client'
 import { createServerAgentRunner } from './server-agent-runner'
 import type { SelectedAgentModel } from './types'
+
+/** What the runtime needs from the agent's workspace: the files it reports and the tool that touches them. */
+export interface WriteAgentWorkspace {
+  /** Tools whose results carry the workspace's touched files: repl, and poll when it delivers a script. */
+  toolNames: readonly string[]
+  snapshotFiles: () => AgentFileSnapshot[]
+  touchedFiles: () => AgentFileSnapshot[]
+}
+
+export type AgentFunctionCall = (
+  name: string,
+  args: unknown[],
+) => Promise<unknown>
 
 export interface WriteAgentRuntimeOptions {
   getConversationId: () => string | null
@@ -16,9 +29,11 @@ export interface WriteAgentRuntimeOptions {
   model: SelectedAgentModel
   sessionId: string
   store: AgentStore
-  workspace: DocumentBashWorkspace
+  workspace: WriteAgentWorkspace
   socketUnavailableMessage: string
   connectionLostMessage: string
+  /** Receives the active run's server function call when a run starts, and null when it ends. */
+  bindFunctions?: (call: AgentFunctionCall | null) => void
 }
 
 export function createWriteAgentRuntime(
@@ -68,7 +83,7 @@ export function createWriteAgentRuntime(
       const runner = createServerAgentRunner({
         connectionLostMessage: options.connectionLostMessage,
         collectFiles: (name) =>
-          name === options.workspace.tool.name
+          options.workspace.toolNames.includes(name)
             ? options.workspace.touchedFiles()
             : [],
         onConversation: options.onConversation,
@@ -90,6 +105,7 @@ export function createWriteAgentRuntime(
         wire,
       })
       active = runner
+      options.bindFunctions?.(runner.callFunction)
       const done = await runner
         .run(
           {
@@ -109,6 +125,7 @@ export function createWriteAgentRuntime(
         )
         .finally(() => {
           if (active === runner) active = null
+          options.bindFunctions?.(null)
         })
       if (done.status === 'failed') {
         throw new Error(done.error ?? 'Agent run failed')
