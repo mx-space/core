@@ -60,6 +60,19 @@ describe('createWorkerCodeHost', () => {
     expect(fake.spawned).toHaveLength(1)
   })
 
+  it('passes console lines from the worker as they are logged', async () => {
+    const fake = inProcessWorker()
+    const host = createWorkerCodeHost(fake.spawn)
+    const lines: string[] = []
+    await host.run(
+      request('console.log("one"); await echo(1); console.log("two")'),
+      async () => JSON.stringify({ value: 1 }),
+      undefined,
+      (line) => lines.push(line),
+    )
+    expect(lines).toEqual(['one', 'two'])
+  })
+
   it('keeps one worker for later runs', async () => {
     const fake = inProcessWorker()
     const host = createWorkerCodeHost(fake.spawn)

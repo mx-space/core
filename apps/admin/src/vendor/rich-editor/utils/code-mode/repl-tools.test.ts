@@ -69,6 +69,47 @@ describe('createReplTools, review findings', () => {
   })
 })
 
+describe('createReplTools progress', () => {
+  it('reports start, each function call, console lines and the end, tagged with the tool call', async () => {
+    const events: Array<Record<string, unknown>> = []
+    const tools = setup({
+      currentCallId: () => 'call-7',
+      onProgress: (event) => events.push(event),
+    })
+    await exec(
+      tools,
+      'console.log("hi"); await doc.read("a"); try { await boom() } catch {} return 1',
+    )
+    const kinds = events.map((event) => event.type)
+    expect(kinds).toEqual([
+      'start',
+      'log',
+      'call',
+      'call-end',
+      'call',
+      'call-end',
+      'end',
+    ])
+    expect(events[0]).toMatchObject({ script: '1', toolCallId: 'call-7' })
+    expect(events[1]).toMatchObject({ script: '1', line: 'hi' })
+    expect(events[2]).toMatchObject({
+      name: 'doc.read',
+      summary: 'a',
+      index: 0,
+    })
+    expect(events[3]).toMatchObject({ index: 0, ok: true })
+    expect(events[5]).toMatchObject({ index: 1, ok: false })
+    expect(events[6]).toMatchObject({ script: '1', ok: true })
+  })
+
+  it('ends a failed script as not ok', async () => {
+    const events: Array<Record<string, unknown>> = []
+    const tools = setup({ onProgress: (event) => events.push(event) })
+    await exec(tools, 'throw new Error("x")')
+    expect(events.at(-1)).toMatchObject({ type: 'end', ok: false })
+  })
+})
+
 describe('createReplTools', () => {
   it('runs a script and reports its result and logs', async () => {
     const result = await exec(

@@ -2,6 +2,7 @@ import type { AgentToolConfig, AgentToolResult } from '@haklex/rich-agent-core'
 
 import type { CodeFunction, CodeImage, ScriptProjection } from './functions'
 import { buildPrelude, wrapBody } from './sandbox/prelude'
+import { type ScriptProgressEvent, summarizeArgs } from './script-progress'
 import {
   CODE_LIMITS,
   type CodeHost,
@@ -29,6 +30,10 @@ export interface ReplToolsOptions {
   waitMs?: number
   pollMs?: number
   outputChars?: number
+  /** What a running script is doing, for the editor's trace. */
+  onProgress?: (event: ScriptProgressEvent) => void
+  /** The tool call the next repl belongs to, so the trace can attach a script to its step. */
+  currentCallId?: () => string | undefined
 }
 
 type Delivered = Extract<AgentToolResult, { ok: true }> & {
@@ -99,6 +104,15 @@ function describeOutcome(outcome: CodeOutcome): string {
   return `Script completed${value}${logs}`
 }
 
+const outcomeOk = (outcome: CodeOutcome) => {
+  if (outcome.status !== 'ok') return false
+  try {
+    return (JSON.parse(outcome.output) as { ok?: boolean }).ok === true
+  } catch {
+    return false
+  }
+}
+
 /** The model's two tools: repl runs a script, poll waits for one still running. */
 export function createReplTools(options: ReplToolsOptions) {
   const functions = new Map(options.functions.map((fn) => [fn.name, fn]))
@@ -149,7 +163,35 @@ export function createReplTools(options: ReplToolsOptions) {
       },
     }
     let queue: Promise<void> = Promise.resolve()
+    const emit = (event: ScriptProgressEvent) => {
+      try {
+        options.onProgress?.(event)
+      } catch {
+        // The trace must never break a script.
+      }
+    }
+    let calls = 0
     const call = async (name: string, argsJSON: string) => {
+      const index = calls++
+      emit({
+        type: 'call',
+        script: script.id,
+        index,
+        name,
+        summary: summarizeArgs(JSON.parse(argsJSON) as unknown[]),
+        at: Date.now(),
+      })
+      const reply = await dispatch(name, argsJSON)
+      emit({
+        type: 'call-end',
+        script: script.id,
+        index,
+        ok: !reply.startsWith('{"error"'),
+        at: Date.now(),
+      })
+      return reply
+    }
+    const dispatch = async (name: string, argsJSON: string) => {
       const args = JSON.parse(argsJSON) as unknown[]
       try {
         if (name.startsWith(`${FORWARDED_NAMESPACE}.`) && options.forward) {
@@ -184,10 +226,18 @@ export function createReplTools(options: ReplToolsOptions) {
       done: Promise.resolve({ ok: true, content: '' }),
     }
     const owner = session
+    emit({
+      type: 'start',
+      script: script.id,
+      toolCallId: options.currentCallId?.(),
+      at: Date.now(),
+    })
     script.done = engine()
       .run(
         { session: owner, setup: prelude, source: wrapBody(code), limits },
         call,
+        undefined,
+        (line) => emit({ type: 'log', script: script.id, line }),
       )
       .catch((error): CodeOutcome => ({
         status: 'error',
@@ -217,6 +267,12 @@ export function createReplTools(options: ReplToolsOptions) {
           ...(images.length ? { images } : {}),
         }
         script.result = result
+        emit({
+          type: 'end',
+          script: script.id,
+          ok: outcomeOk(outcome),
+          at: Date.now(),
+        })
         return result
       })
     return script

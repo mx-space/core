@@ -3657,6 +3657,8 @@ export const zhCN = {
   'write.agent.process.failed': '{count} 次失败',
   'write.agent.process.params': '参数',
   'write.agent.process.result': '结果',
+  'write.agent.process.logs': '输出',
+  'write.agent.process.code': '代码',
   'write.agent.process.thinking': '思考中',
   'write.agent.process.thought': '思考',
   'write.agent.process.thoughts': '思考 {count} 次',

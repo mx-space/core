@@ -48,6 +48,34 @@ async function run(
 
 const parsed = (outcome: { output: string }) => JSON.parse(outcome.output)
 
+describe('createQuickJsRunner live logs', () => {
+  it('reports each console line while the script runs', async () => {
+    const runner = createQuickJsRunner()
+    const seen: string[] = []
+    let atSlow: string[] = []
+    const outcome = await runner.run(
+      {
+        session: 'live',
+        setup: prelude,
+        source: wrapBody(
+          'console.log("start", 1); await slow(); console.log("end")',
+        ),
+        limits: CODE_LIMITS,
+      },
+      async (name, args) => {
+        if (name === 'slow') atSlow = [...seen]
+        return host(name, args)
+      },
+      undefined,
+      (line) => seen.push(line),
+    )
+    runner.close('live')
+    expect(outcome.status).toBe('ok')
+    expect(atSlow).toEqual(['start 1'])
+    expect(seen).toEqual(['start 1', 'end'])
+  })
+})
+
 describe('createQuickJsRunner', () => {
   it('returns the value the script returns, with its logs', async () => {
     const outcome = await run('console.log("a", { b: 1 }); return 1 + 2')

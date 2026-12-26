@@ -5,6 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ProcessBubble } from './agent-process'
 import { ProcessTrace } from './ProcessTrace'
+import { ScriptProgressContext } from './script-progress-context'
+import {
+  createScriptProgressStore,
+  type ScriptProgressStore,
+} from './script-progress-store'
 
 vi.mock('~/i18n', () => ({
   useI18n: () => ({
@@ -36,16 +41,21 @@ const item = (
     ...extra,
   }) as ToolCallGroupItem
 
-function render(bubbles: ProcessBubble[], live = false) {
+function render(
+  bubbles: ProcessBubble[],
+  live = false,
+  progress: ScriptProgressStore | null = null,
+) {
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
   act(() => {
     root!.render(
-      createElement(ProcessTrace, {
-        bubbles,
-        live,
-      }),
+      createElement(
+        ScriptProgressContext.Provider,
+        { value: progress },
+        createElement(ProcessTrace, { bubbles, live }),
+      ),
     )
   })
   return container
@@ -111,5 +121,97 @@ describe('ProcessTrace', () => {
     )
     expect(steps(view)).toHaveLength(1)
     expect(view.textContent).toContain('find text not matched')
+  })
+})
+
+describe('ProcessTrace scripts', () => {
+  const repl = (id: string, extra: Partial<ToolCallGroupItem> = {}) =>
+    item('completed', {
+      id,
+      toolName: 'repl',
+      description: 'await doc.read()',
+      params: { code: 'await doc.read()' },
+      ...extra,
+    })
+  const poll = (id: string, extra: Partial<ToolCallGroupItem> = {}) =>
+    item('completed', {
+      id,
+      toolName: 'poll',
+      description: 'poll 1',
+      params: { id: '1' },
+      ...extra,
+    })
+
+  it('shows a script that outlived its repl call as one running step, its polls folded in', () => {
+    const view = render([
+      {
+        id: 'g1',
+        type: 'tool_call_group',
+        items: [
+          repl('r1', {
+            result: 'Script running with id 1. Call poll with id 1.',
+          }),
+          poll('p1', {
+            result: 'Script running with id 1. Call poll with id 1.',
+          }),
+        ],
+      },
+    ])
+    expect(steps(view)).toHaveLength(1)
+    expect(steps(view)[0].textContent).toContain('repl')
+    expect(view.querySelector('[data-process-summary]')).toBeNull()
+  })
+
+  it('counts a finished background script as one tool', () => {
+    const view = render([
+      {
+        id: 'g1',
+        type: 'tool_call_group',
+        items: [
+          repl('r1', {
+            result: 'Script running with id 1. Call poll with id 1.',
+          }),
+          poll('p1', { result: 'Script completed\nResult: 1' }),
+        ],
+      },
+    ])
+    expect(view.querySelector('[data-process-summary]')?.textContent).toContain(
+      'write.agent.process.tools(1)',
+    )
+  })
+
+  it('lists the calls and output of a running script as they happen', () => {
+    const store = createScriptProgressStore()
+    store.apply({
+      type: 'start',
+      script: '1',
+      toolCallId: 'r1',
+      at: Date.now(),
+    })
+    store.apply({
+      type: 'call',
+      script: '1',
+      index: 0,
+      name: 'server.web_fetch',
+      summary: 'https://example.com',
+      at: Date.now(),
+    })
+    const view = render(
+      [
+        {
+          id: 'g1',
+          type: 'tool_call_group',
+          items: [repl('r1', { status: 'running' })],
+        },
+      ],
+      true,
+      store,
+    )
+    expect(view.textContent).toContain('server.web_fetch')
+    expect(view.textContent).toContain('https://example.com')
+    act(() =>
+      store.apply({ type: 'log', script: '1', line: 'fetched 3 pages' }),
+    )
+    expect(view.textContent).toContain('fetched 3 pages')
   })
 })

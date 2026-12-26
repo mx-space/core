@@ -42,6 +42,8 @@ export interface CodeHost {
     request: CodeRequest,
     call: CodeHostCall,
     signal?: AbortSignal,
+    /** Each console line as the script logs it, before the run ends. */
+    onLog?: (line: string) => void,
   ) => Promise<CodeOutcome>
   /** Ends the session, stopping a script that is still running. */
   close: (session: string) => void

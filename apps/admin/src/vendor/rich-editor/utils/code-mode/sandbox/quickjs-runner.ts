@@ -30,6 +30,7 @@ const STACK_BYTES = 1024 * 1024
 
 interface Run {
   call: CodeHostCall
+  onLog?: (line: string) => void
   limits: CodeLimits
   hostCalls: number
   pendingHost: number
@@ -239,6 +240,13 @@ export function createQuickJsRunner(): CodeHost {
       vm.setProp(vm.global, '__finish', finishFn)
       finishFn.dispose()
 
+      const logFn = vm.newFunction('__log', (lineHandle) => {
+        const run = session.current
+        if (run && !run.done) run.onLog?.(vm.getString(lineHandle))
+      })
+      vm.setProp(vm.global, '__log', logFn)
+      logFn.dispose()
+
       const setup = vm.evalCode(request.setup, 'prelude.js')
       if (setup.error) {
         const message = errorText(vm, setup.error)
@@ -263,6 +271,7 @@ export function createQuickJsRunner(): CodeHost {
     request: CodeRequest,
     call: CodeHostCall,
     signal?: AbortSignal,
+    onLog?: (line: string) => void,
   ): Promise<CodeOutcome> => {
     const session = await open(request.session, request)
     if (session.current)
@@ -272,6 +281,7 @@ export function createQuickJsRunner(): CodeHost {
     return new Promise<CodeOutcome>((resolve) => {
       const current: Run = {
         call,
+        onLog,
         limits: request.limits,
         hostCalls: 0,
         pendingHost: 0,

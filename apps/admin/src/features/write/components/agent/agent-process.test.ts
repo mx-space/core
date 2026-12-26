@@ -2,6 +2,7 @@ import type { ChatBubble, ToolCallGroupItem } from '@haklex/rich-agent-core'
 import { describe, expect, it } from 'vitest'
 
 import {
+  mergeScriptSteps,
   segmentBubbles,
   summarizeProcess,
   thoughtPreview,
@@ -113,5 +114,96 @@ describe('thoughtPreview', () => {
 
   it('returns an empty string for blank text', () => {
     expect(thoughtPreview('  \n ')).toBe('')
+  })
+})
+
+describe('mergeScriptSteps', () => {
+  const tool = (
+    id: string,
+    toolName: string,
+    params: Record<string, unknown>,
+    status: string,
+    result?: string,
+  ) => ({ id, toolName, params, status, result }) as never
+
+  it('folds the polls of a script into the repl step that started it', () => {
+    const merged = mergeScriptSteps([
+      tool(
+        'r1',
+        'repl',
+        { code: 'x' },
+        'completed',
+        'Script running with id 2. Call poll with id 2.',
+      ),
+      tool(
+        'p1',
+        'poll',
+        { id: '2' },
+        'completed',
+        'Script running with id 2. Call poll with id 2.',
+      ),
+      tool(
+        'p2',
+        'poll',
+        { id: '2' },
+        'completed',
+        'Script completed\nResult: 1',
+      ),
+      tool('r2', 'repl', { code: 'y' }, 'completed', 'Script completed'),
+    ])
+    expect(merged.hidden).toEqual(new Set(['p1', 'p2']))
+    expect(merged.scripts.get('r1')).toMatchObject({
+      script: '2',
+      status: 'completed',
+      result: 'Script completed\nResult: 1',
+    })
+    expect(merged.scripts.get('r2')).toMatchObject({
+      status: 'completed',
+      result: 'Script completed',
+    })
+  })
+
+  it('keeps a script running while its last poll is out or still waiting', () => {
+    const waiting = mergeScriptSteps([
+      tool(
+        'r1',
+        'repl',
+        {},
+        'completed',
+        'Script running with id 1. Call poll with id 1.',
+      ),
+      tool('p1', 'poll', { id: '1' }, 'running'),
+    ])
+    expect(waiting.scripts.get('r1')?.status).toBe('running')
+    const stillRunning = mergeScriptSteps([
+      tool(
+        'r1',
+        'repl',
+        {},
+        'completed',
+        'Script running with id 1. Call poll with id 1.',
+      ),
+      tool(
+        'p1',
+        'poll',
+        { id: '1' },
+        'completed',
+        'Script running with id 1. Call poll with id 1.',
+      ),
+    ])
+    expect(stillRunning.scripts.get('r1')?.status).toBe('running')
+  })
+
+  it('leaves a poll for an unknown script as its own step', () => {
+    const merged = mergeScriptSteps([
+      tool(
+        'p1',
+        'poll',
+        { id: '9' },
+        'completed',
+        'No script 9 in this reply.',
+      ),
+    ])
+    expect(merged.hidden.size).toBe(0)
   })
 })

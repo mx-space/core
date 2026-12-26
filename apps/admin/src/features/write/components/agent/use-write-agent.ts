@@ -48,6 +48,10 @@ import {
   toBubbleAttachments,
 } from './composer-attachments'
 import type { SelectedAgentModel, UserChatBubble } from './types'
+import {
+  createScriptProgressStore,
+  type ScriptProgressStore,
+} from './script-progress-store'
 import { useWriteEmbeds } from './use-write-embeds'
 import { resolveAgentVendor } from '../collab/agent-vendor'
 import {
@@ -83,6 +87,8 @@ export interface WriteAgentController {
   reapplyBatch: (batchId: string) => void
   /** repl and poll: the only tools the model gets. */
   agentTools: AgentToolConfig[]
+  /** What running repl scripts are doing, for the trace. */
+  scriptProgress: ScriptProgressStore
 }
 
 export interface WriteAgentMetaOptions {
@@ -215,6 +221,8 @@ export function useWriteAgent(opts: {
   const imageRef = useRef(opts.image)
   imageRef.current = opts.image
   const functionCallRef = useRef<AgentFunctionCall | null>(null)
+  const [scriptProgress] = useState(createScriptProgressStore)
+  const replCallRef = useRef<string | undefined>(undefined)
   const metaSchema = opts.meta?.schema
   const imageEnabled = Boolean(opts.image)
   const imageRefId = opts.image?.refId
@@ -223,6 +231,8 @@ export function useWriteAgent(opts: {
       createCodeModeAgent({
         skills: bundledAgentSkills,
         host: () => createWorkerCodeHost(),
+        onProgress: scriptProgress.apply,
+        currentCallId: () => replCallRef.current,
         forward: (name, args) =>
           functionCallRef.current
             ? functionCallRef.current(name, args)
@@ -352,6 +362,9 @@ export function useWriteAgent(opts: {
       socketUnavailableMessage: t('write.agent.socketUnavailable'),
       bindFunctions: (call) => {
         functionCallRef.current = call
+      },
+      onToolStart: (call) => {
+        if (call.name === REPL_TOOL) replCallRef.current = call.toolCallId
       },
       store,
       workspace: {
@@ -519,6 +532,7 @@ export function useWriteAgent(opts: {
     onEditorReady,
     agentRuntime,
     agentTools: codeAgent.tools,
+    scriptProgress,
     providerGroups,
     reapplyBatch,
     rejectBatch,

@@ -3843,6 +3843,8 @@ export const enUS = {
   'write.agent.process.failed': '{count} failed',
   'write.agent.process.params': 'Params',
   'write.agent.process.result': 'Result',
+  'write.agent.process.logs': 'Output',
+  'write.agent.process.code': 'Code',
   'write.agent.process.thinking': 'Thinking',
   'write.agent.process.thought': 'Thought',
   'write.agent.process.thoughts': '{count} thought(s)',

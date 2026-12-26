@@ -29,14 +29,20 @@ export function buildPrelude({
   return `(() => {
   const host = globalThis.__host;
   const finish = globalThis.__finish;
+  const notify = globalThis.__log;
   delete globalThis.__host;
   delete globalThis.__finish;
+  delete globalThis.__log;
   let logs = [];
   const text = (value) => {
     if (typeof value === 'string') return value;
     try { return JSON.stringify(value); } catch { return String(value); }
   };
-  const log = (...values) => { logs.push(values.map(text).join(' ')); };
+  const log = (...values) => {
+    const line = values.map(text).join(' ');
+    logs.push(line);
+    if (notify) notify(line.length > 500 ? line.slice(0, 500) + '…' : line);
+  };
   globalThis.console = Object.freeze({ log, info: log, warn: log, error: log, debug: log });
   const call = async (name, args) => {
     const reply = JSON.parse(await host(name, JSON.stringify(args)));

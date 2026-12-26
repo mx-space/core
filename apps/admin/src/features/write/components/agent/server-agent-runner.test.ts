@@ -74,6 +74,38 @@ async function flush() {
   }
 }
 
+describe('createServerAgentRunner tool start', () => {
+  it('names the tool call before the tool runs', async () => {
+    const fake = createFakeSocket()
+    const order: string[] = []
+    const runner = createServerAgentRunner({
+      socket: fake.socket,
+      store: createAgentStore(),
+      tools: [
+        tool({
+          execute: vi.fn(async () => {
+            order.push('execute')
+            return { content: 'ok', ok: true as const }
+          }),
+        }),
+      ],
+      onToolStart: (call) =>
+        order.push(`start ${call.toolCallId} ${call.name}`),
+    })
+    void runner.run(input)
+    await flush()
+    const runId = fake.requested[0].payload.runId
+    fake.deliver('agent.tool.call', {
+      runId,
+      toolCallId: 'c9',
+      name: 'bash',
+      arguments: {},
+    })
+    await flush()
+    expect(order).toEqual(['start c9 bash', 'execute'])
+  })
+})
+
 describe('createServerAgentRunner functions', () => {
   it('forwards a script function call for the active run and returns its text', async () => {
     const fake = createFakeSocket(undefined, {

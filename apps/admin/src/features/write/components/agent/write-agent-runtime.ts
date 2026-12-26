@@ -32,6 +32,8 @@ export interface WriteAgentRuntimeOptions {
   workspace: WriteAgentWorkspace
   socketUnavailableMessage: string
   connectionLostMessage: string
+  /** Called right before a client tool runs, with its tool call id. */
+  onToolStart?: (call: { toolCallId: string; name: string }) => void
   /** Receives the active run's server function call when a run starts, and null when it ends. */
   bindFunctions?: (call: AgentFunctionCall | null) => void
 }
@@ -87,6 +89,7 @@ export function createWriteAgentRuntime(
             ? options.workspace.touchedFiles()
             : [],
         onConversation: options.onConversation,
+        onToolStart: options.onToolStart,
         onOperationsChanged: (operations, toolCallId) => {
           const before = new Set(
             options.store.getState().reviewState?.batches.map((b) => b.id),

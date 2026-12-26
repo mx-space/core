@@ -18,6 +18,7 @@ const spawnModuleWorker = (): WorkerLike =>
 
 interface PendingRun {
   call: CodeHostCall
+  onLog?: (line: string) => void
   resolve: (outcome: CodeOutcome) => void
 }
 
@@ -62,6 +63,10 @@ export function createWorkerCodeHost(
       if (worker !== created) return
       const run = runs.get(data.id)
       if (!run) return
+      if (data.type === 'log') {
+        run.onLog?.(data.line)
+        return
+      }
       if (data.type === 'outcome') {
         runs.delete(data.id)
         run.resolve(data.outcome)
@@ -86,6 +91,7 @@ export function createWorkerCodeHost(
     request: CodeRequest,
     call: CodeHostCall,
     signal?: AbortSignal,
+    onLog?: (line: string) => void,
   ) => {
     if (signal?.aborted) return Promise.resolve(CANCELLED)
     const id = ++nextRun
@@ -96,6 +102,7 @@ export function createWorkerCodeHost(
       }
       runs.set(id, {
         call,
+        onLog,
         resolve: (outcome) => {
           signal?.removeEventListener('abort', onAbort)
           resolve(outcome)

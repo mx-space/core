@@ -69,6 +69,8 @@ export interface ServerAgentRunnerConfig {
     toolCallId: string,
   ) => void
   onConversation?: (conversationId: string) => void
+  /** Called right before a client tool runs, so its work can be tied to the tool call. */
+  onToolStart?: (call: { toolCallId: string; name: string }) => void
   connectionLostMessage?: string
 }
 
@@ -163,6 +165,7 @@ export function createServerAgentRunner(config: ServerAgentRunnerConfig) {
         }
       } else {
         try {
+          config.onToolStart?.({ toolCallId: call.toolCallId, name: call.name })
           result = await tool.execute(call.arguments)
         } catch (error) {
           result = {

@@ -5,6 +5,7 @@ import { useI18n } from '~/i18n'
 
 import { ChatComposer } from './ChatComposer'
 import { MessageList } from './MessageList'
+import { ScriptProgressContext } from './script-progress-context'
 import { SessionHeader } from './SessionHeader'
 import type { WriteAgentController } from './use-write-agent'
 
@@ -75,13 +76,15 @@ export function AgentPanel({ agent }: AgentPanelProps) {
         onSwitch={agent.switchSession}
         sessions={agent.sessions}
       />
-      <MessageList
-        isHydrating={agent.isHydrating}
-        onAcceptBatch={agent.acceptBatch}
-        onReapplyBatch={agent.reapplyBatch}
-        onRejectBatch={agent.rejectBatch}
-        store={agent.store}
-      />
+      <ScriptProgressContext.Provider value={agent.scriptProgress}>
+        <MessageList
+          isHydrating={agent.isHydrating}
+          onAcceptBatch={agent.acceptBatch}
+          onReapplyBatch={agent.reapplyBatch}
+          onRejectBatch={agent.rejectBatch}
+          store={agent.store}
+        />
+      </ScriptProgressContext.Provider>
       <ChatComposer
         agentReady={agent.agentReady}
         isLoadingModels={agent.isLoadingModels}

@@ -16,6 +16,7 @@ import { createReplTools, type ReplToolsOptions } from './repl-tools'
 
 export { buildDocumentCodeSystemMessages } from './prompt'
 export { POLL_TOOL, REPL_TOOL } from './repl-tools'
+export type { ScriptProgressEvent } from './script-progress'
 
 const PREAMBLE = [
   'Runs JavaScript as an async function body: return a value; console.log output is returned too.',
@@ -33,6 +34,8 @@ export interface CodeModeOptions {
   ) => CodeFunction[]
   host: ReplToolsOptions['host']
   forward?: ReplToolsOptions['forward']
+  onProgress?: ReplToolsOptions['onProgress']
+  currentCallId?: ReplToolsOptions['currentCallId']
 }
 
 /** The write agent in code mode: the document workspace, its functions, and the repl and poll tools that run them. */
@@ -61,6 +64,8 @@ export function createCodeModeAgent(options: CodeModeOptions) {
     description,
     forward: options.forward,
     finish: workspace.finish,
+    onProgress: options.onProgress,
+    currentCallId: options.currentCallId,
   })
   const tools: AgentToolConfig[] = [repl.repl, repl.poll]
   return {

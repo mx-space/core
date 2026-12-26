@@ -7,10 +7,14 @@ import { useI18n } from '~/i18n'
 import { cn } from '~/utils/cn'
 
 import {
+  mergeScriptSteps,
   type ProcessBubble,
   summarizeProcess,
   thoughtPreview,
+  toolItems,
 } from './agent-process'
+import { DetailBlock, StepChevron, StepIcon } from './process-step-parts'
+import { ScriptStep } from './ScriptStep'
 
 type ThinkingBubble = Extract<ProcessBubble, { type: 'thinking' }>
 
@@ -23,6 +27,7 @@ export function ProcessTrace(props: ProcessTraceProps) {
   const { t } = useI18n()
   const { bubbles } = props
   const summary = summarizeProcess(bubbles)
+  const merged = mergeScriptSteps(toolItems(bubbles))
   const showLive = props.live || summary.active
   const [open, setOpen] = useState<boolean | null>(null)
   const expanded = showLive || (open ?? summary.failed > 0)
@@ -92,33 +97,21 @@ export function ProcessTrace(props: ProcessTraceProps) {
           {bubbles.flatMap((bubble, index) =>
             bubble.type === 'thinking'
               ? [<ThoughtStep bubble={bubble} key={bubble.id ?? `t${index}`} />]
-              : bubble.items.map((item) => (
-                  <ToolStep item={item} key={item.id} />
-                )),
+              : bubble.items.flatMap((item) => {
+                  if (merged.hidden.has(item.id)) return []
+                  const script = merged.scripts.get(item.id)
+                  return [
+                    script ? (
+                      <ScriptStep item={item} key={item.id} merged={script} />
+                    ) : (
+                      <ToolStep item={item} key={item.id} />
+                    ),
+                  ]
+                }),
           )}
         </ol>
       ) : null}
     </div>
-  )
-}
-
-function StepIcon({ children }: { children: ReactNode }) {
-  return (
-    <span className="relative flex size-4 shrink-0 items-center justify-center bg-background text-fg-subtle">
-      {children}
-    </span>
-  )
-}
-
-function StepChevron({ open }: { open: boolean }) {
-  return (
-    <ChevronRight
-      aria-hidden="true"
-      className={cn(
-        'size-3.5 shrink-0 text-fg-subtle transition-transform group-hover:text-fg',
-        open && 'rotate-90',
-      )}
-    />
   )
 }
 
@@ -232,23 +225,5 @@ function ToolStep({ item }: { item: ToolCallGroupItem }) {
         </div>
       ) : null}
     </li>
-  )
-}
-
-function DetailBlock(props: { label: string; text: string; tone?: 'error' }) {
-  return (
-    <div className="min-w-0">
-      <div className="mb-0.5 text-sm text-fg-subtle">{props.label}</div>
-      <pre
-        className={cn(
-          'm-0 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-xs px-2.5 py-2 font-mono text-sm leading-relaxed',
-          props.tone === 'error'
-            ? 'bg-danger-soft text-danger'
-            : 'bg-surface-inset text-fg-muted',
-        )}
-      >
-        {props.text}
-      </pre>
-    </div>
   )
 }

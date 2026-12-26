@@ -9,6 +9,7 @@ export type ToWorker =
 export type FromWorker =
   | { type: 'call'; id: number; callId: number; name: string; args: string }
   | { type: 'outcome'; id: number; outcome: CodeOutcome }
+  | { type: 'log'; id: number; line: string }
 
 export interface MessagePortLike<In, Out> {
   postMessage: (message: Out) => void
@@ -35,6 +36,8 @@ export function serveCodeRunner(
                 waiting.set(callId, resolve)
                 port.postMessage({ type: 'call', id, callId, name, args })
               }),
+            undefined,
+            (line) => port.postMessage({ type: 'log', id, line }),
           )
           .catch((error: Error): CodeOutcome => ({
             status: 'error',
