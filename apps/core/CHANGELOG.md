@@ -1,3 +1,9 @@
+## [18.7.0](https://github.com/mx-space/core/compare/v18.6.2...v18.7.0) (2026-12-27)
+
+### Features
+
+* **write-agent:** run the write agent in code mode ([8600fc1](https://github.com/mx-space/core/commit/8600fc19eb5d172d86e9491929fdfb174edde5ae))
+
 ## [18.6.2](https://github.com/mx-space/core/compare/v18.6.1...v18.6.2) (2026-12-26)
 
 ### Bug Fixes
