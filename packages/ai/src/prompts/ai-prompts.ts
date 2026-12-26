@@ -10,9 +10,12 @@ import {
   resolveBaseLanguageCode,
   resolveLanguageName,
 } from './constants'
-import COVER_SIGNAL_GEOMETRY_SYSTEM from './cover-signal-geometry.system.md?raw'
-import COVER_SIGNAL_GEOMETRY_FALLBACK from './cover-signal-geometry-fallback.partial.md?raw'
-import COVER_SIGNAL_GEOMETRY_HARD_CONSTRAINTS from './cover-signal-geometry-hard-constraints.partial.md?raw'
+import type { CoverStylePreset } from './cover-presets'
+import {
+  buildCoverCompileSchema,
+  buildCoverCompileSystem,
+  buildCoverPrompt,
+} from './cover-presets'
 import FIELD_TRANSLATION_SYSTEM from './field-translation.system.md?raw'
 import INSIGHTS_BASE_TEMPLATE from './insights-base.system.md?raw'
 import INSIGHTS_STREAM_REMINDER from './insights-stream-reminder.partial.md?raw'
@@ -432,107 +435,6 @@ const buildInsightsTranslationSystem = (
 
   return system
 }
-
-export interface CoverStylePreset {
-  id: string
-  label: string
-  defaultAspectRatio: string
-  compileSystemPrompt: string
-  hardConstraints: string
-  fallbackPrompt: string
-}
-
-const SIGNAL_GEOMETRY_ASPECT_RATIO = '16:9'
-
-// Signal Geometry preset adapted from CaliCastle/skills, MIT
-export const SIGNAL_GEOMETRY_PRESET: CoverStylePreset = {
-  id: 'signal-geometry',
-  label: 'Signal Geometry',
-  defaultAspectRatio: SIGNAL_GEOMETRY_ASPECT_RATIO,
-  compileSystemPrompt: renderPromptTemplate(COVER_SIGNAL_GEOMETRY_SYSTEM, {
-    ASPECT_RATIO: SIGNAL_GEOMETRY_ASPECT_RATIO,
-  }),
-  hardConstraints: COVER_SIGNAL_GEOMETRY_HARD_CONSTRAINTS,
-  fallbackPrompt: renderPromptTemplate(COVER_SIGNAL_GEOMETRY_FALLBACK, {
-    ASPECT_RATIO: SIGNAL_GEOMETRY_ASPECT_RATIO,
-  }),
-}
-
-export const COVER_STYLE_PRESETS: Record<string, CoverStylePreset> = {
-  [SIGNAL_GEOMETRY_PRESET.id]: SIGNAL_GEOMETRY_PRESET,
-}
-
-const buildCoverCompileSystem = (preset: CoverStylePreset) =>
-  `${preset.compileSystemPrompt.trimEnd()}\n${preset.hardConstraints}`
-
-const buildCoverPrompt = (article: { title: string; summary: string }) =>
-  `<<<TITLE
-${article.title}
-TITLE
-
-<<<SUMMARY
-${article.summary}
-SUMMARY`
-
-const buildCoverRecipeSchema = (preset: CoverStylePreset) =>
-  Type.Object(
-    {
-      format: Type.Literal(preset.defaultAspectRatio),
-      polarity: Type.Union([Type.Literal('light'), Type.Literal('dark')]),
-      family: Type.Union([
-        Type.Literal('orbital'),
-        Type.Literal('flow'),
-        Type.Literal('signal'),
-        Type.Literal('topology'),
-        Type.Literal('layered'),
-      ]),
-      transformation: Type.String({
-        description:
-          'One concise active verb naming what moves, changes, or relates',
-      }),
-      geometry: Type.Union([
-        Type.Literal('radial'),
-        Type.Literal('bilateral'),
-        Type.Literal('directional'),
-        Type.Literal('paired'),
-        Type.Literal('distributed'),
-        Type.Literal('vertically staged'),
-      ]),
-      scaffold: Type.Union([
-        Type.Literal('open field'),
-        Type.Literal('faint grid'),
-        Type.Literal('framed region'),
-        Type.Literal('baseline'),
-      ]),
-      anchor: Type.Union([
-        Type.Literal('off-white endpoint'),
-        Type.Literal('central node'),
-        Type.Literal('contrast line'),
-        Type.Literal('structural void'),
-        Type.Literal('none'),
-      ]),
-      accent: Type.Union([
-        Type.Literal('none'),
-        Type.Literal('coral'),
-        Type.Literal('orange-red'),
-        Type.Literal('cobalt'),
-      ]),
-      text: Type.Literal('none'),
-    },
-    { additionalProperties: false },
-  )
-
-const buildCoverCompileSchema = (preset: CoverStylePreset) =>
-  Type.Object(
-    {
-      recipe: buildCoverRecipeSchema(preset),
-      prompt: Type.String({
-        description:
-          'The compiled four-paragraph Signal Geometry image-generation prompt, in English',
-      }),
-    },
-    { additionalProperties: false },
-  )
 
 const DEFAULT_LANGUAGE_NAME = resolveLanguageName(DEFAULT_SUMMARY_LANG)!
 
