@@ -1,3 +1,23 @@
+## [18.6.2](https://github.com/mx-space/core/compare/v18.6.1...v18.6.2) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** update babel monorepo ([#3050](https://github.com/mx-space/core/issues/3050)) ([c8a8281](https://github.com/mx-space/core/commit/c8a82812a1bc71f42bf9b85cddf0cf2bb29136fb))
+* **deps:** update babel monorepo to v8.1.7 ([#3039](https://github.com/mx-space/core/issues/3039)) ([00b607b](https://github.com/mx-space/core/commit/00b607bf7625c023227ee4c29c00d41d84ce9bc2))
+* **deps:** update dependency @haklex/rich-collab-loro to v0.74.1 ([#3074](https://github.com/mx-space/core/issues/3074)) ([c8fc750](https://github.com/mx-space/core/commit/c8fc750967250da5d8ad54475184b5d3812edf33))
+* **deps:** update dependency cache-manager to v7.2.12 ([#3062](https://github.com/mx-space/core/issues/3062)) ([0ff14a9](https://github.com/mx-space/core/commit/0ff14a9a947ecfe166371ab75734e74a2c4fb8f5))
+* **deps:** update dependency isbot to v5.2.6 ([#3064](https://github.com/mx-space/core/issues/3064)) ([b8f0387](https://github.com/mx-space/core/commit/b8f03870790bfea1b8352c9dfd008213a5c76606))
+* **deps:** update dependency marked to v18.4.2 ([#3065](https://github.com/mx-space/core/issues/3065)) ([7de8408](https://github.com/mx-space/core/commit/7de8408a8a4cd74a527455b64caf02de9c8acf9e))
+* **deps:** update dependency nodemailer to v10.6.7 ([#3025](https://github.com/mx-space/core/issues/3025)) ([f68cb9e](https://github.com/mx-space/core/commit/f68cb9ef650456204f7147d1151c467fedf54db2))
+* **deps:** update dependency qs to v6.17.2 ([#3029](https://github.com/mx-space/core/issues/3029)) ([2158a10](https://github.com/mx-space/core/commit/2158a109bd4514dbcb7cbb0c4ab3d18febffe5b5))
+* **deps:** update dependency typebox to v1.4.12 ([#3041](https://github.com/mx-space/core/issues/3041)) ([915ce0d](https://github.com/mx-space/core/commit/915ce0d1ec2369707f19031d81e7b5541b9bde9c))
+* **deps:** update dependency ws to v8.23.4 ([#3043](https://github.com/mx-space/core/issues/3043)) ([df1e97b](https://github.com/mx-space/core/commit/df1e97b4a1dd1465a56db84fbf8fb95d55df517f))
+
+### Features
+
+* **admin:** show sample images in the cover preset picker ([f90a34c](https://github.com/mx-space/core/commit/f90a34cd23f39c7695a5e9d6fd442a7ae8aef00e))
+* **ai:** add ink field, light study, paper relief and mist horizon cover presets ([4488878](https://github.com/mx-space/core/commit/448887891d7e174c8dae190968c1c3c6bcb34e64))
+
 ## [18.6.1](https://github.com/mx-space/core/compare/v18.6.0...v18.6.1) (2026-12-13)
 
 ### Bug Fixes
