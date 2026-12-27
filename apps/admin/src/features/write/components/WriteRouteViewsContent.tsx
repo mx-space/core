@@ -212,6 +212,7 @@ import type {
 import { buildDocumentCodeSystemMessages } from '~/vendor/rich-editor/utils/code-mode'
 import { useDynamicCatalogSystemMessages } from '~/vendor/rich-editor/utils/dynamic-catalog'
 import type { MetaFieldsSchema } from '~/vendor/rich-editor/utils/meta-tools'
+import { yohakuProseClassName } from '~/vendor/rich-editor/theme'
 
 import { useDraftUploads } from '../draft-uploads'
 import {
@@ -5580,10 +5581,15 @@ function RichWriteSurface(props: {
     maxWidth: '100%',
     ...props.surfaceStyle,
   } satisfies Record<string, string | number>
+  const variant = props.kind === 'note' ? 'note' : 'article'
   const editorOptions: RichEditorWithAgentProps = {
     apiUrl: API_URL,
     autoFocus: props.autoFocus ?? false,
-    className: cn('min-h-136 bg-background', props.surfaceClassName),
+    className: cn(
+      'min-h-136 bg-background',
+      yohakuProseClassName(variant),
+      props.surfaceClassName,
+    ),
     contentClassName: cn('min-h-120 px-4 py-3', props.contentClassName),
     debounceMs: 250,
     editorStyle,
@@ -5625,7 +5631,7 @@ function RichWriteSurface(props: {
     saveExcalidrawSnapshot: draftUploads.saveExcalidrawSnapshot,
     store: agent.store,
     theme: getColorScheme(),
-    variant: props.kind === 'note' ? 'note' : 'article',
+    variant,
   }
 
   return (

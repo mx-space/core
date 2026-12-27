@@ -1,0 +1,425 @@
+/*
+ * Block styles for the Yohaku prose theme (see yohaku-prose.css).
+ *
+ * Yohaku's own block CSS targets the DOM of its static renderer overrides
+ * (.rich-alert-yohaku-label, .yohaku-code, .yohaku-details, ...). The editor
+ * renders haklex's edit DOM instead, so each section below re-draws the same
+ * look on the edit classes. Editing affordances (language picker, copy, type
+ * switchers, table handles) stay; only their appearance changes.
+ *
+ * Tripled or scoped selectors outrank haklex's hashed vanilla-extract
+ * classes, which reach (0,2,0) in contextual rules, regardless of chunk order.
+ */
+
+/* ─── quote (overrides/blockquote.tsx) ──────────────────────────────────── */
+
+.yohaku-prose .rich-quote.rich-quote {
+  margin: 1rem 0;
+  padding: 0 0 0 28px;
+  color: var(--yk-n9);
+  font-family: var(--yk-font-serif);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.yohaku-prose .rich-quote.rich-quote::before {
+  content: '\201C';
+  position: static;
+  display: block;
+  width: auto;
+  margin: 0 0 6px -28px;
+  border-radius: 0;
+  background: none;
+  color: var(--yk-accent);
+  opacity: 0.4;
+  font-family: Georgia, serif;
+  font-size: 48px;
+  font-style: normal;
+  line-height: 0.6;
+}
+
+/* ─── checklist · 痕 ────────────────────────────────────────────────────
+   haklex keeps the box in li::before (Lexical hit-tests clicks against it),
+   so the geometry stays and only the drawing changes: a hairline ring that
+   dissolves into an accent tick once checked. */
+
+.yohaku-prose .rich-checklist .rich-list-item.rich-list-item {
+  --rc-cb-size: 1em;
+}
+
+.yohaku-prose .rich-checklist .rich-list-item.rich-list-item::before {
+  border: 1px solid var(--yk-n4);
+  background-color: transparent;
+}
+
+.yohaku-prose .rich-checklist .rich-list-item-checked.rich-list-item-checked {
+  color: var(--yk-n6);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--yk-n5);
+}
+
+.yohaku-prose .rich-checklist .rich-list-item-checked.rich-list-item-checked::before {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.yohaku-prose .rich-checklist .rich-list-item-checked.rich-list-item-checked::after {
+  left: calc(var(--rc-cb-size) * 0.32);
+  width: calc(var(--rc-cb-size) * 0.36);
+  height: calc(var(--rc-cb-size) * 0.66);
+  border-right: 1.8px solid var(--yk-accent);
+  border-bottom: 1.8px solid var(--yk-accent);
+  top: calc((1lh - var(--rc-cb-size)) / 2 + var(--rc-cb-size) * 0.05);
+}
+
+/* ─── details · 括 ─────────────────────────────────────────────────────── */
+
+.yohaku-prose .rich-details.rich-details {
+  --rd-pull: 18px;
+  position: relative;
+  margin: 1rem calc(-1 * var(--rd-pull));
+  padding: 8px 18px;
+}
+
+.yohaku-prose .rich-details.rich-details::before,
+.yohaku-prose .rich-details.rich-details::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--yk-n5);
+  transition: border-color 0.25s ease;
+  pointer-events: none;
+}
+
+.yohaku-prose .rich-details.rich-details::before {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.yohaku-prose .rich-details.rich-details::after {
+  right: 0;
+  bottom: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.yohaku-prose .rich-details.rich-details[open]::before,
+.yohaku-prose .rich-details.rich-details[open]::after {
+  border-color: var(--yk-accent);
+}
+
+.yohaku-prose .rich-details .rich-details-summary.rich-details-summary {
+  padding: 0;
+  color: var(--yk-n9);
+  font-weight: 500;
+}
+
+.yohaku-prose .rich-details .rich-details-summary.rich-details-summary::after,
+.yohaku-prose .rich-details .rich-details-chevron {
+  display: none;
+}
+
+.yohaku-prose .rich-details .rich-details-summary-text {
+  text-decoration: underline dashed var(--yk-n5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.25s ease;
+}
+
+.yohaku-prose .rich-details[open] .rich-details-summary-text {
+  text-decoration-style: solid;
+  text-decoration-color: var(--yk-accent);
+}
+
+.yohaku-prose .rich-details .rich-details-content.rich-details-content {
+  padding: 6px 0 0;
+  color: var(--yk-n8);
+}
+
+.yohaku-prose .rich-details .rich-details-content.rich-details-content::before {
+  display: none;
+}
+
+/* ─── table (overrides/table.tsx) ───────────────────────────────────────── */
+
+.yohaku-prose .rich-table-scrollable-wrapper {
+  margin: 1.25rem 0;
+}
+
+.yohaku-prose [contenteditable='true'] .rich-table.rich-table {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 1em;
+  line-height: 1.75;
+}
+
+.yohaku-prose .rich-table .rich-table-cell.rich-table-cell {
+  padding: 6px 16px 6px 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--yk-n3) 50%, transparent);
+  background: transparent;
+  color: var(--yk-n9);
+  vertical-align: top;
+}
+
+.yohaku-prose .rich-table .rich-table-cell-header.rich-table-cell-header {
+  padding: 0 16px 6px 0;
+  border-bottom: 1px solid var(--yk-n3);
+  color: var(--yk-n7);
+  font-family: var(--yk-font-sans);
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.yohaku-prose [contenteditable='true'] .rich-table tr > :first-child {
+  padding-left: 0;
+}
+
+.yohaku-prose .rich-table tr:last-child > .rich-table-cell.rich-table-cell {
+  border-bottom: 0;
+}
+
+/* ─── alert · 静谧 ─────────────────────────────────────────────────────── */
+
+.yohaku-prose .rich-alert.rich-alert {
+  margin: 1rem 0;
+  padding: 4px 0 4px 24px;
+}
+
+.yohaku-prose .rich-alert.rich-alert::before {
+  width: 1px;
+  border-radius: 0;
+}
+
+.yohaku-prose .rich-alert .rich-alert-header.rich-alert-header {
+  margin-bottom: 0.375rem;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.yohaku-prose .rich-alert .rich-alert-header button {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* Yohaku shows the label alone; the icon goes, the switcher chevron stays.
+   Read-only headers render the icon bare, editable ones inside a button. */
+.yohaku-prose .rich-alert .rich-alert-icon,
+.yohaku-prose .rich-alert .rich-alert-header button > svg:first-child {
+  display: none;
+}
+
+/* The content is a nested editor whose root resets font-size, so the size
+   goes on the paragraphs as well. */
+.yohaku-prose .rich-alert .rich-alert-content,
+.yohaku-prose .rich-alert .rich-alert-content .rich-paragraph {
+  color: var(--yk-n9);
+  font-size: 14px;
+  line-height: 1.57;
+}
+
+/* ─── banner · 明快 ────────────────────────────────────────────────────── */
+
+.yohaku-prose .rich-banner-note { --yk-marker: var(--yk-info); }
+.yohaku-prose .rich-banner-tip { --yk-marker: var(--yk-success); }
+.yohaku-prose .rich-banner-important { --yk-marker: var(--yk-accent); }
+.yohaku-prose .rich-banner-warning { --yk-marker: var(--yk-warning); }
+.yohaku-prose .rich-banner-caution { --yk-marker: var(--yk-error); }
+
+.yohaku-prose .rich-banner.rich-banner.rich-banner {
+  position: relative;
+  margin: 1rem 0;
+  padding: 18px 14px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: color-mix(in srgb, var(--yk-marker) 7%, transparent);
+}
+
+.yohaku-prose .rich-banner.rich-banner.rich-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--yk-marker) 30%,
+    var(--yk-marker) 70%,
+    transparent 100%
+  );
+}
+
+.yohaku-prose .rich-banner .rich-banner-inner {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The type switcher becomes Yohaku's 8px dot; its padding keeps a usable
+   hit area around it. */
+.yohaku-prose .rich-banner .rich-banner-icon.rich-banner-icon {
+  height: 1lh;
+  margin: 0;
+  padding: 0 4px;
+}
+
+.yohaku-prose .rich-banner .rich-banner-icon > svg {
+  display: none;
+}
+
+.yohaku-prose .rich-banner .rich-banner-icon::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--yk-marker);
+}
+
+.yohaku-prose .rich-banner .rich-banner-content,
+.yohaku-prose .rich-banner .rich-banner-content .rich-paragraph {
+  color: var(--yk-n9);
+  font-size: 14px;
+  line-height: 1.57;
+}
+
+.yohaku-prose .rich-banner .rich-banner-content::before {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--yk-marker);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.54;
+}
+
+.yohaku-prose .rich-banner-note .rich-banner-content::before { content: 'Note'; }
+.yohaku-prose .rich-banner-tip .rich-banner-content::before { content: 'Tip'; }
+.yohaku-prose .rich-banner-important .rich-banner-content::before { content: 'Important'; }
+.yohaku-prose .rich-banner-warning .rich-banner-content::before { content: 'Warning'; }
+.yohaku-prose .rich-banner-caution .rich-banner-content::before { content: 'Caution'; }
+
+/* ─── code block · 一条线 ──────────────────────────────────────────────
+   One 1px neutral rule down the left edge; the header carries identity. */
+
+.yohaku-prose .rr-code-card.rr-code-card {
+  margin: 20px 0;
+  border: 0;
+  border-left: 1px solid var(--yk-n4);
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.54;
+}
+
+.yohaku-prose .rr-code-card .rr-code-header.rr-code-header {
+  height: auto;
+  margin-bottom: 9px;
+  padding: 0 0 0 18px;
+  border-bottom: 0;
+  background: transparent;
+  color: var(--yk-n7);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.yohaku-prose .rr-code-card .rr-code-copy.rr-code-copy {
+  padding: 6px 0;
+  color: var(--yk-n5);
+}
+
+.yohaku-prose .rr-code-card .rr-code-copy.rr-code-copy:hover {
+  background: transparent;
+  color: var(--yk-n7);
+}
+
+.yohaku-prose .rr-code-card .rr-code-copy > svg {
+  display: none;
+}
+
+.yohaku-prose .rr-code-card .rr-code-body .cm-gutters {
+  display: none;
+}
+
+.yohaku-prose .rr-code-card .rr-code-body .cm-scroller {
+  padding-block: 0;
+  line-height: 1.54;
+}
+
+.yohaku-prose .rr-code-card .rr-code-body .cm-content.cm-content {
+  padding: 0 16px 0 18px;
+  color: var(--yk-n9);
+}
+
+.yohaku-prose .rr-code-card .rr-code-scroll > pre {
+  padding: 0 !important;
+}
+
+.yohaku-prose .rr-code-card .line {
+  padding: 0 16px 0 18px;
+}
+
+/* ─── code snippet (CodeShell with tabs) ────────────────────────────────── */
+
+.yohaku-prose .rcs-container.rcs-container {
+  margin: 20px 0;
+  border: 0;
+  border-left: 1px solid var(--yk-n4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.yohaku-prose .rcs-container .rcs-header.rcs-header {
+  min-height: 0;
+  margin-bottom: 9px;
+  padding: 0 0 0 18px;
+}
+
+.yohaku-prose .rcs-container .rcs-tabs.rcs-tabs {
+  gap: 14px;
+}
+
+.yohaku-prose .rcs-container .rcs-tab.rcs-tab {
+  padding: 6px 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--yk-n5);
+  font-family: var(--yk-font-sans);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.yohaku-prose .rcs-container .rcs-tab.rcs-tab .rcs-file-icon {
+  opacity: 0.4;
+}
+
+.yohaku-prose .rcs-container .rcs-tab-active.rcs-tab-active {
+  color: var(--yk-n9);
+  font-weight: 500;
+}
+
+.yohaku-prose .rcs-container .rcs-tab-active.rcs-tab-active .rcs-file-icon {
+  opacity: 1;
+}
+
+.yohaku-prose .rcs-container .rcs-separator {
+  display: none;
+}
+
+.yohaku-prose .rcs-container .rcs-code-body.rcs-code-body {
+  padding: 0 16px 0 18px;
+  font-size: 13px;
+  line-height: 1.54;
+}
