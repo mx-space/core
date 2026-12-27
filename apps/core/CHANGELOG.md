@@ -1,3 +1,15 @@
+## [18.8.0](https://github.com/mx-space/core/compare/v18.7.1...v18.8.0) (2026-12-27)
+
+### Bug Fixes
+
+* **admin:** keep page tab rows usable on narrow screens ([edfb1d8](https://github.com/mx-space/core/commit/edfb1d8d63d14f54dcebaf32b59cb0f534e6bf7c))
+* **admin:** show a placeholder while a topic icon loads or fails ([90091cb](https://github.com/mx-space/core/commit/90091cbdcaa1a81d22d602d1d148b58f2b1fa6c5))
+
+### Features
+
+* **admin:** style the write editor body like Yohaku ([bb5e6fa](https://github.com/mx-space/core/commit/bb5e6fa684e4b985bd356def7499af4a3d425218))
+* **ai:** filter model pickers to models released in the last 3 months ([3e41124](https://github.com/mx-space/core/commit/3e411244467f5649ffc9f7610ee35bc0023f8ea6))
+
 ## [18.7.1](https://github.com/mx-space/core/compare/v18.7.0...v18.7.1) (2026-12-27)
 
 ### Bug Fixes
