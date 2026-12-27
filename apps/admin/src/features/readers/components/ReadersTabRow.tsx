@@ -37,6 +37,7 @@ export function ReadersTabRow(props: {
 
   return (
     <PageTabRow
+      trailingClassName="phone:basis-full"
       trailing={
         <>
           <SelectField
@@ -49,7 +50,7 @@ export function ReadersTabRow(props: {
             triggerClassName="h-8 w-36 text-xs"
             value={props.membershipStatus}
           />
-          <label className="relative flex h-8 w-48 items-center">
+          <label className="relative flex h-8 w-48 items-center phone:w-auto phone:flex-1">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-2 size-3.5 text-fg-subtle"

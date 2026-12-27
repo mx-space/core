@@ -26,17 +26,19 @@ export function SearchIndexTabRow(props: {
 
   return (
     <PageTabRow
+      trailingClassName="phone:basis-full"
       trailing={
         <>
-          <TextInput
-            aria-label={t('searchIndex.filter.langPlaceholder')}
-            className="w-28"
-            controlClassName="h-8"
-            onChange={props.onLangFilter}
-            placeholder={t('searchIndex.filter.langPlaceholder')}
-            value={props.langFilter}
-          />
-          <div className="relative w-56">
+          <div className="w-28 shrink-0">
+            <TextInput
+              aria-label={t('searchIndex.filter.langPlaceholder')}
+              controlClassName="h-8"
+              onChange={props.onLangFilter}
+              placeholder={t('searchIndex.filter.langPlaceholder')}
+              value={props.langFilter}
+            />
+          </div>
+          <div className="relative w-56 min-w-0 phone:w-auto phone:flex-1">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-2.5 top-1/2 z-10 size-3.5 -translate-y-1/2 text-fg-subtle"
