@@ -90,6 +90,8 @@ export interface AIConfig {
 export interface AIProviderModel {
   id: string
   name: string
+  /** Unix seconds */
+  releasedAt?: number
   pricing?: AIModelPricing
   supportedVoices?: string[]
 }

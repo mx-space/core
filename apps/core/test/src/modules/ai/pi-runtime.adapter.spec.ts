@@ -722,6 +722,32 @@ describe('PiRuntimeAdapter', () => {
       )
     })
 
+    it('reports releasedAt from released, falling back to created', async () => {
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          data: [
+            // Vercel AI Gateway: created is the gateway listing time, released is the model release.
+            {
+              id: 'alibaba/qwen-3-14b',
+              created: 1755815280,
+              released: 1745798400,
+            },
+            // OpenRouter: only created, the date the model was added.
+            { id: 'moonshotai/kimi-k3.2-flash', created: 1798207066 },
+            { id: 'undated' },
+          ],
+        }),
+      } as Response)
+
+      const models = await adapterWithModelListUrl().listModels()
+      expect(models.map((m) => [m.id, m.releasedAt])).toEqual([
+        ['alibaba/qwen-3-14b', 1745798400],
+        ['moonshotai/kimi-k3.2-flash', 1798207066],
+        ['undated', undefined],
+      ])
+    })
+
     it('propagates a non-2xx modelListUrl response as an error', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValue({
         ok: false,

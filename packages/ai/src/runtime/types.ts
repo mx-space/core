@@ -113,7 +113,8 @@ export interface StreamMessageOptions extends Omit<
 export interface ModelInfo {
   id: string
   name: string
-  created?: number
+  /** Unix seconds; the upstream `released` date, else its `created` (listing) date. */
+  releasedAt?: number
   pricing?: ModelPricing
   supportedVoices?: string[]
 }

@@ -1136,6 +1136,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
         id?: unknown
         name?: unknown
         created?: unknown
+        released?: unknown
         pricing?: unknown
         supported_voices?: unknown
       }>
@@ -1149,6 +1150,7 @@ export class PiRuntimeAdapter implements IModelRuntime {
           id: string
           name?: unknown
           created?: unknown
+          released?: unknown
           pricing?: unknown
           supported_voices?: unknown
         } => typeof item.id === 'string' && item.id.length > 0,
@@ -1166,7 +1168,12 @@ export class PiRuntimeAdapter implements IModelRuntime {
             typeof item.name === 'string' && item.name.length > 0
               ? item.name
               : item.id,
-          created: typeof item.created === 'number' ? item.created : undefined,
+          releasedAt:
+            typeof item.released === 'number'
+              ? item.released
+              : typeof item.created === 'number'
+                ? item.created
+                : undefined,
           ...(pricing ? { pricing } : {}),
           ...(supportedVoices.length > 0 ? { supportedVoices } : {}),
         }

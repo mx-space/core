@@ -1,3 +1,4 @@
+import { useAtomValue } from 'jotai'
 import { ChevronDown } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
@@ -13,8 +14,14 @@ import type {
   AIProviderModel,
   AIReasoningEffort,
 } from '../../types/settings'
+import {
+  filterRecentModels,
+  hasReleaseDates,
+  recentModelsOnlyAtom,
+} from '../../utils/model-release'
 import { formatAIProviderLabel } from '../../utils/settings'
 import { AIModelOption, openHighlightedModelPricing } from './AIModelOption'
+import { RecentModelsToggle } from './RecentModelsToggle'
 
 const REASONING_EFFORTS: AIReasoningEffort[] = ['none', 'low', 'medium', 'high']
 
@@ -40,9 +47,18 @@ export function AIModelAssignmentField(props: {
       ? (provider.capabilities?.text ?? true)
       : Boolean(provider.capabilities?.[capability]),
   )
-  const modelIds = useMemo(
-    () => providerModels.map((model) => model.id),
+  const recentOnly = useAtomValue(recentModelsOnlyAtom)
+  const canFilterByRelease = useMemo(
+    () => hasReleaseDates(providerModels),
     [providerModels],
+  )
+  const modelIds = useMemo(
+    () =>
+      (recentOnly && canFilterByRelease
+        ? filterRecentModels(providerModels, { keepId: modelValue })
+        : providerModels
+      ).map((model) => model.id),
+    [canFilterByRelease, modelValue, providerModels, recentOnly],
   )
   const modelById = useMemo(
     () => new Map(providerModels.map((model) => [model.id, model])),
@@ -161,6 +177,11 @@ export function AIModelAssignmentField(props: {
             </Combobox.Trigger>
           </Combobox.Control>
           <Combobox.Content>
+            {canFilterByRelease ? (
+              <div className="flex justify-end border-b border-border px-1.5 py-1">
+                <RecentModelsToggle />
+              </div>
+            ) : null}
             <Combobox.Empty />
             <Scroll
               className="max-h-72"

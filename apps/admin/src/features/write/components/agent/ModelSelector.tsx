@@ -1,7 +1,14 @@
+import { useAtomValue } from 'jotai'
 import { Check, ChevronDown, Search } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 
 import type { ProviderModelsResponse } from '~/api/ai'
+import { RecentModelsToggle } from '~/features/settings/components/ai/RecentModelsToggle'
+import {
+  filterRecentModels,
+  hasReleaseDates,
+  recentModelsOnlyAtom,
+} from '~/features/settings/utils/model-release'
 import { useI18n } from '~/i18n'
 import { Popover } from '~/ui/overlay/popover'
 import { cn } from '~/utils/cn'
@@ -56,6 +63,11 @@ export function ModelSelector({
     readRecentModels(),
   )
   const inputRef = useRef<HTMLInputElement>(null)
+  const recentOnly = useAtomValue(recentModelsOnlyAtom)
+  const canFilterByRelease = useMemo(
+    () => providerGroups.some((group) => hasReleaseDates(group.models)),
+    [providerGroups],
+  )
 
   const triggerLabel = useMemo(() => {
     if (isLoading) return t('write.agent.modelLoading')
@@ -72,13 +84,22 @@ export function ModelSelector({
 
     const providerViews = providerGroups
       .map((group) => {
+        const candidates =
+          recentOnly && canFilterByRelease
+            ? filterRecentModels(group.models, {
+                keepId:
+                  selectedModel?.providerId === group.providerId
+                    ? selectedModel.modelId
+                    : undefined,
+              })
+            : group.models
         const models = normalized
-          ? group.models.filter(
+          ? candidates.filter(
               (model) =>
                 model.name.toLowerCase().includes(normalized) ||
                 model.id.toLowerCase().includes(normalized),
             )
-          : group.models
+          : candidates
         if (models.length === 0) return null
         return {
           key: group.providerId,
@@ -111,7 +132,15 @@ export function ModelSelector({
       },
       ...providerViews,
     ]
-  }, [query, providerGroups, recents, t])
+  }, [
+    query,
+    providerGroups,
+    recents,
+    t,
+    recentOnly,
+    canFilterByRelease,
+    selectedModel,
+  ])
 
   const isEmpty = !isLoading && providerGroups.length === 0
   const hasResults = groups.some((group) => group.rows.length > 0)
@@ -170,6 +199,7 @@ export function ModelSelector({
             ref={inputRef}
             value={query}
           />
+          {canFilterByRelease ? <RecentModelsToggle /> : null}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto py-1">
           {hasResults ? (

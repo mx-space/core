@@ -2114,6 +2114,9 @@ export const zhCN = {
   'settings.ai.assignment.providerAriaLabel': '{label}服务商',
   'settings.ai.assignment.providerNone': '不指定',
   'settings.ai.pricing.keyboardHint': '选中模型后按 Alt + → 查看价格详情',
+  'settings.ai.models.recentOnly': '近 3 个月',
+  'settings.ai.models.recentOnlyHint':
+    '仅显示近 3 个月发布的模型，无发布日期的模型照常显示',
   'settings.ai.pricing.details': '{model} 价格详情',
   'settings.ai.pricing.price': '单价',
   'settings.ai.pricing.item': '计费项',

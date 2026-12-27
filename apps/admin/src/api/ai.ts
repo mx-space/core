@@ -182,6 +182,8 @@ export interface TranslationByRefResponse {
 export interface ProviderModel {
   id: string
   name: string
+  /** Unix seconds */
+  releasedAt?: number
   pricing?: {
     completion?: string
     image?: string

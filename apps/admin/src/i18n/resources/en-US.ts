@@ -2209,6 +2209,9 @@ export const enUS = {
   'settings.ai.assignment.openModelList': 'Open model list',
   'settings.ai.assignment.providerAriaLabel': '{label} provider',
   'settings.ai.assignment.providerNone': 'Unassigned',
+  'settings.ai.models.recentOnly': 'Last 3 months',
+  'settings.ai.models.recentOnlyHint':
+    'Show only models released in the last 3 months; models without a release date stay listed',
   'settings.ai.pricing.keyboardHint':
     'Highlight a model, then press Alt + → for pricing details',
   'settings.ai.pricing.details': '{model} pricing details',
