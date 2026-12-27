@@ -1,0 +1,226 @@
+/*
+ * Yohaku prose theme for the admin write surface.
+ *
+ * Mirrors how Yohaku (the public site) renders a Lexical article, so the
+ * editor body reads like the published page. Sources of truth in the Yohaku
+ * repo: yohaku-oss/packages/rich-content/src/lexical/theme.ts,
+ * src/styles/yohaku-block-styles.css, apps/web/src/styles/variables.css and
+ * cjk-typography.css. Block-level rules live in yohaku-blocks.css.
+ *
+ * Colours reach haklex through its --rc-host-* hooks, so light/dark switches
+ * with the admin .dark class instead of an inline style.
+ */
+
+@import './fonts/misans.css';
+@import './yohaku-blocks.css';
+
+@font-face {
+  font-family: 'Yohaku Sans';
+  src: url('./fonts/YohakuSans-VF.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.yohaku-prose {
+  /* Yohaku neutral scale (light), read from the live site */
+  --yk-n1: #f9f8f5;
+  --yk-n2: #f0efeb;
+  --yk-n3: #e3e1db;
+  --yk-n4: #d0cec6;
+  --yk-n5: #a8a69f;
+  --yk-n6: #787670;
+  --yk-n7: #5c5a55;
+  --yk-n8: #403f3a;
+  --yk-n9: #24231f;
+  --yk-n10: #141312;
+  /* Yohaku's seasonal accent is computed per solar term; the editor uses
+     the renderer's documented fallback instead. */
+  --yk-accent: #c56473;
+  --yk-info: #3d6896;
+  --yk-success: #5e9f7e;
+  --yk-warning: #a87a3d;
+  --yk-error: #a64953;
+
+  --yk-font-sans:
+    'Yohaku Sans', 'MiSans', system-ui, -apple-system, 'PingFang SC',
+    'Microsoft YaHei', 'Segoe UI', Roboto, Helvetica, 'Noto Sans SC',
+    'Hiragino Sans GB', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --yk-font-serif:
+    'Noto Serif CJK SC', 'Noto Serif SC', 'Source Han Serif SC',
+    'Source Han Serif', source-han-serif-sc, 'SongTi SC', SimSun,
+    'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+  --yk-font-mono:
+    'OperatorMonoSSmLig Nerd Font', 'Cascadia Code PL',
+    'FantasqueSansMono Nerd Font', 'operator mono', JetBrainsMono,
+    'Fira code Retina', 'Fira code', Consolas, Monaco, 'Hannotate SC',
+    monospace;
+
+  --rc-host-font-family: var(--yk-font-sans);
+  --rc-host-font-family-sans: var(--yk-font-sans);
+  --rc-host-font-family-serif: var(--yk-font-serif);
+  --rc-host-font-mono: var(--yk-font-mono);
+
+  --rc-host-accent: var(--yk-accent);
+  --rc-host-accent-light: color-mix(in srgb, var(--yk-accent) 20%, transparent);
+  --rc-host-link: currentColor;
+  --rc-host-quote-border: var(--yk-accent);
+  --rc-host-code-bg: transparent;
+  --rc-host-code-header-bg: transparent;
+  --rc-host-alert-info: var(--yk-info);
+  --rc-host-alert-tip: var(--yk-success);
+  --rc-host-alert-important: var(--yk-accent);
+  --rc-host-alert-warning: var(--yk-warning);
+  --rc-host-alert-caution: var(--yk-error);
+}
+
+.dark .yohaku-prose,
+.yohaku-prose[data-theme='dark'] {
+  --yk-n1: #141414;
+  --yk-n2: #242424;
+  --yk-n3: #404040;
+  --yk-n4: #5c5c5c;
+  --yk-n5: #787878;
+  --yk-n6: #a8a8a8;
+  --yk-n7: #d0d0d0;
+  --yk-n8: #e3e3e3;
+  --yk-n9: #f0f0f0;
+  --yk-n10: #f8f8f8;
+  --yk-accent: #e095a4;
+  --yk-info: #7090b3;
+  --yk-success: #8cbea3;
+  --yk-warning: #c8a06b;
+  --yk-error: #c8767f;
+}
+
+/* Notes render in serif on Yohaku (createYohakuThemeStyle('note')). */
+.yohaku-prose--note {
+  --rc-host-font-family: var(--yk-font-serif);
+}
+
+/* ─── CJK typography (cjk-typography.css) ───────────────────────────────── */
+
+.yohaku-prose [contenteditable='true'] {
+  /* Yohaku drops synthetic CJK/Latin gaps in editable fields. */
+  text-autospace: no-autospace;
+  text-spacing-trim: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.yohaku-prose :where(.rich-paragraph) {
+  text-wrap: pretty;
+}
+
+.yohaku-prose :where(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+  font-feature-settings: 'palt';
+  word-break: auto-phrase;
+}
+
+.yohaku-prose em:is(:lang(ja), :lang(zh)) {
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* ─── headings (overrides/heading.tsx) ──────────────────────────────────── */
+
+.yohaku-prose :is(h1, h2, h3, h4, h5, h6)[class*='rich-heading-'] {
+  line-height: 1.25;
+  letter-spacing: normal;
+}
+
+.yohaku-prose .rich-heading-h1 {
+  margin: 1.5em 0 0.5em;
+  font-size: 2em;
+  font-weight: 700;
+}
+
+.yohaku-prose .rich-heading-h2 {
+  margin: 1.4em 0 0.45em;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.yohaku-prose .rich-heading-h3 {
+  margin: 1.3em 0 0.4em;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
+.yohaku-prose .rich-heading-h4 {
+  margin: 1.2em 0 0.35em;
+  font-size: 1.125em;
+  font-weight: 600;
+}
+
+.yohaku-prose .rich-heading-h5 {
+  margin: 1.1em 0 0.3em;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.yohaku-prose .rich-heading-h6 {
+  margin: 1em 0 0.25em;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: inherit;
+}
+
+/* ─── inline marks ──────────────────────────────────────────────────────── */
+
+.yohaku-prose .rich-text-code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--yk-n9);
+  font-family: var(--yk-font-mono);
+  font-size: 0.8125em;
+}
+
+/* layer.css: links keep the text colour; an accent bar grows on hover. The
+   faint underline is an editor-only addition so a link stays findable when
+   its favicon fails to load. */
+.yohaku-prose .rich-link.rich-link {
+  color: currentColor;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--yk-n5) 45%, transparent);
+  text-underline-offset: 3px;
+  background-image: linear-gradient(var(--yk-accent), var(--yk-accent));
+  background-position: left 1.2em;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  transition:
+    background-size 500ms ease,
+    text-decoration-color 500ms ease;
+}
+
+.yohaku-prose .rich-link.rich-link:hover {
+  text-decoration-color: transparent;
+  background-size: 100% 1.5px;
+  transition:
+    background-size 250ms ease,
+    text-decoration-color 250ms ease;
+}
+
+/* mark · 套色: a flat accent plate printed slightly off register. */
+.yohaku-prose .rich-text-highlight {
+  --hl-band: color-mix(in oklab, var(--yk-accent) 34%, transparent);
+  padding: 0 0.22em 0 0.04em;
+  margin: 0 -0.22em 0 -0.04em;
+  background: linear-gradient(var(--hl-band), var(--hl-band)) 0.22em 92% /
+    100% 0.56em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: none;
+  transition: none;
+}
+
+.dark .yohaku-prose .rich-text-highlight {
+  --hl-band: color-mix(in oklab, var(--yk-accent) 28%, transparent);
+}
+
+.yohaku-prose .rich-hr {
+  margin: 3.5em auto;
+}
