@@ -101,6 +101,15 @@ const harness = (options: { crdt?: boolean; online?: boolean } = {}) => {
       return { id, status: TaskStatus.Completed }
     }),
   }
+  const notes = {
+    create: vi.fn(),
+    findById: vi.fn(async () => ({
+      contentFormat: 'markdown',
+      id: 'note-1',
+      isPublished: options.online ?? true,
+    })),
+    updateById: vi.fn(async () => ({ id: 'note-1', isPublished: true })),
+  }
   const processor = {
     registerHandler: vi.fn((registered) => {
       handler = registered
@@ -109,7 +118,7 @@ const harness = (options: { crdt?: boolean; online?: boolean } = {}) => {
   const service = new PublishService(
     drafts as never,
     posts as never,
-    { create: vi.fn(), findById: vi.fn(), updateById: vi.fn() } as never,
+    notes as never,
     { create: vi.fn(), findById: vi.fn(), updateById: vi.fn() } as never,
     { dryRunMarkdownToLexical: vi.fn() } as never,
     aiTasks as never,
@@ -154,6 +163,7 @@ const harness = (options: { crdt?: boolean; online?: boolean } = {}) => {
     branch,
     create,
     drafts,
+    notes,
     order,
     payload: () => payload!,
     posts,
@@ -401,6 +411,25 @@ describe('CreatePublishJobSchema aiResources', () => {
 
   it('remembers AI choices unless told otherwise', () => {
     expect(CreatePublishJobSchema.parse(base).rememberAiResources).toBe(true)
+  })
+})
+
+describe('PublishService note fields', () => {
+  it('hands the scheduled public time to the note as a Date', async () => {
+    const { branch, create, notes, run } = harness()
+    branch.document.refType = DraftRefType.Note
+    branch.headRevision.typeSpecificData = {
+      publicAt: '2027-01-01T00:00:00.000Z',
+    } as never
+
+    await create()
+    await run()
+
+    const data = notes.updateById.mock.calls[0][1] as { publicAt: unknown }
+    expect(data.publicAt).toBeInstanceOf(Date)
+    expect((data.publicAt as Date).toISOString()).toBe(
+      '2027-01-01T00:00:00.000Z',
+    )
   })
 })
 

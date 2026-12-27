@@ -352,6 +352,16 @@ export class PublishService implements OnModuleInit {
           : new Date()
         : null
     }
+    // Snapshots are stored as JSON, so dates come back as strings.
+    if (
+      payload.refType === DraftRefType.Note &&
+      typeSpecificData.publicAt != null &&
+      !(typeSpecificData.publicAt instanceof Date)
+    ) {
+      typeSpecificData.publicAt = new Date(
+        typeSpecificData.publicAt as string | number,
+      )
+    }
     return {
       ...typeSpecificData,
       content: snapshot.content ?? undefined,
