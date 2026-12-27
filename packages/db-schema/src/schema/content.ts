@@ -158,6 +158,9 @@ export const notes = pgTable(
       onDelete: 'set null',
     }),
     modifiedAt: tsCol('modified_at'),
+    // Set once the note has been announced to readers (NOTE_CREATE to
+    // visitors). A scheduled note keeps it null until its public time.
+    announcedAt: tsCol('announced_at'),
   },
   (table) => [
     uniqueIndex('notes_nid_uniq').on(table.nid),

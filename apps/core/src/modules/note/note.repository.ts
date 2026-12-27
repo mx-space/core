@@ -967,6 +967,61 @@ export class NoteRepository extends BaseRepository {
     return rows.map((row) => mapWithTopic(row.note, row.topic))
   }
 
+  /** Records that the note has been announced, keeping the first time. */
+  async markAnnounced(id: EntityId | string): Promise<void> {
+    await this.db
+      .update(notes)
+      .set({ announcedAt: new Date() })
+      .where(and(eq(notes.id, parseEntityId(id)), isNull(notes.announcedAt)))
+  }
+
+  /**
+   * Claims the announcement of one published, visible note that has not been
+   * announced yet. Returns false when another caller already claimed it.
+   */
+  async claimAnnouncement(id: EntityId | string): Promise<boolean> {
+    const rows = await this.db
+      .update(notes)
+      .set({ announcedAt: sql`now()` })
+      .where(
+        and(
+          eq(notes.id, parseEntityId(id)),
+          eq(notes.isPublished, true),
+          isNull(notes.announcedAt),
+          or(isNull(notes.publicAt), lte(notes.publicAt, sql`now()`)),
+        ),
+      )
+      .returning({ id: notes.id })
+    return rows.length > 0
+  }
+
+  /**
+   * Claims scheduled notes whose public time has passed and that were never
+   * announced. Safe to run from several replicas at once.
+   */
+  async claimDueAnnouncements(limit: number): Promise<EntityId[]> {
+    const due = this.db
+      .select({ id: notes.id })
+      .from(notes)
+      .where(
+        and(
+          eq(notes.isPublished, true),
+          isNotNull(notes.publicAt),
+          lte(notes.publicAt, sql`now()`),
+          isNull(notes.announcedAt),
+        ),
+      )
+      .orderBy(asc(notes.publicAt))
+      .limit(limit)
+      .for('update', { skipLocked: true })
+    const rows = await this.db
+      .update(notes)
+      .set({ announcedAt: sql`now()` })
+      .where(inArray(notes.id, due))
+      .returning({ id: notes.id })
+    return rows.map((row) => toEntityId(row.id) as EntityId)
+  }
+
   async findScheduled(limit: number): Promise<ScheduledNoteRow[]> {
     const rows = await this.db
       .select({

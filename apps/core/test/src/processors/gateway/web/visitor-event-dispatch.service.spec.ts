@@ -74,6 +74,41 @@ const createService = (enricher: Record<string, any> = {}) => {
   return { broadcasts, service, translationService, webGateway }
 }
 
+describe('VisitorEventDispatchService scheduled notes', () => {
+  const noteWith = (publicAt: Date) => ({
+    id: 'note-1',
+    isPublished: true,
+    password: null,
+    publicAt,
+    text: '正文',
+    title: '标题',
+  })
+
+  it('broadcasts updates to a note whose public time has passed', async () => {
+    const doc = noteWith(new Date(Date.now() - 60_000))
+    const { broadcasts, service } = createService({
+      enrichPayload: vi.fn(async () => doc),
+    })
+
+    await service.onNoteUpdate({ id: 'note-1' })
+
+    expect(broadcasts.map((item) => item.event)).toContain(
+      BusinessEvents.NOTE_UPDATE,
+    )
+  })
+
+  it('keeps updates to a note that is not public yet', async () => {
+    const doc = noteWith(new Date(Date.now() + 3_600_000))
+    const { broadcasts, service } = createService({
+      enrichPayload: vi.fn(async () => doc),
+    })
+
+    await service.onNoteUpdate({ id: 'note-1' })
+
+    expect(broadcasts).toEqual([])
+  })
+})
+
 describe('VisitorEventDispatchService socket localization', () => {
   it('broadcasts note update payloads with article and topic translations for socket lang', async () => {
     const { broadcasts, service } = createService()

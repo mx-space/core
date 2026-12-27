@@ -327,16 +327,7 @@ export class NoteService {
         this.eventManager.emit(EventBusEvents.CleanAggregateCache, null, {
           scope: EventScope.TO_SYSTEM,
         }),
-        !options.silent &&
-          this.eventManager.emit(
-            BusinessEvents.NOTE_CREATE,
-            { id: note.id },
-            {
-              scope: note.isPublished
-                ? EventScope.TO_SYSTEM_VISITOR
-                : EventScope.TO_SYSTEM,
-            },
-          ),
+        !options.silent && this.announceCreated(note),
         !normalizedSlug &&
           this.aiSlugBackfillService
             .createBackfillTaskForNotes([note.id])
@@ -478,6 +469,21 @@ export class NoteService {
     }
     if (!updated) throw createAppException(AppErrorCode.NO_CONTENT_MODIFIABLE)
 
+    if (
+      !options.firstPublish &&
+      oldDoc.isPublished &&
+      updated.isPublished &&
+      isNoteSecret(oldDoc) &&
+      !isNoteSecret(updated) &&
+      (await this.noteRepository.claimAnnouncement(id))
+    ) {
+      await this.eventManager.emit(
+        BusinessEvents.NOTE_CREATE,
+        { id: updated.id },
+        { scope: EventScope.TO_SYSTEM_VISITOR },
+      )
+    }
+
     await this.trackSeoPathChanges(
       oldDoc,
       {
@@ -518,21 +524,47 @@ export class NoteService {
     return updated
   }
 
+  /**
+   * Announces a newly created note. A published note scheduled for later is
+   * left to NoteAnnouncementService, which announces it at its public time.
+   */
+  private async announceCreated(note: NoteRow) {
+    if (note.isPublished && isNoteSecret(note)) return
+    await this.eventManager.emit(
+      BusinessEvents.NOTE_CREATE,
+      { id: note.id },
+      {
+        scope: note.isPublished
+          ? EventScope.TO_SYSTEM_VISITOR
+          : EventScope.TO_SYSTEM,
+      },
+    )
+    if (note.isPublished) await this.noteRepository.markAnnounced(note.id)
+  }
+
   private broadcastNoteUpdateEvent = debounce(
     async (updated: NoteRow, wasPublished: boolean, firstPublish = false) => {
       if (!updated) return
-      this.eventManager.emit(
+      const event =
         wasPublished === updated.isPublished
           ? BusinessEvents.NOTE_UPDATE
           : !updated.isPublished
             ? BusinessEvents.NOTE_UNPUBLISH
             : firstPublish
               ? BusinessEvents.NOTE_CREATE
-              : BusinessEvents.NOTE_REPUBLISH,
+              : BusinessEvents.NOTE_REPUBLISH
+      const scheduled = isNoteSecret(updated)
+      if (event === BusinessEvents.NOTE_CREATE) {
+        // Announced by NoteAnnouncementService once the public time arrives.
+        if (scheduled) return
+        await this.noteRepository.markAnnounced(updated.id)
+      }
+      this.eventManager.emit(
+        event,
         { id: updated.id },
         {
           scope:
-            wasPublished || updated.isPublished
+            (wasPublished || updated.isPublished) && !scheduled
               ? EventScope.TO_SYSTEM_VISITOR
               : EventScope.TO_SYSTEM,
         },

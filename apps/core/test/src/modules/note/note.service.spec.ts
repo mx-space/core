@@ -189,6 +189,86 @@ describe('NoteService', () => {
     )
   })
 
+  it('holds back NOTE_CREATE for a first publish scheduled in the future', async () => {
+    vi.useFakeTimers()
+    const { eventManager, repository, service } = createService()
+
+    ;(service as any).broadcastNoteUpdateEvent(
+      createNote({ publicAt: new Date(Date.now() + 3_600_000) }),
+      false,
+      true,
+    )
+    await vi.advanceTimersByTimeAsync(1100)
+    vi.useRealTimers()
+
+    expect(eventManager.emit).not.toHaveBeenCalled()
+    expect(repository.markAnnounced).not.toHaveBeenCalled()
+  })
+
+  it('records the announcement when a first publish goes out', async () => {
+    vi.useFakeTimers()
+    const { repository, service } = createService()
+
+    ;(service as any).broadcastNoteUpdateEvent(createNote(), false, true)
+    await vi.advanceTimersByTimeAsync(1100)
+    vi.useRealTimers()
+
+    expect(repository.markAnnounced).toHaveBeenCalledWith('note-1')
+  })
+
+  it('keeps updates to a scheduled note away from visitors', async () => {
+    vi.useFakeTimers()
+    const { eventManager, service } = createService()
+
+    ;(service as any).broadcastNoteUpdateEvent(
+      createNote({ publicAt: new Date(Date.now() + 3_600_000) }),
+      true,
+    )
+    await vi.advanceTimersByTimeAsync(1100)
+    vi.useRealTimers()
+
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.NOTE_UPDATE,
+      { id: 'note-1' },
+      { scope: EventScope.TO_SYSTEM },
+    )
+  })
+
+  it('does not announce a created note scheduled in the future', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findBySlug.mockResolvedValue(null)
+    repository.create.mockResolvedValue(
+      createNote({ publicAt: new Date(Date.now() + 3_600_000) }),
+    )
+
+    await service.create({ title: 'Hello', slug: 'hello', text: 'body' } as any)
+    await runScheduled()
+
+    expect(eventManager.emit).not.toHaveBeenCalledWith(
+      BusinessEvents.NOTE_CREATE,
+      expect.anything(),
+      expect.anything(),
+    )
+  })
+
+  it('announces a scheduled note at once when its public time is removed', async () => {
+    const { eventManager, repository, service } = createService()
+    repository.findById.mockResolvedValue(
+      createNote({ publicAt: new Date(Date.now() + 3_600_000) }),
+    )
+    repository.update.mockResolvedValue(createNote({ publicAt: null }))
+    repository.claimAnnouncement.mockResolvedValue(true)
+
+    await service.updateById('note-1', { publicAt: null } as any)
+
+    expect(repository.claimAnnouncement).toHaveBeenCalledWith('note-1')
+    expect(eventManager.emit).toHaveBeenCalledWith(
+      BusinessEvents.NOTE_CREATE,
+      { id: 'note-1' },
+      { scope: EventScope.TO_SYSTEM_VISITOR },
+    )
+  })
+
   it('emits NOTE_UNPUBLISH without permanent-delete semantics', async () => {
     vi.useFakeTimers()
     const { eventManager, service } = createService()

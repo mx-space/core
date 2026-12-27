@@ -206,7 +206,13 @@ export class VisitorEventDispatchService implements OnModuleInit {
     )
     if (!doc || doc === payload) return
 
-    if (doc.password || doc.isPublished === false || doc.publicAt) return
+    if (
+      doc.password ||
+      doc.isPublished === false ||
+      (doc.publicAt && new Date(doc.publicAt) > new Date())
+    ) {
+      return
+    }
 
     await this.broadcastWithTranslation(
       BusinessEvents.NOTE_UPDATE,

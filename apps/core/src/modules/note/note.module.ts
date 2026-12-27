@@ -10,6 +10,7 @@ import { DraftModule } from '../draft/draft.module'
 import { EnrichmentModule } from '../enrichment/enrichment.module'
 import { SlugTrackerModule } from '../slug-tracker/slug-tracker.module'
 import { TopicModule } from '../topic/topic.module'
+import { NoteAnnouncementService } from './note-announcement.service'
 import { NoteController } from './note.controller'
 import { NoteRepository } from './note.repository'
 import { NoteService } from './note.service'
@@ -19,6 +20,7 @@ import { NoteService } from './note.service'
   providers: [
     NoteService,
     NoteRepository,
+    NoteAnnouncementService,
     ContentMigrationCommitService,
     { provide: NOTE_SERVICE_TOKEN, useExisting: NoteService },
   ],

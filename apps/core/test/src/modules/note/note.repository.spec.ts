@@ -94,4 +94,41 @@ describe('NoteRepository', () => {
 
     expect(created.nid).toBe(42)
   })
+
+  describe('scheduled announcements', () => {
+    const past = () => new Date(Date.now() - 60_000)
+    const future = () => new Date(Date.now() + 3_600_000)
+    const markdown = { contentFormat: ContentFormat.Markdown }
+
+    it('claims each due scheduled note once', async () => {
+      const due = await repository.create({ ...markdown, publicAt: past() })
+      await repository.create({ ...markdown, publicAt: future() })
+      await repository.create(markdown)
+      await repository.create({
+        ...markdown,
+        isPublished: false,
+        publicAt: past(),
+      })
+
+      expect(await repository.claimDueAnnouncements(10)).toEqual([due.id])
+      expect(await repository.claimDueAnnouncements(10)).toEqual([])
+    })
+
+    it('skips a scheduled note that was already announced', async () => {
+      const note = await repository.create({ ...markdown, publicAt: past() })
+      await repository.markAnnounced(note.id)
+
+      expect(await repository.claimDueAnnouncements(10)).toEqual([])
+    })
+
+    it('claims a note only once it is visible', async () => {
+      const note = await repository.create({ ...markdown, publicAt: future() })
+      expect(await repository.claimAnnouncement(note.id)).toBe(false)
+
+      await repository.update(note.id, { publicAt: null })
+
+      expect(await repository.claimAnnouncement(note.id)).toBe(true)
+      expect(await repository.claimAnnouncement(note.id)).toBe(false)
+    })
+  })
 })
