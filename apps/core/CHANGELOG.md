@@ -1,3 +1,11 @@
+## [18.7.1](https://github.com/mx-space/core/compare/v18.7.0...v18.7.1) (2026-12-27)
+
+### Bug Fixes
+
+* **deps:** update dependency @nestjs/event-emitter to v12.0.4 ([#3088](https://github.com/mx-space/core/issues/3088)) ([f0df64e](https://github.com/mx-space/core/commit/f0df64e2bf44f6bfeb0042a887ea1951626f96c2))
+* **note:** announce scheduled notes when their public time arrives ([29e5a9b](https://github.com/mx-space/core/commit/29e5a9b2e7870c1f868251dc19d7d82b6e7dbc18))
+* **publish:** convert a scheduled note's publicAt back to a Date ([7049aa6](https://github.com/mx-space/core/commit/7049aa6a56e4be743fb78791cacec7500f3a7c62))
+
 ## [18.7.0](https://github.com/mx-space/core/compare/v18.6.2...v18.7.0) (2026-12-27)
 
 ### Features

@@ -1,23 +1,17 @@
 ## TL;DR
 
-The editor's AI writing assistant now works by running short scripts in the browser, using far fewer tokens and showing each step live.
-
-## Highlights
-
-The write agent in the admin editor has been rebuilt. Instead of driving a simulated shell, the model writes small JavaScript scripts that run in a sandboxed engine inside your browser and edit the article block by block. Server-side abilities such as article search and web reading are available to those scripts as functions. In our ten-task comparison the new agent finished every task while sending 57% fewer prompt tokens.
-
-Long-running work is now visible while it happens. Each script shows as one step in the conversation, with the functions it calls, how long each took and the lines it logs, updating live. A script that keeps running in the background stays marked as running, with its elapsed time, until it really ends.
+Scheduled notes now publish cleanly and reach readers, webhooks, push and email exactly when their public time arrives.
 
 ## Changes
 
-### Features
-- The write agent runs in code mode: scripts in a browser sandbox with CPU, memory and time limits, block-level article editing, and server tools exposed as functions ([8600fc1](https://github.com/mx-space/core/commit/8600fc19eb5d172d86e9491929fdfb174edde5ae))
-- The agent's progress trace shows what a running script is doing: its function calls, their timing and its console output, live ([b96976f](https://github.com/mx-space/core/commit/b96976fe2))
+- Publishing a note with a scheduled public time no longer fails with `e.toISOString is not a function` ([7049aa6](https://github.com/mx-space/core/commit/7049aa6a56e4be743fb78791cacec7500f3a7c62))
+- A scheduled note is announced when its public time arrives rather than when you publish it. Webhooks no longer get the note before it is public, and WebSocket readers, Push Relay and email subscribers now hear about it at the scheduled time. Removing the scheduled time announces the note right away, and visitors get live updates again for notes that are already public ([29e5a9b](https://github.com/mx-space/core/commit/29e5a9b2e7870c1f868251dc19d7d82b6e7dbc18))
+- Updated `@nestjs/event-emitter` to v12.0.4 ([#3088](https://github.com/mx-space/core/issues/3088))
 
 ## Upgrade Notes
 
-Write agent conversations from earlier versions are not carried over to the new agent; start a new conversation after upgrading.
+Migration `0051_note_announced_at` adds a nullable `notes.announced_at` column and marks every note that is already visible as announced, so older notes are not announced again. It runs in the usual `mx-migrate` release step.
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.6.2...v18.7.0
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.7.0...v18.7.1
