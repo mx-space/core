@@ -44,3 +44,12 @@ export function createTtsProtocolAdapterRegistry(): ProtocolAdapterRegistry<
 
 export const defaultTtsProtocolAdapterRegistry =
   createTtsProtocolAdapterRegistry()
+
+function isMossEndpoint(endpoint?: string): boolean {
+  if (!endpoint) return false
+  try {
+    return new URL(endpoint).hostname.toLowerCase() === 'api.moss.cn'
+  } catch {
+    return false
+  }
+}
