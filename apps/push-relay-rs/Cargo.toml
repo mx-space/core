@@ -25,7 +25,7 @@ serde_path_to_error = "0.1.20"
 sha2 = "0.11.0"
 subtle = "2.6.1"
 tokio = { version = "1.53.2", default-features = false, features = ["rt", "macros", "net", "time", "signal", "sync"] }
-tokio-rusqlite = { version = "0.8.0", features = ["bundled", "serde_json"] }
+tokio-rusqlite = { version = "0.11.0", features = ["bundled", "serde_json"] }
 url = "2.5.8"
 uuid = { version = "1.27.0", features = ["v4"] }
 

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 
 import { BusinessEvents } from '~/constants/business-event.constant'
 import { EventManagerService } from '~/processors/helper/helper.event.service'
@@ -47,7 +47,6 @@ interface EmitTaskMeta {
  */
 @Injectable()
 export class TaskQueueEmitter {
-  private readonly logger = new Logger(TaskQueueEmitter.name)
   private readonly throttle = new Map<string, ThrottleState>()
 
   constructor(private readonly eventManager: EventManagerService) {}

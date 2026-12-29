@@ -1,6 +1,6 @@
 import { URL } from 'node:url'
 
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
 import { BusinessEvents, EventScope } from '~/constants/business-event.constant'
@@ -28,8 +28,6 @@ const LinkStateMap: Record<LinkState, string> = {
 
 @Injectable()
 export class LinkService {
-  private readonly logger = new Logger(LinkService.name)
-
   constructor(
     private readonly linkRepository: LinkRepository,
     private readonly emailService: EmailService,

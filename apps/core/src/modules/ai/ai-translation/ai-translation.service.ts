@@ -54,7 +54,6 @@ import {
   resolveServedLanguage,
   resolveTargetLanguages,
 } from '../ai-language.util'
-import { AiTaskService } from '../ai-task/ai-task.service'
 import {
   AITaskType,
   computeAITaskDedupKey,
@@ -119,7 +118,6 @@ export class AiTranslationService
     private readonly taskProcessor: TaskQueueProcessor,
     private readonly taskQueueService: TaskQueueService,
     private readonly lexicalService: LexicalService,
-    private readonly aiTaskService: AiTaskService,
     private readonly generationMetrics: AiGenerationMetricsService,
     @Inject(LEXICAL_TRANSLATION_STRATEGY)
     private readonly lexicalStrategy: ITranslationStrategy,

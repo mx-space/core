@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path, { dirname } from 'node:path'
 
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 
 import { USER_ASSET_DIR } from '~/constants/path.constant'
 import { EMBED_FILES } from '~/embed'
@@ -30,8 +30,6 @@ export function resolveAssetPath(root: string, assetPath: string) {
 
 @Injectable()
 export class AssetService {
-  private readonly logger = new Logger(AssetService.name)
-
   /**
    * Read an asset: user override on disk → bundled embed → throw.
    */

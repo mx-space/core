@@ -104,7 +104,6 @@ const createService = () => {
     taskProcessor as any,
     taskQueueService as any,
     lexicalService as any,
-    aiTaskService as any,
     generationMetrics as any,
     lexicalStrategy as any,
     markdownStrategy as any,
@@ -112,7 +111,6 @@ const createService = () => {
   return {
     aiInFlightService,
     aiService,
-    aiTaskService,
     configService,
     databaseService,
     eventManager,

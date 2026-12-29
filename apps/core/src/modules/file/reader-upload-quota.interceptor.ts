@@ -3,7 +3,7 @@ import type {
   ExecutionContext,
   NestInterceptor,
 } from '@nestjs/common'
-import { Injectable, Logger, PayloadTooLargeException } from '@nestjs/common'
+import { Injectable, PayloadTooLargeException } from '@nestjs/common'
 import { catchError, defer, from, lastValueFrom } from 'rxjs'
 
 import { AppErrorCode, createAppException } from '~/common/errors'
@@ -17,8 +17,6 @@ import { FileReferenceService } from './file-reference.service'
 
 @Injectable()
 export class ReaderUploadQuotaInterceptor implements NestInterceptor {
-  private readonly logger = new Logger(ReaderUploadQuotaInterceptor.name)
-
   constructor(
     private readonly readerRepository: ReaderRepository,
     private readonly commentRepository: CommentRepository,

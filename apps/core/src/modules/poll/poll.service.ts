@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 
 import { PollDefinitionRepository } from './poll-definition.repository'
 import { isPollClosed } from './poll-definition.util'
@@ -24,8 +24,6 @@ interface FingerprintInput {
 
 @Injectable()
 export class PollService {
-  private readonly logger = new Logger(PollService.name)
-
   constructor(
     private readonly pollVoteRepository: PollVoteRepository,
     private readonly pollDefinitionRepository: PollDefinitionRepository,

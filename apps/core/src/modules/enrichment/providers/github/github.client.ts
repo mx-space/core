@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import type { Octokit } from 'octokit'
 
 import { ConfigsService } from '~/modules/configs/configs.service'
@@ -18,8 +18,6 @@ export function buildOgImageUrl(
 
 @Injectable()
 export class GitHubClient {
-  private readonly logger = new Logger(GitHubClient.name)
-
   constructor(private readonly configsService: ConfigsService) {}
 
   async getOctokit(): Promise<Octokit> {
