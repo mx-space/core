@@ -26,24 +26,32 @@ export function createTtsProtocolAdapterRegistry(): ProtocolAdapterRegistry<
     })
     .register({
       id: 'moss-speech',
-      matches: (config) =>
-        config.provider === 'moss' ||
-        config.model.toLowerCase().startsWith('moss-tts') ||
-        isMossEndpoint(config.endpoint),
+      matches: (config) => isMossConfig(config),
       create: (config) => new MossTtsProtocolAdapter(config),
     })
     .register({
       id: 'openai-compatible-speech',
+      // MOSS providers are configured as openai-compatible, so exclude them
+      // here to keep resolution unambiguous.
       matches: (config) =>
-        config.providerType === undefined ||
-        config.providerType === AIProviderType.Generic ||
-        config.providerType === AIProviderType.OpenAICompatible,
+        !isMossConfig(config) &&
+        (config.providerType === undefined ||
+          config.providerType === AIProviderType.Generic ||
+          config.providerType === AIProviderType.OpenAICompatible),
       create: (config) => new OpenAiCompatibleTtsProtocolAdapter(config),
     })
 }
 
 export const defaultTtsProtocolAdapterRegistry =
   createTtsProtocolAdapterRegistry()
+
+function isMossConfig(config: TtsProtocolAdapterConfig): boolean {
+  return (
+    config.provider === 'moss' ||
+    config.model.toLowerCase().startsWith('moss-tts') ||
+    isMossEndpoint(config.endpoint)
+  )
+}
 
 function isMossEndpoint(endpoint?: string): boolean {
   if (!endpoint) return false
