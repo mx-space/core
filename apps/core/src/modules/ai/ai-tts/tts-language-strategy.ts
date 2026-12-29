@@ -172,8 +172,45 @@ const MINIMAX_LANGUAGE_BOOSTS: Readonly<Record<string, string>> = {
   zh: 'Chinese',
 }
 
+// MOSS takes an English full language name, not a BCP 47 code. Locking it
+// explicitly is what stops kanji/hanzi from being read with the wrong
+// language's pronunciation in zh/ja text; MOSS docs recommend always
+// passing it for moss-tts-2.0-pro-preview.
+const MOSS_LANGUAGES: Readonly<Record<string, string>> = {
+  ar: 'Arabic',
+  de: 'German',
+  en: 'English',
+  es: 'Spanish',
+  fr: 'French',
+  id: 'Indonesian',
+  it: 'Italian',
+  ja: 'Japanese',
+  ko: 'Korean',
+  ms: 'Malay',
+  nl: 'Dutch',
+  pt: 'Portuguese',
+  ru: 'Russian',
+  th: 'Thai',
+  tr: 'Turkish',
+  uk: 'Ukrainian',
+  vi: 'Vietnamese',
+  yue: 'Cantonese',
+  zh: 'Chinese',
+}
+
 export const defaultTtsLanguageStrategyRegistry =
   new TtsLanguageStrategyRegistry()
+    .register({
+      id: 'moss-language',
+      version: 1,
+      matches: (context) =>
+        hostnameOf(context.baseUrl) === 'api.moss.cn' ||
+        modelName(context.model).startsWith('moss-tts'),
+      buildRequestParams: ({ language }) => {
+        const name = MOSS_LANGUAGES[baseLanguage(language)]
+        return name ? { language: name } : {}
+      },
+    })
     .register({
       id: 'google-vertex-gemini-prompt',
       version: 1,
