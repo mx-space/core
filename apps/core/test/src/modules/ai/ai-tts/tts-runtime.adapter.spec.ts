@@ -19,6 +19,7 @@ describe('resolveTtsBaseUrl', () => {
   it('maps the presets and honours a custom endpoint', () => {
     expect(resolveTtsBaseUrl('openrouter')).toBe('https://openrouter.ai/api/v1')
     expect(resolveTtsBaseUrl('openai')).toBe('https://api.openai.com/v1')
+    expect(resolveTtsBaseUrl('moss')).toBe('https://api.moss.cn/v1')
     expect(resolveTtsBaseUrl('custom', 'https://tts.local/v1/')).toBe(
       'https://tts.local/v1',
     )
@@ -246,6 +247,62 @@ describe('TtsRuntimeAdapter', () => {
       voice: 'alloy',
       speed: 1,
       response_format: 'mp3',
+    })
+  })
+
+  it('posts the MOSS speech body with voice_id and a full language name', async () => {
+    const fetchMock = vi.fn(async () => audio())
+    vi.stubGlobal('fetch', fetchMock)
+
+    const adapter = new TtsRuntimeAdapter({
+      provider: 'provider-uuid',
+      providerType: AIProviderType.OpenAICompatible,
+      apiKey: 'moss-key',
+      endpoint: 'https://api.moss.cn/v1',
+      model: 'moss-tts-2.0-pro-preview',
+    })
+    const result = await adapter.generateSpeech({
+      input: '今日はいい天気ですね。',
+      language: 'ja',
+      voice: '287cb19d-7f36-4688-a6a5-c08635b4dcff',
+      speed: 1,
+    })
+
+    expect(result.mimeType).toBe('audio/mpeg')
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.moss.cn/v1/audio/speech')
+    expect(new Headers(init.headers).get('authorization')).toBe(
+      'Bearer moss-key',
+    )
+    expect(JSON.parse(init.body as string)).toEqual({
+      model: 'moss-tts-2.0-pro-preview',
+      input: '今日はいい天気ですね。',
+      voice_id: '287cb19d-7f36-4688-a6a5-c08635b4dcff',
+      language: 'Japanese',
+    })
+  })
+
+  it('locks Chinese for MOSS instead of letting it guess from the text', async () => {
+    const fetchMock = vi.fn(async () => audio())
+    vi.stubGlobal('fetch', fetchMock)
+
+    const adapter = new TtsRuntimeAdapter({
+      provider: 'moss',
+      apiKey: 'moss-key',
+      model: 'moss-tts-2.0-pro-preview',
+    })
+    await adapter.generateSpeech({
+      input: '今天天气真好。',
+      language: 'zh-CN',
+      voice: 'voice-uuid',
+      speed: 1,
+    })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.moss.cn/v1/audio/speech')
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      voice_id: 'voice-uuid',
+      language: 'Chinese',
     })
   })
 
