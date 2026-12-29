@@ -1,3 +1,9 @@
+## [18.8.2](https://github.com/mx-space/core/compare/v18.8.1...v18.8.2) (2026-12-29)
+
+### Bug Fixes
+
+* **admin:** preserve voice list URL when normalizing AI config ([#3103](https://github.com/mx-space/core/issues/3103)) ([94f527f](https://github.com/mx-space/core/commit/94f527fae1a172de85c37c1bff640f4890cfb652))
+
 ## [18.8.1](https://github.com/mx-space/core/compare/v18.8.0...v18.8.1) (2026-12-29)
 
 ### Bug Fixes
