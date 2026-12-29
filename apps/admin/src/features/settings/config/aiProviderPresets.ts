@@ -25,6 +25,7 @@ export interface AIProviderPreset {
   name: string
   templateFields?: readonly AIProviderPresetTemplateField[]
   type: AIProviderType
+  voiceListUrl?: string
   websiteUrl?: string
 }
 
@@ -171,6 +172,19 @@ export const aiProviderPresets: readonly AIProviderPreset[] = [
     capabilities: TEXT_ONLY,
   },
   {
+    id: 'moss',
+    name: 'MOSS （模思智能）',
+    type: 'openai-compatible',
+    endpoint: 'https://api.moss.cn/v1',
+    appendV1: false,
+    defaultModel: 'moss-tts-2.0-pro-preview',
+    category: 'cn_official',
+    websiteUrl: 'https://platform.moss.cn',
+    apiKeyUrl: 'https://platform.moss.cn',
+    voiceListUrl: 'https://api.moss.cn/v1/audio/voices',
+    capabilities: { image: false, speech: true, text: false },
+  },
+  {
     id: 'custom',
     name: 'Custom',
     type: 'openai-compatible',
@@ -206,6 +220,7 @@ export function createProviderFromPreset(
     name: preset.id === 'custom' ? '' : preset.name,
     projectId: projectId || undefined,
     type: preset.type,
+    voiceListUrl: preset.voiceListUrl,
   }
 }
 
