@@ -528,11 +528,20 @@ export interface TtsVoiceDiscoveryResponse {
   voices: TtsVoiceOption[]
 }
 
-export function getTtsVoices(providerId: string, model: string) {
-  return getJson<TtsVoiceDiscoveryResponse>('/ai/tts/voices', {
-    model,
-    providerId,
-  })
+export interface TtsVoiceDiscoveryRequest {
+  apiKey?: string
+  endpoint?: string
+  model: string
+  providerId: string
+  type?: string
+  voiceListUrl?: string
+}
+
+export function getTtsVoices(data: TtsVoiceDiscoveryRequest) {
+  return postJson<TtsVoiceDiscoveryResponse, TtsVoiceDiscoveryRequest>(
+    '/ai/tts/voices/discover',
+    data,
+  )
 }
 
 export function createTtsTask(data: {

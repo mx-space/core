@@ -108,4 +108,55 @@ describe('TtsVoiceField', () => {
 
     expect(onChange).toHaveBeenLastCalledWith('rex')
   })
+
+  it('keeps a manually entered voice ID that is not in the catalog', async () => {
+    const providerId = 'moss'
+    const model = 'moss-tts-2.0-pro-preview'
+    queryClient.setQueryData<TtsVoiceDiscoveryResponse>(
+      adminQueryKeys.ai.ttsVoices(providerId, model),
+      { manualInputAllowed: true, source: 'none', voices: [] },
+    )
+    const onChange = vi.fn()
+
+    function FieldHarness() {
+      const [value, setValue] = useState('')
+      return (
+        <TtsVoiceField
+          model={model}
+          onChange={(next) => {
+            setValue(next)
+            onChange(next)
+          }}
+          providerId={providerId}
+          value={value}
+        />
+      )
+    }
+
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <I18nProvider>
+            <FieldHarness />
+          </I18nProvider>
+        </QueryClientProvider>,
+      )
+    })
+
+    const input = document.querySelector<HTMLInputElement>(
+      'input[aria-label="音色 ID"]',
+    )
+    expect(input).not.toBeNull()
+    const voiceId = 'ca722709-0887-41e1-8c87-410d23d7d98d'
+    await act(async () => setInputValue(input!, voiceId))
+    expect(onChange).toHaveBeenLastCalledWith(voiceId)
+
+    // Closing the popup must not wipe the manually entered ID.
+    await act(async () => {
+      input!.blur()
+      document.body.click()
+    })
+    expect(onChange).toHaveBeenLastCalledWith(voiceId)
+    expect(input!.value).toBe(voiceId)
+  })
 })
