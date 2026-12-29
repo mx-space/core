@@ -80,6 +80,24 @@ describe('createProviderFromPreset', () => {
     })
   })
 
+  it('creates the MOSS speech provider with its voice list', () => {
+    vi.stubGlobal('crypto', {
+      randomUUID: () => 'moss-uuid',
+    })
+    const preset = aiProviderPresets.find(({ id }) => id === 'moss')
+    expect(preset).toBeDefined()
+
+    expect(createProviderFromPreset(preset!)).toMatchObject({
+      appendV1: false,
+      capabilities: { image: false, speech: true, text: false },
+      defaultModel: 'moss-tts-2.0-pro-preview',
+      endpoint: 'https://api.moss.cn/v1',
+      name: 'MOSS （模思智能）',
+      type: 'openai-compatible',
+      voiceListUrl: 'https://api.moss.cn/v1/audio/voices',
+    })
+  })
+
   it('interpolates the Vertex project and enables all supported capabilities', () => {
     vi.stubGlobal('crypto', {
       randomUUID: () => 'vertex-uuid',
