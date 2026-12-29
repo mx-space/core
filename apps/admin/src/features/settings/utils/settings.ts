@@ -153,6 +153,7 @@ export function normalizeAIConfig(value: unknown): AIConfig {
         type: isLegacyVertex
           ? ('google-vertex' as const)
           : coerceAIProviderType(provider.type),
+        voiceListUrl: provider.voiceListUrl ?? '',
         capabilities: isLegacyVertex
           ? { image: true, speech: true, text: true }
           : {

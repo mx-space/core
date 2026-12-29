@@ -227,6 +227,28 @@ describe('normalizeAIConfig', () => {
     expect(config.imageGeneration?.model?.providerId).toBe('shared-provider')
     expect(config.tts?.model?.providerId).toBe('shared-provider')
   })
+
+  it('preserves the voice list URL so preset values stay editable', () => {
+    const config = normalizeAIConfig({
+      providers: [
+        {
+          apiKey: '',
+          capabilities: { image: false, speech: true, text: false },
+          defaultModel: 'moss-tts-2.0-pro-preview',
+          enabled: true,
+          endpoint: 'https://api.moss.cn/v1',
+          id: 'moss',
+          name: 'MOSS',
+          type: 'openai-compatible',
+          voiceListUrl: 'https://api.moss.cn/v1/audio/voices',
+        },
+      ],
+    })
+
+    expect(config.providers?.[0]?.voiceListUrl).toBe(
+      'https://api.moss.cn/v1/audio/voices',
+    )
+  })
 })
 
 // Cross-cuts the "5 known providers + 1 custom" + case-insensitive contract
