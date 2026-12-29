@@ -1,6 +1,7 @@
 import { ProtocolAdapterRegistry } from '@mx-space/ai/runtime'
 
 import { AIProviderType } from '../ai.types'
+import { MossTtsProtocolAdapter } from './moss-tts-protocol.adapter'
 import { OpenAiCompatibleTtsProtocolAdapter } from './openai-compatible-tts-protocol.adapter'
 import type {
   ITtsProtocolAdapter,
@@ -22,6 +23,14 @@ export function createTtsProtocolAdapterRegistry(): ProtocolAdapterRegistry<
         config.providerType === AIProviderType.GoogleVertex &&
         /(?:^|\/)gemini-.*tts(?:-|$)/.test(config.model.toLowerCase()),
       create: (config) => new VertexTtsProtocolAdapter(config),
+    })
+    .register({
+      id: 'moss-speech',
+      matches: (config) =>
+        config.provider === 'moss' ||
+        config.model.toLowerCase().startsWith('moss-tts') ||
+        isMossEndpoint(config.endpoint),
+      create: (config) => new MossTtsProtocolAdapter(config),
     })
     .register({
       id: 'openai-compatible-speech',
