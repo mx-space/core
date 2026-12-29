@@ -1,27 +1,30 @@
 ## TL;DR
 
-The admin editor now previews posts in Yohaku's typography, AI model pickers can hide models older than three months, and list pages work on phones.
+Adds a MOSS （模思智能） text-to-speech provider with language-aware synthesis, plus refreshed runtime dependencies and fixes.
 
 ## Highlights
 
-The write editor body now matches the public Yohaku site: its palette, fonts and type scale carry over to headings, quotes, code blocks, tables, alerts and checklists, and notes switch to the serif stack. What you see while writing is close to what readers will see, in light and dark mode alike.
+MOSS text-to-speech is now available as an AI provider. Pick the MOSS （模思智能） preset in the admin AI settings and the voice picker loads the MOSS voice library; speech requests use the provider's `voice_id` and an MP3 response, defaulting to `moss-tts-2.0-pro-preview`.
 
-Model pickers in AI settings and in the write agent gain a shared "last 3 months" toggle. The model list now reports each model's release date, taken from the provider's release field when it has one and from its listing date otherwise. Models without a date and the currently selected model always stay visible.
+Spoken language is locked for MOSS requests: every supported language (Chinese, Japanese, Cantonese, English, Korean and more) is sent as the full English name MOSS expects, so shared CJK characters are read with the right pronunciation instead of being misread in mixed-language content. MOSS configs are also excluded from the generic OpenAI-compatible speech matcher.
 
-On phones, list pages no longer squeeze their tabs out of view. Tabs keep their full width and the filters and search move to a second row aligned with them, so readers, drafts, posts, analytics and the search index are usable again on a narrow screen. Analytics folds its record, refresh and clear actions into a more menu there.
+This release also refreshes the runtime dependency set — NestJS 12.7.6, Pi AI 1.12.0, haklex 0.77.0 with the Lexical editor stack, and workspace overrides — while the bundled admin moves to its own build version so the published asset version stays distinct.
 
 ## Changes
 
 ### Features
 
-- The write editor body uses Yohaku's fonts, colours and type scale ([bb5e6fa](https://github.com/mx-space/core/commit/bb5e6fa684e4b985bd356def7499af4a3d425218))
-- AI model pickers can show only models released in the last 3 months ([3e41124](https://github.com/mx-space/core/commit/3e411244467f5649ffc9f7610ee35bc0023f8ea6))
+- Add the MOSS （模思智能） TTS provider preset with its voice list URL, a dedicated speech protocol adapter, and an English language-name strategy covering 19 languages ([#3100](https://github.com/mx-space/core/pull/3100))
 
 ### Bug Fixes
 
-- List page tab rows stay usable on narrow screens instead of hiding their tabs or clipping their controls ([edfb1d8](https://github.com/mx-space/core/commit/edfb1d8d63d14f54dcebaf32b59cb0f534e6bf7c))
-- Topic icons show a placeholder while loading and fall back to the topic initial when the image fails ([90091cb](https://github.com/mx-space/core/commit/90091cbdcaa1a81d22d602d1d148b58f2b1fa6c5))
+- Keep scheduled tasks on NestJS Schedule 12.0.5 ([#3089](https://github.com/mx-space/core/pull/3089))
+- Keep the cache layer on NestJS Cache Manager 12.0.6 ([#3086](https://github.com/mx-space/core/pull/3086))
+
+### Other
+
+- Refresh runtime dependencies and workspace overrides (NestJS 12.7.6, Pi AI 1.12.0, haklex 0.77.0, Lexical 0.54.0, Vite 8.4.6, oxlint 1.100.0) ([eb15c91](https://github.com/mx-space/core/commit/eb15c9184439627ba6cca634c70c9e6b5d2073c9))
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.7.1...v18.8.0
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.8.0...v18.8.1

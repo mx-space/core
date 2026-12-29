@@ -1,3 +1,14 @@
+## [18.8.1](https://github.com/mx-space/core/compare/v18.8.0...v18.8.1) (2026-12-29)
+
+### Bug Fixes
+
+* **deps:** update dependency @nestjs/cache-manager to v12.0.6 ([#3086](https://github.com/mx-space/core/issues/3086)) ([db70484](https://github.com/mx-space/core/commit/db7048412b6caec251a19ab32a291960e0c0ae70))
+* **deps:** update dependency @nestjs/schedule to v12.0.5 ([#3089](https://github.com/mx-space/core/issues/3089)) ([4b62477](https://github.com/mx-space/core/commit/4b62477a2367df8451cbd731ca2370d420511fcf))
+
+### Features
+
+* **ai:** add MOSS TTS provider ([#3100](https://github.com/mx-space/core/issues/3100)) ([82b0b17](https://github.com/mx-space/core/commit/82b0b178970f7ca6bc1751ffa2eefd1bf58efa15))
+
 ## [18.8.0](https://github.com/mx-space/core/compare/v18.7.1...v18.8.0) (2026-12-27)
 
 ### Bug Fixes
