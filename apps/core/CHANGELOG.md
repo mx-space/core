@@ -1,3 +1,9 @@
+## [18.8.3](https://github.com/mx-space/core/compare/v18.8.2...v18.8.3) (2026-12-30)
+
+### Bug Fixes
+
+* **ai:** discover TTS voices for unsaved providers and keep manual voice IDs ([#3104](https://github.com/mx-space/core/issues/3104)) ([b18f5a3](https://github.com/mx-space/core/commit/b18f5a325d77494be33f1b18360b57363847e7e5))
+
 ## [18.8.2](https://github.com/mx-space/core/compare/v18.8.1...v18.8.2) (2026-12-29)
 
 ### Bug Fixes

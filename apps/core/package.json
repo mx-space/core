@@ -1,6 +1,6 @@
 {
   "name": "@mx-space/core",
-  "version": "18.8.2",
+  "version": "18.8.3",
   "type": "module",
   "private": true,
   "engines": {
