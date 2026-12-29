@@ -178,6 +178,47 @@ describe('TtsVoiceCatalogService', () => {
     ).rejects.toMatchObject({ code: AppErrorCode.TTS_PROVIDER_NOT_CONFIGURED })
   })
 
+  it('discovers voices for a provider that has not been saved yet', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          object: 'list',
+          data: [{ id: 'voice-uuid', name: 'Narrator' }],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const configsService = {
+      resolveAiProviderForCapability: vi.fn().mockResolvedValue(null),
+      getAiProviderById: vi.fn().mockResolvedValue(null),
+    }
+    const service = new TtsVoiceCatalogService(configsService as any)
+
+    const result = await service.discover({
+      providerId: 'moss',
+      model: 'moss-tts-2.0-pro-preview',
+      apiKey: 'draft-key',
+      endpoint: 'https://api.moss.cn/v1',
+      type: AIProviderType.OpenAICompatible,
+      voiceListUrl: 'https://api.moss.cn/v1/audio/voices',
+    })
+
+    expect(result).toMatchObject({
+      source: 'remote',
+      voices: [{ id: 'voice-uuid', kind: 'provider', name: 'Narrator' }],
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      new URL('https://api.moss.cn/v1/audio/voices'),
+      expect.objectContaining({
+        headers: {
+          accept: 'application/json',
+          authorization: 'Bearer draft-key',
+        },
+      }),
+    )
+  })
+
   it('discovers OpenRouter voices from the selected model metadata', async () => {
     const openRouterProvider: AIProviderConfig = {
       ...provider,

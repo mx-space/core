@@ -526,6 +526,10 @@ export function AIConfigEditor(props: {
               onChange={(voice) =>
                 updateConfig({ tts: { ...props.value.tts, voice } })
               }
+              provider={providers.find(
+                (provider) =>
+                  provider.id === props.value.tts?.model?.providerId,
+              )}
               providerId={props.value.tts?.model?.providerId}
               value={props.value.tts?.voice ?? ''}
             />

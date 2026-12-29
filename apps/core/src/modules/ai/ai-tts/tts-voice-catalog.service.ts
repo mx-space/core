@@ -6,7 +6,7 @@ import type { AIProviderConfig } from '~/modules/ai/ai.types'
 import { AIProviderType } from '~/modules/ai/ai.types'
 import { ConfigsService } from '~/modules/configs/configs.service'
 
-const VOICE_LIST_TIMEOUT_MS = 5000
+const VOICE_LIST_TIMEOUT_MS = 10000
 
 const OPENAI_BUILTIN_VOICE_IDS = [
   'alloy',
@@ -43,31 +43,63 @@ export class TtsVoiceCatalogService {
   constructor(private readonly configsService: ConfigsService) {}
 
   async discover(input: {
+    apiKey?: string
+    endpoint?: string
     model: string
     providerId: string
+    type?: AIProviderConfig['type']
+    voiceListUrl?: string
   }): Promise<TtsVoiceDiscoveryResult> {
     const resolved = await this.configsService.resolveAiProviderForCapability(
       'speech',
       input,
     )
-    if (!resolved) {
+    const stored =
+      resolved?.provider ??
+      (await this.configsService.getAiProviderById?.(input.providerId))
+    const hasOverrides = Boolean(
+      input.apiKey?.trim() ||
+        input.endpoint?.trim() ||
+        input.type ||
+        input.voiceListUrl?.trim(),
+    )
+    if (!stored && !hasOverrides) {
       throw createAppException(AppErrorCode.TTS_PROVIDER_NOT_CONFIGURED)
     }
 
-    const fallback = await discoverTtsVoices(resolved.provider, input.model)
-    if (fallback.voices.length > 0 || resolved.provider.voiceListUrl?.trim()) {
+    // Fields being edited in admin win over the stored config so a provider
+    // that has not been saved yet can still list its voices.
+    const provider: AIProviderConfig = {
+      id: input.providerId,
+      name: input.providerId,
+      type: AIProviderType.OpenAICompatible,
+      apiKey: '',
+      defaultModel: '',
+      enabled: true,
+      capabilities: { text: false, image: false, speech: true },
+      ...stored,
+      ...(input.apiKey?.trim() ? { apiKey: input.apiKey.trim() } : {}),
+      ...(input.endpoint?.trim() ? { endpoint: input.endpoint.trim() } : {}),
+      ...(input.type ? { type: input.type } : {}),
+      ...(input.voiceListUrl?.trim()
+        ? { voiceListUrl: input.voiceListUrl.trim() }
+        : {}),
+    }
+
+    const fallback = await discoverTtsVoices(provider, input.model)
+    if (fallback.voices.length > 0 || provider.voiceListUrl?.trim()) {
       return fallback
     }
 
     try {
-      const runtime = createModelRuntime(resolved.provider, input.model)
+      const runtime = createModelRuntime(provider, input.model)
       const models = (await runtime.listModels?.('speech')) ?? []
       const normalizedModel = input.model.trim().toLowerCase()
       const modelInfo = models.find(
         (item) => item.id.trim().toLowerCase() === normalizedModel,
       )
       return discoverTtsVoices(
-        resolved.provider,
+        provider,
         input.model,
         modelInfo?.supportedVoices,
       )

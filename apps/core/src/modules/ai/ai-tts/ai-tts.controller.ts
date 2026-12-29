@@ -1,4 +1,12 @@
-import { Body, Delete, Get, Param, Post, Query } from '@nestjs/common'
+import {
+  Body,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common'
 import { z } from 'zod'
 
 import { ApiController } from '~/common/decorators/api-controller.decorator'
@@ -16,6 +24,8 @@ import { AiTaskService } from '../ai-task/ai-task.service'
 import {
   type CreateTtsTaskDto,
   CreateTtsTaskSchema,
+  type DiscoverTtsVoicesBodyDto,
+  DiscoverTtsVoicesBodySchema,
   type DiscoverTtsVoicesQueryDto,
   DiscoverTtsVoicesQuerySchema,
   type GetTtsGroupedQueryDto,
@@ -44,6 +54,18 @@ export class AiTtsController {
     query: DiscoverTtsVoicesQueryDto,
   ) {
     return this.voiceCatalogService.discover(query)
+  }
+
+  // Admin sends the provider fields currently being edited so voices can be
+  // discovered before the provider is saved (saving TTS requires a voice).
+  @Post('/voices/discover')
+  @HttpCode(200)
+  @Auth()
+  discoverVoicesWithDraftProvider(
+    @Body({ schema: DiscoverTtsVoicesBodySchema })
+    body: DiscoverTtsVoicesBodyDto,
+  ) {
+    return this.voiceCatalogService.discover(body)
   }
 
   @Post('/task')

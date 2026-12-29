@@ -16,17 +16,42 @@ const EMPTY_VOICES: TtsVoiceOption[] = []
 export function TtsVoiceField(props: {
   model?: string
   onChange: (voice: string) => void
+  // Provider fields currently being edited; discovery must not wait for the
+  // provider to be saved, since saving TTS settings requires a voice.
+  provider?: {
+    apiKey?: string
+    endpoint?: string
+    type?: string
+    voiceListUrl?: string
+  }
   providerId?: string
   value: string
 }) {
   const { t } = useI18n()
   const providerId = props.providerId?.trim() ?? ''
   const model = props.model?.trim() ?? ''
+  const apiKey = props.provider?.apiKey?.trim() ?? ''
+  const endpoint = props.provider?.endpoint?.trim() ?? ''
+  const type = props.provider?.type ?? ''
+  const voiceListUrl = props.provider?.voiceListUrl?.trim() ?? ''
   const ready = Boolean(providerId && model)
   const voicesQuery = useQuery({
     enabled: ready,
-    queryFn: () => getTtsVoices(providerId, model),
-    queryKey: adminQueryKeys.ai.ttsVoices(providerId, model),
+    queryFn: () =>
+      getTtsVoices({
+        apiKey: apiKey || undefined,
+        endpoint: endpoint || undefined,
+        model,
+        providerId,
+        type: type || undefined,
+        voiceListUrl: voiceListUrl || undefined,
+      }),
+    queryKey: adminQueryKeys.ai.ttsVoices(
+      providerId,
+      model,
+      voiceListUrl,
+      apiKey,
+    ),
     retry: false,
     staleTime: VOICE_CATALOG_STALE_MS,
   })
@@ -61,7 +86,15 @@ export function TtsVoiceField(props: {
         filter={filterVoice}
         inputValue={props.value}
         items={voiceCatalog.ids}
-        onInputValueChange={(next) => props.onChange(next)}
+        onInputValueChange={(next, details) => {
+          // Base UI rewrites the input to the selected item's label when the
+          // popup closes (clearing it when nothing is selected). Only real
+          // typing may change the voice, otherwise a manually entered voice
+          // ID that is not in the catalog would be wiped on close.
+          if (!details || details.reason === 'input-change') {
+            props.onChange(next)
+          }
+        }}
         onValueChange={(next) => {
           if (typeof next === 'string') props.onChange(next)
         }}

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { AIProviderType } from '~/modules/ai/ai.types'
 import { canonicalizeLanguageTag } from '~/utils/lang.util'
 
 const MAX_TASK_LANGS = 8
@@ -36,4 +37,18 @@ export const DiscoverTtsVoicesQuerySchema = z.object({
 })
 export type DiscoverTtsVoicesQueryDto = z.infer<
   typeof DiscoverTtsVoicesQuerySchema
+>
+
+// Voice discovery also accepts the provider fields currently being edited in
+// admin, mirroring POST /ai/models/list: a freshly added provider has not been
+// saved yet, and saving TTS settings requires a voice, so discovery cannot
+// rely on the stored config alone.
+export const DiscoverTtsVoicesBodySchema = DiscoverTtsVoicesQuerySchema.extend({
+  apiKey: z.string().optional(),
+  endpoint: z.string().optional(),
+  type: z.enum(AIProviderType).optional(),
+  voiceListUrl: z.string().optional(),
+})
+export type DiscoverTtsVoicesBodyDto = z.infer<
+  typeof DiscoverTtsVoicesBodySchema
 >
