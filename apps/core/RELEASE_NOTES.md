@@ -1,12 +1,18 @@
 ## TL;DR
 
-Fixes TTS voice discovery in the admin dashboard so voices load for a provider that has not been saved yet, and manually entered voice IDs are kept.
+AI narration can now use a different voice for each language, while languages without one keep the global voice.
+
+## Highlights
+
+TTS settings gain a "Voice per language" list under the default voice. Pick a language, then choose a discovered voice or type a voice ID. When a post or its translation is narrated, the matching language's voice is used; any language you leave out keeps narrating with the global voice, so existing setups behave exactly as before.
+
+Languages match by language and script rather than exact region, so a voice set for `zh` also covers `zh-SG`, while `zh-TW` stays separate from Simplified Chinese. The model and speed remain global. Narrations already generated keep their voice until you regenerate them with force.
 
 ## Changes
 
-- Admin AI settings now discover TTS voices using the provider fields currently being edited, instead of only reading the saved configuration, so a newly added provider (such as MOSS) lists its voices before saving ([#3104](https://github.com/mx-space/core/issues/3104))
-- Manually entered voice IDs that are not in the discovered list are no longer cleared when the voice picker closes ([#3104](https://github.com/mx-space/core/issues/3104))
+### Features
+- Assign a TTS voice per language, falling back to the global voice for unlisted languages ([be5fde6](https://github.com/mx-space/core/commit/be5fde6d476a965f78001775046aecd045c76c29))
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.8.2...v18.8.3
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.8.3...v18.8.4

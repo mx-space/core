@@ -1,3 +1,9 @@
+## [18.8.4](https://github.com/mx-space/core/compare/v18.8.3...v18.8.4) (2026-12-30)
+
+### Features
+
+* **ai:** per-language TTS voice overrides ([be5fde6](https://github.com/mx-space/core/commit/be5fde6d476a965f78001775046aecd045c76c29))
+
 ## [18.8.3](https://github.com/mx-space/core/compare/v18.8.2...v18.8.3) (2026-12-30)
 
 ### Bug Fixes
