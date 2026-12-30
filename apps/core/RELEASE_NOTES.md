@@ -1,18 +1,12 @@
 ## TL;DR
 
-AI narration can now use a different voice for each language, while languages without one keep the global voice.
-
-## Highlights
-
-TTS settings gain a "Voice per language" list under the default voice. Pick a language, then choose a discovered voice or type a voice ID. When a post or its translation is narrated, the matching language's voice is used; any language you leave out keeps narrating with the global voice, so existing setups behave exactly as before.
-
-Languages match by language and script rather than exact region, so a voice set for `zh` also covers `zh-SG`, while `zh-TW` stays separate from Simplified Chinese. The model and speed remain global. Narrations already generated keep their voice until you regenerate them with force.
+AI Overview now recognizes current translated audio even when the article’s modification date is newer than the translation.
 
 ## Changes
 
-### Features
-- Assign a TTS voice per language, falling back to the global voice for unlisted languages ([be5fde6](https://github.com/mx-space/core/commit/be5fde6d476a965f78001775046aecd045c76c29))
+- Fixed an incorrect outdated label on translated narration. Existing recordings need no regeneration when the content is unchanged. ([e9802c6](https://github.com/mx-space/core/commit/e9802c699acc5c926b77f69eaa0791387f7277f4))
+- Aligned the search bar and detail header in AI Assets. ([e9802c6](https://github.com/mx-space/core/commit/e9802c699acc5c926b77f69eaa0791387f7277f4))
 
 ---
 
-**Full Changelog**: https://github.com/mx-space/core/compare/v18.8.3...v18.8.4
+**Full Changelog**: https://github.com/mx-space/core/compare/v18.8.4...v18.8.5

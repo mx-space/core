@@ -1,3 +1,9 @@
+## [18.8.5](https://github.com/mx-space/core/compare/v18.8.4...v18.8.5) (2026-12-30)
+
+### Bug Fixes
+
+* **ai:** correct translated narration freshness and align AI asset headers ([e9802c6](https://github.com/mx-space/core/commit/e9802c699acc5c926b77f69eaa0791387f7277f4))
+
 ## [18.8.4](https://github.com/mx-space/core/compare/v18.8.3...v18.8.4) (2026-12-30)
 
 ### Features
