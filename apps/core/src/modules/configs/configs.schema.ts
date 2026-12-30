@@ -596,33 +596,35 @@ export const FriendLinkOptionsSchema = section('Friend link settings', {
 })
 
 // ==================== Captcha Options ====================
-export const CaptchaOptionsSchema = section(
-  'Human verification',
-  {
-    enable: field.toggle(z.boolean().optional(), 'Enable human verification', {
-      description:
-        'Adds a Cloudflare Turnstile check in front of public forms to stop scripted submissions. The owner and signed-in readers are never challenged.',
-    }),
-    provider: field.select(z.enum(['turnstile']).optional(), 'Provider', [
-      { label: 'Cloudflare Turnstile', value: 'turnstile' },
-    ]),
-    siteKey: field.plain(z.string().optional(), 'Site key', {
-      description: 'Public key, sent to the site frontend',
-    }),
-    secretKey: field.password(z.string().optional(), 'Secret key', {
-      description: 'Private key, used only for server-side verification',
-    }),
-    scenes: section('Scenes', {
-      friendLink: field.toggle(z.boolean().optional(), 'Friend link applications', {
-        description: 'Require verification before submitting a friend link application',
-      }),
-      guestComment: field.toggle(z.boolean().optional(), 'Guest comments', {
+export const CaptchaOptionsSchema = section('Human verification', {
+  enable: field.toggle(z.boolean().optional(), 'Enable human verification', {
+    description:
+      'Adds a Cloudflare Turnstile check in front of public forms to stop scripted submissions. The owner and signed-in readers are never challenged.',
+  }),
+  provider: field.select(z.enum(['turnstile']).optional(), 'Provider', [
+    { label: 'Cloudflare Turnstile', value: 'turnstile' },
+  ]),
+  siteKey: field.plain(z.string().optional(), 'Site key', {
+    description: 'Public key, sent to the site frontend',
+  }),
+  secretKey: field.password(z.string().optional(), 'Secret key', {
+    description: 'Private key, used only for server-side verification',
+  }),
+  scenes: section('Scenes', {
+    friendLink: field.toggle(
+      z.boolean().optional(),
+      'Friend link applications',
+      {
         description:
-          'Require verification before a signed-out visitor posts a comment or reply',
-      }),
-    }).optional(),
-  },
-)
+          'Require verification before submitting a friend link application',
+      },
+    ),
+    guestComment: field.toggle(z.boolean().optional(), 'Guest comments', {
+      description:
+        'Require verification before a signed-out visitor posts a comment or reply',
+    }),
+  }).optional(),
+})
 
 // ==================== Bark Options ====================
 export const BarkOptionsSchema = section('Bark notifications', {
@@ -969,6 +971,23 @@ const AITtsFeatureSchema = withMeta(
     enable: z.boolean().optional().default(false),
     model: AIModelAssignmentSchema.nullish(),
     voice: nullableStorageText(),
+    // Per-language voice overrides; a language without an entry narrates with
+    // `voice`. Model and speed stay global, since voice IDs belong to the model.
+    voiceByLang: z
+      .array(
+        z.object({
+          lang: z
+            .string()
+            .refine(isKnownLanguageTag, {
+              error: 'invalid BCP 47 language tag',
+            })
+            .transform((tag) => canonicalizeLanguageTag(tag) ?? tag),
+          voice: z.string().trim(),
+        }),
+      )
+      .optional()
+      .default([])
+      .transform((entries) => entries.filter(({ voice }) => voice)),
     speed: z.coerce.number().min(0.25).max(4).optional().default(1),
     maxCharsPerChunk: z.coerce
       .number()

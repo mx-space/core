@@ -20,6 +20,7 @@ import { FileService } from '../../file/file.service'
 import { MAX_LANGS_PER_TASK } from '../ai.constants'
 import { AiGenerationMetricsService } from '../ai-generation-metrics/ai-generation-metrics.service'
 import {
+  findRowByLanguage,
   normalizeTargetLangs,
   parseLanguageCode,
   resolveGenerationLanguage,
@@ -182,6 +183,12 @@ export class AiTtsService implements OnModuleInit {
           () =>
             this.runLanguage({
               ...shared,
+              configuredVoice: {
+                ...shared.configuredVoice,
+                voice:
+                  findRowByLanguage(config.voiceByLang ?? [], lang)?.voice ||
+                  voice,
+              },
               lang,
               reportProgress: (done, total) =>
                 context.updateProgress(

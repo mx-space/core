@@ -140,6 +140,7 @@ export function normalizeAiConfig(
     enable: legacyTtsConfig.enable,
     model: undefined as { providerId: string; model?: string } | undefined,
     voice: legacyTtsConfig.voice,
+    voiceByLang: [] as Array<{ lang: string; voice: string }>,
     speed: legacyTtsConfig.speed,
     maxCharsPerChunk: legacyTtsConfig.maxCharsPerChunk,
     concurrency: legacyTtsConfig.concurrency,

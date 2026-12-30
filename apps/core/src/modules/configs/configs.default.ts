@@ -205,6 +205,7 @@ export const generateDefaultConfig: () => IConfig = () => ({
       enable: false,
       model: undefined,
       voice: '',
+      voiceByLang: [],
       speed: 1,
       maxCharsPerChunk: 1800,
       concurrency: 3,

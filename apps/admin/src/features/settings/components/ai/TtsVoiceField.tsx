@@ -14,6 +14,7 @@ const VOICE_CATALOG_STALE_MS = 5 * 60 * 1000
 const EMPTY_VOICES: TtsVoiceOption[] = []
 
 export function TtsVoiceField(props: {
+  label?: string
   model?: string
   onChange: (voice: string) => void
   // Provider fields currently being edited; discovery must not wait for the
@@ -28,6 +29,7 @@ export function TtsVoiceField(props: {
   value: string
 }) {
   const { t } = useI18n()
+  const label = props.label ?? t('settings.ai.field.voice')
   const providerId = props.providerId?.trim() ?? ''
   const model = props.model?.trim() ?? ''
   const apiKey = props.provider?.apiKey?.trim() ?? ''
@@ -79,7 +81,7 @@ export function TtsVoiceField(props: {
     (voicesQuery.error instanceof Error ? voicesQuery.error.message : '')
 
   return (
-    <FieldShell label={t('settings.ai.field.voice')}>
+    <FieldShell label={label}>
       <Combobox
         autoComplete="list"
         disabled={!ready}
@@ -101,7 +103,7 @@ export function TtsVoiceField(props: {
       >
         <Combobox.Control>
           <Combobox.Input
-            aria-label={t('settings.ai.field.voice')}
+            aria-label={label}
             placeholder={
               ready
                 ? t('settings.ai.voiceDiscovery.inputPlaceholder')

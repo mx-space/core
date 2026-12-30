@@ -141,6 +141,7 @@ function baseTtsConfig() {
     endpoint: '',
     model: 'openai/gpt-4o-mini-tts',
     voice: 'alloy',
+    voiceByLang: [] as Array<{ lang: string; voice: string }>,
     speed: 1,
     maxCharsPerChunk: 1800,
     concurrency: 3,
@@ -176,6 +177,7 @@ function createHarness() {
             enable: ttsConfig.enable,
             model: { providerId: 'speech-provider', model: ttsConfig.model },
             voice: ttsConfig.voice,
+            voiceByLang: ttsConfig.voiceByLang,
             speed: ttsConfig.speed,
             maxCharsPerChunk: ttsConfig.maxCharsPerChunk,
             concurrency: ttsConfig.concurrency,
@@ -727,6 +729,40 @@ describe('ai-tts generation task (faux e2e)', () => {
     await h.execute({ refId: '1', force: true }, context)
 
     expect(generateSpeechMock).toHaveBeenCalledTimes(2)
+    expect(generateSpeechMock.mock.calls[0][0].voice).toBe('alloy')
+  })
+
+  it('narrates a language with the voice assigned to it', async () => {
+    h.ttsConfig.voiceByLang = [{ lang: 'en-US', voice: 'nova' }]
+    h.translationRepository.findByRefAndLang.mockResolvedValue(translationRow())
+
+    await h.execute({ refId: '1', langs: ['en'] }, context)
+
+    expect(generateSpeechMock).toHaveBeenCalled()
+    for (const [input] of generateSpeechMock.mock.calls) {
+      expect(input.voice).toBe('nova')
+    }
+    expect(h.repository.upsertParent).toHaveBeenCalledWith(
+      expect.objectContaining({ lang: 'en-US', voice: 'nova' }),
+    )
+  })
+
+  it('matches a language voice by language and script, not by region', async () => {
+    h.ttsConfig.voiceByLang = [{ lang: 'zh', voice: 'shimmer' }]
+
+    await h.execute({ refId: '1', langs: ['zh-SG'] }, context)
+
+    expect(generateSpeechMock.mock.calls[0][0].voice).toBe('shimmer')
+  })
+
+  it('falls back to the global voice for a language without its own', async () => {
+    h.ttsConfig.voiceByLang = [
+      { lang: 'en-US', voice: 'nova' },
+      { lang: 'zh-TW', voice: 'echo' },
+    ]
+
+    await h.execute({ refId: '1' }, context)
+
     expect(generateSpeechMock.mock.calls[0][0].voice).toBe('alloy')
   })
 

@@ -2332,6 +2332,11 @@ export const enUS = {
   'settings.ai.field.projectId': 'Google Cloud Project ID',
   'settings.ai.field.speed': 'Speech speed',
   'settings.ai.field.voice': 'Voice ID',
+  'settings.ai.field.voiceByLang': 'Voice per language',
+  'settings.ai.field.voiceByLangAdd': 'Add language',
+  'settings.ai.field.voiceByLangHint':
+    'Languages without an entry use the voice above. Narrations already generated keep their voice until regenerated with force.',
+  'settings.ai.field.voiceByLangRemove': 'Remove {language}',
   'settings.ai.field.voiceListUrl': 'Voice list URL',
   'settings.ai.option.qualityHigh': 'High',
   'settings.ai.option.qualityLow': 'Low',

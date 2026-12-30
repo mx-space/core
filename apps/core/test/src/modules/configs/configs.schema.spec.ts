@@ -59,3 +59,30 @@ describe('AISchema target languages', () => {
     expect(AISchema.shape[field].safeParse(['english']).success).toBe(false)
   })
 })
+
+describe('AISchema tts voiceByLang', () => {
+  const parseTts = (voiceByLang: unknown) =>
+    AISchema.shape.tts.safeParse({ voice: 'alloy', voiceByLang })
+
+  test('canonicalizes language tags and drops entries without a voice', () => {
+    const result = parseTts([
+      { lang: 'en', voice: ' nova ' },
+      { lang: 'zh_TW', voice: 'echo' },
+      { lang: 'ja', voice: '  ' },
+    ])
+
+    expect(result.success).toBe(true)
+    expect(result.data?.voiceByLang).toEqual([
+      { lang: 'en-US', voice: 'nova' },
+      { lang: 'zh-TW', voice: 'echo' },
+    ])
+  })
+
+  test('defaults to no overrides', () => {
+    expect(parseTts(undefined).data?.voiceByLang).toEqual([])
+  })
+
+  test('rejects an unknown language tag', () => {
+    expect(parseTts([{ lang: 'jp', voice: 'nova' }]).success).toBe(false)
+  })
+})

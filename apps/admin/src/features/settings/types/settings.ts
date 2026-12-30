@@ -79,6 +79,7 @@ export interface AIConfig {
     model?: AIModelAssignment | null
     speed?: number
     voice?: string
+    voiceByLang?: Array<{ lang: string; voice: string }>
   }
   webSearch?: {
     enable?: boolean

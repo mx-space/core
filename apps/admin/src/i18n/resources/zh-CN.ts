@@ -2223,6 +2223,11 @@ export const zhCN = {
   'settings.ai.field.projectId': 'Google Cloud Project ID',
   'settings.ai.field.speed': '语速',
   'settings.ai.field.voice': '音色 ID',
+  'settings.ai.field.voiceByLang': '按语言指定音色',
+  'settings.ai.field.voiceByLangAdd': '添加语言',
+  'settings.ai.field.voiceByLangHint':
+    '未指定的语言使用上方音色。修改后，已生成的语言需强制重新生成才会换音色。',
+  'settings.ai.field.voiceByLangRemove': '删除 {language}',
   'settings.ai.field.voiceListUrl': '音色列表地址',
   'settings.ai.option.qualityHigh': '高',
   'settings.ai.option.qualityLow': '低',

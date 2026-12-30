@@ -36,6 +36,7 @@ import { AIModelAssignmentField } from './AIModelAssignmentField'
 import { AIProviderDrawer } from './AIProviderDrawer'
 import { presentAIProviderPresetModal } from './AIProviderPresetModal'
 import { AITextListField } from './AITextListField'
+import { TtsVoiceByLangField } from './TtsVoiceByLangField'
 import { TtsVoiceField } from './TtsVoiceField'
 
 const PRESET_CATEGORY_LABEL_KEYS: Record<
@@ -589,6 +590,20 @@ export function AIConfigEditor(props: {
               type="number"
               value={String(props.value.tts?.maxCharsPerRun ?? 120000)}
             />
+            <div className="md:col-span-2">
+              <TtsVoiceByLangField
+                model={props.value.tts?.model?.model}
+                onChange={(voiceByLang) =>
+                  updateConfig({ tts: { ...props.value.tts, voiceByLang } })
+                }
+                provider={providers.find(
+                  (provider) =>
+                    provider.id === props.value.tts?.model?.providerId,
+                )}
+                providerId={props.value.tts?.model?.providerId}
+                value={props.value.tts?.voiceByLang ?? []}
+              />
+            </div>
           </div>
         </FeatureSection>
 
