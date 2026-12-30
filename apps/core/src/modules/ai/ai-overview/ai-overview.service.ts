@@ -175,8 +175,14 @@ export class AiOverviewService {
     const document = found.document as MetaBearing &
       ArticleDocument & { modifiedAt?: Date | null }
     const articleHash = this.multilang.computeContentHash(document.text ?? '')
-    const translationRevisions = new Map(
-      translation.map((row) => [row.lang, row.updatedAt ?? row.createdAt]),
+    const translationAssets = translation.map(({ hash, ...asset }) => ({
+      ...asset,
+      stale:
+        hash !==
+        computeContentHash(toArticleContent(document), asset.sourceLang),
+    }))
+    const translationsByLang = new Map(
+      translationAssets.map((row) => [row.lang, row]),
     )
     const assets: AiOverviewDetail['assets'] = {
       summary: summary.map(({ hash, ...asset }) => ({
@@ -187,24 +193,27 @@ export class AiOverviewService {
         ...asset,
         stale: hash !== articleHash,
       })),
-      translation: translation.map(({ hash, ...asset }) => ({
-        ...asset,
-        stale:
-          hash !==
-          computeContentHash(toArticleContent(document), asset.sourceLang),
-      })),
+      translation: translationAssets,
       tts: tts.map(({ sourceModifiedAt, ...asset }) => {
-        const sourceAt = asset.isTranslation
-          ? translationRevisions.get(asset.lang)
-          : document.modifiedAt
         const generatedAt = asset.updatedAt ?? asset.createdAt
+        const source = asset.isTranslation && translationsByLang.get(asset.lang)
+        if (source) {
+          // Translated TTS inherits the translation's source timestamp, which
+          // can predate a metadata-only article edit. Generation checks its hash.
+          return {
+            ...asset,
+            stale:
+              source.stale ||
+              (source.updatedAt ?? source.createdAt) > generatedAt,
+          }
+        }
+
         return {
           ...asset,
           stale: Boolean(
-            (document.modifiedAt &&
-              sourceModifiedAt &&
-              document.modifiedAt > sourceModifiedAt) ||
-            (sourceAt && sourceAt > generatedAt),
+            document.modifiedAt &&
+            ((sourceModifiedAt && document.modifiedAt > sourceModifiedAt) ||
+              (!asset.isTranslation && document.modifiedAt > generatedAt)),
           ),
         }
       }),

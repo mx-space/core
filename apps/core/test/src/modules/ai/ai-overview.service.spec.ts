@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CollectionRefTypes } from '~/constants/db.constant'
 import type { AiOverviewRepository } from '~/modules/ai/ai-overview/ai-overview.repository'
 import { AiOverviewService } from '~/modules/ai/ai-overview/ai-overview.service'
+import { computeContentHash } from '~/utils/content.util'
 
 const ARTICLES = {
   posts: [
@@ -16,7 +17,14 @@ const ARTICLES = {
 function createService(
   overrides: {
     repository?: Partial<AiOverviewRepository>
-    documents?: Record<string, { meta?: Record<string, unknown> | null }>
+    documents?: Record<
+      string,
+      {
+        meta?: Record<string, unknown> | null
+        modifiedAt?: Date
+        text?: string
+      }
+    >
     sums?: Array<Record<string, unknown>>
     models?: string[]
     tasks?: Array<Record<string, unknown>>
@@ -351,6 +359,50 @@ describe('AiOverviewService.getArticleOverview', () => {
     expect(detail.coverage.tts.expected).toEqual(['en-US', 'zh-CN'])
     expect(detail.assets.translation).toHaveLength(1)
   })
+
+  it.each([
+    ['unchanged', 'original', '2026-01-01', false],
+    ['article edited', 'revised', '2026-01-01', true],
+    ['translation edited', 'original', '2026-04-01', true],
+  ] as const)(
+    'checks translated narration against its content and revision (%s)',
+    async (_, text, revision, stale) => {
+      const { service } = createService({
+        documents: { '300': { text, modifiedAt: new Date('2026-02-01') } },
+        repository: {
+          translationAssets: async () => [
+            {
+              id: 't1',
+              hash: computeContentHash(
+                { title: 'Newest post', text: 'original' },
+                'zh-CN',
+              ),
+              lang: 'en-US',
+              sourceLang: 'zh-CN',
+              aiModel: null,
+              createdAt: new Date('2026-01-01'),
+              updatedAt: new Date(revision),
+            },
+          ],
+          ttsAssets: async () => [
+            {
+              id: 'a1',
+              lang: 'en-US',
+              isTranslation: true,
+              sourceModifiedAt: new Date('2026-01-01'),
+              createdAt: new Date('2026-01-02'),
+              updatedAt: new Date('2026-03-01'),
+              charCount: 10,
+              durationMs: 1000,
+            },
+          ],
+        },
+      })
+
+      const detail = await service.getArticleOverview('300')
+      expect(detail.assets.tts[0].stale).toBe(stale)
+    },
+  )
 
   it('reports legacy-coded assets under canonical tags and pairs translated TTS with its translation', async () => {
     const { service } = createService({

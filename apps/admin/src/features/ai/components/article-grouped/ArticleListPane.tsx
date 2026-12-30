@@ -85,7 +85,7 @@ export function ArticleListPane<TItem>(props: ArticleListPaneProps<TItem>) {
       className={cn('outline-hidden flex h-full min-h-0 flex-col')}
       id={scopeId}
     >
-      <div className="flex h-11 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-border pl-1 pr-2">
         <BorderlessSearchInput
           ariaLabel={t(props.config.searchPlaceholderKey)}
           onChange={props.onSearchChange}
