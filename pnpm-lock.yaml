@@ -1169,8 +1169,8 @@ importers:
         specifier: ^1.9.1
         version: 1.9.1
       '@effect/platform-node':
-        specifier: 4.2.2
-        version: 4.2.2(effect@4.2.2)(redis@6.4.0)
+        specifier: 4.2.3
+        version: 4.2.3(effect@4.2.2)(redis@6.4.0)
       '@effect/vitest':
         specifier: 4.2.2
         version: 4.2.2(effect@4.2.2)(vitest@5.1.2)
@@ -2134,17 +2134,17 @@ packages:
     resolution: {integrity: sha512-URzs3Soo/BSWxmqT4A+TsrLGwnI7IzD6PQaNinovlsdeHbtrWq904gLtaEQkhqG1z0QSpBTa0lPUfuFhFjPEFw==}
     engines: {node: '>=22.19.0'}
 
-  '@effect/platform-node-shared@4.2.2':
-    resolution: {integrity: sha512-Q61yhwkWlxfDVQnkl32talb9ZXkeE+Y9TL3l/3iOrpeaSyAz+s2m3HBKlcj9dREdtcaXc4C2IXmWpWkXw3HC5A==}
+  '@effect/platform-node-shared@4.2.3':
+    resolution: {integrity: sha512-fjg+9pUEB6X5c7LkWFNfah+g538nZa7t5dYcVCI4e/DGUn+MhARSEjx49lTtRDKzYn1RtvPZg0PG0vHxF86c+g==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.2
+      effect: ^4.2.3
 
-  '@effect/platform-node@4.2.2':
-    resolution: {integrity: sha512-oZq3tVjlIdZrpBq7ZJs1t/HJwCXRqEWb9p3RI1rfNMiWCmiaohq2hSmXmTo3YxmvfFPfBWteCaJccdRuFJ86mQ==}
+  '@effect/platform-node@4.2.3':
+    resolution: {integrity: sha512-mxcz+0JjZeK0NMuyRHO8LYeqAhq+F9OnoBxEWgNaDNIYPa3SxJPGFXIZXR9vQBtoVRkQj39zse/S89hPXxFafg==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
-      effect: ^4.2.2
+      effect: ^4.2.3
       redis: '>=5.1.0 <7.0.0'
 
   '@effect/vitest@4.2.2':
@@ -11299,7 +11299,7 @@ snapshots:
 
   '@earendil-works/pi-telemetry@1.12.0': {}
 
-  '@effect/platform-node-shared@4.2.2(effect@4.2.2)':
+  '@effect/platform-node-shared@4.2.3(effect@4.2.2)':
     dependencies:
       '@types/ws': 8.18.2
       effect: 4.2.2
@@ -11308,9 +11308,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@effect/platform-node@4.2.2(effect@4.2.2)(redis@6.4.0)':
+  '@effect/platform-node@4.2.3(effect@4.2.2)(redis@6.4.0)':
     dependencies:
-      '@effect/platform-node-shared': 4.2.2(effect@4.2.2)
+      '@effect/platform-node-shared': 4.2.3(effect@4.2.2)
       effect: 4.2.2
       redis: 6.4.0
       undici: 8.14.1
