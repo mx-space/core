@@ -43,7 +43,7 @@
     "prettier-package-json": "2.8.0",
     "railway": "^3.26.0",
     "redis-memory-server": "0.18.2",
-    "rimraf": "6.1.6",
+    "rimraf": "6.1.7",
     "rolldown": "1.6.0",
     "simple-git-hooks": "2.14.0",
     "tsconfig-paths": "4.2.0",
