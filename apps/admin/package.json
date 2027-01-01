@@ -18,7 +18,7 @@
     "@base-ui/react": "1.10.0",
     "@better-auth/passkey": "1.7.32",
     "@excalidraw/excalidraw": "^0.18.1",
-    "@haklex/rich-agent-core": "0.77.0",
+    "@haklex/rich-agent-core": "0.77.1",
     "@haklex/rich-collab-loro": "0.77.0",
     "@haklex/rich-compose": "0.77.0",
     "@haklex/rich-diff": "0.77.0",
