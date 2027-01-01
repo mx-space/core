@@ -827,8 +827,8 @@ importers:
         specifier: 6.2.0
         version: 6.2.0(supports-color@10.2.2)
       isbot:
-        specifier: 5.2.10
-        version: 5.2.10
+        specifier: 5.2.11
+        version: 5.2.11
       jose:
         specifier: 6.3.1
         version: 6.3.1
@@ -7602,8 +7602,8 @@ packages:
   isarray@1.0.0:
     resolution: {integrity: sha512-VLghIWNM6ELQzo7zwmcg0NmTVyWKYjvIeM83yjp0wRDTmUnrM678fQbcKBo6n2CJEF0szoG//ytg+TKla89ALQ==}
 
-  isbot@5.2.10:
-    resolution: {integrity: sha512-G18wm+mqNVou0gJWI3C0pZpQgthPB76+kD/JufOnM6HuZQztf89su8ntHxEFEAaWspw0YEhZy4kdv6VPWgYvnQ==}
+  isbot@5.2.11:
+    resolution: {integrity: sha512-22Lg6uLwfQPNqjulvjskVLChvo+TFSJfLnogwydkWvsZuC+02IPYn35QRWakC5vLe12lssc0Ua3lCtjwzxuN5w==}
     engines: {node: '>=18'}
 
   isexe@2.0.0:
@@ -16708,7 +16708,7 @@ snapshots:
 
   isarray@1.0.0: {}
 
-  isbot@5.2.10: {}
+  isbot@5.2.11: {}
 
   isexe@2.0.0: {}
 
