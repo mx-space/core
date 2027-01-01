@@ -133,7 +133,7 @@
     "code-inspector-plugin": "2.0.9",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0",
+    "tsrs": "7.1.1",
     "vite": "8.4.6",
     "vite-plugin-checker": "0.14.5",
     "vitest": "^5.1.2"
